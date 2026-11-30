@@ -1,0 +1,22 @@
+# Raw bulk data (hundreds of MB)
+data/raw/
+data/bulk/
+*.bulk.json
+**/default-cards*.json
+**/price_guide*.json
+
+# Build and dependency output
+node_modules/
+dist/
+build/
+.next/
+coverage/
+*.log
+
+# Environment
+.env
+.env.*
+!.env.example
+
+# Non-versioned reports
+reports/
