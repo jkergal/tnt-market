@@ -20,3 +20,6 @@ coverage/
 
 # Non-versioned reports
 reports/
+
+# Local scratch space (kept out of search; still mentionable with @)
+.scratch/
