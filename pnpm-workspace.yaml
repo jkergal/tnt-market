@@ -1,0 +1,4 @@
+# Single-package repository. Omitting `packages` includes only the root package.
+engineStrict: true
+strictPeerDependencies: true
+autoInstallPeers: true
