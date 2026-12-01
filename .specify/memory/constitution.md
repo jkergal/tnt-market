@@ -1,50 +1,52 @@
-# [PROJECT_NAME] Constitution
-<!-- Example: Spec Constitution, TaskFlow Constitution, etc. -->
+# TNT Market Constitution
 
 ## Core Principles
 
-### [PRINCIPLE_1_NAME]
-<!-- Example: I. Library-First -->
-[PRINCIPLE_1_DESCRIPTION]
-<!-- Example: Every feature starts as a standalone library; Libraries must be self-contained, independently testable, documented; Clear purpose required - no organizational-only libraries -->
+### I. English Everywhere
+All project artifacts and code are written in English. UI strings go through i18n with English keys and French values.
 
-### [PRINCIPLE_2_NAME]
-<!-- Example: II. CLI Interface -->
-[PRINCIPLE_2_DESCRIPTION]
-<!-- Example: Every library exposes functionality via CLI; Text in/out protocol: stdin/args → stdout, errors → stderr; Support JSON + human-readable formats -->
+### II. Single Application and Code Structure
+One application hosts the customer space and the back-office under a protected `/admin` area, and the domain logic is shared.
+- Code lives in `src/core` (technical services, no business logic), `src/design-system` (generic UI that does not know the domain), `src/features/<x>` (one feature), `src/features/shared` (business code) and `src/app` (routing and assembly only).
+- Features MUST NOT import each other. `src/features/shared` MUST only hold code used by at least 2 features.
+- The route groups `(storefront)` and `(admin)` count as separate features, so customer UI and admin UI MUST NOT import each other. Route-level code splitting MUST ensure customers never download admin code.
 
-### [PRINCIPLE_3_NAME]
-<!-- Example: III. Test-First (NON-NEGOTIABLE) -->
-[PRINCIPLE_3_DESCRIPTION]
-<!-- Example: TDD mandatory: Tests written → User approved → Tests fail → Then implement; Red-Green-Refactor cycle strictly enforced -->
+### III. Frozen Stack
+The stack is Next.js (App Router), strict TypeScript, pnpm, Tailwind CSS, Radix UI primitives with CVA (no shadcn/ui), PostgreSQL in Docker with Prisma, Better Auth, next-intl and Vitest. Search MUST run on PostgreSQL only (`unaccent`, `pg_trgm`, full-text) for the MVP, with no separate search engine. Changing the stack requires a constitution amendment.
 
-### [PRINCIPLE_4_NAME]
-<!-- Example: IV. Integration Testing -->
-[PRINCIPLE_4_DESCRIPTION]
-<!-- Example: Focus areas requiring integration tests: New library contract tests, Contract changes, Inter-service communication, Shared schemas -->
+### IV. Security
+- Every admin route, endpoint and action MUST check the role server-side through one central guard, and new admin routes MUST be closed until explicitly opened.
+- Every admin action MUST have an integration test proving that anonymous and customer users get a 403.
+- Authentication MUST use a proven library, never custom password or session code. Two-factor authentication is mandatory for staff accounts.
+- All inputs MUST be validated server-side with schemas. The server MUST recompute prices and totals and never trust the client.
+- Cookies MUST be secure, with login rate limiting and CSRF protection.
+- Admin actions MUST be recorded in an audit log (who changed which stock or price, and when).
+- Dependencies MUST be audited in CI.
 
-### [PRINCIPLE_5_NAME]
-<!-- Example: V. Observability, VI. Versioning & Breaking Changes, VII. Simplicity -->
-[PRINCIPLE_5_DESCRIPTION]
-<!-- Example: Text I/O ensures debuggability; Structured logging required; Or: MAJOR.MINOR.BUILD format; Or: Start simple, YAGNI principles -->
+### V. Test-First (NON-NEGOTIABLE)
+- Tests MUST be written first and fail before implementation.
+- Business logic MUST have unit tests. Database access, APIs and scheduled jobs MUST have integration tests against a real database (Testcontainers).
+- Only external boundaries are mocked (MSW for HTTP, injected interfaces for other services). Internal modules and the database MUST NOT be mocked.
+- External data is replaced by small versioned fixtures.
+- Test names MUST cite the acceptance scenario they cover (`NNN-USx-ASy`).
+- The full suite (unit and integration) MUST run in CI on every pull request and on every push to `main`.
+- E2E tests come later as their own feature. Until then, key UI elements MUST carry stable `data-testid` attributes.
 
-## [SECTION_2_NAME]
-<!-- Example: Additional Constraints, Security Requirements, Performance Standards, etc. -->
+### VI. Acceptance Criteria
+Every spec MUST express requirements as Given / When / Then scenarios, which become integration tests. Every spec MUST also include UX criteria (keyboard accessibility, loading, empty and error states), its own measurable performance targets and, for admin features, an access-control criterion.
 
-[SECTION_2_CONTENT]
-<!-- Example: Technology stack requirements, compliance standards, deployment policies, etc. -->
+### VII. UI and UX
+- The design system is built in-house: three-tier design tokens (primitive, semantic, component) exposed as CSS variables, components built on headless Radix UI primitives, styled with Tailwind CSS, with variants declared through CVA. Components MUST NOT use raw values (colors, spacing, sizes) and MUST NOT use shadcn/ui.
+- The customer space is spacious and visual. The back-office is dense and keyboard-first: command palette, shortcuts, batch entry that remembers the last values, immediate feedback, and easy undo instead of blocking confirmations.
 
-## [SECTION_3_NAME]
-<!-- Example: Development Workflow, Review Process, Quality Gates, etc. -->
+### VIII. Strict Typing
+TypeScript MUST run in strict mode with no `any`. Every external input MUST be parsed with a schema, and database access MUST be typed. Type check and lint MUST block the merge.
 
-[SECTION_3_CONTENT]
-<!-- Example: Code review requirements, testing gates, deployment approval process, etc. -->
+### IX. Simplicity
+No premature abstraction. Support for multiple trading card games only requires a `game` field and a generic product model at this stage.
 
 ## Governance
-<!-- Example: Constitution supersedes all other practices; Amendments require documentation, approval, migration plan -->
 
-[GOVERNANCE_RULES]
-<!-- Example: All PRs/reviews must verify compliance; Complexity must be justified; Use [GUIDANCE_FILE] for runtime development guidance -->
+This constitution supersedes other practices. Amendments go through a pull request and bump the version: MAJOR for removed or redefined principles, MINOR for a new or materially expanded principle, PATCH for clarifications. Compliance is checked in review and by `/speckit-analyze`, where a MUST violation is CRITICAL. Complexity beyond these principles MUST be justified in the plan.
 
-**Version**: [CONSTITUTION_VERSION] | **Ratified**: [RATIFICATION_DATE] | **Last Amended**: [LAST_AMENDED_DATE]
-<!-- Example: Version: 2.1.1 | Ratified: 2025-06-13 | Last Amended: 2025-07-16 -->
+**Version**: 1.0.0 | **Ratified**: 2026-12-01 | **Last Amended**: 2026-12-01
