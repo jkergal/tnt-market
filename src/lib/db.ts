@@ -1,3 +1,4 @@
+import 'server-only';
 import { PrismaPg } from '@prisma/adapter-pg';
 import { PrismaClient } from '@/generated/prisma/client';
 
@@ -10,6 +11,7 @@ type GlobalWithDb = typeof globalThis & { tntDb?: PrismaClient };
 const globalWithDb = globalThis as GlobalWithDb;
 
 function getDb(): PrismaClient {
+  // eslint-disable-next-line no-restricted-properties -- lazy read so `next build` works without DATABASE_URL, whereas importing `env` validates eagerly
   globalWithDb.tntDb ??= createDbClient(process.env.DATABASE_URL ?? '');
   return globalWithDb.tntDb;
 }

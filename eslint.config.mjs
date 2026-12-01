@@ -1,10 +1,13 @@
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import eslintComments from '@eslint-community/eslint-plugin-eslint-comments';
 import js from '@eslint/js';
+import vitest from '@vitest/eslint-plugin';
 import prettier from 'eslint-config-prettier';
 import nextCoreWebVitals from 'eslint-config-next/core-web-vitals';
 import reactPerf from 'eslint-plugin-react-perf';
 import reactYouMightNotNeedAnEffect from 'eslint-plugin-react-you-might-not-need-an-effect';
+import testingLibrary from 'eslint-plugin-testing-library';
 import unicorn from 'eslint-plugin-unicorn';
 import tseslint from 'typescript-eslint';
 
@@ -125,6 +128,83 @@ const reactHooksRules = {
   'react-hooks/refs': 'error',
 };
 
+const testGlobs = ['**/*.test.{ts,tsx}'];
+const codeGlobs = ['src/**/*.{ts,tsx}', 'test/**/*.ts', 'scripts/**/*.ts'];
+const testTsxGlobs = ['**/*.test.tsx'];
+
+/**
+ * `no-restricted-syntax` is declared once per scope below: a second declaration for the same file
+ * replaces the first instead of completing it, so every selector of a scope lives in one array.
+ * Each message tells the agent how to fix the code, not only what is wrong.
+ */
+const noConsole = {
+  selector: "MemberExpression[object.name='console']",
+  message:
+    'Do not use console. Import `logger` from "@/lib/logger" and call logger.info/warn/error.',
+};
+
+const noJsxText = {
+  selector: 'JSXText[value=/\\S/]',
+  message:
+    'No hardcoded text in JSX. Add a key to messages/en.json and messages/fr.json and read it with next-intl (useTranslations / getTranslations).',
+};
+
+const mockMessage =
+  'Do not mock internal modules. Test through the real module: use a Testcontainers database for data access, or inject the external dependency through an interface and pass a fake.';
+
+// esquery regex literals cannot contain `/`, hence \x2F for the "@/" alias prefix.
+const internalModule = '/^(@\\x2F|\\.)/';
+
+const noInternalMocks = [
+  {
+    selector: `CallExpression[callee.object.name='vi'][callee.property.name=/^(mock|doMock)$/][arguments.0.value=${internalModule}]`,
+    message: mockMessage,
+  },
+  {
+    selector: `CallExpression[callee.object.name='vi'][callee.property.name=/^(mock|doMock)$/][arguments.0.type='ImportExpression'][arguments.0.source.value=${internalModule}]`,
+    message: mockMessage,
+  },
+];
+
+const noFetchStub = {
+  selector:
+    "CallExpression[callee.object.name='vi'][callee.property.name='stubGlobal'][arguments.0.value='fetch']",
+  message:
+    'Do not stub the global fetch. Intercept HTTP with MSW: server.use(http.get(url, resolver)) from the shared server in vitest.setup.ts.',
+};
+
+const restrictedEnv = {
+  object: 'process',
+  property: 'env',
+  message:
+    'Do not read process.env directly. Import `env` from "@/lib/env" (validated by zod); add the variable to the schema in src/lib/env.ts if it is missing.',
+};
+
+const vitestRules = {
+  'vitest/no-focused-tests': 'error',
+  'vitest/no-disabled-tests': 'error',
+  'vitest/expect-expect': 'error',
+  'vitest/no-identical-title': 'error',
+  'vitest/valid-expect': 'error',
+  'vitest/no-conditional-expect': 'error',
+  'vitest/no-conditional-in-test': 'error',
+  'vitest/no-standalone-expect': 'error',
+  'vitest/require-to-throw-message': 'error',
+};
+
+const testingLibraryRules = {
+  'testing-library/prefer-screen-queries': 'error',
+  'testing-library/no-container': 'error',
+  'testing-library/no-node-access': 'error',
+  'testing-library/prefer-user-event': 'error',
+  'testing-library/await-async-queries': 'error',
+};
+
+const eslintCommentsRules = {
+  '@eslint-community/eslint-comments/require-description': 'error',
+  '@eslint-community/eslint-comments/no-unlimited-disable': 'error',
+};
+
 /**
  * Every rule below needs no type information, so it runs identically in the full config (this
  * file) and the staged config (`eslint.config.staged.mjs`). Only the typescript-eslint preset
@@ -168,6 +248,60 @@ export const sharedConfig = [
       'react-perf/jsx-no-new-function-as-prop': 'error',
       'react-perf/jsx-no-new-array-as-prop': 'error',
     },
+  },
+  {
+    // Golden principles for production code.
+    files: ['src/**/*.{ts,tsx}'],
+    ignores: [...testGlobs, 'src/lib/env.ts', 'src/generated/**'],
+    rules: {
+      'no-restricted-properties': ['error', restrictedEnv],
+      'no-restricted-syntax': ['error', noConsole],
+    },
+  },
+  {
+    files: tsxGlobs,
+    ignores: testGlobs,
+    rules: { 'no-restricted-syntax': ['error', noConsole, noJsxText] },
+  },
+  {
+    // Complexity and size limits. Raising a threshold is exceptional: split the code instead.
+    files: codeGlobs,
+    rules: {
+      complexity: ['error', 10],
+      'max-depth': ['error', 3],
+      'max-params': ['error', 4],
+      'max-lines': ['error', { max: 300, skipBlankLines: true, skipComments: true }],
+    },
+  },
+  {
+    files: codeGlobs,
+    ignores: testGlobs,
+    rules: {
+      'max-nested-callbacks': ['error', 3],
+      'max-lines-per-function': ['error', { max: 80, skipBlankLines: true, skipComments: true }],
+    },
+  },
+  {
+    files: ['src/design-system/components/**/*.{ts,tsx}'],
+    rules: { 'max-lines': ['error', { max: 200, skipBlankLines: true, skipComments: true }] },
+  },
+  {
+    // Mock discipline for tests: only external boundaries are mocked.
+    files: testGlobs,
+    plugins: { vitest },
+    rules: {
+      ...vitestRules,
+      'no-restricted-syntax': ['error', noConsole, ...noInternalMocks, noFetchStub],
+    },
+  },
+  {
+    files: testTsxGlobs,
+    plugins: { 'testing-library': testingLibrary },
+    rules: testingLibraryRules,
+  },
+  {
+    plugins: { '@eslint-community/eslint-comments': eslintComments },
+    rules: eslintCommentsRules,
   },
 ];
 

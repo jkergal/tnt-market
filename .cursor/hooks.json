@@ -4,7 +4,7 @@
     "postToolUse": [
       {
         "command": "node .cursor/hooks/lint-after-edit.mjs",
-        "matcher": "Write",
+        "matcher": "Write|StrReplace",
         "timeout": 30
       }
     ],

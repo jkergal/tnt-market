@@ -4,6 +4,7 @@
 import { spawnSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import path from 'node:path';
+import { formatMessages } from './remediation.mjs';
 
 const LINTED_EXTENSIONS = new Set(['.ts', '.tsx', '.js', '.mjs']);
 const SKIPPED_SEGMENTS = ['node_modules', '.next', 'generated', '.tmp', '.specify', '.scratch'];
@@ -41,6 +42,10 @@ try {
       'eslint.config.staged.mjs',
       '--fix',
       '--no-warn-ignored',
+      // The cache is safe here: this fast config has no type-aware rules.
+      '--cache',
+      '--cache-location',
+      'node_modules/.cache/eslint-staged/',
       '--format',
       'json',
       filePath,
@@ -49,11 +54,7 @@ try {
   );
 
   const report = JSON.parse(result.stdout || '[]');
-  const messages = report.flatMap((file) =>
-    file.messages
-      .filter((message) => message.severity === 2)
-      .map((message) => `${message.line}:${message.column} ${message.message} (${message.ruleId})`),
-  );
+  const messages = report.flatMap((file) => formatMessages(file.messages));
 
   if (messages.length > 0) {
     const shown = messages.slice(0, MAX_REPORTED_MESSAGES).join('\n');

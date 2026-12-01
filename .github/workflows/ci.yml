@@ -1,4 +1,4 @@
-name: CI
+﻿name: CI
 
 on:
   pull_request:
@@ -57,22 +57,12 @@ jobs:
           DATABASE_URL: postgresql://ci:ci@127.0.0.1:5432/ci
       - run: pnpm typecheck
 
-  test-unit:
+  test:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
         with:
-          node-version-file: .nvmrc
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
-      - run: pnpm test:unit
-
-  test-integration:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
+          fetch-depth: 0
       - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
         with:
@@ -80,8 +70,13 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       # Docker is preinstalled on ubuntu-latest, which Testcontainers needs.
-      - run: pnpm test:integration
-
+      - run: pnpm test:coverage
+      # New code of each PR must be covered at 80 %, independently of the global floor.
+      - if: github.event_name == 'pull_request'
+        run: >-
+          pipx run diff-cover coverage/cobertura-coverage.xml
+          --compare-branch=origin/${{ github.base_ref }}
+          --fail-under=80
   knip:
     runs-on: ubuntu-latest
     steps:
@@ -93,6 +88,42 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm knip
+
+  depcruise:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm depcruise
+
+  jscpd:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm jscpd
+
+  traceability:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm check:traceability
 
   build:
     runs-on: ubuntu-latest
@@ -124,3 +155,13 @@ jobs:
           --from "${{ github.event.pull_request.base.sha }}"
           --to "${{ github.event.pull_request.head.sha }}"
           --verbose
+
+  # Single required status check: aggregates every job above, so branch protection never needs updating.
+  ci-success:
+    if: always()
+    needs: [format, lint, typecheck, test, knip, depcruise, jscpd, traceability, build, commitlint]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Fail if any required job failed or was cancelled
+        if: contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')
+        run: exit 1

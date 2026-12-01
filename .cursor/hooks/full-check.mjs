@@ -18,7 +18,13 @@ function run(command) {
 try {
   if (hasChangedSources()) {
     const failures = [];
-    for (const command of ['pnpm lint', 'pnpm typecheck']) {
+    // The cache is limited to this hook: type-aware rules can serve stale results from a cache,
+    // so the pre-push and CI runs (`pnpm check`) never use it.
+    const commands = [
+      'pnpm lint --cache --cache-location node_modules/.cache/eslint/',
+      'pnpm typecheck',
+    ];
+    for (const command of commands) {
       const { ok, output } = run(command);
       if (!ok) {
         failures.push(`$ ${command}\n${output.slice(-MAX_OUTPUT_CHARS)}`);

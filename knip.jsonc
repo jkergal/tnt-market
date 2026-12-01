@@ -5,6 +5,8 @@
     "src/lib/db.ts",
     "src/lib/env.ts",
     "src/lib/logger.ts",
+    // Aliased to `server-only` in vitest.config.ts (knip cannot follow aliases to files).
+    "test/server-only-stub.ts",
   ],
   "project": ["src/**/*.{ts,tsx}", "test/**/*.ts", "*.{ts,mjs}"],
   "ignoreDependencies": [
