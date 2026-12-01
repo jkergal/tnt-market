@@ -1,0 +1,20 @@
+---
+description: Where code lives under src/ (core, design-system, features, shared, app)
+globs: src/**
+alwaysApply: false
+---
+
+# Code placement
+
+- `src/core`: technical services with no business logic (database, env, logger). Imports no feature and no route.
+- `src/design-system`: generic UI that does not know the domain (Button, Dialog, `cn`). Imports nothing else from `src`.
+- `src/features/<x>`: code used by a single feature. A feature never imports another feature.
+- `src/features/shared`: business code (including domain-aware components) used by at least 2 features. It imports no feature and no route.
+- `src/app`: routing and assembly only. A route group `(x)` counts as the feature `x`.
+
+Deterministic checks (`pnpm check`):
+
+- `depcruise` forbids imports between features, and from `core` or `shared` towards features or routes.
+- `pnpm check:shared` fails when a file of `src/features/shared` is used by fewer than 2 features (tests do not count). Fix: move the file into the feature that uses it.
+
+Two features need the same module: move it to `src/features/shared` if it knows the domain, otherwise to `src/design-system`.

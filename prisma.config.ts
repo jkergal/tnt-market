@@ -1,5 +1,5 @@
 // The URL lives here for the Prisma CLI (migrate, generate, studio).
-// Runtime connections use @prisma/adapter-pg in src/lib/db.ts.
+// Runtime connections use @prisma/adapter-pg in src/core/db.ts.
 import { config } from 'dotenv';
 import { defineConfig } from 'prisma/config';
 

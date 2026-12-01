@@ -2,9 +2,10 @@
   "$schema": "https://unpkg.com/knip@6/schema.json",
   "entry": [
     // Infrastructure modules with no consumer yet; drop each line when a feature imports it.
-    "src/lib/db.ts",
-    "src/lib/env.ts",
-    "src/lib/logger.ts",
+    "src/core/db.ts",
+    "src/core/env.ts",
+    "src/core/logger.ts",
+    "src/design-system/cn.ts",
     // Aliased to `server-only` in vitest.config.ts (knip cannot follow aliases to files).
     "test/server-only-stub.ts",
     // Loaded by Stryker through stryker.config.mjs (the Vitest config for mutation runs).
@@ -15,8 +16,6 @@
     // Installed for upcoming features; remove each entry when the first feature uses it.
     "@radix-ui/react-slot",
     "class-variance-authority",
-    "clsx",
-    "tailwind-merge",
     "react-hook-form",
     "@hookform/resolvers",
     "nuqs",

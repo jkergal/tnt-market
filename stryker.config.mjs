@@ -4,7 +4,7 @@ const config = {
   testRunner: 'vitest',
   vitest: { configFile: 'vitest.stryker.config.ts' },
   // Business code only; extend with `src/features/**` once features exist.
-  mutate: ['src/lib/**/*.ts', '!src/lib/**/*.test.ts', '!src/lib/**/*.integration.test.ts'],
+  mutate: ['src/core/**/*.ts', '!src/core/**/*.test.ts', '!src/core/**/*.integration.test.ts'],
   incremental: true,
   incrementalFile: 'reports/mutation/stryker-incremental.json',
   reporters: ['clear-text', 'html', 'json'],
@@ -13,7 +13,7 @@ const config = {
   tempDirName: '.stryker-tmp',
   coverageAnalysis: 'perTest',
   // Manual ratchet: raise `break` by hand at the end of a feature, never lower it (see workflow.mdc).
-  // First measured score: 65.22 (src/lib only), so the floor sits just below.
+  // First measured score: 65.22 (src/core only), so the floor sits just below.
   thresholds: { high: 90, low: 80, break: 60 },
 };
 
