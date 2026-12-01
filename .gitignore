@@ -16,6 +16,7 @@ coverage/
 # Environment
 .env
 .env.*
+.env.local
 !.env.example
 
 # Non-versioned reports
@@ -23,3 +24,13 @@ reports/
 
 # Local scratch space (kept out of search; still mentionable with @)
 .scratch/
+
+# Generated Prisma client and TypeScript build info
+src/generated/
+*.tsbuildinfo
+next-env.d.ts
+
+# Test artifacts
+test-results/
+.vitest/
+.tmp/
