@@ -31,7 +31,7 @@ Create `src/jobs/card-data-sync.ts`, run with `tsx` through `pnpm sync:cards`, w
   - Run `ANALYZE` at the end of the run.
 - **Cache**
   - Invalidate the Next.js cache through a protected internal route that calls `revalidateTag`.
-- **Logs**: pino, using `src/lib/logger.ts`.
+- **Logs**: pino, using `src/core/logger.ts`.
 - **Scheduling (last step)**
   - Run `supercronic` in `docker compose`, with `TZ=Europe/Paris` and CPU and memory limits.
   - Until then, the job is a manual command.

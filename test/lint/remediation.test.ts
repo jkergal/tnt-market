@@ -40,6 +40,7 @@ describe('formatMessages', () => {
       'vitest/expect-expect',
       'import/no-unresolved',
       'testing-library/prefer-screen-queries',
+      'no-warning-comments',
     ]) {
       expect(REMEDIATION).toHaveProperty([ruleId]);
     }

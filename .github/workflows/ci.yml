@@ -3,6 +3,8 @@ name: CI
 on:
   pull_request:
     branches: [main]
+    # labeled / unlabeled re-run harness-guard when the harness-change label is added or removed.
+    types: [opened, synchronize, reopened, labeled, unlabeled]
   push:
     branches: [main]
   workflow_dispatch:
@@ -101,6 +103,18 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm depcruise
 
+  shared:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm check:shared
+
   jscpd:
     runs-on: ubuntu-latest
     steps:
@@ -124,6 +138,25 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm check:traceability
+
+  # Thresholds never go down, and a pull request touching the harness needs the harness-change label.
+  harness-guard:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm check:ratchet
+        env:
+          HARNESS_BASE_REF: origin/${{ github.base_ref }}
+          PR_LABELS: ${{ join(github.event.pull_request.labels.*.name, ',') }}
 
   build:
     runs-on: ubuntu-latest
@@ -194,8 +227,10 @@ jobs:
         test,
         knip,
         depcruise,
+        shared,
         jscpd,
         traceability,
+        harness-guard,
         build,
         commitlint,
         audit,

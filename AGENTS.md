@@ -7,3 +7,17 @@ This version has breaking changes — APIs, conventions, and file structure may 
 This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
 
 <!-- END:nextjs-agent-rules -->
+
+## Project map
+
+- Commands: `pnpm check` (format, lint, typecheck, knip, depcruise, shared, jscpd, traceability, ratchet, unit tests) ends every task and runs on pre-push and in CI; `pnpm check:full` adds integration tests and the build; `pnpm db:worktree:init` creates the database of the current worktree.
+- Code placement (enforced by depcruise and `pnpm check:shared`, details in `.cursor/rules/architecture.mdc`):
+  - `src/core`: technical services, no business logic.
+  - `src/design-system`: generic UI that does not know the domain.
+  - `src/features/<x>`: one feature; features never import each other.
+  - `src/features/shared`: business code used by at least 2 features.
+  - `src/app`: routing and assembly only.
+- Rules: `.cursor/rules/` (workflow, language, architecture). Lint errors carry their fix instruction.
+- Feature workflow: Spec Kit (`.specify/`, specs in `specs/`), constitution in `.specify/memory/constitution.md`.
+- Open follow-ups (deferred work, known debt): `.project/follow-up/open/`.
+- Harness: Cursor hooks in `.cursor/hooks/`, CI in `.github/workflows/`. Thresholds are never lowered.

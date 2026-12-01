@@ -142,7 +142,7 @@ const testTsxGlobs = ['**/*.test.tsx'];
 const noConsole = {
   selector: "MemberExpression[object.name='console']",
   message:
-    'Do not use console. Import `logger` from "@/lib/logger" and call logger.info/warn/error.',
+    'Do not use console. Import `logger` from "@/core/logger" and call logger.info/warn/error.',
 };
 
 const noJsxText = {
@@ -187,7 +187,7 @@ const designSystemSyntax = [
   },
   {
     selector: "CallExpression[callee.property.name='join'][arguments.0.value=' ']",
-    message: 'Do not build class names with `.join(" ")`. Use `cn(...)` from "@/lib/utils".',
+    message: 'Do not build class names with `.join(" ")`. Use `cn(...)` from "@/design-system/cn".',
   },
   {
     selector: "JSXAttribute[name.name='aria-disabled']",
@@ -275,7 +275,7 @@ const restrictedEnv = {
   object: 'process',
   property: 'env',
   message:
-    'Do not read process.env directly. Import `env` from "@/lib/env" (validated by zod); add the variable to the schema in src/lib/env.ts if it is missing.',
+    'Do not read process.env directly. Import `env` from "@/core/env" (validated by zod); add the variable to the schema in src/core/env.ts if it is missing.',
 };
 
 const vitestRules = {
@@ -301,6 +301,14 @@ const testingLibraryRules = {
 const eslintCommentsRules = {
   '@eslint-community/eslint-comments/require-description': 'error',
   '@eslint-community/eslint-comments/no-unlimited-disable': 'error',
+};
+
+/** Coverage exclusion comments would let code escape the coverage thresholds unnoticed. */
+const coverageCommentRules = {
+  'no-warning-comments': [
+    'error',
+    { terms: ['v8 ignore', 'c8 ignore', 'istanbul ignore'], location: 'anywhere' },
+  ],
 };
 
 /**
@@ -350,7 +358,7 @@ export const sharedConfig = [
   {
     // Golden principles for production code.
     files: ['src/**/*.{ts,tsx}'],
-    ignores: [...testGlobs, 'src/lib/env.ts', 'src/generated/**'],
+    ignores: [...testGlobs, 'src/core/env.ts', 'src/generated/**'],
     rules: {
       'no-restricted-properties': ['error', restrictedEnv],
       'no-restricted-syntax': ['error', noConsole, noForwardRef],
@@ -454,7 +462,7 @@ export const sharedConfig = [
   },
   {
     plugins: { '@eslint-community/eslint-comments': eslintComments },
-    rules: eslintCommentsRules,
+    rules: { ...eslintCommentsRules, ...coverageCommentRules },
   },
 ];
 

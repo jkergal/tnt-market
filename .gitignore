@@ -3,7 +3,9 @@ data/raw/
 data/bulk/
 *.bulk.json
 **/default-cards*.json
+**/all-cards*.json
 **/price_guide*.json
+**/products_singles*.json
 
 # Build and dependency output
 node_modules/
