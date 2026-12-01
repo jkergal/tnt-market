@@ -2,7 +2,8 @@ name: Mutation testing
 
 on:
   schedule:
-    - cron: '0 2 * * *'
+    # Weekly (Thursday 03:00 UTC) to stay within the free GitHub Actions minutes.
+    - cron: '0 3 * * 4'
   workflow_dispatch:
 
 permissions:
