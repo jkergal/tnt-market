@@ -1,6 +1,7 @@
 import { execSync } from 'node:child_process';
 import { PostgreSqlContainer, type StartedPostgreSqlContainer } from '@testcontainers/postgresql';
 import pg from 'pg';
+import { assertNoSchemaDrift } from './schema-drift';
 
 const TEMPLATE_DB = 'tnt_template';
 
@@ -27,6 +28,9 @@ export default async function setup(project: {
     env: { ...process.env, DATABASE_URL: templateUrl.toString() },
     stdio: 'inherit',
   });
+
+  // Done here rather than in a test: an open connection on the template would break its cloning.
+  assertNoSchemaDrift(templateUrl.toString());
 
   project.provide('adminUrl', adminUrl);
   project.provide('templateDb', TEMPLATE_DB);

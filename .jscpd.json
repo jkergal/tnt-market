@@ -1,0 +1,9 @@
+{
+  "path": ["src", "test", "scripts"],
+  "minTokens": 70,
+  "format": ["typescript", "tsx", "javascript"],
+  "ignore": ["**/generated/**", "**/node_modules/**"],
+  "gitignore": true,
+  "threshold": 0,
+  "reporters": ["console"]
+}
