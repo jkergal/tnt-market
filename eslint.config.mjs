@@ -303,6 +303,14 @@ const eslintCommentsRules = {
   '@eslint-community/eslint-comments/no-unlimited-disable': 'error',
 };
 
+/** Coverage exclusion comments would let code escape the coverage thresholds unnoticed. */
+const coverageCommentRules = {
+  'no-warning-comments': [
+    'error',
+    { terms: ['v8 ignore', 'c8 ignore', 'istanbul ignore'], location: 'anywhere' },
+  ],
+};
+
 /**
  * Every rule below needs no type information, so it runs identically in the full config (this
  * file) and the staged config (`eslint.config.staged.mjs`). Only the typescript-eslint preset
@@ -454,7 +462,7 @@ export const sharedConfig = [
   },
   {
     plugins: { '@eslint-community/eslint-comments': eslintComments },
-    rules: eslintCommentsRules,
+    rules: { ...eslintCommentsRules, ...coverageCommentRules },
   },
 ];
 

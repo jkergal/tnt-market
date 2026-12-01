@@ -51,6 +51,8 @@ export const REMEDIATION = {
     'Add a justification: `// eslint-disable-next-line rule -- reason`.',
   '@eslint-community/eslint-comments/no-unlimited-disable':
     'Name the rule(s) being disabled: `// eslint-disable-next-line rule-name -- reason`.',
+  'no-warning-comments':
+    'Remove the coverage exclusion comment. Test the code, or, for plumbing with no logic, add the file to `coverage.exclude` in vitest.config.ts (a harness change, reviewed in the PR).',
 };
 
 /**

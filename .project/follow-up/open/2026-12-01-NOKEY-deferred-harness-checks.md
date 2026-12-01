@@ -16,7 +16,6 @@ The harness engineering plan (lots 0 to 5) deliberately leaves out several deter
 | Deferred item | Trigger to implement it |
 |---|---|
 | `eslint-plugin-boundaries` (layer rules app / features / lib) | The feature architecture and layers are fixed and `dependency-cruiser` feedback is too slow for the edit hook |
-| `vitest related` in the Cursor end-of-turn hook | Agents regularly finish turns with broken tests despite the TDD rule |
 | `sonarjs/cognitive-complexity` | Native complexity rules miss hard-to-read code in reviews |
 | Mutation testing on the PR diff | Nightly Stryker runs are too slow or too late to catch weak tests |
 | Filter the `jscpd` report on the diff | Pre-existing duplicates block unrelated work |

@@ -121,6 +121,15 @@ describe('test hygiene', () => {
     expect(ids).toContain('@eslint-community/eslint-comments/require-description');
   });
 
+  it.each([
+    ['/* v8 ignore next */\nexport const a = 1;\n', 'src/core/x.ts'],
+    ['/* c8 ignore start */\nexport const a = 1;\n', 'src/core/x.ts'],
+    ['export const a = 1; // istanbul ignore next\n', 'scripts/x.ts'],
+    ["/* v8 ignore next */\nit('a', () => {\n  expect(1).toBe(1);\n});\n", 'src/core/x.test.ts'],
+  ])('forbids coverage exclusion comments: %s', async (code, filePath) => {
+    expect(await ruleIds(code, filePath)).toContain('no-warning-comments');
+  });
+
   it('forbids unlimited eslint-disable comments', async () => {
     const ids = await ruleIds(
       '/* eslint-disable -- reason */\nexport const a = 1;\n',
