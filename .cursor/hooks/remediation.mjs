@@ -1,4 +1,4 @@
-﻿// Fix instructions per ESLint rule id, appended to the errors the hook sends back to the agent.
+// Fix instructions per ESLint rule id, appended to the errors the hook sends back to the agent.
 // Rules with a custom message (no-restricted-syntax, no-restricted-properties) already explain the
 // fix in the message itself; this table covers the rules whose default message only states the problem.
 
@@ -42,6 +42,11 @@ export const REMEDIATION = {
     'Split the file by responsibility into smaller modules. Raising the limit is exceptional and must be justified.',
   'max-lines-per-function':
     'Extract cohesive steps into named helper functions. Raising the limit is exceptional and must be justified.',
+  'better-tailwindcss/no-unknown-classes':
+    'The class does not exist in the Tailwind theme. Use a token class defined in src/app/globals.css, or add the token there first.',
+  'import/no-default-export':
+    'Use a named export. Default exports are only allowed for Next.js convention files (page, layout, error, route...).',
+  'unicorn/filename-case': 'Rename the file in kebab-case (for example `order-summary.tsx`).',
   '@eslint-community/eslint-comments/require-description':
     'Add a justification: `// eslint-disable-next-line rule -- reason`.',
   '@eslint-community/eslint-comments/no-unlimited-disable':

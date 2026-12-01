@@ -192,3 +192,122 @@ describe('complexity and size limits', () => {
     expect(await ruleIds(code, 'src/lib/x.test.ts')).not.toContain('max-lines-per-function');
   });
 });
+
+const component = (attributes: string) =>
+  `export function A({ on }: { on: boolean }) {\n  return <div ${attributes} />;\n}\n`;
+
+describe('design system rules', () => {
+  const page = 'src/app/page.tsx';
+
+  it.each([
+    ['className="foo-unknown-class"', 'better-tailwindcss/no-unknown-classes'],
+    ['className="bg-blue-500"', 'better-tailwindcss/no-restricted-classes'],
+    ['className="hover:text-red-600"', 'better-tailwindcss/no-restricted-classes'],
+    ['className="w-[10px]"', 'better-tailwindcss/no-restricted-classes'],
+    ['className="rounded-xl"', 'better-tailwindcss/no-restricted-classes'],
+    ['className="rounded-t-2xl"', 'better-tailwindcss/no-restricted-classes'],
+    ['className="bg-[var(--tnt-primitive-red)]"', 'better-tailwindcss/no-restricted-classes'],
+  ])('flags the class in %s', async (attributes, rule) => {
+    expect(await ruleIds(component(attributes), page)).toContain(rule);
+  });
+
+  it.each([
+    'className="flex p-4 rounded-md"',
+    'className="w-[var(--tnt-width)]"',
+    'className="data-[state=open]:flex"',
+    'className="[&_svg]:size-4"',
+  ])('accepts the classes in %s', async (attributes) => {
+    const ids = await ruleIds(component(attributes), page);
+
+    expect(ids.filter((id) => id?.startsWith('better-tailwindcss/') === true)).toEqual([]);
+  });
+
+  it.each([
+    ['className="bg-[#ff0000]"', 'hard-coded color'],
+    ["style={{ border: '1px solid rgb(0 0 0)' }}", 'hard-coded color'],
+    ["style={{ color: 'var(--tnt-text)' }}", 'style'],
+    ["style={{ backgroundColor: 'var(--tnt-bg)' }}", 'style'],
+    ['className="pointer-events-none cursor-not-allowed"', 'disabled'],
+    ["className={on ? 'a' : 'b'}", 'cva'],
+    ["className={on && 'a'}", 'cva'],
+    ["className={['a', 'b'].join(' ')}", 'cn'],
+    ['aria-disabled', 'disabled'],
+    ['as="span"', 'asChild'],
+    ['role="dialog"', 'Radix'],
+    ['role="tablist"', 'Radix'],
+  ])('flags %s with a fix instruction', async (attributes, hint) => {
+    const messages = await lint(component(attributes), page);
+    const restricted = messages.find((message) => message.ruleId === 'no-restricted-syntax');
+
+    expect(restricted?.message).toContain(hint);
+  });
+
+  it('allows a role outside the dialog-like set', async () => {
+    expect(await ruleIds(component('role="presentation"'), page)).not.toContain(
+      'no-restricted-syntax',
+    );
+  });
+
+  it('allows Radix-backed roles inside the design system', async () => {
+    const ids = await ruleIds(component('role="dialog"'), 'src/design-system/components/x.tsx');
+
+    expect(ids).not.toContain('no-restricted-syntax');
+  });
+
+  it.each([
+    "import { forwardRef } from 'react';\nexport const a = forwardRef;\n",
+    "import { forwardRef as f } from 'react';\nexport const a = f;\n",
+  ])('forbids forwardRef imports', async (code) => {
+    const messages = await lint(code, 'src/lib/x.ts');
+    const restricted = messages.find((message) => message.ruleId === 'no-restricted-imports');
+
+    expect(restricted?.message).toContain('ref');
+  });
+
+  it('forbids React.forwardRef', async () => {
+    const ids = await ruleIds(
+      "import * as React from 'react';\nexport const a = React.forwardRef;\n",
+      'src/lib/x.ts',
+    );
+
+    expect(ids).toContain('no-restricted-syntax');
+  });
+});
+
+describe('export and file name conventions', () => {
+  it('forbids a default export in a regular module', async () => {
+    expect(await ruleIds('export default function f() {}\n', 'src/lib/x.ts')).toContain(
+      'import/no-default-export',
+    );
+  });
+
+  it.each([
+    'src/app/[locale]/page.tsx',
+    'src/app/[locale]/layout.tsx',
+    'src/app/error.tsx',
+    'src/app/not-found.tsx',
+    'src/app/loading.tsx',
+    'src/proxy.ts',
+    'src/i18n/request.ts',
+  ])('allows a default export in the Next.js file %s', async (filePath) => {
+    expect(await ruleIds('export default function f() {}\n', filePath)).not.toContain(
+      'import/no-default-export',
+    );
+  });
+
+  it.each(['src/lib/myHelper.ts', 'src/lib/my_helper.ts', 'src/lib/MyHelper.ts'])(
+    'requires kebab-case file names: %s',
+    async (filePath) => {
+      expect(await ruleIds('export const a = 1;\n', filePath)).toContain('unicorn/filename-case');
+    },
+  );
+
+  it.each(['src/lib/my-helper.ts', 'src/lib/db.integration.test.ts', 'src/global.d.ts'])(
+    'accepts kebab-case file names: %s',
+    async (filePath) => {
+      expect(await ruleIds('export const a = 1;\n', filePath)).not.toContain(
+        'unicorn/filename-case',
+      );
+    },
+  );
+});

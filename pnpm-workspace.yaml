@@ -22,3 +22,5 @@ peerDependencyRules:
   allowedVersions:
     eslint: '10'
     typescript: '5'
+    # @valibot/to-json-schema (via eslint-plugin-better-tailwindcss) wants ^1.5; the 1.4 installed for other dependencies works.
+    valibot: '1'

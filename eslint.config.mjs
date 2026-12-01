@@ -1,5 +1,6 @@
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import betterTailwindcss from 'eslint-plugin-better-tailwindcss';
 import eslintComments from '@eslint-community/eslint-plugin-eslint-comments';
 import js from '@eslint/js';
 import vitest from '@vitest/eslint-plugin';
@@ -149,6 +150,102 @@ const noJsxText = {
     'No hardcoded text in JSX. Add a key to messages/en.json and messages/fr.json and read it with next-intl (useTranslations / getTranslations).',
 };
 
+// Design system rules. `className` and `style` values are matched on string literals and template parts.
+const hardCodedColor = '/#\\w{3,8}\\b|\\b(?:rgb|rgba|hsl|hsla|oklch)\\(/';
+const colorHint =
+  'No hard-coded color in className or style. Use a semantic token: a Tailwind class backed by a `--tnt-*` variable defined in src/app/globals.css (for example `bg-surface`, `text-foreground`).';
+const styleAttribute = "JSXAttribute[name.name='style']";
+const classNameAttribute = "JSXAttribute[name.name='className']";
+const dialogLikeRoles =
+  '/^(dialog|alertdialog|menu|menubar|menuitem|tooltip|tablist|tab|tabpanel|listbox|option|combobox|slider|switch)$/';
+
+const designSystemSyntax = [
+  ...['Literal', 'TemplateElement'].flatMap((type) => {
+    const value = type === 'Literal' ? 'value' : 'value.raw';
+    return [
+      {
+        selector: `:matches(${classNameAttribute}, ${styleAttribute}) ${type}[${value}=${hardCodedColor}]`,
+        message: colorHint,
+      },
+      {
+        selector: `${classNameAttribute} ${type}[${value}=/pointer-events-none/][${value}=/cursor-not-allowed/]`,
+        message:
+          'A disabled control must not combine `pointer-events-none` with `cursor-not-allowed` (the cursor never shows). Use the native `disabled` attribute and the `disabled:` variants.',
+      },
+    ];
+  }),
+  {
+    selector: `${styleAttribute} Property[key.name=/^(color|backgroundColor)$/]`,
+    message:
+      'Do not set color or backgroundColor in `style`. Use a Tailwind class backed by a semantic `--tnt-*` token.',
+  },
+  {
+    selector: `${classNameAttribute} :matches(ConditionalExpression, LogicalExpression[operator='&&'])`,
+    message:
+      'No ternary or && in className. Declare the variants with `cva` in the component and pass `variant` / `size` props.',
+  },
+  {
+    selector: "CallExpression[callee.property.name='join'][arguments.0.value=' ']",
+    message: 'Do not build class names with `.join(" ")`. Use `cn(...)` from "@/lib/utils".',
+  },
+  {
+    selector: "JSXAttribute[name.name='aria-disabled']",
+    message:
+      'Do not use `aria-disabled`. Use the native `disabled` attribute (the design-system components map it to the right styles and semantics).',
+  },
+  {
+    selector: "JSXAttribute[name.name='as']",
+    message: 'Do not add an `as` prop. Use Radix `asChild` composition instead.',
+  },
+];
+
+const noForwardRef = {
+  selector: "MemberExpression[property.name='forwardRef']",
+  message: 'Do not use forwardRef (React 19): accept `ref` as a regular prop.',
+};
+
+const noDialogLikeRole = {
+  selector: `JSXAttribute[name.name='role'][value.value=${dialogLikeRoles}]`,
+  message:
+    'Do not hand-roll an interactive ARIA role. Use the Radix-based component from src/design-system (Dialog, Menu, Tooltip, Tabs...); only src/design-system may set this role.',
+};
+
+const colorScales =
+  'red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose|slate|gray|zinc|neutral|stone';
+
+// First match wins: the most specific restrictions come first.
+const restrictedClasses = [
+  {
+    pattern: 'var\\(--tnt-primitive-',
+    message:
+      'Primitive tokens are private to the design system. Use a semantic token (`--tnt-*` without "primitive").',
+  },
+  {
+    pattern: `(?:^|:)[a-z]+-(?:${colorScales})-\\d{2,3}(?:/\\d+)?$`,
+    message:
+      'Tailwind color scales are forbidden. Use a semantic token class such as `bg-surface` or `text-foreground`.',
+  },
+  {
+    pattern: '(?:^|:)rounded(?:-[a-z]{1,2})?-(?:xl|2xl|3xl)$',
+    message:
+      'Radius above `rounded-lg` is not part of the design system. Use `rounded-md` or `rounded-lg`.',
+  },
+  {
+    pattern: '(?<!data|aria)-\\[(?!var\\(--tnt-)',
+    message:
+      'No arbitrary values. Use a design-system token or scale class; only `[var(--tnt-...)]` is allowed.',
+  },
+];
+
+// Files whose default export is imposed by Next.js or next-intl.
+const nextConventionFiles = [
+  'src/app/**/{page,layout,template,default,error,global-error,not-found,loading,forbidden,unauthorized}.tsx',
+  'src/app/**/{route,sitemap,robots,manifest}.ts',
+  'src/app/**/{icon,apple-icon,opengraph-image,twitter-image}.tsx',
+  'src/proxy.ts',
+  'src/i18n/request.ts',
+];
+
 const mockMessage =
   'Do not mock internal modules. Test through the real module: use a Testcontainers database for data access, or inject the external dependency through an interface and pass a fake.';
 
@@ -255,13 +352,68 @@ export const sharedConfig = [
     ignores: [...testGlobs, 'src/lib/env.ts', 'src/generated/**'],
     rules: {
       'no-restricted-properties': ['error', restrictedEnv],
-      'no-restricted-syntax': ['error', noConsole],
+      'no-restricted-syntax': ['error', noConsole, noForwardRef],
     },
   },
   {
     files: tsxGlobs,
     ignores: testGlobs,
-    rules: { 'no-restricted-syntax': ['error', noConsole, noJsxText] },
+    rules: {
+      'no-restricted-syntax': [
+        'error',
+        noConsole,
+        noJsxText,
+        noForwardRef,
+        ...designSystemSyntax,
+        noDialogLikeRole,
+      ],
+    },
+  },
+  {
+    // Radix wrappers live here: they are the only place allowed to set dialog-like roles.
+    files: ['src/design-system/**/*.tsx'],
+    ignores: testGlobs,
+    rules: {
+      'no-restricted-syntax': ['error', noConsole, noJsxText, noForwardRef, ...designSystemSyntax],
+    },
+  },
+  {
+    files: ['src/**/*.{ts,tsx}'],
+    ignores: testGlobs,
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          paths: [
+            {
+              name: 'react',
+              importNames: ['forwardRef'],
+              message: 'Do not use forwardRef (React 19): accept `ref` as a regular prop.',
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
+    // Tailwind class validation: unknown classes and design-token restrictions.
+    files: tsxGlobs,
+    ignores: testGlobs,
+    plugins: { 'better-tailwindcss': betterTailwindcss },
+    settings: { 'better-tailwindcss': { entryPoint: 'src/app/globals.css' } },
+    rules: {
+      'better-tailwindcss/no-unknown-classes': 'error',
+      'better-tailwindcss/no-restricted-classes': ['error', { restrict: restrictedClasses }],
+    },
+  },
+  {
+    files: sourceGlobs,
+    ignores: nextConventionFiles,
+    rules: { 'import/no-default-export': 'error' },
+  },
+  {
+    files: codeGlobs,
+    rules: { 'unicorn/filename-case': ['error', { case: 'kebabCase' }] },
   },
   {
     // Complexity and size limits. Raising a threshold is exceptional: split the code instead.
