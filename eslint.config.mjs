@@ -20,6 +20,7 @@ export const lintIgnores = [
   '**/.next/**',
   '**/out/**',
   '**/coverage/**',
+  '**/.stryker-tmp/**',
   '**/test-results/**',
   '**/generated/**',
   '**/.tmp/**',

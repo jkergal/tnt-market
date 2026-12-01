@@ -34,3 +34,4 @@ next-env.d.ts
 test-results/
 .vitest/
 .tmp/
+.stryker-tmp/

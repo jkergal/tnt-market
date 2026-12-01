@@ -14,6 +14,7 @@ alwaysApply: true
 - Test names cite the acceptance scenario or edge case identifier they cover (for example `001-US1-AS1: ...`).
 - ESLint errors carry a fix instruction in their message: follow it instead of disabling the rule. A disable comment needs a rule name and a justification (`// eslint-disable-next-line rule -- reason`).
 - Mock only external boundaries: never `vi.mock` an internal module, never stub `fetch` (use MSW), inject external dependencies through an interface, use Vitest fake timers for time, and use a real database (Testcontainers) for data access.
+- Mutation testing (Stryker, `pnpm test:mutation`, nightly in CI and on demand) targets business code. Treat surviving mutants with targeted tests; disable an equivalent mutant with `// Stryker disable next-line <mutator>: reason`. The `thresholds.break` in `stryker.config.mjs` is raised by hand at the end of each feature and never lowered.
 - Keep test output short (failures only).
 - Never read or open raw bulk data files (see .cursorignore). Use the small fixtures in the repository.
 - One task per chat. Start a new chat per implementation batch.

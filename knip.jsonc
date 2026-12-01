@@ -7,6 +7,8 @@
     "src/lib/logger.ts",
     // Aliased to `server-only` in vitest.config.ts (knip cannot follow aliases to files).
     "test/server-only-stub.ts",
+    // Loaded by Stryker through stryker.config.mjs (the Vitest config for mutation runs).
+    "vitest.stryker.config.ts",
   ],
   "project": ["src/**/*.{ts,tsx}", "test/**/*.ts", "*.{ts,mjs}"],
   "ignoreDependencies": [
