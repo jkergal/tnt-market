@@ -20,7 +20,7 @@
     "build": "next build",
     "start": "next start",
     "typecheck": "next typegen && tsc --noEmit",
-    "lint": "eslint . --max-warnings 0",
+    "lint": "next typegen && eslint . --max-warnings 0",
     "lint:staged": "eslint -c eslint.config.staged.mjs --fix --max-warnings 0 --no-warn-ignored",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
