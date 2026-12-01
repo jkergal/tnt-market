@@ -1,0 +1,19 @@
+# Generated
+node_modules/
+dist/
+.next/
+out/
+coverage/
+.stryker-tmp/
+pnpm-lock.yaml
+**/generated/
+next-env.d.ts
+
+# Not formatted by this tooling
+.scratch/
+.specify/
+.cursor/skills/
+.cursor/plans/
+specs/
+.project/
+.github/pull_request_template.md

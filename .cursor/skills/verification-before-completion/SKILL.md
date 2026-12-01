@@ -35,6 +35,10 @@ BEFORE claiming any status or expressing satisfaction:
 Skip any step = lying, not verifying
 ```
 
+## Project Command
+
+In this repository the full verification command is `pnpm check` (format, lint, typecheck, knip, depcruise, unit tests). Run it fresh before any completion claim. Add `pnpm check:full` (integration tests and build) when the change touches data access, integration tests or the build.
+
 ## Common Failures
 
 | Claim | Requires | Not Sufficient |

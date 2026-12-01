@@ -1,0 +1,29 @@
+# Single-package repository. Omitting `packages` includes only the root package.
+engineStrict: true
+strictPeerDependencies: true
+autoInstallPeers: true
+
+# Dependencies allowed (true) or denied (false) to run install scripts.
+allowBuilds:
+  '@parcel/watcher': true
+  '@prisma/engines': true
+  '@swc/core': true
+  cpu-features: false
+  esbuild: true
+  prisma: true
+  protobufjs: false
+  sharp: true
+  ssh2: false
+  unrs-resolver: true
+
+# eslint-config-next 16 ships plugins whose peer range stops at ESLint 9.
+# @vitest/eslint-plugin declares typescript >=6 as a peer, but works with the 5.x used here.
+peerDependencyRules:
+  allowedVersions:
+    eslint: '10'
+    typescript: '5'
+    # @valibot/to-json-schema (via eslint-plugin-better-tailwindcss) wants ^1.5; the 1.4 installed for other dependencies works.
+    valibot: '1'
+
+# Refuse package versions published less than 24 hours ago (minutes), a window for malicious releases to be pulled.
+minimumReleaseAge: 1440

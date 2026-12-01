@@ -1,0 +1,32 @@
+# Local development infrastructure.
+#
+# Usage:
+#   cp .env.example .env.local   # then set POSTGRES_PASSWORD
+#   pnpm db:up                   # shared Postgres container
+#   pnpm db:worktree:init        # one database per branch
+#
+# The container name is fixed so every worktree shares the same Postgres instance;
+# each worktree gets its own logical database via `pnpm db:worktree:init`.
+# The host port defaults to 5432; set POSTGRES_PORT to use another one.
+
+services:
+  postgres:
+    image: postgres:18.1-alpine
+    container_name: tnt-market-postgres
+    environment:
+      POSTGRES_USER: tnt
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: tnt_dev
+    ports:
+      - '127.0.0.1:${POSTGRES_PORT:-5432}:5432'
+    volumes:
+      - tnt_db_data:/var/lib/postgresql
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U tnt -d tnt_dev']
+      interval: 5s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+volumes:
+  tnt_db_data:
