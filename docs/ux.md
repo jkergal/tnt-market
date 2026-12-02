@@ -1,6 +1,6 @@
 # TNT Market — UX
 
-Status: v1, written before any mockup and before the shop interview. It will be completed with what the mockups teach and with the interview answers.
+Status: v1.1, aligned with the roadmap (`.project/roadmap.md`) and the constitution v1.2.0 (mouse-first back-office). Written before any mockup and before the shop interview; it will be completed with what the mockups teach and with the interview answers.
 
 The key words MUST, MUST NOT, SHOULD, SHOULD NOT and MAY are used as described in RFC 2119.
 
@@ -13,7 +13,7 @@ The product exists to fix two problems of the shop's current website:
 1. **It is slow.** Every search and page load is painfully slow.
 2. **Stock entry takes too long.** Staff enter cards one by one after an already long sorting step.
 
-This document describes the experience and the expected behaviors: principles, interaction patterns, and the content, layout priorities and behavior of each key screen. It is the input for screen mockups and the UX reference for every feature spec. It does not define visual values (colors, fonts, spacing), design tokens or component code: those belong to the design system standard.
+This document describes the experience and the expected behaviors: principles, interaction patterns, and the content, layout priorities and behavior of each key screen. It is the input for screen mockups and the UX reference for every feature spec. It does not define visual values (colors, fonts, spacing), design tokens or component code: those belong to the design system standard, `.standards/ui/design-system.md`, which every UI implementation of these screens follows.
 
 How to read it:
 
@@ -41,9 +41,9 @@ How to read it:
 
 1. **Speed is a feature.** Every interaction MUST feel instant. Nothing blocks the screen while the server works: navigation shows the new page's layout immediately (skeletons), actions update the screen optimistically, likely next steps are preloaded. Targets: suggestions within 150 ms of a keystroke, a validated stock entry ready for the next card within 100 ms.
 2. **The card is the interface.** Card illustrations are the main visual anchor in both areas. People recognise a printing by its art faster than by its set code, so pickers show images, and actions sit on or next to the image.
-3. **Foil is always explicit.** Every price, stock line, cart line, order line and pick list line MUST say its finish in text (Normal, Foil, Etched). Non-foil and foil copies of the same printing MUST never look alike; a visual foil effect on the image MAY reinforce the label, never replace it.
+3. **Foil is always explicit.** Every price, stock line, cart line, order line and pick list line MUST say its finish in text (Normal, Foil, Etched). Non-foil and foil copies of the same printing MUST never look alike; a visual foil effect on the image MAY reinforce the label, never replace it. The foil effect animates only `transform` and `opacity`, takes its durations from motion tokens, and is turned off under `prefers-reduced-motion`.
 4. **Stock is visible early.** The customer sees availability in the suggestions, on every result and on the card page, before any click. In-stock cards come first; out-of-stock cards stay visible and clearly labelled.
-5. **Mouse and keyboard parity in the back-office.** Most staff work with the mouse. Every action MUST have a visible control reachable in one click, with a large target where the eye already is. No feature MUST exist only as a shortcut. Shortcuts and the command palette are accelerators, displayed next to the controls they trigger so they can be learned.
+5. **Mouse-first back-office, keyboard as accelerator.** Most staff work with the mouse. Every action MUST have a visible control reachable in one click, with a large target where the eye already is. No feature MAY exist only as a shortcut. The keyboard is a first-class accelerator, never the only path: shortcuts and the command palette are displayed next to the controls they trigger so they can be learned.
 6. **Undo over confirm.** In the back-office, actions apply immediately and can be undone. Confirmation dialogs are reserved for the rare actions that cannot be undone cleanly (section 4.6).
 7. **Never lose work, never lose your place.** Entry sessions survive reloads and interruptions; filters, sort and pagination live in the URL; focus returns where the user expects it.
 8. **Language-independent search.** Cards are found by their French, English, German, Italian or Spanish name whatever the interface language.
@@ -136,6 +136,29 @@ In stock entry, condition, language and finish keep their last value from one ca
 - Card images have fixed dimensions (ratio 63:88) so nothing shifts when they load; below-the-fold images load lazily.
 - In set-lock entry, the images and data of the locked sets MUST be preloaded so the preview appears without a network round trip.
 
+### 4.10 Interactive components
+
+The patterns above need generic interactive components. They are built in `src/design-system` (feature 002), know nothing of cards or stock, and follow `.standards/ui/design-system.md`:
+
+| Component                     | Used by                                                       |
+| ----------------------------- | ------------------------------------------------------------- |
+| Combobox (ARIA)               | Search bar, stock entry field, stock management search (4.1)  |
+| Command palette               | Back-office (4.4)                                             |
+| Keyboard-navigable data table | Stock management, orders list, pick list (8.10 to 8.12)       |
+| Cells editable in place       | Stock management price and quantity (8.10)                    |
+| Selection grid (roving focus) | Base of the printing picker (4.2)                             |
+| Stepper                       | Quantities in card page, cart and stock entry (8.3, 8.5, 8.9) |
+| Drawer and side panel         | Mobile filters (8.2), line history (8.10)                     |
+| Toast with action             | "Annuler" and "Réessayer" (4.6, 4.7)                          |
+| Tabs with counts, chips       | Orders list (8.11), active filters (8.2)                      |
+| Skeleton, live region         | Async states (5), announcements (4.7)                         |
+
+Business variants stay in the features, or in `src/features/shared` when at least two features use them: printing picker, stock, condition and finish badges, card image with its foil effect, sticky values bar, set lock chip, pick list.
+
+### 4.11 Stable test identifiers
+
+Until E2E tests exist as their own feature, key elements MUST carry a stable `data-testid` (constitution, principle V): the search field and its suggestions, result tiles, the stock table rows and "Ajouter" buttons, cart lines and "Confirmer la réservation", the stock entry field, add targets, sticky values, set lock and session lines, order rows and pick list lines. Identifiers name the role, never the text or the layout.
+
 ## 5. Async states
 
 Every view that loads data MUST define its three states:
@@ -163,7 +186,7 @@ Each key screen in section 8 lists its specific states.
 ## 7. Responsive
 
 - **Storefront:** mobile-first, checked at 320, 768, 1024 and 1440 px. No horizontal page scroll at any width. On small screens the search bar stays reachable at the top, filters move into a drawer opened by a "Filtres (3)" button, and the main action of a page (add to cart, reserve) sits within thumb reach.
-- **Back-office:** designed for the shop's desktop screen (A1). Below 1024 px it MUST remain usable (panels stack, tables scroll inside their own container) but is not optimised. The stock entry loop MUST fit in a 1366×650 viewport without page scrolling: only the session list scrolls, inside its own panel.
+- **Back-office:** desktop-first. The main effort goes to the shop's desktop screen (A1); the stock entry loop MUST fit in a 1366×650 viewport without page scrolling: only the session list scrolls, inside its own panel. Every back-office screen MUST also define a minimal version, checked at 320 and 768 px: panels stack, tables scroll inside their own container (never the page), and stock entry stays usable, even if slower. Screens used away from the desk (8.11, 8.12, A11) are designed for mobile as well.
 
 ## 8. Key screens
 
@@ -171,19 +194,42 @@ Each key screen in section 8 lists its specific states.
 
 | #    | Screen                           | Area        | Primary user    | Suggested responsive level for mockups | Mockup priority |
 | ---- | -------------------------------- | ----------- | --------------- | -------------------------------------- | --------------- |
-| 8.9  | Stock entry                      | Back-office | Staff           | desktop-only                           | 1               |
+| 8.9  | Stock entry                      | Back-office | Staff           | desktop-first, minimal 320/768         | 1               |
 | 8.2  | Search results                   | Storefront  | Customer        | mobile-first                           | 2               |
 | 8.3  | Card page                        | Storefront  | Customer        | mobile-first                           | 3               |
 | 8.1  | Home                             | Storefront  | Visitor         | mobile-first                           | 4               |
 | 8.5  | Cart and reservation             | Storefront  | Customer        | mobile-first                           | 5               |
 | 8.12 | Order preparation                | Back-office | Staff           | desktop+mobile                         | 6               |
-| 8.10 | Stock management                 | Back-office | Staff           | desktop-only                           | 7               |
+| 8.10 | Stock management                 | Back-office | Staff           | desktop-first, minimal 320/768         | 7               |
 | 8.4  | Stock arrivals                   | Storefront  | Visitor         | mobile-first                           | 8               |
 | 8.6  | Order confirmation and my orders | Storefront  | Customer        | mobile-first                           | 9               |
 | 8.11 | Orders list                      | Back-office | Staff           | desktop+mobile                         | 10              |
-| 8.7  | Paste a list                     | Storefront  | Customer        | desktop+mobile                         | 11              |
-| 8.13 | Pricing rules                    | Back-office | Staff (manager) | desktop-only                           | 12              |
-| 8.8  | Condition guide                  | Storefront  | Customer        | mobile-first                           | 13              |
+| 8.13 | Pricing rules                    | Back-office | Staff (manager) | desktop-first, minimal 320/768         | 11              |
+| 8.8  | Condition guide                  | Storefront  | Customer        | mobile-first                           | 12              |
+
+Section 8.7 is intentionally unused: "Paste a list" moved out of the MVP (section 9.2). The other screens keep their numbers so that existing references stay valid.
+
+### Screens and shared elements by roadmap feature
+
+Each screen is delivered by one feature of `.project/roadmap.md`. Some parts of a screen depend on a later feature; until then the screen ships without them.
+
+| Screen or element                         | Delivered by           | Parts delivered later                                                                     |
+| ----------------------------------------- | ---------------------- | ----------------------------------------------------------------------------------------- |
+| FR / EN language switch (footer, 3)       | 002 Design system      |                                                                                           |
+| Back-office frame (top bar, "Raccourcis") | 003 Accounts and auth. | Order count waiting for preparation (011)                                                 |
+| 8.1 Home                                  | 004 Search             | Latest arrivals preview (009)                                                             |
+| 8.2 Search results                        | 004 Search             | Stock badges, in-stock first, stock filters (006); compact printing picker in tiles (008) |
+| 8.3 Card page                             | 008 Card page          |                                                                                           |
+| 8.4 Stock arrivals                        | 009 Stock arrivals     |                                                                                           |
+| 8.5 Cart and reservation                  | 010 Cart               | Inline sign-in relies on 003                                                              |
+| 8.6 Order confirmation and my orders      | 010 Cart               | "Prête à retirer" and "Retirée" statuses set by 011                                       |
+| 8.8 Condition guide                       | 008 Card page          |                                                                                           |
+| 8.9 Stock entry                           | 007 Stock entry        |                                                                                           |
+| 8.10 Stock management and "Journal"       | 006 Stock management   |                                                                                           |
+| Command palette (4.4)                     | 006 Stock management   | Each later back-office feature adds its entries (007, 011)                                |
+| 8.11 Orders list                          | 011 Order preparation  |                                                                                           |
+| 8.12 Order preparation                    | 011 Order preparation  |                                                                                           |
+| 8.13 Pricing rules                        | 005 Pricing rules      | Impact preview on stock lines (006)                                                       |
 
 Every screen uses the patterns of sections 4 to 7; the "Applies" line of each screen names the ones that matter most there. Sample data in mockups SHOULD use real cards, for example: Ragavan, Nimble Pilferer (MH2 #138, and its MH3 / SPG reprints), Lightning Bolt / Éclair (dozens of printings), Sheoldred, the Apocalypse (DMU), Atraxa, Grand Unifier, The One Ring (LTR, including serialized), Fable of the Mirror-Breaker // Reflection of Kiki-Jiki (double-faced, long name).
 
@@ -191,7 +237,7 @@ Every screen uses the patterns of sections 4 to 7; the "Applies" line of each sc
 
 - **Goal:** start a search at once; show that the shop is alive (latest arrivals); say how reservation works.
 - **Primary user:** a player who knows what they want, or a visitor browsing.
-- **Content priority:** 1. search bar with autocomplete; 2. latest arrivals preview; 3. "Réservez en ligne, payez et retirez en boutique" with the shop's address and opening hours; 4. entry points (sets recently arrived, condition guide, paste a list).
+- **Content priority:** 1. search bar with autocomplete; 2. latest arrivals preview; 3. "Réservez en ligne, payez et retirez en boutique" with the shop's address and opening hours; 4. entry points (sets recently arrived, condition guide).
 - **Layout:** header with logo, search bar, account and cart. Below, the search bar is the visual centre of the first screen (not a giant hero). Then a row or grid of about 12 latest arrivals (card image, name, printing, finish, condition, price, "Voir tous les arrivages"). Then the short reservation explainer and shop details.
 - **Mouse / touch:** click a suggestion to open the card; click an arrival to open the card page on that printing.
 - **Keyboard:** search bar focusable with `/`; standard tab order through arrivals.
@@ -235,7 +281,7 @@ Every screen uses the patterns of sections 4 to 7; the "Applies" line of each sc
 - **Goal:** pick the exact copy to reserve (printing, condition, language, finish) and add it to the cart.
 - **Primary user:** a player who found the card and compares copies.
 - **Content priority:** 1. image of the selected printing; 2. copies in stock for that printing with price, condition, language, finish, available quantity and "Ajouter au panier"; 3. all printings, one click to switch; 4. copies in stock of the other printings; 5. card details (set, number, rarity, type line, oracle text, legalities); 6. Cardmarket reference price.
-- **Layout (desktop):** left, the large image (63:88, with the foil effect when a foil copy is selected) and a flip control for double-faced cards. Right, name (interface language, other languages available on demand), printing line (set symbol, set name, number, treatment), the stock table, then details. Below, the printing gallery (4.2), in-stock printings first, with their stock badge. Mobile: image, then stock table, then gallery, then details.
+- **Layout (desktop):** left, the large image (63:88, with the foil effect of principle 2.3 when a foil copy is selected, motion limited to `transform` and `opacity` and off under `prefers-reduced-motion`) and a flip control for double-faced cards. Right, name (interface language, other languages available on demand), printing line (set symbol, set name, number, treatment), the stock table, then details. Below, the printing gallery (4.2), in-stock printings first, with their stock badge. Mobile: image, then stock table, then gallery, then details.
 - **Stock table:** one row per stock line of the selected printing: condition badge, language, finish, price, "3 disponibles", quantity stepper capped at the available quantity, "Ajouter". Sorted by finish, then condition (best first). Other printings in stock appear grouped below ("Aussi en stock : MH3 #262 Borderless · Foil · 45,00 €").
 - **Reference price:** "Prix de référence Cardmarket (tendance) : 41,20 €" with the date of the last update, and the finish it refers to.
 - **URL:** each printing has its own URL; switching printings updates it without a full reload.
@@ -276,19 +322,10 @@ Every screen uses the patterns of sections 4 to 7; the "Applies" line of each sc
 - **Confirmation:** the short order number in large type (format to decide, A4), "À retirer et payer en boutique", the summary, the shop address and opening hours, and a link to "Mes commandes".
 - **My orders:** list with number, date, number of cards, total and status. Order detail: lines (with finish, condition, language), total, and a status timeline: "Reçue", "Prête à retirer", "Retirée" (labels to confirm, A5).
 - **Cancellation:** only the shop can cancel an order. The order page says "Pour annuler, contactez la boutique" with the shop's contact details. A cancelled order shows "Annulée" in the timeline.
+- **Orders not picked up:** an order has no lifetime and never expires on its own; there is no configurable lifetime. Staff cancel an order that is not picked up by hand from order preparation (8.12), which releases the held copies. The customer sees no pickup deadline.
 - **States:** no orders: message and link to search; error: retry.
-- **Open points:** lifetime of an order not picked up and its display ("À retirer avant le …"), notifications (A6).
+- **Open points:** notifications (A6).
 - **Applies:** 4.3, 5.
-
-### 8.7 Paste a list (storefront)
-
-- **Goal:** check the availability of a whole deck list at once and add what is in stock to the cart.
-- **Primary user:** a player building a deck (20 to 100 lines).
-- **Input:** a text area accepting one card per line, with an optional quantity and an optional set and number (`4 Lightning Bolt`, `4 Éclair`, `1 Ragavan, Nimble Pilferer (MH2) 138`, the common deck-export format). Names in any of the five search languages.
-- **Result:** one row per line: requested quantity, matched card, available quantity ("3/4 disponibles"), chosen copy (by default the cheapest available in the requested printing if given, else any printing; changeable through the printing picker), price. Unmatched lines are listed separately with the text as typed. Totals: available cards and price. Action: "Ajouter les disponibles au panier".
-- **States:** parsing and lookup show row skeletons; nothing matched: message with the accepted formats; error: retry, the pasted text is kept.
-- **Open points:** preference for cheapest versus best condition; handling of sideboard sections.
-- **Applies:** 4.1, 4.2, 4.3.
 
 ### 8.8 Condition guide (storefront)
 
@@ -381,7 +418,7 @@ The most important screen of the product. It serves both entry cases on **one sc
 - **Primary user:** staff, at the desk or walking to the storage (A11).
 - **Content priority:** 1. pick list; 2. status action; 3. customer and order details.
 - **Pick list:** one line per stock line: set symbol and code, number, name, condition, language, finish, quantity, and a checkbox. Sorted by set then number by default (A12), other sorts available. Printable version with the order number in large type.
-- **Interactions:** click or Space checks a line; checked lines move to the bottom, dimmed. When all lines are checked, "Marquer prête à retirer" becomes the primary action. "Manquante" on a line removes it from the order and adjusts the stock, with undo. At the counter, "Marquer retirée" completes the order. "Annuler la commande" releases the held copies, with undo.
+- **Interactions:** click or Space checks a line; checked lines move to the bottom, dimmed. When all lines are checked, "Marquer prête à retirer" becomes the primary action. "Manquante" on a line removes it from the order and adjusts the stock, with undo. At the counter, "Marquer retirée" completes the order. "Annuler la commande" releases the held copies, with undo; it is also how orders not picked up are closed (8.6).
 - **States:** loading skeleton; error: retry; an order already completed or cancelled is read-only.
 - **Open points:** customer notification when a line is missing or the order is ready (A6).
 - **Applies:** 4.3, 4.6, 6.
@@ -411,7 +448,7 @@ The most important screen of the product. It serves both entry cases on **one sc
 | D9  | Suggestions show the matched name and the interface-language name, a thumbnail, stock as text, the lowest price and a direct suggestion for `set + number`. |
 | D10 | A chosen suggestion opens the card page; Enter alone opens results; `/` focuses search; the highlighted suggestion is prefetched.                           |
 | D11 | Result tiles show the lowest price, available finishes and a compact printing picker with in-place preview.                                                 |
-| D12 | "Paste a list" is part of the storefront.                                                                                                                   |
+| D12 | Withdrawn: "Paste a list" is out of the MVP (section 9.2). The number is kept so that later decisions keep theirs.                                          |
 | D13 | A customer account is required to reserve; the cart works without one and survives sign-in.                                                                 |
 | D14 | Stock conflicts at reservation are adjusted line by line, never as a whole-order failure.                                                                   |
 | D15 | Customers cannot cancel an order; only the shop can.                                                                                                        |
@@ -429,6 +466,7 @@ Not decided. They MUST NOT be built until decided.
 - **Audio feedback on add.** _Problem:_ eyes stay on the physical pile; a silent add can go unnoticed. _Proposal:_ an optional short sound on add and a distinct one on failure, as card scanning apps do. _Cost:_ can be annoying in a shared room; off by default. _Recommendation:_ optional setting, later.
 - **Offline queuing in stock entry.** _Problem:_ a network drop during a long session. _Proposal:_ keep adding locally and send when the connection returns. _Cost:_ conflict handling. _Recommendation:_ decide after measuring how reliable the shop's connection is.
 - **Scryfall-like query syntax** (`t:creature c:r mv<=3`) in the storefront search: a later improvement, not MVP.
+- **Paste a list (out of the MVP).** _Problem:_ a player building a deck (20 to 100 lines) checks availability card by card. _Proposal:_ a storefront screen with a text area accepting one card per line, with an optional quantity and an optional set and number (`4 Lightning Bolt`, `4 Éclair`, `1 Ragavan, Nimble Pilferer (MH2) 138`, the common deck-export format), in any of the five search languages; one result row per line with the matched card, the available quantity ("3/4 disponibles"), the chosen copy (changeable through the printing picker) and its price; unmatched lines listed as typed; "Ajouter les disponibles au panier". _Cost:_ a parser, a matching screen, choices to make (cheapest versus best condition, sideboard sections). _Recommendation:_ after the MVP, listed under "Later" in the roadmap as deck list import.
 
 ## 10. Assumptions, open questions and shop interview
 
@@ -451,7 +489,6 @@ Not decided. They MUST NOT be built until decided.
 
 ### 10.2 Open questions
 
-- Lifetime of an order not picked up, and what happens to it (automatic cancellation, reminder).
 - Exact order status labels and number format, to align with the shop's current site.
 - Buylist (buying cards from customers): not covered by this document; it would add its own screens.
 - Migration of the existing stock from the current website: may require an import screen not described here.
@@ -471,7 +508,6 @@ To ask the shop staff before the stock entry feature is specified. Plain wording
 9. What do you do today with a card you cannot find in the website's search?
 10. What is the most annoying part of entering cards on the current site?
 11. What size is the computer screen used for entry, and is it shared with the cash register?
-12. When a customer does not pick up a reservation, how long do you keep it, and what do you do then?
-13. Do customers sometimes ask to cancel a reservation? How do you handle it today?
-14. Could you take photos of cards in each condition (NM, EX, GD…) for the customer guide?
-15. Is the shop's internet connection reliable, or does it drop sometimes?
+12. Do customers sometimes ask to cancel a reservation? How do you handle it today?
+13. Could you take photos of cards in each condition (NM, EX, GD…) for the customer guide?
+14. Is the shop's internet connection reliable, or does it drop sometimes?
