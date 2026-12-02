@@ -1,6 +1,6 @@
 # TNT Market — UX
 
-Status: v1.1, aligned with the roadmap (`.project/roadmap.md`) and the constitution v1.2.0 (mouse-first back-office). Written before any mockup and before the shop interview; it will be completed with what the mockups teach and with the interview answers.
+Status: v1.2, aligned with the roadmap (`.project/roadmap.md`) and the constitution v2.0.0 (mouse-first back-office; no two-factor authentication and no login rate limiting in the MVP). Authentication and account screens added (8.14 to 8.17). Written before any mockup and before the shop interview; it will be completed with what the mockups teach and with the interview answers.
 
 The key words MUST, MUST NOT, SHOULD, SHOULD NOT and MAY are used as described in RFC 2119.
 
@@ -157,7 +157,7 @@ Business variants stay in the features, or in `src/features/shared` when at leas
 
 ### 4.11 Stable test identifiers
 
-Until E2E tests exist as their own feature, key elements MUST carry a stable `data-testid` (constitution, principle V): the search field and its suggestions, result tiles, the stock table rows and "Ajouter" buttons, cart lines and "Confirmer la réservation", the stock entry field, add targets, sticky values, set lock and session lines, order rows and pick list lines. Identifiers name the role, never the text or the layout.
+Until E2E tests exist as their own feature, key elements MUST carry a stable `data-testid` (constitution, principle V): the search field and its suggestions, result tiles, the stock table rows and "Ajouter" buttons, cart lines and "Confirmer la réservation", the sign-in and sign-up fields and buttons, the stock entry field, add targets, sticky values, set lock and session lines, order rows and pick list lines. Identifiers name the role, never the text or the layout.
 
 ## 5. Async states
 
@@ -206,6 +206,10 @@ Each key screen in section 8 lists its specific states.
 | 8.11 | Orders list                      | Back-office | Staff           | desktop+mobile                         | 10              |
 | 8.13 | Pricing rules                    | Back-office | Staff (manager) | desktop-first, minimal 320/768         | 11              |
 | 8.8  | Condition guide                  | Storefront  | Customer        | mobile-first                           | 12              |
+| 8.14 | Sign in and sign up              | Storefront  | Customer        | mobile-first                           | 13              |
+| 8.16 | My account                       | Storefront  | Customer        | mobile-first                           | 14              |
+| 8.15 | Password reset                   | Storefront  | Customer        | mobile-first                           | 15              |
+| 8.17 | Staff sign-in                    | Back-office | Staff           | desktop-first, minimal 320/768         | 16              |
 
 Section 8.7 is intentionally unused: "Paste a list" moved out of the MVP (section 9.2). The other screens keep their numbers so that existing references stay valid.
 
@@ -230,6 +234,10 @@ Each screen is delivered by one feature of `.project/roadmap.md`. Some parts of 
 | 8.11 Orders list                          | 011 Order preparation  |                                                                                           |
 | 8.12 Order preparation                    | 011 Order preparation  |                                                                                           |
 | 8.13 Pricing rules                        | 005 Pricing rules      | Impact preview on stock lines (006)                                                       |
+| 8.14 Sign in and sign up                  | 003 Accounts and auth. | Inline version in the reservation flow and cart merge (010)                               |
+| 8.15 Password reset                       | 003 Accounts and auth. |                                                                                           |
+| 8.16 My account                           | 003 Accounts and auth. | "Mes commandes" link and the pending-reservation check on deletion (010)                  |
+| 8.17 Staff sign-in                        | 003 Accounts and auth. |                                                                                           |
 
 Every screen uses the patterns of sections 4 to 7; the "Applies" line of each screen names the ones that matter most there. Sample data in mockups SHOULD use real cards, for example: Ragavan, Nimble Pilferer (MH2 #138, and its MH3 / SPG reprints), Lightning Bolt / Éclair (dozens of printings), Sheoldred, the Apocalypse (DMU), Atraxa, Grand Unifier, The One Ring (LTR, including serialized), Fable of the Mirror-Breaker // Reflection of Kiki-Jiki (double-faced, long name).
 
@@ -308,7 +316,7 @@ Every screen uses the patterns of sections 4 to 7; the "Applies" line of each sc
 - **Cart line:** thumbnail, name, printing (set, number, treatment), condition, language, finish, unit price, quantity stepper capped at the available quantity, line total, remove. Removing shows "Retiré · Annuler" in place of the line.
 - **Flow:**
   1. Cart page: lines and total, "Réserver".
-  2. Not signed in: sign in or create an account inline (same page or a dialog), then return straight to the summary with the cart intact. A cart started before signing in is merged into the account's cart.
+  2. Not signed in: sign in or create an account inline (8.14), then return straight to the summary with the cart intact. A cart started before signing in is merged into the account's cart.
   3. Summary: lines, total, pickup reminder with address and hours, "Confirmer la réservation".
   4. Confirmation (8.6).
 - **Stock conflicts:** if a quantity is no longer available when the customer confirms, the reservation is not refused as a whole: the affected lines are adjusted and flagged in place ("Plus que 1 disponible", "N'est plus disponible"), and the customer confirms again.
@@ -407,7 +415,7 @@ The most important screen of the product. It serves both entry cases on **one sc
 ### 8.11 Orders list (back-office)
 
 - **Goal:** see what must be prepared and find an order by its number.
-- **Content:** status tabs with counts ("Reçues (4)", "Prêtes (7)", "Retirées", "Annulées"); search by order number or customer name; table with number, customer, date, age ("il y a 2 j"), number of cards, total, status. Pending orders sorted oldest first.
+- **Content:** status tabs with counts ("Reçues (4)", "Prêtes (7)", "Retirées", "Annulées"); search by order number or customer name; table with number, customer (with an "Email non vérifié" badge when relevant, 8.14), date, age ("il y a 2 j"), number of cards, total, status. Pending orders sorted oldest first.
 - **Interactions:** click a row or type the number in the command palette to open the order. URL keeps tab, search and page.
 - **States:** skeleton rows; no pending order: "Aucune commande à préparer"; error: retry.
 - **Applies:** 4.4, 5.
@@ -416,7 +424,7 @@ The most important screen of the product. It serves both entry cases on **one sc
 
 - **Goal:** gather the cards of an order and move it through its statuses.
 - **Primary user:** staff, at the desk or walking to the storage (A11).
-- **Content priority:** 1. pick list; 2. status action; 3. customer and order details.
+- **Content priority:** 1. pick list; 2. status action; 3. customer and order details (name, email with its "Email non vérifié" badge when relevant, 8.14).
 - **Pick list:** one line per stock line: set symbol and code, number, name, condition, language, finish, quantity, and a checkbox. Sorted by set then number by default (A12), other sorts available. Printable version with the order number in large type.
 - **Interactions:** click or Space checks a line; checked lines move to the bottom, dimmed. When all lines are checked, "Marquer prête à retirer" becomes the primary action. "Manquante" on a line removes it from the order and adjusts the stock, with undo. At the counter, "Marquer retirée" completes the order. "Annuler la commande" releases the held copies, with undo; it is also how orders not picked up are closed (8.6).
 - **States:** loading skeleton; error: retry; an order already completed or cancelled is read-only.
@@ -430,6 +438,59 @@ The most important screen of the product. It serves both entry cases on **one sc
 - **Behavior:** a live preview shows the effect on example cards ("Ragavan · NM · FR · trend 41,20 € → 45,32 €") and the impact before saving ("2 314 lignes changent de prix, 18 lignes au prix manuel ne changent pas"). Saving applies at once and can be reverted to the previous rules.
 - **States:** loading, error with retry; invalid values explained next to the field.
 - **Applies:** 4.3, 4.6.
+
+### 8.14 Sign in and sign up (storefront)
+
+- **Goal:** let a customer get into an account in seconds, without losing the cart, most often in the middle of a reservation (8.5).
+- **Primary user:** a customer about to reserve, or a returning customer checking their orders.
+- **Method:** email and password only. No social login, no passwordless link, no two-factor authentication and no login rate limiting in the MVP (constitution IV).
+- **One block, two places:** the same sign-in block is used on a "Se connecter" page (reached from the header "Compte" link) and inline in the reservation flow (8.5, step 2). It has two tabs, "Se connecter" and "Créer un compte"; the inline version keeps the reservation steps visible above it.
+
+  ```text
+  Panier (3) › Connexion › Récapitulatif
+  ┌─────────────────────────────────────┐
+  │ [ Se connecter ] [ Créer un compte ]│
+  │ Email        [                    ] │
+  │ Mot de passe [                 ] 👁 │
+  │ Mot de passe oublié ?               │
+  │ [        Se connecter et réserver ] │
+  └─────────────────────────────────────┘
+  ```
+
+- **Sign in:** email, password with a show/hide control, "Mot de passe oublié ?" (8.15), primary button. Outside the reservation flow the button reads "Se connecter" and returns to the page the customer came from.
+- **Sign up:** name (shown to staff at pickup and in the orders list), email, password. The password rule (minimum length) is shown under the field before typing; no composition rules. No phone number. The account is created and signed in at once.
+- **Email verification (not blocking):** after sign-up, a verification link is sent. The customer can reserve straight away. Until the link is used, "Mon compte" shows "Adresse non vérifiée · Renvoyer le lien", and staff see an "Email non vérifié" badge on the customer's orders (8.11, 8.12).
+- **Cart merge:** on sign-in, the lines of the anonymous cart join the account's cart. Identical lines are merged, with the quantity capped at the available quantity. A short notice names what changed ("2 cartes de votre panier précédent ont été ajoutées"; "Ragavan, Nimble Pilferer : quantité ramenée à 1").
+- **Keyboard:** standard form order; Enter submits; the tabs follow the ARIA tabs pattern.
+- **States:** submitting: spinner inside the button, fields kept; wrong credentials: one generic message "Email ou mot de passe incorrect" that never says which field is wrong; email already used at sign-up: "Un compte existe déjà avec cet email" with a link to sign in; server error: message and "Réessayer", the typed email kept.
+- **Applies:** 4.7, 4.8, 5, 6, 7.
+
+### 8.15 Password reset (storefront)
+
+- **Goal:** get a customer who forgot their password back into their account.
+- **Flow:**
+  1. "Mot de passe oublié ?" opens a page with the email field (prefilled with what was typed in 8.14).
+  2. After sending, the page always says "Si un compte existe pour cette adresse, un lien vient d'être envoyé", whether or not the account exists, so it never reveals who is a customer.
+  3. The link opens a "Nouveau mot de passe" page; saving signs the customer in, closes their other sessions, and returns to where they were going (the reservation summary when they came from the cart).
+- **States:** expired or already used link: "Ce lien n'est plus valable" with "Recevoir un nouveau lien"; server error: message and "Réessayer".
+- **Applies:** 5, 6.
+
+### 8.16 My account (storefront)
+
+- **Goal:** let the customer see and change their details and reach their orders.
+- **Content:** name; email with its verification state ("Adresse non vérifiée · Renvoyer le lien"); "Changer l'email" (asks for the current password, sends a verification link to the new address); "Changer le mot de passe" (current and new password); a link to "Mes commandes" (8.6); "Se déconnecter"; "Supprimer mon compte".
+- **Account deletion:** refused while a reservation is pending, with the reason and the shop's contact ("Une réservation est en cours. Contactez la boutique pour l'annuler."). Otherwise it asks for the password, deletes the account, and keeps past orders anonymised for the shop's records.
+- **States:** each change saves on its own with inline feedback; wrong current password: message next to the field; server error: message and "Réessayer", other sections still usable.
+- **Applies:** 4.7, 5, 6.
+
+### 8.17 Staff sign-in (back-office)
+
+- **Goal:** let staff reach `/admin` quickly on the shop's computer.
+- **Page:** a dedicated sign-in page under `/admin`, separate from the storefront one, so customers never download back-office code (constitution II). Email and password with a show/hide control; no two-factor authentication and no rate limiting in the MVP.
+- **Behavior:** after sign-in, staff land on "Saisie" (8.9), or on the `/admin` page they asked for before being redirected. A customer account that signs in here gets "Accès réservé au personnel" and stays signed out of the back-office. Signing out is in the user menu of the back-office top bar (section 3).
+- **Staff accounts:** created and reset by a server command run by the developer; there is no back-office screen to invite or manage staff in the MVP. Staff never sign up through the storefront.
+- **States:** wrong credentials: "Email ou mot de passe incorrect"; server error: message and "Réessayer".
+- **Applies:** 5, 6.
 
 ## 9. Decisions and proposals
 
@@ -455,6 +516,11 @@ The most important screen of the product. It serves both entry cases on **one sc
 | D16 | Condition badges explain themselves; a condition guide page exists.                                                                                         |
 | D17 | The pick list is checkable, has a "Manquante" action and a printable version.                                                                               |
 | D18 | The command palette opens with `Ctrl+K` and a visible header button, and jumps to an order by its number.                                                   |
+| D19 | Customers sign in with email and password only; no social login, no passwordless link.                                                                      |
+| D20 | No two-factor authentication and no login rate limiting in the MVP, for customers or staff (constitution IV).                                               |
+| D21 | Email verification does not block reservation; unverified customers are flagged to staff.                                                                   |
+| D22 | Staff sign in on a dedicated `/admin` page; staff accounts are created by a server command, with no management screen in the MVP.                           |
+| D23 | Password reset never reveals whether an account exists.                                                                                                     |
 
 ### 9.2 Proposals under consideration
 
@@ -486,6 +552,7 @@ Not decided. They MUST NOT be built until decided.
 | A10 | Entry sessions are personal to the staff member who started them.                                                         | 8.9             |
 | A11 | Order preparation happens on the desk computer; a phone MAY be used in the storage area.                                  | 8.12            |
 | A12 | Stored cards are findable by set and collector number.                                                                    | 8.12            |
+| A13 | Transactional email (verification and reset links) is available from feature 003, before the order notifications of 010.  | 8.14, 8.15      |
 
 ### 10.2 Open questions
 
