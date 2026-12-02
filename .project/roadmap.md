@@ -27,7 +27,7 @@ Source: `product/CONTEXT.md`. Feature numbers follow the delivery order and beco
 
 - Goal: tokens (`tokens.css`, `theme.css`), base Radix + CVA components, storefront and back-office densities, deferred design-system tests.
 - Depends on: nothing (can run in parallel with 001).
-- Notes: must exist before any feature with UI. Input: `tech/design-system-archi.md`, `.standards/ui/design-system.md`, follow-up `2026-12-02-NOKEY-design-system-deferred-tests.md`. ADRs for the architecture are written here. The spec includes the interactive components required by `docs/ux.md` (combobox, command palette, keyboard-navigable editable table, selection grid, stepper, drawer) and the FR / EN language switch.
+- Notes: must exist before any feature with UI. Input: `tech/design-system-archi.md`, `.standards/ui/design-system.md`, follow-up `2026-12-02-NOKEY-design-system-deferred-tests.md`. ADRs for the architecture are written here. The spec includes the interactive components required by `.project/ux.md` (combobox, command palette, keyboard-navigable editable table, selection grid, stepper, drawer) and the FR / EN language switch.
 - Open before specify: none.
 
 ### 003. Accounts and authentication
@@ -54,7 +54,7 @@ Source: `product/CONTEXT.md`. Feature numbers follow the delivery order and beco
 
 - Goal: stock lines (printing, condition, language, finish, quantity, price, date added), search and bulk edits, audit log of stock and price changes; stock status wired into search and autocomplete.
 - Depends on: 001, 003, 004, 005.
-- Notes: available quantity = stock minus copies held by pending orders. Delivers the back-office command palette (`docs/ux.md` 4.4); every later back-office feature adds its own entries.
+- Notes: available quantity = stock minus copies held by pending orders. Delivers the back-office command palette (`.project/ux.md` 4.4); every later back-office feature adds its own entries.
 - Open before specify: migration of the existing stock from the current website (ask the shop; non-blocking for 001 to 005).
 
 ### 007. Stock entry
@@ -62,7 +62,7 @@ Source: `product/CONTEXT.md`. Feature numbers follow the delivery order and beco
 - Goal: the fastest possible entry of cards into stock, visual, mouse-first with keyboard accelerators, with two modes: mixed batch and new set mode.
 - Depends on: 004, 006.
 - Notes: sticky values, running session view, optimistic updates, undo instead of confirmation. Parked: CSV import from scanning apps, camera recognition.
-- Open before specify: the shop's real entry workflow (volumes, sorting order, hardware). Starting from the hypotheses documented in `CONTEXT.md` and `tech/technical-requirements.md`; the UX phase (`docs/ux.md`) and a quick HTML/CSS/JS prototype come first.
+- Open before specify: the shop's real entry workflow (volumes, sorting order, hardware). Starting from the hypotheses documented in `CONTEXT.md` and `tech/technical-requirements.md`; the UX phase (`.project/ux.md`) and a quick HTML/CSS/JS prototype come first.
 
 ### 008. Card page and printings
 
@@ -82,7 +82,7 @@ Source: `product/CONTEXT.md`. Feature numbers follow the delivery order and beco
 - Goal: a signed-in customer fills a cart and validates it; an order with a short number is created and the copies are held.
 - Depends on: 003, 006, 008.
 - Notes: no online payment, no delivery; pickup and payment in the shop. The server recomputes prices and totals.
-- Open before specify (defaults proposed, to confirm in clarify): order number format (short), customer cancellation (default: only the shop cancels, decision D15 of `docs/ux.md`), notifications by simple email (confirmation, ready for pickup).
+- Open before specify (defaults proposed, to confirm in clarify): order number format (short), customer cancellation (default: only the shop cancels, decision D15 of `.project/ux.md`), notifications by simple email (confirmation, ready for pickup).
 
 ### 011. Order preparation
 
@@ -99,4 +99,4 @@ Source: `product/CONTEXT.md`. Feature numbers follow the delivery order and beco
 
 ## Later (out of the MVP)
 
-- Buylist, other games, sync with the shop's Cardmarket seller account, online payment, wishlist, stock alerts, paste a list / deck list import (see `docs/ux.md` 9.2), E2E tests as their own feature.
+- Buylist, other games, sync with the shop's Cardmarket seller account, online payment, wishlist, stock alerts, paste a list / deck list import (see `.project/ux.md` 9.2), E2E tests as their own feature.

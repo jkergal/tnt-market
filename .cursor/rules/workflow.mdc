@@ -20,4 +20,4 @@ alwaysApply: true
 - Models and cost: use a strong model for the constitution, specs (specify, clarify) and plans (Opus); use a cheaper model for `/speckit-implement` (Sonnet).
 - One task per chat. Start a new chat per implementation batch.
 - Superpowers skills are partially installed. Skills that are not present (writing-plans, executing-plans, subagent-driven-development, dispatching-parallel-agents, using-git-worktrees) must not be emulated: Spec Kit owns planning and execution.
-- The brainstorming skill is only for the one-off UX phase. It ends by writing to `docs/ux.md` instead of invoking writing-plans, and skips the subagent builder check.
+- The brainstorming skill is only for the one-off UX phase. It ends by writing to `.project/ux.md` instead of invoking writing-plans, and skips the subagent builder check.
