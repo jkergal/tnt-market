@@ -1,7 +1,5 @@
-import fs from 'node:fs';
-import os from 'node:os';
-import path from 'node:path';
-import { afterEach, describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vitest';
+import { useTempProjects } from '../test/helpers/temp-project';
 import {
   checkShared,
   featureOf,
@@ -114,24 +112,11 @@ describe('formatViolation', () => {
 });
 
 describe('checkShared', () => {
-  const roots: string[] = [];
-
-  afterEach(() => {
-    for (const root of roots.splice(0)) fs.rmSync(root, { recursive: true, force: true });
-  });
+  const createProject = useTempProjects('check-shared-');
+  const tsconfig = { compilerOptions: { baseUrl: '.', paths: { '@/*': ['./src/*'] } } };
 
   function project(files: Record<string, string>): string {
-    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'check-shared-'));
-    roots.push(root);
-    const tsconfig = { compilerOptions: { baseUrl: '.', paths: { '@/*': ['./src/*'] } } };
-    for (const [file, content] of Object.entries({
-      'tsconfig.json': JSON.stringify(tsconfig),
-      ...files,
-    })) {
-      fs.mkdirSync(path.dirname(path.join(root, file)), { recursive: true });
-      fs.writeFileSync(path.join(root, file), content);
-    }
-    return root;
+    return createProject({ 'tsconfig.json': JSON.stringify(tsconfig), ...files });
   }
 
   it('001-SHARED-12: resolves the "@/" alias and reports a file used by one feature', async () => {
@@ -160,8 +145,6 @@ describe('checkShared', () => {
   });
 
   it('001-SHARED-14: reports nothing when there is no src folder', async () => {
-    expect(
-      await checkShared(fs.mkdtempSync(path.join(os.tmpdir(), 'check-shared-empty-'))),
-    ).toEqual([]);
+    expect(await checkShared(createProject({}))).toEqual([]);
   });
 });

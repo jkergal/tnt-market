@@ -97,6 +97,9 @@ describe('findUnlabeledHarnessChanges', () => {
     '.cursor/hooks.json',
     '.github/workflows/ci.yml',
     '.husky/pre-push',
+    'scripts/check-standards.ts',
+    '.specify/extensions.yml',
+    '.specify/templates/overrides/tasks-template.md',
   ];
 
   it.each(harnessFiles)('requires the harness-change label for %s', (file) => {
@@ -108,6 +111,12 @@ describe('findUnlabeledHarnessChanges', () => {
 
   it('accepts harness changes when the label is set', () => {
     expect(findUnlabeledHarnessChanges(harnessFiles, ['harness-change'])).toEqual([]);
+  });
+
+  it('does not require the label for .standards/ changes', () => {
+    expect(
+      findUnlabeledHarnessChanges(['.standards/index.yml', '.standards/ui/design-system.md'], []),
+    ).toEqual([]);
   });
 
   it('ignores pull requests that do not touch the harness', () => {

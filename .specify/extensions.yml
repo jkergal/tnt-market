@@ -1,0 +1,9 @@
+# Project hooks read by the Spec Kit skills (/speckit-plan, /speckit-implement...).
+hooks:
+  after_implement:
+    - extension: project
+      command: standards-check
+      enabled: true
+      optional: false
+      description: Review the implemented diff against the standards registered in .standards/index.yml
+      prompt: Run the standards-check skill on the feature diff and report every deviation from the applicable standards and append MUST violations as tasks to tasks.md

@@ -154,7 +154,7 @@ const noJsxText = {
 // Design system rules. `className` and `style` values are matched on string literals and template parts.
 const hardCodedColor = '/#\\w{3,8}\\b|\\b(?:rgb|rgba|hsl|hsla|oklch)\\(/';
 const colorHint =
-  'No hard-coded color in className or style. Use a semantic token: a Tailwind class backed by a `--tnt-*` variable defined in src/app/globals.css (for example `bg-surface`, `text-foreground`).';
+  'No hard-coded color in className or style. Use a semantic token: a Tailwind class backed by a `--tnt-*` variable defined in src/design-system/tokens.css and bridged in src/design-system/theme.css (for example `bg-bg-base`, `text-text-primary`).';
 const styleAttribute = "JSXAttribute[name.name='style']";
 const classNameAttribute = "JSXAttribute[name.name='className']";
 const dialogLikeRoles =
@@ -173,8 +173,23 @@ const designSystemSyntax = [
         message:
           'A disabled control must not combine `pointer-events-none` with `cursor-not-allowed` (the cursor never shows). Use the native `disabled` attribute and the `disabled:` variants.',
       },
+      {
+        selector: `${classNameAttribute} ${type}[${value}=/(?:^|[\\s:])outline-none(?:\\s|$)/]:not([${value}=/focus-visible:/])`,
+        message:
+          'Do not remove the outline without a replacement. Pair `outline-none` with a `focus-visible:outline-*` class in the same string, using the focus token (`border-border-focus` or a component focus-ring token).',
+      },
     ];
   }),
+  {
+    selector: `${styleAttribute} :matches(Literal[value=/var\\(--tnt-primitive-/], TemplateElement[value.raw=/var\\(--tnt-primitive-/])`,
+    message:
+      'Primitive tokens are private to the design system. Use a semantic token (`--tnt-*` without "primitive").',
+  },
+  {
+    selector: 'JSXAttribute[name.name=/^(aria-label|placeholder|title|alt)$/] > Literal',
+    message:
+      'No hardcoded user text in aria-label, placeholder, title or alt. Add a key to messages/en.json and messages/fr.json and read it with next-intl (useTranslations / getTranslations).',
+  },
   {
     selector: `${styleAttribute} Property[key.name=/^(color|backgroundColor)$/]`,
     message:
@@ -187,7 +202,8 @@ const designSystemSyntax = [
   },
   {
     selector: "CallExpression[callee.property.name='join'][arguments.0.value=' ']",
-    message: 'Do not build class names with `.join(" ")`. Use `cn(...)` from "@/design-system/cn".',
+    message:
+      'Do not build class names with `.join(" ")`. Use `cn(...)` from "@/design-system/utils".',
   },
   {
     selector: "JSXAttribute[name.name='aria-disabled']",
@@ -200,9 +216,29 @@ const designSystemSyntax = [
   },
 ];
 
+const portalMessage =
+  'Do not use createPortal outside src/design-system. Use the Radix-based component (Dialog, Popover, Tooltip...) from src/design-system, which owns portals, focus trapping and ARIA.';
+
+const forwardRefImport = {
+  name: 'react',
+  importNames: ['forwardRef'],
+  message: 'Do not use forwardRef (React 19): accept `ref` as a regular prop.',
+};
+
+const createPortalImport = {
+  name: 'react-dom',
+  importNames: ['createPortal'],
+  message: portalMessage,
+};
+
 const noForwardRef = {
   selector: "MemberExpression[property.name='forwardRef']",
   message: 'Do not use forwardRef (React 19): accept `ref` as a regular prop.',
+};
+
+const noPortalCall = {
+  selector: "CallExpression[callee.property.name='createPortal']",
+  message: portalMessage,
 };
 
 const noDialogLikeRole = {
@@ -224,7 +260,7 @@ const restrictedClasses = [
   {
     pattern: `(?:^|:)[a-z]+-(?:${colorScales})-\\d{2,3}(?:/\\d+)?$`,
     message:
-      'Tailwind color scales are forbidden. Use a semantic token class such as `bg-surface` or `text-foreground`.',
+      'Tailwind color scales are forbidden. Use a semantic token class such as `bg-bg-base` or `text-text-primary`.',
   },
   {
     pattern: '(?:^|:)rounded(?:-[a-z]{1,2})?-(?:xl|2xl|3xl)$',
@@ -375,6 +411,7 @@ export const sharedConfig = [
         noForwardRef,
         ...designSystemSyntax,
         noDialogLikeRole,
+        noPortalCall,
       ],
     },
   },
@@ -390,19 +427,14 @@ export const sharedConfig = [
     files: ['src/**/*.{ts,tsx}'],
     ignores: testGlobs,
     rules: {
-      'no-restricted-imports': [
-        'error',
-        {
-          paths: [
-            {
-              name: 'react',
-              importNames: ['forwardRef'],
-              message: 'Do not use forwardRef (React 19): accept `ref` as a regular prop.',
-            },
-          ],
-        },
-      ],
+      'no-restricted-imports': ['error', { paths: [forwardRefImport, createPortalImport] }],
     },
+  },
+  {
+    // The design system owns portals (Radix wrappers).
+    files: ['src/design-system/**/*.{ts,tsx}'],
+    ignores: testGlobs,
+    rules: { 'no-restricted-imports': ['error', { paths: [forwardRefImport] }] },
   },
   {
     // Tailwind class validation: unknown classes and design-token restrictions.

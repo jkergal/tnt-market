@@ -5,7 +5,7 @@
     "src/core/db.ts",
     "src/core/env.ts",
     "src/core/logger.ts",
-    "src/design-system/cn.ts",
+    "src/design-system/utils/index.ts",
     // Aliased to `server-only` in vitest.config.ts (knip cannot follow aliases to files).
     "test/server-only-stub.ts",
     // Loaded by Stryker through stryker.config.mjs (the Vitest config for mutation runs).

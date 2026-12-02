@@ -1,0 +1,23 @@
+# Standards registry.
+#
+# Read by `pnpm check:standards`, the `standards-check` skill and the plan template.
+# Each entry registers a standard with the glob matchers that select the files it applies to.
+
+version: '1'
+
+standards:
+  - id: 'how-to-follow-standards'
+    path: '.standards/how-to-follow-standards.md'
+    matchers:
+      - '.standards/**/*.md'
+    severity: 'must'
+    description: 'How to write, register and verify a standard: structure, verification modes, severity, matchers.'
+
+  - id: 'ui/design-system'
+    path: '.standards/ui/design-system.md'
+    matchers:
+      - 'src/design-system/**/*.tsx'
+      - 'src/app/**/*.tsx'
+      - 'src/features/**/*.tsx'
+    severity: 'must'
+    description: 'UI code uses design system tokens, Radix primitives and CVA: no raw Tailwind color scales, no hard-coded colors, no variant logic in JSX, no home-made Radix behavior.'
