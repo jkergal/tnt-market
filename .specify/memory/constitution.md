@@ -12,7 +12,7 @@ One application hosts the customer space and the back-office under a protected `
 - The route groups `(storefront)` and `(admin)` count as separate features, so customer UI and admin UI MUST NOT import each other. Route-level code splitting MUST ensure customers never download admin code.
 
 ### III. Frozen Stack
-The stack is Next.js (App Router), strict TypeScript, pnpm, Tailwind CSS, Radix UI primitives with CVA (no shadcn/ui), PostgreSQL in Docker with Prisma, Better Auth, next-intl and Vitest. Search MUST run on PostgreSQL only (`unaccent`, `pg_trgm`, full-text) for the MVP, with no separate search engine. Changing the stack requires a constitution amendment.
+The stack is Next.js (App Router), strict TypeScript, pnpm, Tailwind CSS, Radix UI primitives with CVA, PostgreSQL in Docker with Prisma, Better Auth, next-intl and Vitest. Search MUST run on PostgreSQL only (`unaccent`, `pg_trgm`, full-text) for the MVP, with no separate search engine. Changing the stack requires a constitution amendment.
 
 ### IV. Security
 - Every admin route, endpoint and action MUST check the role server-side through one central guard, and new admin routes MUST be closed until explicitly opened.
@@ -36,7 +36,8 @@ The stack is Next.js (App Router), strict TypeScript, pnpm, Tailwind CSS, Radix 
 Every spec MUST express requirements as Given / When / Then scenarios, which become integration tests. Every spec MUST also include UX criteria (keyboard accessibility, loading, empty and error states), its own measurable performance targets and, for admin features, an access-control criterion.
 
 ### VII. UI and UX
-- The design system is built in-house: three-tier design tokens (primitive, semantic, component) exposed as CSS variables, components built on headless Radix UI primitives, styled with Tailwind CSS, with variants declared through CVA. Components MUST NOT use raw values (colors, spacing, sizes) and MUST NOT use shadcn/ui.
+- The design system is built in-house: three-tier design tokens (primitive, semantic, component) exposed as CSS variables, components built on headless Radix UI primitives, styled with Tailwind CSS, with variants declared through CVA. Components MUST NOT use raw values (colors, spacing, sizes).
+- UI code MUST follow `.standards/ui/design-system.md`, registered in `.standards/index.yml`.
 - The customer space is spacious and visual. The back-office is dense and keyboard-first: command palette, shortcuts, batch entry that remembers the last values, immediate feedback, and easy undo instead of blocking confirmations.
 
 ### VIII. Strict Typing
@@ -49,4 +50,6 @@ No premature abstraction. Support for multiple trading card games only requires 
 
 This constitution supersedes other practices. Amendments go through a pull request and bump the version: MAJOR for removed or redefined principles, MINOR for a new or materially expanded principle, PATCH for clarifications. Compliance is checked in review and by `/speckit-analyze`, where a MUST violation is CRITICAL. Complexity beyond these principles MUST be justified in the plan.
 
-**Version**: 1.0.0 | **Ratified**: 2026-12-01 | **Last Amended**: 2026-12-01
+Standards registered in `.standards/index.yml` apply to the files their matchers select, at the severity they declare. Every plan MUST list the applicable standards, and a violation of a MUST rule of a standard is CRITICAL for `/speckit-analyze`.
+
+**Version**: 1.1.0 | **Ratified**: 2026-12-01 | **Last Amended**: 2026-12-02

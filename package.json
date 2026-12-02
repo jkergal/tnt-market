@@ -29,8 +29,9 @@
     "jscpd": "jscpd",
     "check:traceability": "tsx scripts/check-traceability.ts",
     "check:shared": "tsx scripts/check-shared.ts",
+    "check:standards": "tsx scripts/check-standards.ts",
     "check:ratchet": "tsx scripts/check-harness-ratchet.ts",
-    "check": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm knip && pnpm depcruise && pnpm check:shared && pnpm jscpd && pnpm check:traceability && pnpm check:ratchet && pnpm test:unit",
+    "check": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm knip && pnpm depcruise && pnpm check:shared && pnpm jscpd && pnpm check:traceability && pnpm check:standards && pnpm check:ratchet && pnpm test:unit",
     "check:full": "pnpm check && pnpm test:integration && pnpm build",
     "test": "vitest run",
     "test:unit": "vitest run --project unit",
@@ -127,6 +128,7 @@
     "tsx": "^4.23.15",
     "typescript": "^5.9.3",
     "typescript-eslint": "^8.74.0",
-    "vitest": "^5.1.2"
+    "vitest": "^5.1.2",
+    "yaml": "^2.9.1"
   }
 }

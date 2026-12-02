@@ -17,6 +17,9 @@ const HARNESS_FILES = [
   /^\.cursor\/hooks(\.json|\/)/,
   /^\.github\/workflows\//,
   /^\.husky\//,
+  /^scripts\/check-[\w-]+\.ts$/,
+  /^\.specify\/extensions\.yml$/,
+  /^\.specify\/templates\/overrides\//,
 ];
 
 type CoverageMetric = (typeof COVERAGE_METRICS)[number];
