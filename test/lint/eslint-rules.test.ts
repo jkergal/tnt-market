@@ -1,22 +1,7 @@
-import { ESLint } from 'eslint';
 import { beforeAll, describe, expect, it } from 'vitest';
+import { lint, ruleIds, warmUpEslint } from './lint-helpers';
 
-let eslint: ESLint;
-
-async function lint(code: string, filePath: string) {
-  const [result] = await eslint.lintText(code, { filePath });
-  return result?.messages ?? [];
-}
-
-beforeAll(async () => {
-  eslint = new ESLint({ overrideConfigFile: 'eslint.config.staged.mjs' });
-  // The first run loads every plugin and the import resolver: keep it out of the first test.
-  await lint('export const a = 1;\n', 'src/core/warmup.ts');
-}, 180_000);
-
-async function ruleIds(code: string, filePath: string) {
-  return (await lint(code, filePath)).map((message) => message.ruleId);
-}
+beforeAll(warmUpEslint, 180_000);
 
 describe('golden principles', () => {
   it('forbids process.env outside src/core/env.ts', async () => {
