@@ -32,7 +32,7 @@ Source: `product/CONTEXT.md`. Feature numbers follow the delivery order and beco
 
 ### 003. Accounts and authentication
 
-- Goal: Better Auth with customer, staff and admin roles, one central server-side guard, mandatory 2FA for staff, protected `/admin`.
+- Goal: Better Auth with customer, staff and admin roles, one central server-side guard, protected `/admin`. No 2FA and no login rate limiting in the MVP (constitution IV).
 - Depends on: 002 (login and account screens).
 - Notes: customer account mandatory to reserve. Also delivers the back-office frame (top bar, "Raccourcis" panel) that the `/admin` screens plug into. Customer sign-up method (email and password, social logins) to settle in clarify.
 - Open before specify: none blocking.

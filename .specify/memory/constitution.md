@@ -17,9 +17,9 @@ The stack is Next.js (App Router), strict TypeScript, pnpm, Tailwind CSS, Radix 
 ### IV. Security
 - Every admin route, endpoint and action MUST check the role server-side through one central guard, and new admin routes MUST be closed until explicitly opened.
 - Every admin action MUST have an integration test proving that anonymous and customer users get a 403.
-- Authentication MUST use a proven library, never custom password or session code. Two-factor authentication is mandatory for staff accounts.
+- Authentication MUST use a proven library, never custom password or session code. Two-factor authentication and login rate limiting are out of the MVP.
 - All inputs MUST be validated server-side with schemas. The server MUST recompute prices and totals and never trust the client.
-- Cookies MUST be secure, with login rate limiting and CSRF protection.
+- Cookies MUST be secure, with CSRF protection.
 - Admin actions MUST be recorded in an audit log (who changed which stock or price, and when).
 - Dependencies MUST be audited in CI.
 
@@ -52,4 +52,4 @@ This constitution supersedes other practices. Amendments go through a pull reque
 
 Standards registered in `.standards/index.yml` apply to the files their matchers select, at the severity they declare. Every plan MUST list the applicable standards, and a violation of a MUST rule of a standard is CRITICAL for `/speckit-analyze`.
 
-**Version**: 1.2.0 | **Ratified**: 2026-12-01 | **Last Amended**: 2026-12-02
+**Version**: 2.0.0 | **Ratified**: 2026-12-01 | **Last Amended**: 2026-12-02
