@@ -21,3 +21,12 @@ standards:
       - 'src/features/**/*.tsx'
     severity: 'must'
     description: 'UI code uses design system tokens, Radix primitives and CVA: no raw Tailwind color scales, no hard-coded colors, no variant logic in JSX, no home-made Radix behavior.'
+
+  - id: 'testing/test-strategy'
+    path: '.standards/testing/test-strategy.md'
+    matchers:
+      - 'src/**/*.test.{ts,tsx}'
+      - 'test/**/*.ts'
+      - 'scripts/**/*.test.ts'
+    severity: 'must'
+    description: 'What to test at which level, what may be faked and how (MSW, fake timers, injected interfaces, real database), test hygiene, scenario traceability, coverage floor and mutation ratchet.'
