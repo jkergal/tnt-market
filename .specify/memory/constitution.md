@@ -38,7 +38,7 @@ Every spec MUST express requirements as Given / When / Then scenarios, which bec
 ### VII. UI and UX
 - The design system is built in-house: three-tier design tokens (primitive, semantic, component) exposed as CSS variables, components built on headless Radix UI primitives, styled with Tailwind CSS, with variants declared through CVA. Components MUST NOT use raw values (colors, spacing, sizes).
 - UI code MUST follow `.standards/ui/design-system.md`, registered in `.standards/index.yml`.
-- The customer space is spacious and visual. The back-office is dense and keyboard-first: command palette, shortcuts, batch entry that remembers the last values, immediate feedback, and easy undo instead of blocking confirmations.
+- The customer space is spacious and visual. The back-office is dense and mouse-first: every action has a visible control reachable in one click, with large targets where the eye already is. The keyboard is a first-class accelerator (command palette, shortcuts shown next to their controls), never the only path. Batch entry remembers the last values, feedback is immediate, and undo replaces blocking confirmations.
 
 ### VIII. Strict Typing
 TypeScript MUST run in strict mode with no `any`. Every external input MUST be parsed with a schema, and database access MUST be typed. Type check and lint MUST block the merge.
@@ -52,4 +52,4 @@ This constitution supersedes other practices. Amendments go through a pull reque
 
 Standards registered in `.standards/index.yml` apply to the files their matchers select, at the severity they declare. Every plan MUST list the applicable standards, and a violation of a MUST rule of a standard is CRITICAL for `/speckit-analyze`.
 
-**Version**: 1.1.0 | **Ratified**: 2026-12-01 | **Last Amended**: 2026-12-02
+**Version**: 1.2.0 | **Ratified**: 2026-12-01 | **Last Amended**: 2026-12-02
