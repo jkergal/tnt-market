@@ -1,6 +1,6 @@
 # TNT Market — UX
 
-Status: v1.2, aligned with the roadmap (`.project/roadmap.md`) and the constitution v2.0.0 (mouse-first back-office; no two-factor authentication and no login rate limiting in the MVP). Authentication and account screens added (8.14 to 8.17). Written before any mockup and before the shop interview; it will be completed with what the mockups teach and with the interview answers.
+Status: v1.3, aligned with the roadmap (`.project/roadmap.md`) and the constitution v2.1.0 (mouse-first back-office; no two-factor authentication and no login rate limiting in the MVP; `customer`, `staff` and `admin` roles, pricing rules reserved to admins; audit log scoped to stock lines and their price). Authentication and account screens added (8.14 to 8.17). Written before any mockup and before the shop interview; it will be completed with what the mockups teach and with the interview answers.
 
 The key words MUST, MUST NOT, SHOULD, SHOULD NOT and MAY are used as described in RFC 2119.
 
@@ -66,7 +66,7 @@ The two areas share the same visual language (card images, stock, condition and 
 ### Page frames
 
 - **Storefront:** a header with the logo, the search bar (always present, except on the home page where it is the centre of the first screen), "Arrivages", account and cart with its count. On mobile the search bar stays visible under a compact header; other links go into a menu. A footer with the shop address, opening hours, contact, condition guide and language switch (FR / EN).
-- **Back-office:** a slim top bar with the sections ("Saisie", "Stock", "Commandes", "Règles de prix", "Journal"), the order count waiting for preparation, the "Rechercher ou agir…" palette button, help ("Raccourcis") and the user menu. No side navigation: the stock entry screen needs the full width. The current section is marked in text, not only by color.
+- **Back-office:** a slim top bar with the sections ("Saisie", "Stock", "Commandes", "Règles de prix", "Journal"; "Règles de prix" is shown to admins only), the order count waiting for preparation, the "Rechercher ou agir…" palette button, help ("Raccourcis") and the user menu. No side navigation: the stock entry screen needs the full width. The current section is marked in text, not only by color.
 
 ## 4. Cross-cutting interaction patterns
 
@@ -114,7 +114,7 @@ In stock entry, condition, language and finish keep their last value from one ca
 
 - Back-office actions (add, edit, remove, bulk edits, status changes, cancelling an order) apply at once and offer "Annuler" for at least 10 seconds through a toast, or inline on the affected line (stock entry uses its "last added" banner and session lines instead of toasts, section 8.9). `Ctrl+Z` undoes the last action when focus is not in a text field.
 - Confirmation steps are allowed only where the user needs to see the consequences before acting, for example the impact preview of a pricing rules change (section 8.13). Storefront actions that commit the customer (confirming a reservation) use an explicit summary step instead of a dialog.
-- Undo MUST restore exactly the previous state, including the audit log entry that records the undo.
+- Undo MUST restore exactly the previous state and append an audit entry recording the undo.
 
 ### 4.7 Feedback
 
@@ -204,7 +204,7 @@ Each key screen in section 8 lists its specific states.
 | 8.4  | Stock arrivals                   | Storefront  | Visitor         | mobile-first                           | 8               |
 | 8.6  | Order confirmation and my orders | Storefront  | Customer        | mobile-first                           | 9               |
 | 8.11 | Orders list                      | Back-office | Staff           | desktop+mobile                         | 10              |
-| 8.13 | Pricing rules                    | Back-office | Staff (manager) | desktop-first, minimal 320/768         | 11              |
+| 8.13 | Pricing rules                    | Back-office | Admin           | desktop-first, minimal 320/768         | 11              |
 | 8.8  | Condition guide                  | Storefront  | Customer        | mobile-first                           | 12              |
 | 8.14 | Sign in and sign up              | Storefront  | Customer        | mobile-first                           | 13              |
 | 8.16 | My account                       | Storefront  | Customer        | mobile-first                           | 14              |
@@ -408,7 +408,7 @@ The most important screen of the product. It serves both entry cases on **one sc
 - **Mouse:** click a price or quantity cell to edit it in place; checkbox per line, Shift+click for a range, "Tout sélectionner (n résultats)".
 - **Keyboard:** arrows move between rows, Enter edits the focused cell, Escape cancels the edit, Space toggles selection.
 - **Undo:** every edit and bulk action applies at once with an "Annuler" toast naming the number of lines affected.
-- **Audit log:** each line opens a side panel with its history (who, when, what changed, before and after). A global "Journal" view lists all stock and price changes, filterable by staff member, date and type of change.
+- **Audit log:** each line opens a side panel with its history (who, when, what changed, before and after). A global "Journal" view lists all changes to stock lines (quantity, attributes, removal) and to their price, as defined by constitution IV, filterable by staff member, date and type of change.
 - **States:** table skeleton rows; no result: message and filter removal; error: retry; a held quantity cannot be removed below what pending orders hold (the control explains why).
 - **Applies:** 4.1, 4.3, 4.6, 5, 6.
 
@@ -434,8 +434,9 @@ The most important screen of the product. It serves both entry cases on **one sc
 ### 8.13 Pricing rules (back-office)
 
 - **Goal:** adjust how sale prices are computed from the Cardmarket reference.
+- **Primary user:** an admin. Staff without the `admin` role do not see this screen (constitution IV).
 - **Content:** coefficient on the trend price, floor price, discounts by condition, discounts by language; last price update date.
-- **Behavior:** a live preview shows the effect on example cards ("Ragavan · NM · FR · trend 41,20 € → 45,32 €") and the impact before saving ("2 314 lignes changent de prix, 18 lignes au prix manuel ne changent pas"). Saving applies at once and can be reverted to the previous rules.
+- **Behavior:** a live preview shows the effect on example cards ("Ragavan · NM · FR · trend 41,20 € → 45,32 €") and the impact before saving ("2 314 lignes changent de prix, 18 lignes au prix manuel ne changent pas"). Saving applies at once and can be reverted to the previous rules. Each saved version of the rules keeps its author and date; this version history is what traces rule changes, outside the audit log.
 - **States:** loading, error with retry; invalid values explained next to the field.
 - **Applies:** 4.3, 4.6.
 
@@ -488,7 +489,7 @@ The most important screen of the product. It serves both entry cases on **one sc
 - **Goal:** let staff reach `/admin` quickly on the shop's computer.
 - **Page:** a dedicated sign-in page under `/admin`, separate from the storefront one, so customers never download back-office code (constitution II). Email and password with a show/hide control; no two-factor authentication and no rate limiting in the MVP.
 - **Behavior:** after sign-in, staff land on "Saisie" (8.9), or on the `/admin` page they asked for before being redirected. A customer account that signs in here gets "Accès réservé au personnel" and stays signed out of the back-office. Signing out is in the user menu of the back-office top bar (section 3).
-- **Staff accounts:** created and reset by a server command run by the developer; there is no back-office screen to invite or manage staff in the MVP. Staff never sign up through the storefront.
+- **Staff and admin accounts:** created and reset by a server command run by the developer; there is no back-office screen to invite or manage staff in the MVP. Staff never sign up through the storefront.
 - **States:** wrong credentials: "Email ou mot de passe incorrect"; server error: message and "Réessayer".
 - **Applies:** 5, 6.
 
@@ -519,7 +520,7 @@ The most important screen of the product. It serves both entry cases on **one sc
 | D19 | Customers sign in with email and password only; no social login, no passwordless link.                                                                      |
 | D20 | No two-factor authentication and no login rate limiting in the MVP, for customers or staff (constitution IV).                                               |
 | D21 | Email verification does not block reservation; unverified customers are flagged to staff.                                                                   |
-| D22 | Staff sign in on a dedicated `/admin` page; staff accounts are created by a server command, with no management screen in the MVP.                           |
+| D22 | Staff sign in on a dedicated `/admin` page; staff and admin accounts are created by a server command, with no management screen in the MVP.                 |
 | D23 | Password reset never reveals whether an account exists.                                                                                                     |
 
 ### 9.2 Proposals under consideration

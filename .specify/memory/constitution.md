@@ -3,7 +3,7 @@
 ## Core Principles
 
 ### I. English Everywhere
-All project artifacts and code are written in English. UI strings go through i18n with English keys and French values.
+All project artifacts and code are written in English. UI strings go through i18n with English keys and French and English values.
 
 ### II. Single Application and Code Structure
 One application hosts the customer space and the back-office under a protected `/admin` area, and the domain logic is shared.
@@ -15,12 +15,12 @@ One application hosts the customer space and the back-office under a protected `
 The stack is Next.js (App Router), strict TypeScript, pnpm, Tailwind CSS, Radix UI primitives with CVA, PostgreSQL in Docker with Prisma, Better Auth, next-intl and Vitest. Search MUST run on PostgreSQL only (`unaccent`, `pg_trgm`, full-text) for the MVP, with no separate search engine. Changing the stack requires a constitution amendment.
 
 ### IV. Security
-- Every admin route, endpoint and action MUST check the role server-side through one central guard, and new admin routes MUST be closed until explicitly opened.
-- Every admin action MUST have an integration test proving that anonymous and customer users get a 403.
+- Every admin route, endpoint and action MUST check the required role server-side through one central guard, and new admin routes MUST be closed until explicitly opened. There are three roles: `customer`, `staff` and `admin`. Configuring business rules (pricing rules) is reserved to `admin`.
+- Every admin action MUST have an integration test proving that anonymous and customer users get a 403, and that staff users get a 403 when the action is reserved to `admin`.
 - Authentication MUST use a proven library, never custom password or session code. Two-factor authentication and login rate limiting are out of the MVP.
 - All inputs MUST be validated server-side with schemas. The server MUST recompute prices and totals and never trust the client.
 - Cookies MUST be secure, with CSRF protection.
-- Admin actions MUST be recorded in an audit log (who changed which stock or price, and when).
+- Changes to stock lines (quantity, attributes, removal) and to their price MUST be recorded in an audit log with the author, the date, the value before and the value after.
 - Dependencies MUST be audited in CI.
 
 ### V. Test-First (NON-NEGOTIABLE)
@@ -31,6 +31,7 @@ The stack is Next.js (App Router), strict TypeScript, pnpm, Tailwind CSS, Radix 
 - Test names MUST cite the acceptance scenario they cover (`NNN-USx-ASy`).
 - The full suite (unit and integration) MUST run in CI on every pull request and on every push to `main`.
 - E2E tests come later as their own feature. Until then, key UI elements MUST carry stable `data-testid` attributes.
+- Test code MUST follow `.standards/testing/test-strategy.md`, registered in `.standards/index.yml`.
 
 ### VI. Acceptance Criteria
 Every spec MUST express requirements as Given / When / Then scenarios, which become integration tests. Every spec MUST also include UX criteria (keyboard accessibility, loading, empty and error states), its own measurable performance targets and, for admin features, an access-control criterion.
@@ -52,4 +53,4 @@ This constitution supersedes other practices. Amendments go through a pull reque
 
 Standards registered in `.standards/index.yml` apply to the files their matchers select, at the severity they declare. Every plan MUST list the applicable standards, and a violation of a MUST rule of a standard is CRITICAL for `/speckit-analyze`.
 
-**Version**: 2.0.0 | **Ratified**: 2026-12-01 | **Last Amended**: 2026-12-02
+**Version**: 2.1.0 | **Ratified**: 2026-12-01 | **Last Amended**: 2026-12-03
