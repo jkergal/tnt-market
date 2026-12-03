@@ -1,0 +1,1012 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lot mélangé · Saisie de stock · TNT Market</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+/* ===== Tier 1: primitives (only referenced by semantic tokens below) ===== */
+:root {
+  --tnt-primitive-ink-950: #0c0e13;
+  --tnt-primitive-ink-900: #13161e;
+  --tnt-primitive-ink-850: #191d27;
+  --tnt-primitive-ink-800: #212633;
+  --tnt-primitive-ink-700: #2d3344;
+  --tnt-primitive-ink-600: #434b60;
+  --tnt-primitive-ink-400: #8d96ab;
+  --tnt-primitive-ink-300: #b6bdcc;
+  --tnt-primitive-ink-50: #eef1f6;
+  --tnt-primitive-amber-300: #f7cd7a;
+  --tnt-primitive-amber-400: #f2b84b;
+  --tnt-primitive-green-400: #5fd08a;
+  --tnt-primitive-red-400: #f47c7c;
+  --tnt-primitive-orange-400: #f5a25b;
+  --tnt-primitive-blue-400: #7cb0ff;
+  --tnt-primitive-teal-400: #34c6b8;
+  --tnt-primitive-lime-400: #b0d052;
+  --tnt-primitive-yellow-400: #e8cb4a;
+  --tnt-primitive-vermilion-400: #ec6e48;
+  --tnt-primitive-crimson-400: #e2525a;
+  --tnt-primitive-foil-cyan: #8ee7f5;
+  --tnt-primitive-foil-violet: #c3a6ff;
+  --tnt-primitive-foil-pink: #ffb2d0;
+  --tnt-primitive-etched-silver: #d6dbe4;
+  --tnt-primitive-art-red: #5a2320;
+  --tnt-primitive-art-ember: #6b3a1c;
+  --tnt-primitive-art-plum: #3d2450;
+  --tnt-primitive-art-slate: #26364a;
+  --tnt-primitive-art-moss: #2c3d27;
+  --tnt-primitive-art-sand: #4d4128;
+  --tnt-primitive-art-ink: #0a0b0f;
+
+  /* ===== Tier 2: semantic ===== */
+  --tnt-color-bg-base: var(--tnt-primitive-ink-950);
+  --tnt-color-bg-elevated: var(--tnt-primitive-ink-900);
+  --tnt-color-bg-raised: var(--tnt-primitive-ink-850);
+  --tnt-color-bg-sunken: var(--tnt-primitive-ink-950);
+  --tnt-color-bg-control: var(--tnt-primitive-ink-800);
+  --tnt-color-text-primary: var(--tnt-primitive-ink-50);
+  --tnt-color-text-secondary: var(--tnt-primitive-ink-300);
+  --tnt-color-text-muted: var(--tnt-primitive-ink-400);
+  --tnt-color-text-link: var(--tnt-primitive-amber-300);
+  --tnt-color-border-default: var(--tnt-primitive-ink-700);
+  --tnt-color-border-strong: var(--tnt-primitive-ink-600);
+  --tnt-color-border-subtle: var(--tnt-primitive-ink-800);
+  --tnt-color-border-focus: var(--tnt-primitive-amber-300);
+  --tnt-color-accent: var(--tnt-primitive-amber-400);
+  --tnt-color-accent-hover: var(--tnt-primitive-amber-300);
+  --tnt-color-accent-foreground: var(--tnt-primitive-ink-950);
+  --tnt-color-accent-subtle: color-mix(in srgb, var(--tnt-primitive-amber-400) 14%, transparent);
+  --tnt-color-status-success: var(--tnt-primitive-green-400);
+  --tnt-color-status-danger: var(--tnt-primitive-red-400);
+  --tnt-color-status-warning: var(--tnt-primitive-orange-400);
+  --tnt-color-status-info: var(--tnt-primitive-blue-400);
+  --tnt-color-condition-mt: var(--tnt-primitive-teal-400);
+  --tnt-color-condition-nm: var(--tnt-primitive-green-400);
+  --tnt-color-condition-ex: var(--tnt-primitive-lime-400);
+  --tnt-color-condition-gd: var(--tnt-primitive-yellow-400);
+  --tnt-color-condition-lp: var(--tnt-primitive-orange-400);
+  --tnt-color-condition-pl: var(--tnt-primitive-vermilion-400);
+  --tnt-color-condition-po: var(--tnt-primitive-crimson-400);
+  --tnt-color-foil-1: var(--tnt-primitive-foil-cyan);
+  --tnt-color-foil-2: var(--tnt-primitive-foil-violet);
+  --tnt-color-foil-3: var(--tnt-primitive-foil-pink);
+  --tnt-color-etched: var(--tnt-primitive-etched-silver);
+  --tnt-color-art-1: var(--tnt-primitive-art-red);
+  --tnt-color-art-2: var(--tnt-primitive-art-ember);
+  --tnt-color-art-3: var(--tnt-primitive-art-plum);
+  --tnt-color-art-4: var(--tnt-primitive-art-slate);
+  --tnt-color-art-5: var(--tnt-primitive-art-moss);
+  --tnt-color-art-6: var(--tnt-primitive-art-sand);
+  --tnt-color-art-frame: var(--tnt-primitive-art-ink);
+
+  --tnt-font-sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --tnt-font-mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", monospace;
+  --tnt-type-xs: 0.75rem;
+  --tnt-type-sm: 0.8125rem;
+  --tnt-type-base: 0.875rem;
+  --tnt-type-md: 1rem;
+  --tnt-type-lg: 1.125rem;
+  --tnt-type-xl: 1.375rem;
+  --tnt-type-2xl: 1.75rem;
+  --tnt-spacing-1: 0.25rem;
+  --tnt-spacing-2: 0.5rem;
+  --tnt-spacing-3: 0.75rem;
+  --tnt-spacing-4: 1rem;
+  --tnt-spacing-5: 1.25rem;
+  --tnt-spacing-6: 1.5rem;
+  --tnt-spacing-8: 2rem;
+  --tnt-radius-sm: 0.25rem;
+  --tnt-radius-md: 0.375rem;
+  --tnt-radius-lg: 0.5rem;
+  --tnt-duration-fast: 120ms;
+
+  /* ===== Tier 3: component ===== */
+  --tnt-card-ratio: 63 / 88;
+  --tnt-control-height-sm: 1.75rem;
+  --tnt-control-height-md: 2.25rem;
+  --tnt-control-height-lg: 2.75rem;
+  --tnt-topbar-height: 3rem;
+  --tnt-entry-field-height: 3rem;
+  --tnt-add-target-primary-height: 4.5rem;
+  --tnt-add-target-secondary-height: 3.5rem;
+  --tnt-session-width: 21rem;
+  --tnt-picker-tile-min: 5.25rem;
+  --tnt-button-primary-bg: var(--tnt-color-accent);
+  --tnt-button-primary-bg-hover: var(--tnt-color-accent-hover);
+  --tnt-button-primary-fg: var(--tnt-color-accent-foreground);
+  --tnt-focus-ring: 0 0 0 2px var(--tnt-color-bg-base), 0 0 0 4px var(--tnt-color-border-focus);
+}
+
+/* ===== Base ===== */
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--tnt-color-bg-base);
+  color: var(--tnt-color-text-primary);
+  font-family: var(--tnt-font-sans);
+  font-size: var(--tnt-type-base);
+  line-height: 1.45;
+  font-feature-settings: "cv11", "ss01";
+}
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+button:disabled { cursor: not-allowed; }
+:focus-visible { outline: none; box-shadow: var(--tnt-focus-ring); }
+h1, h2, h3, p, ol, ul { margin: 0; }
+ol, ul { padding: 0; list-style: none; }
+.se-visually-hidden {
+  position: absolute; width: 1px; height: 1px; overflow: hidden;
+  clip: rect(0 0 0 0); white-space: nowrap; margin: -1px;
+}
+.se-skip {
+  position: absolute; left: var(--tnt-spacing-2); top: -3rem; z-index: 10;
+  padding: var(--tnt-spacing-2) var(--tnt-spacing-3);
+  background: var(--tnt-button-primary-bg); color: var(--tnt-button-primary-fg);
+  border-radius: var(--tnt-radius-md); font-weight: 600; text-decoration: none;
+}
+.se-skip:focus-visible { top: var(--tnt-spacing-2); }
+.se-icon { width: 1rem; height: 1rem; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.se-num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.se-muted { color: var(--tnt-color-text-muted); font-weight: 400; }
+.se-kbd {
+  display: inline-flex; align-items: center; gap: 0.125rem;
+  min-width: 1.25rem; padding: 0 0.3rem; height: 1.25rem;
+  border: 1px solid var(--tnt-color-border-strong); border-bottom-width: 2px;
+  border-radius: var(--tnt-radius-sm);
+  background: var(--tnt-color-bg-elevated); color: var(--tnt-color-text-secondary);
+  font-family: var(--tnt-font-mono); font-size: 0.6875rem; font-weight: 500; line-height: 1;
+  white-space: nowrap;
+}
+
+/* ===== Badges shared with the storefront ===== */
+.se-setcode {
+  display: inline-flex; align-items: center; justify-content: center;
+  padding: 0 0.3rem; min-width: 2.25rem; height: 1.25rem;
+  border-radius: var(--tnt-radius-sm);
+  background: var(--tnt-color-bg-control); border: 1px solid var(--tnt-color-border-default);
+  font-family: var(--tnt-font-mono); font-size: var(--tnt-type-xs); font-weight: 600; letter-spacing: 0.02em;
+  color: var(--tnt-color-text-primary);
+}
+.se-cond {
+  --se-cond-color: var(--tnt-color-condition-nm);
+  display: inline-flex; align-items: center; gap: 0.3rem;
+  height: 1.25rem; padding: 0 0.35rem;
+  border: 1px solid color-mix(in srgb, var(--se-cond-color) 60%, transparent);
+  background: color-mix(in srgb, var(--se-cond-color) 16%, transparent);
+  border-radius: var(--tnt-radius-sm);
+  font-family: var(--tnt-font-mono); font-size: var(--tnt-type-xs); font-weight: 600;
+  color: var(--tnt-color-text-primary);
+}
+.se-cond::before { content: ""; width: 0.4rem; height: 0.4rem; border-radius: 1px; background: var(--se-cond-color); }
+.se-cond--mt { --se-cond-color: var(--tnt-color-condition-mt); }
+.se-cond--nm { --se-cond-color: var(--tnt-color-condition-nm); }
+.se-cond--ex { --se-cond-color: var(--tnt-color-condition-ex); }
+.se-cond--gd { --se-cond-color: var(--tnt-color-condition-gd); }
+.se-cond--lp { --se-cond-color: var(--tnt-color-condition-lp); }
+.se-cond--pl { --se-cond-color: var(--tnt-color-condition-pl); }
+.se-cond--po { --se-cond-color: var(--tnt-color-condition-po); }
+.se-lang {
+  display: inline-flex; align-items: center; height: 1.25rem; padding: 0 0.3rem;
+  border-radius: var(--tnt-radius-sm); border: 1px solid var(--tnt-color-border-default);
+  font-family: var(--tnt-font-mono); font-size: var(--tnt-type-xs); font-weight: 600;
+  color: var(--tnt-color-text-secondary);
+}
+.se-finish {
+  display: inline-flex; align-items: center; height: 1.25rem; padding: 0 0.4rem;
+  border-radius: var(--tnt-radius-sm); font-size: var(--tnt-type-xs); font-weight: 600;
+  border: 1px solid var(--tnt-color-border-strong); color: var(--tnt-color-text-secondary);
+}
+.se-finish--foil {
+  color: var(--tnt-color-text-primary);
+  border-color: transparent;
+  background:
+    linear-gradient(var(--tnt-color-bg-raised), var(--tnt-color-bg-raised)) padding-box,
+    linear-gradient(110deg, var(--tnt-color-foil-1), var(--tnt-color-foil-2), var(--tnt-color-foil-3)) border-box;
+}
+.se-finish--etched { color: var(--tnt-color-text-primary); border-style: dashed; border-color: var(--tnt-color-etched); }
+.se-price-mode {
+  border: 0; background: none; padding: 0;
+  color: var(--tnt-color-text-muted); font-size: var(--tnt-type-xs);
+  text-decoration: underline dotted; text-underline-offset: 2px;
+}
+.se-price-mode:hover { color: var(--tnt-color-text-primary); }
+
+/* ===== Card art placeholder (63:88) ===== */
+.se-art {
+  --se-art-hue: var(--tnt-color-art-1);
+  position: relative; display: flex; flex-direction: column; justify-content: space-between;
+  aspect-ratio: var(--tnt-card-ratio);
+  padding: 6%;
+  border-radius: 4.5% / 3.2%;
+  background: var(--tnt-color-art-frame);
+  overflow: hidden;
+  container-type: inline-size;
+}
+.se-art::before {
+  content: ""; position: absolute; inset: 12% 7% 40% 7%;
+  border-radius: 2px;
+  background:
+    radial-gradient(120% 90% at 30% 20%, color-mix(in srgb, var(--se-art-hue) 100%, white 18%), var(--se-art-hue) 55%, color-mix(in srgb, var(--se-art-hue) 60%, black) 100%);
+}
+.se-art::after {
+  content: ""; position: absolute; inset: 63% 7% 9% 7%;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--se-art-hue) 22%, var(--tnt-color-bg-raised));
+}
+.se-art--1 { --se-art-hue: var(--tnt-color-art-1); }
+.se-art--2 { --se-art-hue: var(--tnt-color-art-2); }
+.se-art--3 { --se-art-hue: var(--tnt-color-art-3); }
+.se-art--4 { --se-art-hue: var(--tnt-color-art-4); }
+.se-art--5 { --se-art-hue: var(--tnt-color-art-5); }
+.se-art--6 { --se-art-hue: var(--tnt-color-art-6); }
+.se-art--borderless::before { inset: 0 0 34% 0; border-radius: 0; }
+.se-art-name, .se-art-num, .se-art-label { position: relative; z-index: 1; }
+.se-art-name {
+  font-size: clamp(0.5rem, 7.5cqi, 1rem); font-weight: 600; line-height: 1.15;
+  color: var(--tnt-color-text-primary);
+  overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+}
+.se-art-label {
+  align-self: center; text-align: center;
+  font-size: clamp(0.45rem, 6cqi, 0.75rem); color: var(--tnt-color-text-secondary);
+  text-transform: uppercase; letter-spacing: 0.08em;
+}
+.se-art-num {
+  font-family: var(--tnt-font-mono); font-size: clamp(0.45rem, 6.5cqi, 0.8125rem);
+  color: var(--tnt-color-text-secondary);
+}
+
+/* ===== Back-office top bar ===== */
+.se-topbar {
+  display: flex; align-items: center; gap: var(--tnt-spacing-4);
+  height: var(--tnt-topbar-height); padding-inline: var(--tnt-spacing-4);
+  background: var(--tnt-color-bg-elevated); border-bottom: 1px solid var(--tnt-color-border-default);
+}
+.se-brand {
+  display: inline-flex; align-items: baseline; gap: var(--tnt-spacing-2);
+  color: var(--tnt-color-text-primary); text-decoration: none; font-weight: 700; letter-spacing: -0.01em; white-space: nowrap;
+}
+.se-brand-mark { color: var(--tnt-color-accent); }
+.se-brand-tag { font-size: var(--tnt-type-xs); font-weight: 500; color: var(--tnt-color-text-muted); }
+.se-menu-btn {
+  display: none; align-items: center; justify-content: center;
+  width: var(--tnt-control-height-lg); height: var(--tnt-control-height-lg);
+  border: 1px solid var(--tnt-color-border-default); border-radius: var(--tnt-radius-md); background: none;
+}
+.se-nav { display: flex; align-items: stretch; height: 100%; gap: var(--tnt-spacing-1); }
+.se-nav-link {
+  position: relative; display: inline-flex; align-items: center; gap: var(--tnt-spacing-2);
+  padding-inline: var(--tnt-spacing-3);
+  color: var(--tnt-color-text-secondary); text-decoration: none; font-weight: 500; white-space: nowrap;
+}
+.se-nav-link:hover { color: var(--tnt-color-text-primary); }
+.se-nav-link[aria-current="page"] { color: var(--tnt-color-text-primary); font-weight: 700; }
+.se-nav-link[aria-current="page"]::after {
+  content: ""; position: absolute; left: var(--tnt-spacing-3); right: var(--tnt-spacing-3); bottom: 0;
+  height: 2px; background: var(--tnt-color-accent);
+}
+.se-nav-current { font-size: var(--tnt-type-xs); color: var(--tnt-color-text-muted); font-weight: 500; }
+.se-count {
+  display: inline-flex; align-items: center; justify-content: center; min-width: 1.25rem; height: 1.25rem; padding: 0 0.3rem;
+  border-radius: var(--tnt-radius-sm); background: var(--tnt-color-accent-subtle); color: var(--tnt-color-text-link);
+  font-size: var(--tnt-type-xs); font-weight: 700; font-variant-numeric: tabular-nums;
+}
+.se-topbar-actions { margin-left: auto; display: flex; align-items: center; gap: var(--tnt-spacing-2); }
+.se-palette-btn {
+  display: inline-flex; align-items: center; gap: var(--tnt-spacing-2);
+  height: var(--tnt-control-height-md); padding: 0 var(--tnt-spacing-2) 0 var(--tnt-spacing-3); min-width: 15rem;
+  border: 1px solid var(--tnt-color-border-default); border-radius: var(--tnt-radius-md);
+  background: var(--tnt-color-bg-sunken); color: var(--tnt-color-text-muted);
+}
+.se-palette-btn:hover { border-color: var(--tnt-color-border-strong); color: var(--tnt-color-text-secondary); }
+.se-palette-label { margin-right: auto; }
+.se-tool-btn {
+  display: inline-flex; align-items: center; gap: var(--tnt-spacing-2);
+  height: var(--tnt-control-height-md); padding: 0 var(--tnt-spacing-2);
+  border: 1px solid transparent; border-radius: var(--tnt-radius-md); background: none; color: var(--tnt-color-text-secondary);
+}
+.se-tool-btn:hover { background: var(--tnt-color-bg-raised); color: var(--tnt-color-text-primary); }
+.se-avatar {
+  display: inline-flex; align-items: center; justify-content: center; width: 1.75rem; height: 1.75rem;
+  border-radius: 50%; background: var(--tnt-color-bg-control); border: 1px solid var(--tnt-color-border-strong);
+  font-size: var(--tnt-type-xs); font-weight: 700; color: var(--tnt-color-text-primary);
+}
+.se-role { font-size: var(--tnt-type-xs); color: var(--tnt-color-text-muted); }
+
+/* ===== Page shell ===== */
+.se-main { display: flex; flex-direction: column; gap: var(--tnt-spacing-3); padding: var(--tnt-spacing-3); }
+
+/* ===== Entry bar ===== */
+.se-entrybar {
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: end; gap: var(--tnt-spacing-3);
+}
+.se-control-label {
+  display: flex; align-items: center; gap: var(--tnt-spacing-2);
+  margin-bottom: var(--tnt-spacing-1);
+  font-size: var(--tnt-type-xs); font-weight: 600; color: var(--tnt-color-text-secondary);
+}
+.se-control-label .se-kbd { margin-left: auto; }
+.se-lock-btn {
+  display: inline-flex; align-items: center; gap: var(--tnt-spacing-2);
+  height: var(--tnt-entry-field-height); padding: 0 var(--tnt-spacing-3);
+  border: 1px dashed var(--tnt-color-border-strong); border-radius: var(--tnt-radius-md);
+  background: none; color: var(--tnt-color-text-secondary); font-weight: 500; white-space: nowrap;
+}
+.se-lock-btn:hover { border-color: var(--tnt-color-text-muted); color: var(--tnt-color-text-primary); }
+.se-lock-chip {
+  display: inline-flex; align-items: center; gap: var(--tnt-spacing-2);
+  height: var(--tnt-entry-field-height); padding: 0 var(--tnt-spacing-1) 0 var(--tnt-spacing-3);
+  border: 1px solid var(--tnt-color-accent); border-radius: var(--tnt-radius-md);
+  background: var(--tnt-color-accent-subtle); color: var(--tnt-color-text-primary); font-weight: 600; white-space: nowrap;
+}
+.se-lock-chip .se-icon { color: var(--tnt-color-accent); }
+.se-lock-remove {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 2.25rem; height: 2.25rem; border: 0; border-radius: var(--tnt-radius-sm); background: none; color: var(--tnt-color-text-secondary);
+}
+.se-lock-remove:hover { background: var(--tnt-color-bg-raised); color: var(--tnt-color-text-primary); }
+.se-field-box {
+  display: flex; align-items: center; gap: var(--tnt-spacing-2);
+  height: var(--tnt-entry-field-height); padding: 0 var(--tnt-spacing-3);
+  border: 2px solid var(--tnt-color-border-focus); border-radius: var(--tnt-radius-md);
+  background: var(--tnt-color-bg-sunken);
+  box-shadow: 0 0 0 4px var(--tnt-color-accent-subtle);
+}
+.se-field-box .se-icon { color: var(--tnt-color-text-muted); width: 1.25rem; height: 1.25rem; }
+.se-input {
+  flex: 1; min-width: 0; height: 100%; border: 0; background: none; outline: none;
+  font-size: var(--tnt-type-lg); font-weight: 500;
+}
+.se-input::placeholder { color: var(--tnt-color-text-muted); font-weight: 400; }
+.se-input:focus-visible { box-shadow: none; }
+.se-field-hint { font-size: var(--tnt-type-xs); color: var(--tnt-color-text-muted); white-space: nowrap; }
+.se-sticky { display: flex; gap: var(--tnt-spacing-2); }
+.se-select {
+  display: inline-flex; align-items: center; justify-content: space-between; gap: var(--tnt-spacing-2);
+  min-width: 6.5rem; height: var(--tnt-entry-field-height); padding: 0 var(--tnt-spacing-3);
+  border: 1px solid var(--tnt-color-border-default); border-radius: var(--tnt-radius-md);
+  background: var(--tnt-color-bg-control); font-weight: 600;
+}
+.se-select:hover { border-color: var(--tnt-color-border-strong); }
+.se-select:disabled { opacity: 0.55; }
+.se-select .se-icon { color: var(--tnt-color-text-muted); }
+.se-select-value { display: inline-flex; align-items: center; gap: var(--tnt-spacing-2); }
+
+/* ===== Workspace (picker | preview | session) ===== */
+.se-workspace {
+  display: grid; gap: var(--tnt-spacing-3);
+  grid-template-columns: minmax(0, 1fr) auto var(--tnt-session-width);
+}
+.se-workspace--single { grid-template-columns: 14rem minmax(0, 1fr) var(--tnt-session-width); }
+.se-panel {
+  display: flex; flex-direction: column; min-width: 0; min-height: 0;
+  background: var(--tnt-color-bg-elevated); border: 1px solid var(--tnt-color-border-default);
+  border-radius: var(--tnt-radius-lg);
+}
+.se-panel-head {
+  display: flex; align-items: center; justify-content: space-between; gap: var(--tnt-spacing-2);
+  padding: var(--tnt-spacing-3) var(--tnt-spacing-4) var(--tnt-spacing-2);
+}
+.se-panel-title { font-size: var(--tnt-type-base); font-weight: 600; }
+.se-hint { display: inline-flex; align-items: center; gap: var(--tnt-spacing-1); font-size: var(--tnt-type-xs); color: var(--tnt-color-text-muted); }
+
+/* Picker */
+.se-picker { overflow: hidden; }
+.se-field { min-width: 0; }
+.se-picker-grid {
+  display: grid; gap: var(--tnt-spacing-2);
+  grid-template-columns: repeat(auto-fill, minmax(var(--tnt-picker-tile-min), 1fr));
+  align-content: start;
+  padding: var(--tnt-spacing-1) var(--tnt-spacing-3) var(--tnt-spacing-2);
+  overflow: auto; overscroll-behavior: contain;
+}
+.se-print { display: flex; flex-direction: column; gap: var(--tnt-spacing-1); min-width: 0; }
+.se-print-select {
+  display: block; width: 100%; padding: 2px; border: 2px solid transparent; border-radius: var(--tnt-radius-lg); background: none;
+}
+.se-print-select:hover { border-color: var(--tnt-color-border-strong); }
+.se-print.is-selected .se-print-select { border-color: var(--tnt-color-accent); }
+.se-print-caption {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 0.1rem 0.3rem; min-width: 0;
+  font-size: var(--tnt-type-xs); color: var(--tnt-color-text-secondary); line-height: 1.25;
+}
+.se-print-num { font-family: var(--tnt-font-mono); font-weight: 600; color: var(--tnt-color-text-primary); }
+.se-treatment { width: 100%; min-width: 0; color: var(--tnt-color-text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.se-print-select { position: relative; }
+.se-selected-tag {
+  position: absolute; right: var(--tnt-spacing-1); top: var(--tnt-spacing-1); z-index: 2;
+  display: inline-flex; align-items: center; justify-content: center; width: 1.25rem; height: 1.25rem;
+  border-radius: 50%; background: var(--tnt-color-accent); color: var(--tnt-color-accent-foreground);
+  box-shadow: 0 0 0 2px var(--tnt-color-bg-elevated);
+}
+.se-selected-tag .se-icon { width: 0.8rem; height: 0.8rem; stroke-width: 3; }
+.se-print-actions { display: grid; grid-template-columns: 2fr 3fr; gap: var(--tnt-spacing-1); }
+.se-add-mini {
+  height: var(--tnt-control-height-sm); padding: 0 0.25rem;
+  border: 1px solid var(--tnt-color-border-strong); border-radius: var(--tnt-radius-sm);
+  background: var(--tnt-color-bg-control); font-size: var(--tnt-type-xs); font-weight: 700; white-space: nowrap;
+}
+.se-add-mini:hover { border-color: var(--tnt-color-accent); background: var(--tnt-color-accent-subtle); }
+.se-add-mini:disabled { opacity: 0.45; text-decoration: line-through; }
+.se-add-mini:disabled:hover { border-color: var(--tnt-color-border-strong); background: var(--tnt-color-bg-control); }
+.se-add-mini--foil {
+  border-color: transparent;
+  background:
+    linear-gradient(var(--tnt-color-bg-control), var(--tnt-color-bg-control)) padding-box,
+    linear-gradient(110deg, var(--tnt-color-foil-1), var(--tnt-color-foil-2), var(--tnt-color-foil-3)) border-box;
+}
+.se-add-mini--foil:hover {
+  background:
+    linear-gradient(var(--tnt-color-bg-raised), var(--tnt-color-bg-raised)) padding-box,
+    linear-gradient(110deg, var(--tnt-color-foil-1), var(--tnt-color-foil-2), var(--tnt-color-foil-3)) border-box;
+}
+.se-print-reason { font-size: 0.6875rem; color: var(--tnt-color-status-warning); }
+.se-picker-single {
+  display: flex; flex-direction: column; gap: var(--tnt-spacing-3);
+  padding: var(--tnt-spacing-1) var(--tnt-spacing-4) var(--tnt-spacing-4);
+}
+.se-picker-single .se-print { max-width: 7rem; }
+.se-lock-scope { font-size: var(--tnt-type-xs); color: var(--tnt-color-text-muted); line-height: 1.5; }
+
+/* Preview */
+.se-preview { flex-direction: row; gap: var(--tnt-spacing-4); padding: var(--tnt-spacing-4); }
+.se-preview-art { height: clamp(14rem, calc(100dvh - 20rem), 22rem); flex: none; }
+.se-preview--large .se-preview-art { height: clamp(16rem, calc(100dvh - 15rem), 30rem); }
+.se-preview-side { display: flex; flex-direction: column; gap: var(--tnt-spacing-3); width: 13.5rem; min-width: 0; }
+.se-preview--large { justify-content: center; }
+.se-preview--large .se-preview-side { width: 17rem; }
+.se-preview-side.se-notfound { width: 18rem; }
+.se-card-name { font-size: var(--tnt-type-lg); font-weight: 700; line-height: 1.2; overflow-wrap: anywhere; }
+.se-card-line { display: flex; flex-wrap: wrap; align-items: center; gap: var(--tnt-spacing-1) var(--tnt-spacing-2); font-size: var(--tnt-type-sm); color: var(--tnt-color-text-secondary); }
+.se-price { display: flex; align-items: baseline; gap: var(--tnt-spacing-2); font-size: var(--tnt-type-sm); color: var(--tnt-color-text-secondary); }
+.se-price strong { font-size: var(--tnt-type-lg); color: var(--tnt-color-text-primary); }
+.se-will-add { display: flex; flex-wrap: wrap; align-items: center; gap: var(--tnt-spacing-1); font-size: var(--tnt-type-xs); color: var(--tnt-color-text-muted); }
+.se-add-primary, .se-add-secondary {
+  display: grid; grid-template-columns: 1fr auto; align-items: center; column-gap: var(--tnt-spacing-2);
+  width: 100%; padding: 0 var(--tnt-spacing-3); text-align: left; border-radius: var(--tnt-radius-lg);
+}
+.se-add-primary {
+  height: var(--tnt-add-target-primary-height);
+  border: 0; background: var(--tnt-button-primary-bg); color: var(--tnt-button-primary-fg);
+}
+.se-add-primary:hover { background: var(--tnt-button-primary-bg-hover); }
+.se-add-primary .se-kbd { background: transparent; color: var(--tnt-button-primary-fg); border-color: color-mix(in srgb, var(--tnt-button-primary-fg) 45%, transparent); }
+.se-add-secondary {
+  height: var(--tnt-add-target-secondary-height);
+  border: 2px solid transparent;
+  background:
+    linear-gradient(var(--tnt-color-bg-control), var(--tnt-color-bg-control)) padding-box,
+    linear-gradient(110deg, var(--tnt-color-foil-1), var(--tnt-color-foil-2), var(--tnt-color-foil-3)) border-box;
+}
+.se-add-secondary:hover {
+  background:
+    linear-gradient(var(--tnt-color-bg-raised), var(--tnt-color-bg-raised)) padding-box,
+    linear-gradient(110deg, var(--tnt-color-foil-1), var(--tnt-color-foil-2), var(--tnt-color-foil-3)) border-box;
+}
+.se-add-big { font-size: var(--tnt-type-xl); font-weight: 700; line-height: 1.1; }
+.se-add-secondary .se-add-big { font-size: var(--tnt-type-lg); }
+.se-add-sub { grid-column: 1; font-size: var(--tnt-type-xs); font-weight: 600; opacity: 0.85; }
+.se-add-primary .se-kbd, .se-add-secondary .se-kbd { grid-column: 2; grid-row: 1 / span 2; }
+.se-qty { display: flex; flex-direction: column; gap: var(--tnt-spacing-1); }
+.se-qty-row { display: flex; align-items: center; gap: var(--tnt-spacing-2); }
+.se-stepper {
+  display: inline-flex; align-items: center;
+  border: 1px solid var(--tnt-color-border-default); border-radius: var(--tnt-radius-md); background: var(--tnt-color-bg-sunken);
+}
+.se-stepper-btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: var(--tnt-control-height-md); height: var(--tnt-control-height-lg); border: 0; background: none; color: var(--tnt-color-text-secondary);
+}
+.se-stepper-btn:hover { color: var(--tnt-color-text-primary); background: var(--tnt-color-bg-raised); }
+.se-stepper-value { width: 2.25rem; text-align: center; font-weight: 700; font-variant-numeric: tabular-nums; }
+.se-qty-add {
+  flex: 1; min-width: 0; height: var(--tnt-control-height-lg); padding: 0 var(--tnt-spacing-2);
+  border: 1px solid var(--tnt-color-border-strong); border-radius: var(--tnt-radius-md); background: var(--tnt-color-bg-control); font-weight: 600; white-space: nowrap;
+}
+.se-qty-add:hover { border-color: var(--tnt-color-accent); }
+
+/* Not found */
+.se-notfound { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: var(--tnt-spacing-3); }
+.se-notfound-title { font-size: var(--tnt-type-lg); font-weight: 700; overflow-wrap: anywhere; }
+.se-notfound-text { color: var(--tnt-color-text-secondary); font-size: var(--tnt-type-sm); }
+.se-art-empty {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--tnt-spacing-2);
+  aspect-ratio: var(--tnt-card-ratio); padding: var(--tnt-spacing-4);
+  border: 2px dashed var(--tnt-color-border-strong); border-radius: 4.5% / 3.2%;
+  color: var(--tnt-color-text-muted); text-align: center; font-size: var(--tnt-type-sm);
+}
+.se-art-empty .se-icon { width: 2rem; height: 2rem; }
+.se-note-input {
+  width: 100%; height: var(--tnt-control-height-lg); padding: 0 var(--tnt-spacing-3);
+  border: 1px solid var(--tnt-color-border-default); border-radius: var(--tnt-radius-md); background: var(--tnt-color-bg-sunken);
+}
+.se-note-input::placeholder { color: var(--tnt-color-text-muted); }
+.se-forms { display: flex; flex-direction: column; gap: var(--tnt-spacing-2); padding: var(--tnt-spacing-1) var(--tnt-spacing-4) var(--tnt-spacing-4); font-size: var(--tnt-type-sm); color: var(--tnt-color-text-secondary); }
+.se-forms-title { font-weight: 600; color: var(--tnt-color-text-primary); }
+.se-forms-list { display: flex; flex-direction: column; gap: var(--tnt-spacing-2); }
+.se-forms-list li { display: flex; flex-wrap: wrap; align-items: center; gap: var(--tnt-spacing-2); }
+.se-code {
+  padding: 0.05rem 0.35rem; border-radius: var(--tnt-radius-sm); background: var(--tnt-color-bg-control);
+  font-family: var(--tnt-font-mono); font-size: var(--tnt-type-xs); color: var(--tnt-color-text-primary);
+}
+
+/* Session */
+.se-session-head {
+  display: flex; flex-direction: column; gap: var(--tnt-spacing-2);
+  padding: var(--tnt-spacing-3) var(--tnt-spacing-4); border-bottom: 1px solid var(--tnt-color-border-default);
+}
+.se-session-title { font-size: var(--tnt-type-md); font-weight: 700; }
+.se-session-stats { display: flex; flex-wrap: wrap; gap: var(--tnt-spacing-2); font-size: var(--tnt-type-sm); color: var(--tnt-color-text-secondary); }
+.se-session-actions { display: flex; gap: var(--tnt-spacing-2); }
+.se-resolve {
+  display: inline-flex; align-items: center; gap: var(--tnt-spacing-1);
+  height: var(--tnt-control-height-md); padding: 0 var(--tnt-spacing-3);
+  border: 1px solid color-mix(in srgb, var(--tnt-color-status-warning) 55%, transparent); border-radius: var(--tnt-radius-md);
+  background: color-mix(in srgb, var(--tnt-color-status-warning) 12%, transparent); font-weight: 600; white-space: nowrap;
+}
+.se-resolve .se-icon { color: var(--tnt-color-status-warning); }
+.se-ghost-btn {
+  height: var(--tnt-control-height-md); padding: 0 var(--tnt-spacing-3);
+  border: 1px solid var(--tnt-color-border-default); border-radius: var(--tnt-radius-md); background: none; color: var(--tnt-color-text-secondary); white-space: nowrap;
+}
+.se-ghost-btn:hover { border-color: var(--tnt-color-border-strong); color: var(--tnt-color-text-primary); }
+.se-session-list { flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; padding: var(--tnt-spacing-1) 0; }
+.se-line {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0.15rem var(--tnt-spacing-2);
+  padding: var(--tnt-spacing-2) var(--tnt-spacing-2) var(--tnt-spacing-2) var(--tnt-spacing-4);
+  border-bottom: 1px solid var(--tnt-color-border-subtle);
+}
+.se-line:hover { background: var(--tnt-color-bg-raised); }
+.se-line-main, .se-line-attrs { grid-column: 1; }
+.se-line-main { display: flex; align-items: center; gap: var(--tnt-spacing-2); min-width: 0; }
+.se-line-num { font-family: var(--tnt-font-mono); font-size: var(--tnt-type-xs); font-weight: 600; color: var(--tnt-color-text-secondary); }
+.se-line-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+.se-line-attrs { display: flex; align-items: center; flex-wrap: wrap; gap: var(--tnt-spacing-1); }
+.se-line-qty { font-weight: 700; font-variant-numeric: tabular-nums; margin-left: var(--tnt-spacing-1); }
+.se-line-price { margin-left: auto; font-size: var(--tnt-type-sm); color: var(--tnt-color-text-secondary); font-variant-numeric: tabular-nums; }
+.se-line-side { grid-column: 2; grid-row: 1 / span 2; display: flex; align-items: center; }
+.se-undo {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 2rem; height: 2rem; border: 1px solid transparent; border-radius: var(--tnt-radius-md); background: none; color: var(--tnt-color-text-muted);
+}
+.se-undo:hover { border-color: var(--tnt-color-border-default); color: var(--tnt-color-text-primary); }
+.se-line--new { background: var(--tnt-color-accent-subtle); }
+.se-line--failed { background: color-mix(in srgb, var(--tnt-color-status-danger) 10%, transparent); }
+.se-line--resolve .se-line-name { font-style: italic; font-weight: 500; }
+.se-status {
+  display: inline-flex; align-items: center; gap: 0.2rem; font-size: var(--tnt-type-xs); font-weight: 700;
+}
+.se-status--danger { color: var(--tnt-color-status-danger); }
+.se-status--warning { color: var(--tnt-color-status-warning); }
+.se-retry {
+  height: var(--tnt-control-height-sm); padding: 0 var(--tnt-spacing-2);
+  border: 1px solid var(--tnt-color-status-danger); border-radius: var(--tnt-radius-sm); background: none; font-size: var(--tnt-type-xs); font-weight: 600; white-space: nowrap;
+}
+
+/* Last added banner */
+.se-banner {
+  display: flex; align-items: center; gap: var(--tnt-spacing-3);
+  min-height: 3rem; padding: var(--tnt-spacing-2) var(--tnt-spacing-2) var(--tnt-spacing-2) var(--tnt-spacing-4);
+  border: 1px solid var(--tnt-color-border-default); border-left: 3px solid var(--tnt-color-status-success); border-radius: var(--tnt-radius-lg);
+  background: var(--tnt-color-bg-elevated);
+}
+.se-banner-label { display: inline-flex; align-items: center; gap: var(--tnt-spacing-1); font-size: var(--tnt-type-xs); font-weight: 700; color: var(--tnt-color-status-success); text-transform: uppercase; letter-spacing: 0.06em; white-space: nowrap; }
+.se-banner-body { display: flex; align-items: center; flex-wrap: wrap; gap: var(--tnt-spacing-1) var(--tnt-spacing-2); min-width: 0; }
+.se-banner-name { font-weight: 700; overflow-wrap: anywhere; }
+.se-banner-undo {
+  margin-left: auto; display: inline-flex; align-items: center; gap: var(--tnt-spacing-2);
+  height: var(--tnt-control-height-md); padding: 0 var(--tnt-spacing-3);
+  border: 1px solid var(--tnt-color-border-strong); border-radius: var(--tnt-radius-md); background: var(--tnt-color-bg-control); font-weight: 600; white-space: nowrap;
+}
+.se-banner-undo:hover { border-color: var(--tnt-color-text-muted); }
+.se-sep { color: var(--tnt-color-text-muted); }
+
+/* Resume session */
+.se-resume-wrap { display: grid; place-items: center; padding: var(--tnt-spacing-2) var(--tnt-spacing-4); overflow: auto; }
+.se-resume {
+  display: flex; flex-direction: column; gap: var(--tnt-spacing-4);
+  width: min(100%, 40rem); padding: var(--tnt-spacing-6);
+  background: var(--tnt-color-bg-elevated); border: 1px solid var(--tnt-color-border-default); border-radius: var(--tnt-radius-lg);
+}
+.se-resume-title { font-size: var(--tnt-type-xl); font-weight: 700; }
+.se-resume-text { color: var(--tnt-color-text-secondary); }
+.se-resume-facts {
+  display: grid; grid-template-columns: auto 1fr auto 1fr; gap: var(--tnt-spacing-2) var(--tnt-spacing-4);
+  margin: 0; padding: var(--tnt-spacing-4); border-radius: var(--tnt-radius-md); background: var(--tnt-color-bg-sunken);
+  font-size: var(--tnt-type-sm);
+}
+.se-resume-facts dt { color: var(--tnt-color-text-muted); }
+.se-resume-facts dd { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: var(--tnt-spacing-1); }
+.se-resume-actions { display: grid; grid-template-columns: 1fr; gap: var(--tnt-spacing-2); }
+.se-btn-primary {
+  display: flex; align-items: center; justify-content: space-between; gap: var(--tnt-spacing-2);
+  min-height: 3.5rem; padding: var(--tnt-spacing-2) var(--tnt-spacing-4);
+  border: 0; border-radius: var(--tnt-radius-lg); background: var(--tnt-button-primary-bg); color: var(--tnt-button-primary-fg);
+  font-size: var(--tnt-type-md); font-weight: 700; text-align: left;
+}
+.se-btn-primary:hover { background: var(--tnt-button-primary-bg-hover); }
+.se-btn-primary .se-kbd { background: transparent; color: var(--tnt-button-primary-fg); border-color: color-mix(in srgb, var(--tnt-button-primary-fg) 45%, transparent); }
+.se-btn-secondary {
+  display: flex; align-items: center; justify-content: space-between; gap: var(--tnt-spacing-2);
+  min-height: var(--tnt-control-height-lg); padding: 0 var(--tnt-spacing-4);
+  border: 1px solid var(--tnt-color-border-strong); border-radius: var(--tnt-radius-lg); background: var(--tnt-color-bg-control); font-weight: 600; text-align: left;
+}
+.se-btn-secondary:hover { border-color: var(--tnt-color-text-muted); }
+.se-resume-note { font-size: var(--tnt-type-xs); color: var(--tnt-color-text-muted); }
+.se-entrybar.is-inert, .se-workspace.is-inert { opacity: 0.4; }
+
+/* ===== Desktop (>= 1024px): the entry loop fits the viewport, only the session list scrolls ===== */
+@media (min-width: 64rem) {
+  .se-root { height: 100dvh; display: grid; grid-template-rows: auto minmax(0, 1fr); overflow: hidden; }
+  .se-main { min-height: 0; }
+  .se-workspace, .se-resume-wrap { flex: 1; min-height: 0; }
+  .se-workspace > .se-panel { min-height: 0; overflow: hidden; }
+}
+
+/* ===== Tablet (768px – 1023px) ===== */
+@media (max-width: 63.99rem) {
+  .se-topbar { gap: var(--tnt-spacing-3); padding-inline: var(--tnt-spacing-3); }
+  .se-palette-btn { min-width: 0; }
+  .se-palette-label, .se-user-name, .se-tool-label, .se-brand-tag, .se-role, .se-tool-btn .se-kbd { display: none; }
+  .se-nav { gap: 0; }
+  .se-nav-link { padding-inline: var(--tnt-spacing-2); }
+  .se-nav-link[aria-current="page"]::after { left: var(--tnt-spacing-2); right: var(--tnt-spacing-2); }
+  .se-session-actions { flex-wrap: wrap; }
+  .se-entrybar { grid-template-columns: auto minmax(0, 1fr); }
+  .se-sticky { grid-column: 1 / -1; }
+  .se-sticky-item { flex: 1; }
+  .se-select { width: 100%; }
+  .se-workspace, .se-workspace--single { grid-template-columns: auto minmax(0, 1fr); }
+  .se-picker { grid-column: 1 / -1; }
+  .se-picker-grid { grid-template-columns: repeat(auto-fill, minmax(6rem, 1fr)); }
+  .se-session { contain: size; min-height: 20rem; }
+  .se-preview-art, .se-preview--large .se-preview-art { height: 17rem; }
+  .se-preview--large .se-preview-side, .se-preview-side.se-notfound { width: 14rem; }
+  .se-picker-single { flex-direction: row; align-items: flex-start; }
+  .se-picker-single .se-print { width: 6.5rem; flex: none; }
+}
+
+/* ===== Mobile (< 768px) ===== */
+@media (max-width: 47.99rem) {
+  .se-topbar { gap: var(--tnt-spacing-2); padding-inline: var(--tnt-spacing-2); height: 3.5rem; }
+  .se-menu-btn { display: inline-flex; }
+  .se-nav { display: none; }
+  .se-brand-tag { display: none; }
+  .se-nav-current { display: inline; }
+  .se-palette-btn, .se-tool-btn { height: var(--tnt-control-height-lg); min-width: var(--tnt-control-height-lg); justify-content: center; padding: 0 var(--tnt-spacing-2); }
+  .se-palette-btn .se-kbd, .se-tool-btn .se-kbd, .se-role { display: none; }
+  .se-main { padding: var(--tnt-spacing-2); gap: var(--tnt-spacing-2); padding-bottom: calc(var(--tnt-spacing-2) + env(safe-area-inset-bottom)); }
+  .se-entrybar { grid-template-columns: minmax(0, 1fr); }
+  .se-lock { order: 0; }
+  .se-input { font-size: var(--tnt-type-md); }
+  .se-field-hint, .se-control-label .se-kbd, .se-hint { display: none; }
+  .se-sticky { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .se-select { min-width: 0; padding: 0 var(--tnt-spacing-2); }
+  .se-lock-btn, .se-lock-chip { width: 100%; height: var(--tnt-control-height-lg); }
+  .se-lock-chip { justify-content: space-between; }
+  .se-workspace, .se-workspace--single { grid-template-columns: minmax(0, 1fr); }
+  .se-picker-grid {
+    grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 6.5rem;
+    overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; padding-bottom: var(--tnt-spacing-3);
+  }
+  .se-print { scroll-snap-align: start; }
+  .se-add-mini { height: var(--tnt-control-height-lg); font-size: var(--tnt-type-sm); }
+  .se-picker-single { flex-direction: row; align-items: flex-start; }
+  .se-picker-single .se-print { width: 6.5rem; flex: none; }
+  .se-preview, .se-preview--large { flex-direction: row; gap: var(--tnt-spacing-3); padding: var(--tnt-spacing-3); }
+  .se-preview-art, .se-preview--large .se-preview-art { height: auto; width: 38%; max-width: 9.5rem; align-self: flex-start; }
+  .se-preview-side, .se-preview--large .se-preview-side, .se-preview-side.se-notfound { width: auto; flex: 1; }
+  .se-card-name { font-size: var(--tnt-type-md); }
+  .se-add-primary .se-kbd, .se-add-secondary .se-kbd { display: none; }
+  .se-add-primary { height: 3.5rem; }
+  .se-add-secondary { height: var(--tnt-control-height-lg); }
+  .se-qty-row { flex-wrap: wrap; }
+  .se-qty-add { flex: 1 1 6.5rem; }
+  .se-help-btn { display: none; }
+  .se-session { contain: none; min-height: 0; }
+  .se-session-list { overflow: visible; }
+  .se-session-actions { flex-wrap: wrap; }
+  .se-banner {
+    position: sticky; bottom: calc(var(--tnt-spacing-2) + env(safe-area-inset-bottom)); z-index: 5;
+    box-shadow: 0 -0.5rem 1.5rem var(--tnt-color-bg-base);
+    flex-wrap: wrap; gap: var(--tnt-spacing-1) var(--tnt-spacing-2); padding: var(--tnt-spacing-2) var(--tnt-spacing-2) var(--tnt-spacing-2) var(--tnt-spacing-3);
+  }
+  .se-banner-body { flex: 1 1 12rem; font-size: var(--tnt-type-sm); }
+  .se-banner-undo { height: var(--tnt-control-height-lg); }
+  .se-banner-undo .se-kbd { display: none; }
+  .se-resume { padding: var(--tnt-spacing-4); }
+  .se-resume-facts { grid-template-columns: auto 1fr; }
+  .se-btn-primary .se-kbd { display: none; }
+  .se-resume-wrap { padding: var(--tnt-spacing-2) 0; }
+}
+@media (min-width: 48rem) { .se-nav-current { display: none; } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
+}
+</style>
+</head>
+<body class="se-root">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></symbol>
+  <symbol id="i-unlock" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.5-2"/></symbol>
+  <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+  <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3 2 21h20L12 3z"/><path d="M12 10v5M12 18h.01"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></symbol>
+  <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17h.01"/></symbol>
+  <symbol id="i-box" viewBox="0 0 24 24"><path d="M3 7l9-4 9 4-9 4-9-4z"/><path d="M3 7v10l9 4 9-4V7"/></symbol>
+</svg>
+<a class="se-skip" href="#se-main">Aller au contenu</a>
+<header class="se-topbar">
+  <a class="se-brand" href="#"><span><span class="se-brand-mark">TNT</span> Market</span><span class="se-brand-tag">Back-office</span><span class="se-nav-current">· Saisie</span></a>
+  <button class="se-menu-btn" type="button" aria-expanded="false" aria-controls="se-nav" aria-label="Ouvrir le menu des sections"><svg class="se-icon" aria-hidden="true"><use href="#i-menu"/></svg></button>
+  <nav id="se-nav" class="se-nav" aria-label="Sections du back-office">
+    <a class="se-nav-link" href="#" aria-current="page">Saisie</a>
+    <a class="se-nav-link" href="#">Stock</a>
+    <a class="se-nav-link" href="#">Commandes <span class="se-count" aria-label="4 commandes à préparer">4</span></a>
+    <a class="se-nav-link" href="#">Règles de prix</a>
+    <a class="se-nav-link" href="#">Journal</a>
+  </nav>
+  <div class="se-topbar-actions">
+    <button class="se-palette-btn" type="button" data-testid="command-palette-trigger" aria-label="Rechercher ou agir (Ctrl+K)">
+      <svg class="se-icon" aria-hidden="true"><use href="#i-search"/></svg>
+      <span class="se-palette-label">Rechercher ou agir…</span>
+      <kbd class="se-kbd">Ctrl K</kbd>
+    </button>
+    <button class="se-tool-btn se-help-btn" type="button" aria-label="Raccourcis clavier (?)">
+      <svg class="se-icon" aria-hidden="true"><use href="#i-help"/></svg>
+      <span class="se-tool-label">Raccourcis</span>
+      <kbd class="se-kbd">?</kbd>
+    </button>
+    <button class="se-tool-btn" type="button" aria-label="Menu utilisateur : Léa Martin, admin">
+      <span class="se-avatar" aria-hidden="true">LM</span>
+      <span class="se-user-name">Léa Martin</span>
+      <span class="se-role">Admin</span>
+    </button>
+  </div>
+</header>
+
+<main id="se-main" class="se-main">
+  <h1 class="se-visually-hidden">Saisie de stock</h1>
+
+  <section class="se-entrybar" aria-label="Saisie d'une carte">
+    <div class="se-lock">
+      <span class="se-control-label">Set <kbd class="se-kbd">Alt+S</kbd></span>
+      <button class="se-lock-btn" type="button" data-testid="set-lock">
+        <svg class="se-icon" aria-hidden="true"><use href="#i-unlock"/></svg>
+        Verrouiller un set
+      </button>
+    </div>
+    <div class="se-field">
+      <label class="se-control-label" for="se-entry">Carte <span class="se-field-hint">Entrée : ajouter · Maj+Entrée : autre finition · ↑↓←→ : impressions</span></label>
+      <div class="se-field-box">
+        <svg class="se-icon" aria-hidden="true"><use href="#i-search"/></svg>
+        <input id="se-entry" class="se-input" type="text" value="ragavan" placeholder="Nom ou code + numéro (ex. MH3 123)" autocomplete="off" aria-controls="se-picker-list" data-testid="stock-entry-field">
+      </div>
+    </div>
+    <div class="se-sticky" role="group" aria-label="Valeurs collantes">
+      <div class="se-sticky-item">
+        <span class="se-control-label" id="se-l-cond">État <kbd class="se-kbd">Alt+1…7</kbd></span>
+        <button class="se-select" type="button" aria-haspopup="listbox" aria-labelledby="se-l-cond se-v-cond" data-testid="sticky-condition">
+          <span class="se-select-value" id="se-v-cond"><span class="se-cond se-cond--nm" title="Near Mint">NM</span></span>
+          <svg class="se-icon" aria-hidden="true"><use href="#i-chevron"/></svg>
+        </button>
+      </div>
+      <div class="se-sticky-item">
+        <span class="se-control-label" id="se-l-lang">Langue <kbd class="se-kbd">Alt+L</kbd></span>
+        <button class="se-select" type="button" aria-haspopup="listbox" aria-labelledby="se-l-lang se-v-lang" data-testid="sticky-language">
+          <span class="se-select-value" id="se-v-lang"><span class="se-lang">FR</span> Français</span>
+          <svg class="se-icon" aria-hidden="true"><use href="#i-chevron"/></svg>
+        </button>
+      </div>
+      <div class="se-sticky-item">
+        <span class="se-control-label" id="se-l-finish">Finition <kbd class="se-kbd">Alt+O</kbd></span>
+        <button class="se-select" type="button" aria-haspopup="listbox" aria-labelledby="se-l-finish se-v-finish" data-testid="sticky-finish">
+          <span class="se-select-value" id="se-v-finish"><span class="se-finish">Normal</span></span>
+          <svg class="se-icon" aria-hidden="true"><use href="#i-chevron"/></svg>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <div class="se-workspace">
+    <section class="se-panel se-picker" aria-labelledby="se-picker-title">
+      <div class="se-panel-head">
+        <h2 class="se-panel-title" id="se-picker-title">Impressions <span class="se-muted">(6)</span></h2>
+        <p class="se-hint">Clic sur l'image : aperçu · <kbd class="se-kbd">←</kbd><kbd class="se-kbd">→</kbd></p>
+      </div>
+      <ul class="se-picker-grid" id="se-picker-list" aria-label="Impressions de Ragavan, Nimble Pilferer">
+        <li class="se-print is-selected" data-testid="printing-option">
+          <button class="se-print-select" type="button" aria-pressed="true" aria-label="Aperçu : MH3 #138, impression présélectionnée">
+            <span class="se-art se-art--1"><span class="se-art-name">Ragavan, Nimble Pilferer</span><span class="se-art-label">Illustration</span><span class="se-art-num">MH3 #138</span></span>
+            <span class="se-selected-tag" title="Présélectionnée"><svg class="se-icon" aria-hidden="true"><use href="#i-check"/></svg></span>
+          </button>
+          <p class="se-print-caption"><span class="se-setcode">MH3</span><span class="se-print-num">#138</span></p>
+          <div class="se-print-actions">
+            <button class="se-add-mini" type="button" data-testid="add-sticky" aria-label="+1 MH3 #138 Normal">+1</button>
+            <button class="se-add-mini se-add-mini--foil" type="button" data-testid="add-other-finish" aria-label="+1 MH3 #138 Foil">Foil +1</button>
+          </div>
+        </li>
+        <li class="se-print" data-testid="printing-option">
+          <button class="se-print-select" type="button" aria-pressed="false" aria-label="Aperçu : MH3 #262 Borderless">
+            <span class="se-art se-art--borderless se-art--2"><span class="se-art-name">Ragavan, Nimble Pilferer</span><span class="se-art-label">Illustration</span><span class="se-art-num">MH3 #262</span></span>
+          </button>
+          <p class="se-print-caption"><span class="se-setcode">MH3</span><span class="se-print-num">#262</span><span class="se-treatment">Borderless</span></p>
+          <div class="se-print-actions">
+            <button class="se-add-mini" type="button" data-testid="add-sticky" aria-label="+1 MH3 #262 Normal">+1</button>
+            <button class="se-add-mini se-add-mini--foil" type="button" data-testid="add-other-finish" aria-label="+1 MH3 #262 Foil">Foil +1</button>
+          </div>
+        </li>
+        <li class="se-print" data-testid="printing-option">
+          <button class="se-print-select" type="button" aria-pressed="false" aria-label="Aperçu : SPG #39 Special Guests">
+            <span class="se-art se-art--3"><span class="se-art-name">Ragavan, Nimble Pilferer</span><span class="se-art-label">Illustration</span><span class="se-art-num">SPG #39</span></span>
+          </button>
+          <p class="se-print-caption"><span class="se-setcode">SPG</span><span class="se-print-num">#39</span><span class="se-treatment">Special Guests</span></p>
+          <div class="se-print-actions">
+            <button class="se-add-mini" type="button" data-testid="add-sticky" aria-label="+1 SPG #39 Normal">+1</button>
+            <button class="se-add-mini se-add-mini--foil" type="button" data-testid="add-other-finish" aria-label="+1 SPG #39 Foil">Foil +1</button>
+          </div>
+        </li>
+        <li class="se-print" data-testid="printing-option">
+          <button class="se-print-select" type="button" aria-pressed="false" aria-label="Aperçu : MH2 #138">
+            <span class="se-art se-art--4"><span class="se-art-name">Ragavan, Nimble Pilferer</span><span class="se-art-label">Illustration</span><span class="se-art-num">MH2 #138</span></span>
+          </button>
+          <p class="se-print-caption"><span class="se-setcode">MH2</span><span class="se-print-num">#138</span></p>
+          <div class="se-print-actions">
+            <button class="se-add-mini" type="button" data-testid="add-sticky" aria-label="+1 MH2 #138 Normal">+1</button>
+            <button class="se-add-mini se-add-mini--foil" type="button" data-testid="add-other-finish" aria-label="+1 MH2 #138 Foil">Foil +1</button>
+          </div>
+        </li>
+        <li class="se-print" data-testid="printing-option">
+          <button class="se-print-select" type="button" aria-pressed="false" aria-label="Aperçu : MH2 #315 Retro frame">
+            <span class="se-art se-art--6"><span class="se-art-name">Ragavan, Nimble Pilferer</span><span class="se-art-label">Illustration</span><span class="se-art-num">MH2 #315</span></span>
+          </button>
+          <p class="se-print-caption"><span class="se-setcode">MH2</span><span class="se-print-num">#315</span><span class="se-treatment">Retro frame</span></p>
+          <div class="se-print-actions">
+            <button class="se-add-mini" type="button" data-testid="add-sticky" aria-label="+1 MH2 #315 Normal">+1</button>
+            <button class="se-add-mini se-add-mini--foil" type="button" data-testid="add-other-finish" aria-label="+1 MH2 #315 Foil">Foil +1</button>
+          </div>
+        </li>
+        <li class="se-print" data-testid="printing-option">
+          <button class="se-print-select" type="button" aria-pressed="false" aria-label="Aperçu : PMH2 #138s Promo prerelease">
+            <span class="se-art se-art--5"><span class="se-art-name">Ragavan, Nimble Pilferer</span><span class="se-art-label">Illustration</span><span class="se-art-num">PMH2 #138s</span></span>
+          </button>
+          <p class="se-print-caption"><span class="se-setcode">PMH2</span><span class="se-print-num">#138s</span><span class="se-treatment">Promo prerelease</span></p>
+          <div class="se-print-actions">
+            <button class="se-add-mini" type="button" disabled aria-describedby="se-reason-pmh2" data-testid="add-sticky" aria-label="+1 PMH2 #138s Normal">+1</button>
+            <button class="se-add-mini se-add-mini--foil" type="button" data-testid="add-other-finish" aria-label="+1 PMH2 #138s Foil">Foil +1</button>
+          </div>
+          <p class="se-print-reason" id="se-reason-pmh2">Pas de version normale</p>
+        </li>
+      </ul>
+    </section>
+
+    <section class="se-panel se-preview" aria-labelledby="se-preview-title">
+      <div class="se-art se-art--1 se-preview-art" role="img" aria-label="Illustration de Ragavan, Nimble Pilferer, MH3 #138 (image non chargée)">
+        <span class="se-art-name">Ragavan, Nimble Pilferer</span><span class="se-art-label">Illustration 63:88</span><span class="se-art-num">MH3 #138 · Mythique</span>
+      </div>
+      <div class="se-preview-side">
+        <div>
+          <h2 class="se-card-name" id="se-preview-title">Ragavan, Nimble Pilferer</h2>
+          <p class="se-card-line"><span class="se-setcode">MH3</span> Modern Horizons 3 · <span class="se-print-num">#138</span> · Mythique</p>
+        </div>
+        <p class="se-price">Prix : <strong class="se-num">47,50 €</strong> <button class="se-price-mode" type="button" aria-label="Prix calculé par la règle, cliquer pour le modifier">(règle)</button></p>
+        <p class="se-will-add">Ajouté avec : <span class="se-cond se-cond--nm" title="Near Mint">NM</span><span class="se-lang">FR</span><span class="se-finish">Normal</span></p>
+        <button class="se-add-primary" type="button" data-testid="add-sticky">
+          <span class="se-add-big">+1</span><span class="se-add-sub">Normal · NM · FR</span><kbd class="se-kbd">Entrée</kbd>
+        </button>
+        <button class="se-add-secondary" type="button" data-testid="add-other-finish">
+          <span class="se-add-big">Foil +1</span><span class="se-add-sub">Foil · NM · FR</span><kbd class="se-kbd">Maj+Entrée</kbd>
+        </button>
+        <div class="se-qty">
+          <span class="se-control-label" id="se-l-qty">Plusieurs exemplaires</span>
+          <div class="se-qty-row">
+            <div class="se-stepper" role="group" aria-labelledby="se-l-qty">
+              <button class="se-stepper-btn" type="button" aria-label="Retirer un exemplaire"><svg class="se-icon" aria-hidden="true"><use href="#i-minus"/></svg></button>
+              <span class="se-stepper-value" aria-live="polite">3</span>
+              <button class="se-stepper-btn" type="button" aria-label="Ajouter un exemplaire"><svg class="se-icon" aria-hidden="true"><use href="#i-plus"/></svg></button>
+            </div>
+            <button class="se-qty-add" type="button" data-testid="add-quantity">Ajouter ×3</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <aside class="se-panel se-session" aria-labelledby="se-session-title">
+      <div class="se-session-head">
+        <h2 class="se-session-title" id="se-session-title">Session · <span class="se-num">412</span> cartes</h2>
+        <p class="se-session-stats"><span class="se-num">318</span> lignes <span class="se-sep">·</span> <span class="se-num">2 140,00 €</span> estimés</p>
+        <div class="se-session-actions">
+          <button class="se-resolve" type="button" data-testid="to-resolve-counter"><svg class="se-icon" aria-hidden="true"><use href="#i-alert"/></svg>À résoudre : 3</button>
+          <button class="se-ghost-btn" type="button">Terminer la session</button>
+        </div>
+      </div>
+      <ol class="se-session-list" tabindex="0" aria-label="Lignes de la session, la plus récente en premier">
+        <li class="se-line se-line--new" data-testid="session-line">
+          <div class="se-line-main"><span class="se-setcode">DMU</span><span class="se-line-num">#107</span><span class="se-line-name">Sheoldred, the Apocalypse</span></div>
+          <div class="se-line-attrs"><span class="se-cond se-cond--nm" title="Near Mint">NM</span><span class="se-lang">FR</span><span class="se-finish se-finish--foil">Foil</span><span class="se-line-qty">×1</span><span class="se-line-price">98,00 €</span></div>
+          <div class="se-line-side"><button class="se-undo" type="button" aria-label="Annuler l'ajout : Sheoldred, the Apocalypse"><svg class="se-icon" aria-hidden="true"><use href="#i-undo"/></svg></button></div>
+        </li>
+        <li class="se-line" data-testid="session-line">
+          <div class="se-line-main"><span class="se-setcode">2X2</span><span class="se-line-num">#117</span><span class="se-line-name">Lightning Bolt</span></div>
+          <div class="se-line-attrs"><span class="se-cond se-cond--nm" title="Near Mint">NM</span><span class="se-lang">FR</span><span class="se-finish">Normal</span><span class="se-line-qty">×4</span><span class="se-line-price">1,20 €</span></div>
+          <div class="se-line-side"><button class="se-undo" type="button" aria-label="Annuler l'ajout : Lightning Bolt"><svg class="se-icon" aria-hidden="true"><use href="#i-undo"/></svg></button></div>
+        </li>
+        <li class="se-line se-line--failed" data-testid="session-line">
+          <div class="se-line-main"><span class="se-setcode">NEO</span><span class="se-line-num">#141</span><span class="se-line-name" title="Fable of the Mirror-Breaker // Reflection of Kiki-Jiki">Fable of the Mirror-Breaker // Reflection of Kiki-Jiki</span></div>
+          <div class="se-line-attrs"><span class="se-status se-status--danger"><svg class="se-icon" aria-hidden="true"><use href="#i-alert"/></svg>Échec</span><span class="se-cond se-cond--ex" title="Excellent">EX</span><span class="se-lang">FR</span><span class="se-finish se-finish--foil">Foil</span><span class="se-line-qty">×1</span></div>
+          <div class="se-line-side"><button class="se-retry" type="button">Réessayer</button></div>
+        </li>
+        <li class="se-line" data-testid="session-line">
+          <div class="se-line-main"><span class="se-setcode">LTR</span><span class="se-line-num">#246</span><span class="se-line-name">The One Ring</span></div>
+          <div class="se-line-attrs"><span class="se-cond se-cond--nm" title="Near Mint">NM</span><span class="se-lang">EN</span><span class="se-finish">Normal</span><span class="se-line-qty">×1</span><span class="se-line-price">62,00 €</span></div>
+          <div class="se-line-side"><button class="se-undo" type="button" aria-label="Annuler l'ajout : The One Ring"><svg class="se-icon" aria-hidden="true"><use href="#i-undo"/></svg></button></div>
+        </li>
+        <li class="se-line se-line--resolve" data-testid="session-line">
+          <div class="se-line-main"><span class="se-status se-status--warning">À résoudre</span><span class="se-line-name">« ragvan japonais »</span></div>
+          <div class="se-line-attrs"><span class="se-line-price">Note : promo, texte en japonais</span></div>
+          <div class="se-line-side"><button class="se-undo" type="button" aria-label="Retirer la ligne à résoudre : ragvan japonais"><svg class="se-icon" aria-hidden="true"><use href="#i-undo"/></svg></button></div>
+        </li>
+      <li class="se-line" data-testid="session-line">
+        <div class="se-line-main"><span class="se-setcode">ONE</span><span class="se-line-num">#196</span><span class="se-line-name">Atraxa, Grand Unifier</span></div>
+        <div class="se-line-attrs"><span class="se-cond se-cond--nm" title="Near Mint">NM</span><span class="se-lang">FR</span><span class="se-finish">Normal</span><span class="se-line-qty">×1</span><span class="se-line-price">28,50 €</span></div>
+        <div class="se-line-side"><button class="se-undo" type="button" aria-label="Annuler l'ajout : Atraxa, Grand Unifier"><svg class="se-icon" aria-hidden="true"><use href="#i-undo"/></svg></button></div>
+      </li>
+      <li class="se-line" data-testid="session-line">
+        <div class="se-line-main"><span class="se-setcode">MH2</span><span class="se-line-num">#138</span><span class="se-line-name">Ragavan, Nimble Pilferer</span></div>
+        <div class="se-line-attrs"><span class="se-cond se-cond--nm" title="Near Mint">NM</span><span class="se-lang">FR</span><span class="se-finish">Normal</span><span class="se-line-qty">×2</span><span class="se-line-price">33,90 €</span></div>
+        <div class="se-line-side"><button class="se-undo" type="button" aria-label="Annuler l'ajout : Ragavan, Nimble Pilferer"><svg class="se-icon" aria-hidden="true"><use href="#i-undo"/></svg></button></div>
+      </li>
+      <li class="se-line" data-testid="session-line">
+        <div class="se-line-main"><span class="se-setcode">2XM</span><span class="se-line-num">#107</span><span class="se-line-name">Thoughtseize</span></div>
+        <div class="se-line-attrs"><span class="se-cond se-cond--ex" title="Excellent">EX</span><span class="se-lang">EN</span><span class="se-finish">Normal</span><span class="se-line-qty">×1</span><span class="se-line-price">11,50 €</span></div>
+        <div class="se-line-side"><button class="se-undo" type="button" aria-label="Annuler l'ajout : Thoughtseize"><svg class="se-icon" aria-hidden="true"><use href="#i-undo"/></svg></button></div>
+      </li>
+      <li class="se-line" data-testid="session-line">
+        <div class="se-line-main"><span class="se-setcode">LTR</span><span class="se-line-num">#103</span><span class="se-line-name">Orcish Bowmasters</span></div>
+        <div class="se-line-attrs"><span class="se-cond se-cond--nm" title="Near Mint">NM</span><span class="se-lang">EN</span><span class="se-finish se-finish--foil">Foil</span><span class="se-line-qty">×1</span><span class="se-line-price">46,00 €</span></div>
+        <div class="se-line-side"><button class="se-undo" type="button" aria-label="Annuler l'ajout : Orcish Bowmasters"><svg class="se-icon" aria-hidden="true"><use href="#i-undo"/></svg></button></div>
+      </li>
+      <li class="se-line" data-testid="session-line">
+        <div class="se-line-main"><span class="se-setcode">MH2</span><span class="se-line-num">#267</span><span class="se-line-name">Counterspell</span></div>
+        <div class="se-line-attrs"><span class="se-cond se-cond--gd" title="Good">GD</span><span class="se-lang">FR</span><span class="se-finish">Normal</span><span class="se-line-qty">×3</span><span class="se-line-price">0,90 €</span></div>
+        <div class="se-line-side"><button class="se-undo" type="button" aria-label="Annuler l'ajout : Counterspell"><svg class="se-icon" aria-hidden="true"><use href="#i-undo"/></svg></button></div>
+      </li>
+      <li class="se-line" data-testid="session-line">
+        <div class="se-line-main"><span class="se-setcode">MH2</span><span class="se-line-num">#32</span><span class="se-line-name">Solitude</span></div>
+        <div class="se-line-attrs"><span class="se-cond se-cond--lp" title="Light Played">LP</span><span class="se-lang">FR</span><span class="se-finish se-finish--etched">Etched</span><span class="se-line-qty">×1</span><span class="se-line-price">24,00 €</span></div>
+        <div class="se-line-side"><button class="se-undo" type="button" aria-label="Annuler l'ajout : Solitude"><svg class="se-icon" aria-hidden="true"><use href="#i-undo"/></svg></button></div>
+      </li>
+      <li class="se-line" data-testid="session-line">
+        <div class="se-line-main"><span class="se-setcode">SNC</span><span class="se-line-num">#46</span><span class="se-line-name">Ledger Shredder</span></div>
+        <div class="se-line-attrs"><span class="se-cond se-cond--nm" title="Near Mint">NM</span><span class="se-lang">FR</span><span class="se-finish">Normal</span><span class="se-line-qty">×2</span><span class="se-line-price">3,20 €</span></div>
+        <div class="se-line-side"><button class="se-undo" type="button" aria-label="Annuler l'ajout : Ledger Shredder"><svg class="se-icon" aria-hidden="true"><use href="#i-undo"/></svg></button></div>
+      </li>
+
+      </ol>
+    </aside>
+  </div>
+
+  <div class="se-banner" data-testid="last-added-banner" role="status" aria-live="polite">
+    <span class="se-banner-label"><svg class="se-icon" aria-hidden="true"><use href="#i-check"/></svg>Dernier ajout</span>
+    <span class="se-banner-body">
+      <span class="se-banner-name">Sheoldred, the Apocalypse</span>
+      <span class="se-setcode">DMU</span><span class="se-print-num">#107</span>
+      <span class="se-cond se-cond--nm" title="Near Mint">NM</span><span class="se-lang">FR</span><span class="se-finish se-finish--foil">Foil</span><span class="se-line-qty">×1</span>
+    </span>
+    <button class="se-banner-undo" type="button" data-testid="last-added-undo">Annuler <kbd class="se-kbd">Ctrl+Z</kbd></button>
+  </div>
+</main>
+</body>
+</html>
