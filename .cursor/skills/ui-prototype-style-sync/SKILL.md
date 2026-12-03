@@ -61,7 +61,7 @@ If the request instead names a mockup ("did the checkout mockup change since the
 ## STEP 1 — Resolve the mockup ↔ prototype pairing
 
 1. Read `specs/prototype/<flow-name>/README.md` for the line recording which mockup it was built from (`ui-prototype` Step 3 requires this to be stated). If it says "no anchor" / instructions-only, stop — there is nothing to sync against; say so and exit.
-2. Resolve that reference to `specs/mockup/<page-name>/consolidated/<variant-slug>.html`. If the named mockup folder no longer exists (e.g. renamed, or never consolidated and still sitting in a `v*/` folder), say so explicitly and stop rather than guessing a different mockup to sync against.
+2. Resolve that reference to `specs/mockup/<shop>/<page-name>/consolidated/<variant-slug>.html`. If the named mockup folder no longer exists (e.g. renamed, or never consolidated and still sitting in a `v*/` folder), say so explicitly and stop rather than guessing a different mockup to sync against.
 3. If more than one prototype references the same mockup, handle them one at a time — a confirmed change to one should not be silently fanned out to siblings without the same review.
 
 ---

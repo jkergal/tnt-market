@@ -10,7 +10,7 @@ this file never edits the project's token files directly.
 
 # Design tokens extract — `<page-name>`
 
-Source: `specs/mockup/<page-name>/consolidated/<variant-slug>.html` (consolidated on
+Source: `specs/mockup/<shop>/<page-name>/consolidated/<variant-slug>.html` (consolidated on
 `<date>`). Screenshot: `<variant-slug>.png`.
 
 **Status: proposal, not applied.** Every value below is a candidate token

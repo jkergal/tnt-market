@@ -1,6 +1,6 @@
 # Design tokens extract — `stock-entry`
 
-Source: `specs/mockup/stock-entry/consolidated/mixed-batch.html` (consolidated on
+Source: `specs/mockup/tnt/stock-entry/consolidated/mixed-batch.html` (consolidated on
 `2026-12-03`), cross-checked against the five other variants (same `<style>`
 block except the `not-found` grid and the `resume-session` session line, see
 Section 6). Screenshot: `mixed-batch.png` (+ `mixed-batch.mobile.png`).

@@ -215,7 +215,7 @@
 /ui-mockup app/checkout/page.tsx, step 2 with the order summary open
 
 <span class="c"># From an existing mockup, to evolve it</span>
-/ui-mockup specs/mockup/checkout/v1/step-2.html, propose another direction
+/ui-mockup specs/mockup/tnt/checkout/v1/step-2.html, propose another direction
 
 <span class="c"># From a plain description (nothing exists yet)</span>
 /ui-mockup login page with SSO and a "forgot password" link</code></pre>
@@ -252,7 +252,7 @@
     <div class="card m">
       <h3>When it finishes</h3>
       <p>The generated file is <strong>opened automatically</strong> with <code>Start-Process</code>. With a new version, the previous one opens too, for comparison.</p>
-<pre><code>Start-Process specs/mockup/checkout/v1/default.html</code></pre>
+<pre><code>Start-Process specs/mockup/tnt/checkout/v1/default.html</code></pre>
       <p>Nothing is committed automatically.</p>
     </div>
   </div>
@@ -308,7 +308,7 @@
 
   <h3>Where it gets its information</h3>
   <div class="cards">
-    <div class="card p"><h3>A consolidated mockup</h3><p>Source of <strong>style</strong>: the CSS is lifted as-is from <code>specs/mockup/&lt;page&gt;/consolidated/</code>.</p></div>
+    <div class="card p"><h3>A consolidated mockup</h3><p>Source of <strong>style</strong>: the CSS is lifted as-is from <code>specs/mockup/&lt;shop&gt;/&lt;page&gt;/consolidated/</code>.</p></div>
     <div class="card p"><h3>A real POC or page</h3><p>Source of <strong>behavior</strong>: data shapes, validation rules, real field names.</p></div>
     <div class="card p"><h3>Your instructions alone</h3><p>If nothing exists, the skill relies on your description and says so in the README.</p></div>
   </div>
@@ -365,14 +365,15 @@
   <p>Everything is written under <code>specs/</code> at the root of <em>your</em> project, never in the application code. Skills and this guide live under <code>.cursor/skills/</code>.</p>
   <div class="tree">specs/
 ├── mockup/
-│   └── checkout/
-│       ├── v1/ v2/ …          <em># directions being iterated on (temporary)</em>
-│       └── consolidated/      <em># the selected direction: single source of truth</em>
-│           ├── default.html
-│           ├── default.png
-│           ├── design-tokens.md / .json
-│           ├── design-components.md
-│           └── README.md
+│   └── tnt/                   <em># one folder per shop (tnt, ludotrotter, …)</em>
+│       └── checkout/
+│           ├── v1/ v2/ …      <em># directions being iterated on (temporary)</em>
+│           └── consolidated/  <em># the selected direction: single source of truth</em>
+│               ├── default.html
+│               ├── default.png
+│               ├── design-tokens.md / .json
+│               ├── design-components.md
+│               └── README.md
 └── prototype/
     └── checkout/
         ├── index.html · data.js · app.js · assets/
@@ -399,7 +400,7 @@
   <details><summary>Can I use the prototype without a mockup?</summary><p>Yes. Style is then read from the real page, or failing that invented from your instructions (with a note in the README). In that case, <code>ui-prototype-style-sync</code> has nothing to sync against.</p></details>
   <details><summary>The screenshot fails, what happens?</summary><p>Consolidation carries on. The skill tells you and writes "screenshot not generated — Playwright unavailable" in the README. You need <code>pnpm</code> and network access the first time, so <code>pnpm dlx playwright</code> can download Chromium.</p></details>
   <details><summary>Can I promote a prototype's code to production?</summary><p>No. Validated decisions are consumed by downstream spec or design skills, not by copying this code into the app.</p></details>
-  <details><summary>How do I share a mockup with someone?</summary><p>They are self-contained HTML files: commit the <code>specs/mockup/&lt;page&gt;/consolidated/</code> folder and the other person opens it in a browser with <code>Start-Process</code>.</p></details>
+  <details><summary>How do I share a mockup with someone?</summary><p>They are self-contained HTML files: commit the <code>specs/mockup/&lt;shop&gt;/&lt;page&gt;/consolidated/</code> folder and the other person opens it in a browser with <code>Start-Process</code>.</p></details>
 </section>
 
 <footer>Skills <code>ui-mockup</code>, <code>ui-prototype</code> and <code>ui-prototype-style-sync</code>.</footer>

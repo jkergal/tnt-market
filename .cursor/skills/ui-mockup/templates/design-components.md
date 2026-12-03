@@ -9,7 +9,7 @@ directly.
 
 # Design components extract — `<page-name>`
 
-Source: `specs/mockup/<page-name>/consolidated/<variant-slug>.html` (consolidated on
+Source: `specs/mockup/<shop>/<page-name>/consolidated/<variant-slug>.html` (consolidated on
 `<date>`). Screenshot: `<variant-slug>.png`. Companion tokens doc:
 `design-tokens.md` (+ `design-tokens.json`).
 

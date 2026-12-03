@@ -43,8 +43,8 @@ routing through app state, and without touching real app code.
 | **`ui-mockup` (this one)** | One frozen HTML+CSS snapshot per state | Iterating fast on **visual/UX** decisions for a specific page state |
 
 **What does not change:**
-- Output only under `specs/mockup/<page-name>/`. Never write app code, never touch the project's application source directory (e.g. `app/` or `src/`).
-- **Folder structure is fixed**: `specs/mockup/<page-name>/v1/` (then `v2/`, `v3/`, ... for competing directions kept for side-by-side comparison) and `specs/mockup/<page-name>/consolidated/` (the winning direction, populated only once a consolidation happens — see "Versioning and consolidation" below). Every state/variant HTML lives inside one of these, never directly under `<page-name>/`.
+- Output only under `specs/mockup/<shop>/<page-name>/`. Never write app code, never touch the project's application source directory (e.g. `app/` or `src/`).
+- **Folder structure is fixed**: `specs/mockup/<shop>/<page-name>/v1/` (then `v2/`, `v3/`, ... for competing directions kept for side-by-side comparison) and `specs/mockup/<shop>/<page-name>/consolidated/` (the winning direction, populated only once a consolidation happens — see "Versioning and consolidation" below). Every state/variant HTML lives inside one of these, never directly under `<page-name>/`, and every page lives under a `<shop>/` folder.
 - Each requested state = one static, self-contained HTML file. No state machine, no fetch, no business logic. JS only for purely cosmetic micro-interactions (hover/toggle preview), never required to understand the mockup.
 - Never invent a new palette/design system when a real one exists — copy tokens and classnames from the real source.
 - **No design system provided:** when the user gives no design-system instruction or input (no source page, no mockup to iterate on, no named design system/tokens file/brand/palette in the request), benchmark reference products and derive `--tnt-*` tokens — see "No design system provided — benchmark" below. Any explicit user instruction or input always wins.
@@ -57,22 +57,28 @@ routing through app state, and without touching real app code.
 
 ## ACTIVATION — detect the mode
 
+**Shop first.** Mockups are grouped per shop: `specs/mockup/<shop>/<page-name>/…` (e.g. `tnt` — the pilot — or `ludotrotter`). Resolve `<shop>` before anything else:
+- If the request names a shop, or a mockup path that already contains one, use it.
+- Else, if exactly one shop folder exists under `specs/mockup/` (ignoring `.gitkeep`-only folders), say which one you assume.
+- Else ask via `AskQuestion` (one option per existing shop folder, plus *other*). Never write directly under `specs/mockup/<page-name>/` (no shop level).
+- A new shop is just a new folder under `specs/mockup/`; use a lowercase slug.
+
 Test in this order — consolidation is an explicit command, so it runs first; then the mockup-iteration test is the most specific (a literal path under `specs/mockup/`):
 
-0. **Consolidation mode**: the request starts with `consolidate` (or clearly asks to consolidate / pick a winner / « consolider »), e.g. `consolidate checkout v2`, `consolidate checkout`. Resolve `<page-name>` under `specs/mockup/`, then:
+0. **Consolidation mode**: the request starts with `consolidate` (or clearly asks to consolidate / pick a winner / « consolider »), e.g. `consolidate checkout v2`, `consolidate checkout`. Resolve `<page-name>` under `specs/mockup/<shop>/`, then:
    - If a version is named (`v2`), that folder is the winner.
    - If none is named and exactly one `v*/` folder exists, it is the winner — say so.
    - If none is named and several `v*/` folders exist, ask which one wins via `AskQuestion` (one option per `v*/` folder found on disk, plus *cancel*).
    - If no `v*/` folder exists (nothing to consolidate, or already consolidated), say so and stop.
 
    Skip Steps 1–5 entirely and run the **Consolidation** procedure in "Versioning and consolidation lifecycle" (below) with that winner.
-1. **Mockup-iteration mode**: the request names, or resolves via Glob/Grep under `specs/mockup/`, a mockup that already exists (e.g. "improve the style of `specs/mockup/checkout/v1/step-2-review.html`", "propose another direction for this mockup", "improve the consolidated checkout mockup"). The source of truth is the existing mockup HTML itself, not app code — whether it currently lives under a `v*/` folder or under `consolidated/`.
+1. **Mockup-iteration mode**: the request names, or resolves via Glob/Grep under `specs/mockup/`, a mockup that already exists (e.g. "improve the style of `specs/mockup/tnt/checkout/v1/step-2-review.html`", "propose another direction for this mockup", "improve the consolidated checkout mockup"). The source of truth is the existing mockup HTML itself, not app code — whether it currently lives under a `v*/` folder or under `consolidated/`.
 2. **Source mode**: the request names a real file path (e.g. `app/checkout/page.tsx` or `src/pages/Checkout.tsx`) or route (`/checkout`) that exists in the repo.
 3. **Instructions-only mode**: no existing page or mockup is named, or the named one doesn't exist yet — only a description of what should appear.
 
-If unclear which mode applies (e.g. a route-sounding name that doesn't resolve to a file), check with Glob and Grep before asking the user — search `specs/mockup/` first, then the project's application source directory (e.g. `app/` or `src/`).
+If unclear which mode applies (e.g. a route-sounding name that doesn't resolve to a file), check with Glob and Grep before asking the user — search `specs/mockup/<shop>/` first, then the project's application source directory (e.g. `app/` or `src/`).
 
-**Ambiguity: multiple version folders already coexist without a consolidation** (e.g. `specs/mockup/checkout/v1/` and `specs/mockup/checkout/v2/` both present, `consolidated/` absent or older than both). This is a signal that a prior A/B comparison was never resolved. Do not silently pick one to edit — jump straight to "Versioning and consolidation lifecycle" (below) before doing anything else.
+**Ambiguity: multiple version folders already coexist without a consolidation** (e.g. `specs/mockup/tnt/checkout/v1/` and `specs/mockup/tnt/checkout/v2/` both present, `consolidated/` absent or older than both). This is a signal that a prior A/B comparison was never resolved. Do not silently pick one to edit — jump straight to "Versioning and consolidation lifecycle" (below) before doing anything else.
 
 **Editing a mockup that only exists under `consolidated/`** (no `v*/` folder present): `consolidated/` is a generated snapshot, never hand-edited directly — its screenshot and design-system extraction docs would silently go stale otherwise. Start a new `v1/` seeded with a copy of `consolidated/`'s HTML, make the requested change there, and treat it as mockup-iteration mode from that point on. Say explicitly that you're doing this ("this reopens the consolidated checkout mockup as a new `v1/` for editing") so the user isn't surprised `consolidated/` didn't change immediately.
 
@@ -97,7 +103,7 @@ If unclear which mode applies (e.g. a route-sounding name that doesn't resolve t
 6. **New version or continue the current one? (mockup-iteration mode only)** — always ask explicitly via `AskQuestion`, before touching any file. Never infer this silently from wording alone — degree language ("a bit more", "slightly", "the button should be darker") or direction language ("modernise le look", "propose une autre direction", "benchmark et améliore") is a *hint* for which option to mark "(recommended)", never a substitute for asking.
 
    Build the options **dynamically from what's actually on disk** for this `<page-name>` — never hardcode `v2`:
-   - Find every `specs/mockup/<page-name>/v*/` folder and the highest existing version number `N`.
+   - Find every `specs/mockup/<shop>/<page-name>/v*/` folder and the highest existing version number `N`.
    - *"Continue v{N} — edit in place"*: this call's changes land in the existing `v{N}/`; the quick-fix/normal choice in item 7 follows.
    - *"Start v{N+1} — new version to compare against v{N}"*: creates a new sibling folder; both `v{N}/` and `v{N+1}/` get marked `PENDING DECISION` (see "Versioning and consolidation lifecycle").
    - Mark whichever option the language cues above suggest with "(recommended)", but always offer both — the user decides.
@@ -172,19 +178,19 @@ Breakpoints: the benchmark defines none — use the Tailwind defaults / the skil
   - Applies to all levels: both layouts use the same markup and classnames (a responsive-only element, e.g. a mobile menu button, is hidden/shown by CSS, not by JS); any state that only exists on one screen size (e.g. an open mobile menu) is not frozen unless the user asked for it; no horizontal page scroll at any supported width.
   - Never add a device frame/preview chrome around the page — the user resizes the browser window (or uses DevTools) to see each layout.
 - The requested state is hardcoded directly in the markup (no JS to reach it). Optional cosmetic-only JS is fine (e.g. a hover preview toggle) but must never be required to see the intended state.
-- **First mockup ever for this `<page-name>`**: always starts at `specs/mockup/<page-name>/v1/<variant-slug>.html` — never write directly under `<page-name>/` or into `consolidated/`. This holds even when there's no comparison in play yet; `v1/` is simply "the current, not-yet-consolidated direction." Step 1.6 is skipped in this case, so there's no "continue vs new version" choice to act on here.
+- **First mockup ever for this `<page-name>`**: always starts at `specs/mockup/<shop>/<page-name>/v1/<variant-slug>.html` — never write directly under `<page-name>/` or into `consolidated/`. This holds even when there's no comparison in play yet; `v1/` is simply "the current, not-yet-consolidated direction." Step 1.6 is skipped in this case, so there's no "continue vs new version" choice to act on here.
 - **If Step 1.6's answer was "continue v{N}"**, edit that file in place in its current `v{N}/` folder according to the new instructions instead of regenerating from scratch — this is what makes rapid iteration actually rapid.
   - **Propagate across screen sizes**: every change is applied to *all* layouts the mockup's responsive level covers, wherever it is relevant — e.g. recolouring a button changes it everywhere; adding a column to a table also decides how that column behaves on mobile (hidden, stacked, moved into a detail row); a spacing change checks the mobile spacing too. If a change is genuinely desktop-only or mobile-only (e.g. "the sidebar should be wider"), apply it to the matching breakpoint only and leave the others untouched. When the right mobile treatment of a requested change is not obvious, pick the simplest sensible one and say so in one line rather than blocking. This also holds for quick fixes.
   - **Quick fix** (see Step 1.7): make the edit, then go straight to Step 4 — skip narrating the verification checklist and skip the Step 5 README update for this call. Still append one line to that `v{N}/` folder's `.quick-fixes.md` scratch log (create it if absent) — timestamp-free, just `- <what changed>` — so it isn't lost.
   - **Normal**: proceed to Step 4 and the full Step 5 README update as usual.
-- **If Step 1.6's answer was "start v{N+1}"**, do not overwrite `v{N}/` — create the new sibling `specs/mockup/<page-name>/v{N+1}/` containing the new variant, so both can be opened side by side for comparison. See "Versioning and consolidation lifecycle" below for how this folder must be marked and eventually resolved — it is scratch space for a decision in progress, not a permanent parallel version.
+- **If Step 1.6's answer was "start v{N+1}"**, do not overwrite `v{N}/` — create the new sibling `specs/mockup/<shop>/<page-name>/v{N+1}/` containing the new variant, so both can be opened side by side for comparison. See "Versioning and consolidation lifecycle" below for how this folder must be marked and eventually resolved — it is scratch space for a decision in progress, not a permanent parallel version.
 
 ---
 
 ## STEP 4 — Verify before handing back
 
 ```powershell
-Start-Process specs/mockup/<page-name>/<version-folder>/<variant-slug>.html
+Start-Process specs/mockup/<shop>/<page-name>/<version-folder>/<variant-slug>.html
 ```
 
 - Confirm every custom classname used in the markup has a matching rule in the same file's `<style>` block — no orphan classes.
@@ -198,8 +204,8 @@ Start-Process specs/mockup/<page-name>/<version-folder>/<variant-slug>.html
 
 ## STEP 5 — Output and README
 
-- Path: `specs/mockup/<page-name>/<version-folder>/<variant-slug>.html` — one file per variant (`variant-slug` defaults to `default` when nothing specific was requested), `<version-folder>` is `v1/`, `v2/`, ... while a direction is being iterated on, or `consolidated/` once a decision has been made (see "Versioning and consolidation lifecycle" below). Never write a variant HTML directly under `specs/mockup/<page-name>/`.
-- `specs/mockup/<page-name>/<version-folder>/README.md` — one README per version folder (including `consolidated/`), in English, created on first call into that folder, updated on later calls into the same folder **except quick fix calls** (see Step 3 quick-fix branch), which log to that folder's `.quick-fixes.md` instead:
+- Path: `specs/mockup/<shop>/<page-name>/<version-folder>/<variant-slug>.html` — one file per variant (`variant-slug` defaults to `default` when nothing specific was requested), `<version-folder>` is `v1/`, `v2/`, ... while a direction is being iterated on, or `consolidated/` once a decision has been made (see "Versioning and consolidation lifecycle" below). Never write a variant HTML directly under `specs/mockup/<shop>/<page-name>/`.
+- `specs/mockup/<shop>/<page-name>/<version-folder>/README.md` — one README per version folder (including `consolidated/`), in English, created on first call into that folder, updated on later calls into the same folder **except quick fix calls** (see Step 3 quick-fix branch), which log to that folder's `.quick-fixes.md` instead:
   - list of variants present in this folder and what each one freezes
   - `responsive:` line near the top — one of `desktop-only` | `desktop+mobile` | `mobile-first` — plus the breakpoint(s) used (e.g. `responsive: mobile-first (768px, 1024px)`) and where they came from (project's real breakpoints vs. defaults). Later calls and the `ui-prototype` / `ui-prototype-style-sync` skills read this line.
   - which page/section the design tokens were copied from (or, when the mockup was benchmarked, a `design system: benchmarked` line with the source URLs and what was kept or rejected; or note if no anchor existed)
@@ -217,30 +223,30 @@ Start-Process specs/mockup/<page-name>/<version-folder>/<variant-slug>.html
 
 Every `<page-name>` mockup lives under version folders — `v1/`, `v2/`, `v3/`, ... for directions still being iterated on or compared, and `consolidated/` for the one direction that's been picked. `consolidated/` is the only folder considered "done"; everything else is working state. git already covers history/diff/rollback for superseded content, so `v*/` folders are not a permanent parallel versioning scheme and must never accumulate indefinitely (the `final_v2_FINAL` anti-pattern) — they exist to let two or more visual directions be iterated on and, when there's more than one, compared side by side before a decision.
 
-- **Marking a comparison in progress**: as soon as a second version folder (`v2/`, `v3/`, ...) exists for the same `<page-name>` without a `consolidated/` newer than both, each `v*/` folder's README must open with a `⚠ Comparison status: PENDING DECISION` block, stating plainly that it's one of several candidate directions for `specs/mockup/<page-name>/` awaiting resolution via consolidation. A lone `v1/` with nothing to compare against does not need this marker.
-- **Detecting an unresolved comparison on a later call**: when Activation finds more than one `v*/` folder under `specs/mockup/<page-name>/` and no `consolidated/` (or a `consolidated/` older than the newest `v*/`), read each `v*/` folder's README for the `PENDING DECISION` marker. If present, do not start new work on any of them — surface the pending decision to the user first (e.g. "you have an unresolved comparison between `checkout/v1/` and `checkout/v2/` — which direction do you want to keep before we continue?").
+- **Marking a comparison in progress**: as soon as a second version folder (`v2/`, `v3/`, ...) exists for the same `<page-name>` without a `consolidated/` newer than both, each `v*/` folder's README must open with a `⚠ Comparison status: PENDING DECISION` block, stating plainly that it's one of several candidate directions for `specs/mockup/<shop>/<page-name>/` awaiting resolution via consolidation. A lone `v1/` with nothing to compare against does not need this marker.
+- **Detecting an unresolved comparison on a later call**: when Activation finds more than one `v*/` folder under `specs/mockup/<shop>/<page-name>/` and no `consolidated/` (or a `consolidated/` older than the newest `v*/`), read each `v*/` folder's README for the `PENDING DECISION` marker. If present, do not start new work on any of them — surface the pending decision to the user first (e.g. "you have an unresolved comparison between `checkout/v1/` and `checkout/v2/` — which direction do you want to keep before we continue?").
 - **Consolidation** (once the user picks a winner, including the simple case of a lone `v1/` with no comparison — every mockup gets consolidated eventually, not just A/B ones):
-  1. Create or replace `specs/mockup/<page-name>/consolidated/` with the winning version folder's HTML, and fold its README content into `consolidated/README.md` (drop the `PENDING DECISION` block if present, keep any delta explanation as the new "what changed" record). Set `consolidated_on: <today, YYYY-MM-DD>` on its own line at the top of `consolidated/README.md`, replacing any earlier one — anything that read the mockup before that date is stale.
-  2. **Check that deleting the `v*/` folders is recoverable before deleting anything.** Run `git status --porcelain -- specs/mockup/<page-name>/` (and check the folder is inside a git repo at all). git is what makes deletion safe, so:
+  1. Create or replace `specs/mockup/<shop>/<page-name>/consolidated/` with the winning version folder's HTML, and fold its README content into `consolidated/README.md` (drop the `PENDING DECISION` block if present, keep any delta explanation as the new "what changed" record). Set `consolidated_on: <today, YYYY-MM-DD>` on its own line at the top of `consolidated/README.md`, replacing any earlier one — anything that read the mockup before that date is stale.
+  2. **Check that deleting the `v*/` folders is recoverable before deleting anything.** Run `git status --porcelain -- specs/mockup/<shop>/<page-name>/` (and check the folder is inside a git repo at all). git is what makes deletion safe, so:
      - If every `v*/` folder is committed and clean, proceed to delete them.
      - If any `v*/` folder is untracked, has uncommitted changes, or the project isn't a git repo, **do not delete yet**. List the affected folders and ask via `AskQuestion`: *commit the `v*/` folders first, then delete* (stage only those folders, show the proposed commit message, e.g. `style(mockup): snapshot checkout directions before consolidation`) / *keep the `v*/` folders* (consolidate without deleting; the user cleans up later) / *delete anyway — the non-committed versions will be lost for good*. Committing here is allowed only because the user picked that option explicitly — it is not an automatic commit.
 
      Then delete every `v*/` folder for this `<page-name>` (winner and losers alike), unless the user chose to keep them — `consolidated/` is now the sole source of truth on disk.
   3. Do **not** commit the consolidation automatically (same rule as Step 5) — but suggest a ready-to-use commit message capturing the decision (e.g. `style(mockup): adopt flat-dark direction for checkout review mockup`), so the decision itself becomes the durable git history instead of a folder.
   4. Open the consolidated file per Step 4.
-  5. **Capture a full-page screenshot of the consolidated file**, next to it (`specs/mockup/<page-name>/consolidated/<variant-slug>.png`, same basename as the HTML) — overwrite any existing screenshot at that path. This applies after every consolidation, regardless of which mode (source, instructions-only, mockup-iteration) produced the winning variant. Use Playwright's CLI via `pnpm dlx` (do not add a project dependency). If it is already available (`pnpm dlx playwright --version` succeeds), use it directly:
+  5. **Capture a full-page screenshot of the consolidated file**, next to it (`specs/mockup/<shop>/<page-name>/consolidated/<variant-slug>.png`, same basename as the HTML) — overwrite any existing screenshot at that path. This applies after every consolidation, regardless of which mode (source, instructions-only, mockup-iteration) produced the winning variant. Use Playwright's CLI via `pnpm dlx` (do not add a project dependency). If it is already available (`pnpm dlx playwright --version` succeeds), use it directly:
      ```powershell
-     pnpm dlx playwright screenshot --full-page --viewport-size=1280,800 "file:///$((Get-Location).Path -replace '\\','/')/specs/mockup/<page-name>/consolidated/<variant-slug>.html" specs/mockup/<page-name>/consolidated/<variant-slug>.png
+     pnpm dlx playwright screenshot --full-page --viewport-size=1280,800 "file:///$((Get-Location).Path -replace '\\','/')/specs/mockup/<shop>/<page-name>/consolidated/<variant-slug>.html" specs/mockup/<shop>/<page-name>/consolidated/<variant-slug>.png
      ```
      Otherwise, install the browser once (the download is cached outside the project) and retry:
      ```powershell
      pnpm dlx playwright install chromium
-     pnpm dlx playwright screenshot --full-page --viewport-size=1280,800 "file:///$((Get-Location).Path -replace '\\','/')/specs/mockup/<page-name>/consolidated/<variant-slug>.html" specs/mockup/<page-name>/consolidated/<variant-slug>.png
+     pnpm dlx playwright screenshot --full-page --viewport-size=1280,800 "file:///$((Get-Location).Path -replace '\\','/')/specs/mockup/<shop>/<page-name>/consolidated/<variant-slug>.html" specs/mockup/<shop>/<page-name>/consolidated/<variant-slug>.png
      ```
      If that fails too (no Node/`pnpm`, no network), do not block the consolidation: skip the screenshot, say so explicitly in the reply, and note "screenshot not generated — Playwright unavailable" in `consolidated/README.md`.
      **Responsive mockups** (level other than `desktop-only`, whose mobile view is only the notice): also capture a mobile screenshot next to it, same basename plus `.mobile`, using a phone-sized viewport (overwrite any existing one):
      ```powershell
-     pnpm dlx playwright screenshot --full-page --viewport-size=390,844 "file:///$((Get-Location).Path -replace '\\','/')/specs/mockup/<page-name>/consolidated/<variant-slug>.html" specs/mockup/<page-name>/consolidated/<variant-slug>.mobile.png
+     pnpm dlx playwright screenshot --full-page --viewport-size=390,844 "file:///$((Get-Location).Path -replace '\\','/')/specs/mockup/<shop>/<page-name>/consolidated/<variant-slug>.html" specs/mockup/<shop>/<page-name>/consolidated/<variant-slug>.mobile.png
      ```
      The desktop one uses a desktop-sized viewport (`--viewport-size=1280,800`) so it is not accidentally captured at Playwright's default size. If the mobile capture fails, say so and note it in `consolidated/README.md`, same as the desktop one.
      `--full-page` captures the entire scrollable page in one shot, no manual scrolling or viewport cropping needed. If the mockup relies on hover/toggle micro-interactions to reveal content, capture the default state only — the screenshot documents the frozen state, not every interactive permutation.
@@ -255,7 +261,7 @@ Every `<page-name>` mockup lives under version folders — `v1/`, `v2/`, `v3/`, 
 
 **When**: only at consolidation (see Step above) — not on every incremental edit or quick fix. Regular iteration calls do not touch these files; re-running consolidation later regenerates them from scratch against the then-current consolidated HTML.
 
-**What gets generated**, all next to the consolidated HTML under `specs/mockup/<page-name>/consolidated/`:
+**What gets generated**, all next to the consolidated HTML under `specs/mockup/<shop>/<page-name>/consolidated/`:
 
 - `design-tokens.md` — colors, typography, spacing, radius/border/shadow, and **breakpoints** (every `@media` condition used, with what changes at each), each as a proposed `--tnt-primitive-*` / `--tnt-*` candidate (or the project's own token prefix). Copy the skeleton from `.cursor/skills/ui-mockup/templates/design-tokens.md` and fill every section from the actual `<style>` block — never invent values not present in the mockup.
 - `design-tokens.json` — the same extraction in structured form, shaped per `.cursor/skills/ui-mockup/templates/design-tokens.schema.json`, for future semi-automated ingestion into the project's token files. Keep it in exact sync with `design-tokens.md` — same rows, same proposed names.

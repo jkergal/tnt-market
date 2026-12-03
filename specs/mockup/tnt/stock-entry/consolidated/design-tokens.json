@@ -1,6 +1,6 @@
 {
   "page": "stock-entry",
-  "sourceVariant": "specs/mockup/stock-entry/consolidated/mixed-batch.html",
+  "sourceVariant": "specs/mockup/tnt/stock-entry/consolidated/mixed-batch.html",
   "consolidatedOn": "2026-12-03",
   "status": "proposal",
   "existingDesignSystemFound": false,

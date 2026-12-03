@@ -60,7 +60,7 @@ consolidated mockup as its style source rather than starting from scratch.
 
 At least one is required; both may apply at once:
 
-1. **A consolidated mockup** (`specs/mockup/<page-name>/consolidated/*.html`) — the style source of truth: tokens, classnames, typography, spacing. The prototype's CSS is lifted from this file, not reinvented. If several screens/states of the same flow were mocked separately (e.g. one mockup per step), each contributes its own screen's markup/style.
+1. **A consolidated mockup** (`specs/mockup/<shop>/<page-name>/consolidated/*.html`) — the style source of truth: tokens, classnames, typography, spacing. The prototype's CSS is lifted from this file, not reinvented. If several screens/states of the same flow were mocked separately (e.g. one mockup per step), each contributes its own screen's markup/style.
 2. **A real POC or app page**, if one exists for this flow (e.g. `app/**/page.tsx` or `src/**`, or a technical POC under a `poc/`-like folder) — the behavior source of truth: real data shape, real validation rules, real state transitions, real prop/field names. Read it the same way `ui-mockup`'s source mode does (follow imports, read the exact conditional branches), so the prototype's *fake* logic still mirrors the *real* one closely enough to be a trustworthy interaction test.
 3. **Instructions alone**, if neither exists yet — describe the flow's steps/states and avoid the generic "AI aesthetic" for any part with no design anchor.
 
@@ -72,7 +72,7 @@ If a mockup exists but no real POC/page, style comes from the mockup and behavio
 
 Identify the flow from the request. Then resolve inputs:
 
-- Search `specs/mockup/**/consolidated/` with Glob and Grep for a mockup matching the named page/flow.
+- Search `specs/mockup/*/*/consolidated/` (shop level, then page) with Glob and Grep for a mockup matching the named page/flow.
 - Search the project's application source and POC folders (e.g. `app/**`, `src/**`, `poc/**`) for a real page/POC matching it.
 - If neither resolves and the request doesn't fully describe the flow either, ask (max 4 questions, Step 1) rather than guessing.
 

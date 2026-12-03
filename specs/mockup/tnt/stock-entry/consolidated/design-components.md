@@ -1,6 +1,6 @@
 # Design components extract — `stock-entry`
 
-Source: `specs/mockup/stock-entry/consolidated/mixed-batch.html` (consolidated on
+Source: `specs/mockup/tnt/stock-entry/consolidated/mixed-batch.html` (consolidated on
 `2026-12-03`), plus `set-lock`, `not-found`, `unlocked`, `unlocked-center` and
 `resume-session` for the states they alone show. Screenshot: `mixed-batch.png`
 (+ `mixed-batch.mobile.png`). Companion tokens doc: `design-tokens.md`
