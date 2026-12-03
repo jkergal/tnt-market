@@ -1,5 +1,9 @@
 # Stock entry mockup — v1
 
+## ⚠ Comparison status: PENDING DECISION
+
+This folder is one of two candidate visual directions for `specs/mockup/stock-entry/`: `v1/` (cool ink + amber, Inter) and `v2/` (warm black + garnet, Fraunces + IBM Plex Sans, same markup). Open both side by side and resolve the comparison with `/ui-mockup consolidate stock-entry v1` or `... v2` before starting new work on either. Nothing is consolidated yet.
+
 responsive: desktop+mobile (768px, 1024px) — Tailwind default breakpoints (`md`, `lg`); the project defines no custom breakpoint yet.
 
 design system: benchmarked (no design system in the repo: `src/app/globals.css` only imports Tailwind, `src/design-system/` holds `cn` only).

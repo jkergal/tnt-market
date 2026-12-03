@@ -261,6 +261,13 @@ ol, ul { padding: 0; list-style: none; }
   color: var(--tnt-color-text-secondary);
 }
 
+
+.se-card-img {
+  display: block; width: 100%; height: auto; aspect-ratio: var(--tnt-card-ratio);
+  border-radius: 4.75% / 3.4%; background: var(--tnt-color-art-frame); object-fit: cover;
+}
+@media (min-width: 48rem) { .se-preview-art.se-card-img { width: auto; max-width: 100%; } }
+
 /* ===== Back-office top bar ===== */
 .se-topbar {
   display: flex; align-items: center; gap: var(--tnt-spacing-4);
@@ -785,8 +792,8 @@ ol, ul { padding: 0; list-style: none; }
       <span class="se-control-label">Set verrouillé <kbd class="se-kbd">Alt+S</kbd></span>
       <span class="se-lock-chip" data-testid="set-lock">
         <svg class="se-icon" aria-hidden="true"><use href="#i-lock"/></svg>
-        MH3 + SPG
-        <button class="se-lock-remove" type="button" aria-label="Retirer le verrou MH3 + SPG"><svg class="se-icon" aria-hidden="true"><use href="#i-x"/></svg></button>
+        MH2 + H2R
+        <button class="se-lock-remove" type="button" aria-label="Retirer le verrou MH2 + H2R"><svg class="se-icon" aria-hidden="true"><use href="#i-x"/></svg></button>
       </span>
     </div>
     <div class="se-field">
@@ -829,28 +836,26 @@ ol, ul { padding: 0; list-style: none; }
       <div class="se-picker-single">
         <ul aria-label="Impression trouvée pour 138">
           <li class="se-print is-selected" data-testid="printing-option">
-            <button class="se-print-select" type="button" aria-pressed="true" aria-label="Aperçu : MH3 #138, seule impression trouvée">
-              <span class="se-art se-art--1"><span class="se-art-name">Ragavan, Nimble Pilferer</span><span class="se-art-label">Illustration</span><span class="se-art-num">MH3 #138</span></span>
+            <button class="se-print-select" type="button" aria-pressed="true" aria-label="Aperçu : MH2 #138, seule impression trouvée">
+              <img class="se-card-img" src="assets/ragavan-mh2-138.jpg" alt="Ragavan, Nimble Pilferer — MH2 #138" width="488" height="680" loading="lazy" decoding="async">
               <span class="se-selected-tag" title="Sélectionnée"><svg class="se-icon" aria-hidden="true"><use href="#i-check"/></svg></span>
             </button>
-            <p class="se-print-caption"><span class="se-setcode">MH3</span><span class="se-print-num">#138</span></p>
+            <p class="se-print-caption"><span class="se-setcode">MH2</span><span class="se-print-num">#138</span></p>
           </li>
         </ul>
-        <p class="se-lock-scope">Seule impression n° 138 dans MH3 + SPG. Entrée l'ajoute directement.</p>
-        <p class="se-lock-scope">Un nom tapé liste d'abord MH3 et SPG, puis les autres impressions sous « Hors set verrouillé ».</p>
+        <p class="se-lock-scope">Seule impression n° 138 dans MH2 + H2R. Entrée l'ajoute directement.</p>
+        <p class="se-lock-scope">Un nom tapé liste d'abord MH2 et H2R, puis les autres impressions sous « Hors set verrouillé ».</p>
       </div>
     </section>
 
     <section class="se-panel se-preview se-preview--large" aria-labelledby="se-preview-title">
-      <div class="se-art se-art--1 se-preview-art" role="img" aria-label="Illustration de Ragavan, Nimble Pilferer, MH3 #138 (image préchargée)">
-        <span class="se-art-name">Ragavan, Nimble Pilferer</span><span class="se-art-label">Illustration 63:88</span><span class="se-art-num">MH3 #138 · Mythique</span>
-      </div>
+      <img class="se-card-img se-preview-art" src="assets/ragavan-mh2-138.jpg" alt="Ragavan, Nimble Pilferer — MH2 #138" width="488" height="680" loading="lazy" decoding="async">
       <div class="se-preview-side">
         <div>
           <h2 class="se-card-name" id="se-preview-title">Ragavan, Nimble Pilferer</h2>
-          <p class="se-card-line"><span class="se-setcode">MH3</span> Modern Horizons 3 · <span class="se-print-num">#138</span> · Mythique</p>
+          <p class="se-card-line"><span class="se-setcode">MH2</span> Modern Horizons 2 · <span class="se-print-num">#138</span> · Mythique</p>
         </div>
-        <p class="se-price">Prix : <strong class="se-num">47,50 €</strong> <button class="se-price-mode" type="button" aria-label="Prix calculé par la règle, cliquer pour le modifier">(règle)</button></p>
+        <p class="se-price">Prix : <strong class="se-num">33,90 €</strong> <button class="se-price-mode" type="button" aria-label="Prix calculé par la règle, cliquer pour le modifier">(règle)</button></p>
         <p class="se-will-add">Ajouté avec : <span class="se-cond se-cond--nm" title="Near Mint">NM</span><span class="se-lang">FR</span><span class="se-finish">Normal</span></p>
         <button class="se-add-primary" type="button" data-testid="add-sticky">
           <span class="se-add-big">+1</span><span class="se-add-sub">Normal · NM · FR</span><kbd class="se-kbd">Entrée</kbd>
@@ -883,29 +888,29 @@ ol, ul { padding: 0; list-style: none; }
       </div>
       <ol class="se-session-list" tabindex="0" aria-label="Lignes de la session, la plus récente en premier">
         <li class="se-line se-line--new" data-testid="session-line">
-          <div class="se-line-main"><span class="se-setcode">MH3</span><span class="se-line-num">#199</span><span class="se-line-name">Psychic Frog</span></div>
+          <div class="se-line-main"><span class="se-setcode">MH2</span><span class="se-line-num">#126</span><span class="se-line-name">Fury</span></div>
           <div class="se-line-attrs"><span class="se-cond se-cond--nm" title="Near Mint">NM</span><span class="se-lang">FR</span><span class="se-finish se-finish--foil">Foil</span><span class="se-line-qty">×1</span><span class="se-line-price">12,90 €</span></div>
-          <div class="se-line-side"><button class="se-undo" type="button" aria-label="Annuler l'ajout : Psychic Frog"><svg class="se-icon" aria-hidden="true"><use href="#i-undo"/></svg></button></div>
+          <div class="se-line-side"><button class="se-undo" type="button" aria-label="Annuler l'ajout : Fury"><svg class="se-icon" aria-hidden="true"><use href="#i-undo"/></svg></button></div>
         </li>
         <li class="se-line" data-testid="session-line">
-          <div class="se-line-main"><span class="se-setcode">MH3</span><span class="se-line-num">#38</span><span class="se-line-name">Ocelot Pride</span></div>
+          <div class="se-line-main"><span class="se-setcode">MH2</span><span class="se-line-num">#130</span><span class="se-line-name">Dragon's Rage Channeler</span></div>
           <div class="se-line-attrs"><span class="se-cond se-cond--nm" title="Near Mint">NM</span><span class="se-lang">FR</span><span class="se-finish">Normal</span><span class="se-line-qty">×2</span><span class="se-line-price">9,80 €</span></div>
-          <div class="se-line-side"><button class="se-undo" type="button" aria-label="Annuler l'ajout : Ocelot Pride"><svg class="se-icon" aria-hidden="true"><use href="#i-undo"/></svg></button></div>
+          <div class="se-line-side"><button class="se-undo" type="button" aria-label="Annuler l'ajout : Dragon's Rage Channeler"><svg class="se-icon" aria-hidden="true"><use href="#i-undo"/></svg></button></div>
         </li>
         <li class="se-line" data-testid="session-line">
-          <div class="se-line-main"><span class="se-setcode">SPG</span><span class="se-line-num">#29</span><span class="se-line-name">Mana Drain</span></div>
+          <div class="se-line-main"><span class="se-setcode">MH2</span><span class="se-line-num">#259</span><span class="se-line-name">Urza's Saga</span></div>
           <div class="se-line-attrs"><span class="se-cond se-cond--nm" title="Near Mint">NM</span><span class="se-lang">FR</span><span class="se-finish">Normal</span><span class="se-line-qty">×1</span><span class="se-line-price">24,00 €</span></div>
-          <div class="se-line-side"><button class="se-undo" type="button" aria-label="Annuler l'ajout : Mana Drain"><svg class="se-icon" aria-hidden="true"><use href="#i-undo"/></svg></button></div>
+          <div class="se-line-side"><button class="se-undo" type="button" aria-label="Annuler l'ajout : Urza's Saga"><svg class="se-icon" aria-hidden="true"><use href="#i-undo"/></svg></button></div>
         </li>
         <li class="se-line" data-testid="session-line">
-          <div class="se-line-main"><span class="se-setcode">MH3</span><span class="se-line-num">#193</span><span class="se-line-name">Nadu, Winged Wisdom</span></div>
+          <div class="se-line-main"><span class="se-setcode">MH2</span><span class="se-line-num">#171</span><span class="se-line-name">Endurance</span></div>
           <div class="se-line-attrs"><span class="se-cond se-cond--nm" title="Near Mint">NM</span><span class="se-lang">FR</span><span class="se-finish">Normal</span><span class="se-line-qty">×1</span><span class="se-line-price">6,50 €</span></div>
-          <div class="se-line-side"><button class="se-undo" type="button" aria-label="Annuler l'ajout : Nadu, Winged Wisdom"><svg class="se-icon" aria-hidden="true"><use href="#i-undo"/></svg></button></div>
+          <div class="se-line-side"><button class="se-undo" type="button" aria-label="Annuler l'ajout : Endurance"><svg class="se-icon" aria-hidden="true"><use href="#i-undo"/></svg></button></div>
         </li>
         <li class="se-line" data-testid="session-line">
-          <div class="se-line-main"><span class="se-setcode">MH3</span><span class="se-line-num">#154</span><span class="se-line-name">Flare of Cultivation</span></div>
+          <div class="se-line-main"><span class="se-setcode">MH2</span><span class="se-line-num">#88</span><span class="se-line-name">Grief</span></div>
           <div class="se-line-attrs"><span class="se-cond se-cond--nm" title="Near Mint">NM</span><span class="se-lang">FR</span><span class="se-finish">Normal</span><span class="se-line-qty">×3</span><span class="se-line-price">0,60 €</span></div>
-          <div class="se-line-side"><button class="se-undo" type="button" aria-label="Annuler l'ajout : Flare of Cultivation"><svg class="se-icon" aria-hidden="true"><use href="#i-undo"/></svg></button></div>
+          <div class="se-line-side"><button class="se-undo" type="button" aria-label="Annuler l'ajout : Grief"><svg class="se-icon" aria-hidden="true"><use href="#i-undo"/></svg></button></div>
         </li>
       <li class="se-line" data-testid="session-line">
         <div class="se-line-main"><span class="se-setcode">ONE</span><span class="se-line-num">#196</span><span class="se-line-name">Atraxa, Grand Unifier</span></div>
@@ -950,8 +955,8 @@ ol, ul { padding: 0; list-style: none; }
   <div class="se-banner" data-testid="last-added-banner" role="status" aria-live="polite">
     <span class="se-banner-label"><svg class="se-icon" aria-hidden="true"><use href="#i-check"/></svg>Dernier ajout</span>
     <span class="se-banner-body">
-      <span class="se-banner-name">Psychic Frog</span>
-      <span class="se-setcode">MH3</span><span class="se-print-num">#199</span>
+      <span class="se-banner-name">Fury</span>
+      <span class="se-setcode">MH2</span><span class="se-print-num">#126</span>
       <span class="se-cond se-cond--nm" title="Near Mint">NM</span><span class="se-lang">FR</span><span class="se-finish se-finish--foil">Foil</span><span class="se-line-qty">×1</span>
     </span>
     <button class="se-banner-undo" type="button" data-testid="last-added-undo">Annuler <kbd class="se-kbd">Ctrl+Z</kbd></button>

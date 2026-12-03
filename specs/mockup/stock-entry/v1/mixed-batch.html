@@ -261,6 +261,13 @@ ol, ul { padding: 0; list-style: none; }
   color: var(--tnt-color-text-secondary);
 }
 
+
+.se-card-img {
+  display: block; width: 100%; height: auto; aspect-ratio: var(--tnt-card-ratio);
+  border-radius: 4.75% / 3.4%; background: var(--tnt-color-art-frame); object-fit: cover;
+}
+@media (min-width: 48rem) { .se-preview-art.se-card-img { width: auto; max-width: 100%; } }
+
 /* ===== Back-office top bar ===== */
 .se-topbar {
   display: flex; align-items: center; gap: var(--tnt-spacing-4);
@@ -823,44 +830,14 @@ ol, ul { padding: 0; list-style: none; }
   <div class="se-workspace">
     <section class="se-panel se-picker" aria-labelledby="se-picker-title">
       <div class="se-panel-head">
-        <h2 class="se-panel-title" id="se-picker-title">Impressions <span class="se-muted">(6)</span></h2>
+        <h2 class="se-panel-title" id="se-picker-title">Impressions <span class="se-muted">(5)</span></h2>
         <p class="se-hint">Clic sur l'image : aperçu · <kbd class="se-kbd">←</kbd><kbd class="se-kbd">→</kbd></p>
       </div>
       <ul class="se-picker-grid" id="se-picker-list" aria-label="Impressions de Ragavan, Nimble Pilferer">
         <li class="se-print is-selected" data-testid="printing-option">
-          <button class="se-print-select" type="button" aria-pressed="true" aria-label="Aperçu : MH3 #138, impression présélectionnée">
-            <span class="se-art se-art--1"><span class="se-art-name">Ragavan, Nimble Pilferer</span><span class="se-art-label">Illustration</span><span class="se-art-num">MH3 #138</span></span>
+          <button class="se-print-select" type="button" aria-pressed="true" aria-label="Aperçu : MH2 #138, impression présélectionnée">
+            <img class="se-card-img" src="assets/ragavan-mh2-138.jpg" alt="Ragavan, Nimble Pilferer — MH2 #138" width="488" height="680" loading="lazy" decoding="async">
             <span class="se-selected-tag" title="Présélectionnée"><svg class="se-icon" aria-hidden="true"><use href="#i-check"/></svg></span>
-          </button>
-          <p class="se-print-caption"><span class="se-setcode">MH3</span><span class="se-print-num">#138</span></p>
-          <div class="se-print-actions">
-            <button class="se-add-mini" type="button" data-testid="add-sticky" aria-label="+1 MH3 #138 Normal">+1</button>
-            <button class="se-add-mini se-add-mini--foil" type="button" data-testid="add-other-finish" aria-label="+1 MH3 #138 Foil">Foil +1</button>
-          </div>
-        </li>
-        <li class="se-print" data-testid="printing-option">
-          <button class="se-print-select" type="button" aria-pressed="false" aria-label="Aperçu : MH3 #262 Borderless">
-            <span class="se-art se-art--borderless se-art--2"><span class="se-art-name">Ragavan, Nimble Pilferer</span><span class="se-art-label">Illustration</span><span class="se-art-num">MH3 #262</span></span>
-          </button>
-          <p class="se-print-caption"><span class="se-setcode">MH3</span><span class="se-print-num">#262</span><span class="se-treatment">Borderless</span></p>
-          <div class="se-print-actions">
-            <button class="se-add-mini" type="button" data-testid="add-sticky" aria-label="+1 MH3 #262 Normal">+1</button>
-            <button class="se-add-mini se-add-mini--foil" type="button" data-testid="add-other-finish" aria-label="+1 MH3 #262 Foil">Foil +1</button>
-          </div>
-        </li>
-        <li class="se-print" data-testid="printing-option">
-          <button class="se-print-select" type="button" aria-pressed="false" aria-label="Aperçu : SPG #39 Special Guests">
-            <span class="se-art se-art--3"><span class="se-art-name">Ragavan, Nimble Pilferer</span><span class="se-art-label">Illustration</span><span class="se-art-num">SPG #39</span></span>
-          </button>
-          <p class="se-print-caption"><span class="se-setcode">SPG</span><span class="se-print-num">#39</span><span class="se-treatment">Special Guests</span></p>
-          <div class="se-print-actions">
-            <button class="se-add-mini" type="button" data-testid="add-sticky" aria-label="+1 SPG #39 Normal">+1</button>
-            <button class="se-add-mini se-add-mini--foil" type="button" data-testid="add-other-finish" aria-label="+1 SPG #39 Foil">Foil +1</button>
-          </div>
-        </li>
-        <li class="se-print" data-testid="printing-option">
-          <button class="se-print-select" type="button" aria-pressed="false" aria-label="Aperçu : MH2 #138">
-            <span class="se-art se-art--4"><span class="se-art-name">Ragavan, Nimble Pilferer</span><span class="se-art-label">Illustration</span><span class="se-art-num">MH2 #138</span></span>
           </button>
           <p class="se-print-caption"><span class="se-setcode">MH2</span><span class="se-print-num">#138</span></p>
           <div class="se-print-actions">
@@ -869,18 +846,38 @@ ol, ul { padding: 0; list-style: none; }
           </div>
         </li>
         <li class="se-print" data-testid="printing-option">
-          <button class="se-print-select" type="button" aria-pressed="false" aria-label="Aperçu : MH2 #315 Retro frame">
-            <span class="se-art se-art--6"><span class="se-art-name">Ragavan, Nimble Pilferer</span><span class="se-art-label">Illustration</span><span class="se-art-num">MH2 #315</span></span>
+          <button class="se-print-select" type="button" aria-pressed="false" aria-label="Aperçu : MH2 #315 Borderless">
+            <img class="se-card-img" src="assets/ragavan-mh2-315.jpg" alt="Ragavan, Nimble Pilferer — MH2 #315 Borderless" width="488" height="680" loading="lazy" decoding="async">
           </button>
-          <p class="se-print-caption"><span class="se-setcode">MH2</span><span class="se-print-num">#315</span><span class="se-treatment">Retro frame</span></p>
+          <p class="se-print-caption"><span class="se-setcode">MH2</span><span class="se-print-num">#315</span><span class="se-treatment">Borderless</span></p>
           <div class="se-print-actions">
             <button class="se-add-mini" type="button" data-testid="add-sticky" aria-label="+1 MH2 #315 Normal">+1</button>
             <button class="se-add-mini se-add-mini--foil" type="button" data-testid="add-other-finish" aria-label="+1 MH2 #315 Foil">Foil +1</button>
           </div>
         </li>
         <li class="se-print" data-testid="printing-option">
+          <button class="se-print-select" type="button" aria-pressed="false" aria-label="Aperçu : H2R #11 Timeshifts">
+            <img class="se-card-img" src="assets/ragavan-h2r-11.jpg" alt="Ragavan, Nimble Pilferer — H2R #11 Timeshifts" width="488" height="680" loading="lazy" decoding="async">
+          </button>
+          <p class="se-print-caption"><span class="se-setcode">H2R</span><span class="se-print-num">#11</span><span class="se-treatment">Timeshifts</span></p>
+          <div class="se-print-actions">
+            <button class="se-add-mini" type="button" data-testid="add-sticky" aria-label="+1 H2R #11 Normal">+1</button>
+            <button class="se-add-mini se-add-mini--foil" type="button" data-testid="add-other-finish" aria-label="+1 H2R #11 Foil">Foil +1</button>
+          </div>
+        </li>
+        <li class="se-print" data-testid="printing-option">
+          <button class="se-print-select" type="button" aria-pressed="false" aria-label="Aperçu : MUL #21 Showcase">
+            <img class="se-card-img" src="assets/ragavan-mul-21.jpg" alt="Ragavan, Nimble Pilferer — MUL #21 Showcase" width="488" height="680" loading="lazy" decoding="async">
+          </button>
+          <p class="se-print-caption"><span class="se-setcode">MUL</span><span class="se-print-num">#21</span><span class="se-treatment">Showcase</span></p>
+          <div class="se-print-actions">
+            <button class="se-add-mini" type="button" data-testid="add-sticky" aria-label="+1 MUL #21 Normal">+1</button>
+            <button class="se-add-mini se-add-mini--foil" type="button" data-testid="add-other-finish" aria-label="+1 MUL #21 Foil">Foil +1</button>
+          </div>
+        </li>
+        <li class="se-print" data-testid="printing-option">
           <button class="se-print-select" type="button" aria-pressed="false" aria-label="Aperçu : PMH2 #138s Promo prerelease">
-            <span class="se-art se-art--5"><span class="se-art-name">Ragavan, Nimble Pilferer</span><span class="se-art-label">Illustration</span><span class="se-art-num">PMH2 #138s</span></span>
+            <img class="se-card-img" src="assets/ragavan-pmh2-138s.jpg" alt="Ragavan, Nimble Pilferer — PMH2 #138s Promo prerelease" width="488" height="680" loading="lazy" decoding="async">
           </button>
           <p class="se-print-caption"><span class="se-setcode">PMH2</span><span class="se-print-num">#138s</span><span class="se-treatment">Promo prerelease</span></p>
           <div class="se-print-actions">
@@ -893,15 +890,13 @@ ol, ul { padding: 0; list-style: none; }
     </section>
 
     <section class="se-panel se-preview" aria-labelledby="se-preview-title">
-      <div class="se-art se-art--1 se-preview-art" role="img" aria-label="Illustration de Ragavan, Nimble Pilferer, MH3 #138 (image non chargée)">
-        <span class="se-art-name">Ragavan, Nimble Pilferer</span><span class="se-art-label">Illustration 63:88</span><span class="se-art-num">MH3 #138 · Mythique</span>
-      </div>
+      <img class="se-card-img se-preview-art" src="assets/ragavan-mh2-138.jpg" alt="Ragavan, Nimble Pilferer — MH2 #138" width="488" height="680" loading="lazy" decoding="async">
       <div class="se-preview-side">
         <div>
           <h2 class="se-card-name" id="se-preview-title">Ragavan, Nimble Pilferer</h2>
-          <p class="se-card-line"><span class="se-setcode">MH3</span> Modern Horizons 3 · <span class="se-print-num">#138</span> · Mythique</p>
+          <p class="se-card-line"><span class="se-setcode">MH2</span> Modern Horizons 2 · <span class="se-print-num">#138</span> · Mythique</p>
         </div>
-        <p class="se-price">Prix : <strong class="se-num">47,50 €</strong> <button class="se-price-mode" type="button" aria-label="Prix calculé par la règle, cliquer pour le modifier">(règle)</button></p>
+        <p class="se-price">Prix : <strong class="se-num">33,90 €</strong> <button class="se-price-mode" type="button" aria-label="Prix calculé par la règle, cliquer pour le modifier">(règle)</button></p>
         <p class="se-will-add">Ajouté avec : <span class="se-cond se-cond--nm" title="Near Mint">NM</span><span class="se-lang">FR</span><span class="se-finish">Normal</span></p>
         <button class="se-add-primary" type="button" data-testid="add-sticky">
           <span class="se-add-big">+1</span><span class="se-add-sub">Normal · NM · FR</span><kbd class="se-kbd">Entrée</kbd>
