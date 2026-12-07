@@ -32,6 +32,8 @@ All files are static, self-contained HTML (inline `<style>`, assets in `assets/`
 
 ## Add targets in the right column (iteration after review)
 
+> Mobile fiche modal (below 768px) now reads: card + title → "Pour cet ajout" (État, Langue) → `+1` / `Foil +1` → multi-add → price evolution. The chips sit right above the CTAs and the price card moved to the bottom. The tablet modal is unchanged. The order below describes the desktop and tablet stage.
+
 The first v1 pass stacked the two CTAs at full width and put the multi-add row under both stage columns, so the stage scrolled on short screens and hid the multi-add bar. A first fix (sticky full-width dock, hidden chart, shrunken card) went too far and was reverted. Current state:
 
 - `+1` (garnet) and `Foil +1` (foil gradient, black text) sit **side by side inside the right-hand column** of the stage (the one with the title, price and "Pour cet ajout"). Each button shows the figure, then the caption, then its key cap underneath (the column is too narrow for the key cap on the right). When the stage is wider than 44rem (tablet) the key cap goes back to the right.
@@ -45,14 +47,36 @@ The first v1 pass stacked the two CTAs at full width and put the multi-add row u
 | --- | --- |
 | ≥ 1280px | Desktop, as in the reference: no page scroll. Picker column (lock bar + Versions), stage and session are three panes. The Versions grid, the stage and the session list scroll inside their panels. The picker column (`clamp(19rem, 28vw, 25.25rem)`), the card column and the stage gutter are fluid, so the stage stays usable between 1280 and 1440 wide (404px / 240px at 1440). |
 | 1024px – 1279px | Compact desktop (new). The three panes do not fit (the stage would get under 200px for its info column). Session column on the right (sticky), left side stacked: search bar, lock bar, stage, Versions (auto-fill grid). The page scrolls. |
-| 768px – 1023px | Tablet. Single column: search bar, lock bar, stage, Versions, session below. Top bar loses its labels. |
-| < 768px | Mobile. Order: search bar (set lock collapses to an icon button, key cap hidden) → lock bar (halves stay side by side, key caps and value names hidden) → card + title → `+1` / `Foil +1` (side by side from 368px, stacked below) → price evolution → "Pour cet ajout" chips (44px) → multi-add → Versions (2 columns, 44px actions) → session. Key caps hidden. Popover is a bottom sheet (also below 1024px). Footer is sticky. |
+| 768px – 1023px | Tablet, one column (see "One column: versions first"). Search bar, lock bar, then the Versions panel filling the rest of the viewport (auto-fill grid, ~10rem tiles, scrolls inside its panel). Top bar loses its labels. |
+| < 768px | Mobile, same model: search bar (set lock collapses to an icon button) → lock bar (halves side by side, key caps and value names hidden) → Versions (2 columns, 44px actions). The fiche modal is full screen (card + title side by side, then "Pour cet ajout" chips 44px, `+1` / `Foil +1`, multi-add, price evolution). Key caps hidden. |
+
+## One column: versions first (below 1024px)
+
+Iteration after review. The search results (Versions) are the main view, so the card fiche and the session no longer stack under them.
+
+- **Layout.** The page is `100dvh`; search bar and lock bar stay put, the Versions panel takes the rest and scrolls inside itself. No page scroll (the resume screen keeps its normal flow).
+- **Fiche = modal.** Each printing tile has an eye button (`.se-peek`, 44px, bottom-right over the thumbnail, `aria-label="Voir la fiche : …"`). It opens the stage panel as a centered modal (tablet, `min(44rem, 100vw - 2rem)`) or full screen (mobile), with a sticky header ("Carte sélectionnée") and a close button. Clicking the thumbnail itself also opens it. The panel header hint reads "œil : fiche" instead of the arrow-key hint. In `not-found`, the "Mettre de côté" block opens the same way from a button in the Versions header.
+- **Session = overlay panel.** A "Session" button with the card count sits at the left of the sticky "Dernier ajout" footer (full width above it on mobile), so it is always in reach. It opens the session column as a right-hand drawer (`min(22.5rem, 100vw - 2.75rem)`) with a close button; the scrim and `Esc` also close it.
+- **Modal behaviour.** Small JS block (open/close, focus to the close button, `aria-modal`, `Esc`, return of focus, closes when the viewport goes back to ≥ 1024px). Purely cosmetic: the closed state is the frozen state, no JS is needed to read the mockup. `resume-session` has no session and no Versions, so none of this applies.
+- **Popover** (`unlocked*`) stays a bottom sheet, positioned above the footer.
+- **Mobile header (below 768px).** `[menu] [logo TNT] [search field] [avatar]`. The menu button moved before the logo in the markup (hidden on desktop, so no desktop change) so reading order matches the visual order. The "Rechercher ou agir…" palette button is now a real field that takes all the remaining width (label with ellipsis, no key cap) instead of a small icon. The "· Saisie" current-section label is dropped on mobile (the open menu still marks the current page); the Help button stays hidden as before. Checked at 320px, 390px, 820px and 1300px.
+- **Bottom bar (below 1024px).** One compact line of 57px, no wrapping. On tablet: Session button, last add (name ellipsised), Annuler. On mobile only the Session button is visible; the last add stays available to screen readers only (so Annuler is not reachable on mobile in this mockup, to be reviewed).
+- **Mobile fiche modal order.** Card + title, then "Pour cet ajout", then the `+1` / `Foil +1` CTAs, multi-add, price evolution last. The État / Langue chips are 2rem high there (below the 44px target, above the WCAG 2.2 AA 24px floor) with tight gaps, and the card preview column is 6.25rem (5.5rem below 23rem) so it is about as tall as the title / price block next to it.
+- From 1024px up nothing changes: the eye, the modal headers and the footer button are hidden, the stage and the session are in the page.
 
 Simple choices made on mobile, to review:
 
 - The multi-add row stays right under the CTAs, inside the stage, not after the Versions grid as suggested in the handoff. It belongs to the stage and an extra DOM move would only desync reading order.
 - Mobile reorders the stage with CSS `order` (CTAs and price card before the chips). Reading order therefore differs from visual order on mobile inside the stage only.
 - Desktop DOM order is lock bar → stage → Versions (so that the mobile order above needs no extra reorder); on desktop the Versions panel sits visually to the left of the stage, so keyboard order (lock bar, stage, Versions) differs from left-to-right order. Arrow keys drive the Versions list, so this is believed acceptable; to be confirmed.
+
+## Earlier quick fixes (folded from the scratch log)
+
+- Multi-add row on one line (finish toggle | stepper | "Ajouter ×N"); the "Normal · NM · FR" caption shows only when the row is at least 23rem wide (always kept for screen readers).
+- `unlocked`: lock bar restored after a mistaken removal (`resume-session` never had one).
+- Stage (`set-lock`, `mixed-batch`, `unlocked`, `unlocked-center`): the left column (card + trend card) always fits the stage height on desktop; the card shrinks, the trend card keeps its size, and stays left-aligned.
+- `set-lock`: removed the "Hors set verrouillé" picker note; uses the same card column as `mixed-batch`.
+- `unlocked-center`: add buttons disabled and greyed until a state and a language are chosen; "Pour cet ajout" border uses the warning colour.
 
 ## Decisions from HANDOFF section 6
 

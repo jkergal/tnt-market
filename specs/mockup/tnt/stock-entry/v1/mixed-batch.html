@@ -644,18 +644,119 @@ button.se-setlock:hover { background: var(--tnt-color-bg-raised); }
   .se-stage, .se-stage--large { --se-card-col: 15rem; }
 }
 
-/* ===== Tablet (768px - 1023px) ===== */
+/* ===== One column (< 1024px): versions stay on screen; fiche is a modal, session is a drawer ===== */
+.se-print-visual { position: relative; }
+.se-session-title-row { display: flex; align-items: center; justify-content: space-between; gap: var(--tnt-spacing-2); }
+.se-hint-narrow, .se-peek, .se-session-open, .se-aside-open, .se-sheet-bar, .se-sheet-close, .se-scrim { display: none; }
+
 @media (max-width: 63.99rem) {
   .se-main { padding: var(--tnt-spacing-3); }
   .se-brand-tag { display: none; }
   .se-nav { gap: 0; }
   .se-nav-link { padding-inline: var(--tnt-spacing-2); }
   .se-nav-link[aria-current="page"]::after { left: var(--tnt-spacing-2); right: var(--tnt-spacing-2); }
-  .se-session { min-height: 0; }
-  .se-session-list { max-height: 28rem; }
-  .se-last { position: sticky; bottom: 0; z-index: 5; }
-  /* Popover becomes a bottom sheet */
-  .se-popover { position: fixed; top: auto; bottom: calc(var(--tnt-spacing-2) + env(safe-area-inset-bottom)); left: var(--tnt-spacing-3); right: var(--tnt-spacing-3); width: auto; z-index: 20; }
+  .se-hint-wide { display: none; }
+  .se-hint-narrow { display: inline; }
+  .se-panel-head { align-items: center; }
+
+  /* The entry shell fills the viewport: search, locks and the versions list stay put; the list scrolls inside its panel */
+  .se-root:not(:has(.se-body--resume)) { height: 100dvh; overflow: hidden; }
+  .se-root:not(:has(.se-body--resume)) .se-main { flex: 1; min-height: 0; overflow: hidden; }
+  .se-root:not(:has(.se-body--resume)) .se-body { flex: 1; min-height: 0; grid-template-rows: minmax(0, 1fr); }
+  .se-root:not(:has(.se-body--resume)) .se-left { min-height: 0; overflow: hidden; }
+  .se-root:not(:has(.se-body--resume)) .se-work {
+    flex: 1; min-height: 0; overflow: hidden;
+    grid-template-rows: auto minmax(0, 1fr); align-content: stretch;
+  }
+  .se-picker, .se-picker--compact { min-height: 0; overflow: hidden; flex: 1; }
+  .se-picker-grid, .se-forms { flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; }
+  .se-picker-grid { grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr)); }
+
+  /* Eye on each printing. Hidden from 1024px up, where the fiche is already on screen */
+  .se-peek {
+    display: inline-flex; align-items: center; justify-content: center;
+    position: absolute; z-index: 3; right: 0.375rem; bottom: 0.375rem;
+    width: var(--tnt-control-height-lg); height: var(--tnt-control-height-lg);
+    border: 1px solid var(--tnt-color-border-control); border-radius: var(--tnt-radius-md);
+    background: var(--tnt-color-bg-elevated); color: var(--tnt-color-text-primary);
+    box-shadow: var(--tnt-panel-edge); touch-action: manipulation;
+  }
+  .se-peek .se-icon { width: 1.25rem; height: 1.25rem; }
+  .se-peek:hover, .se-peek:active { background: var(--tnt-color-bg-raised); border-color: var(--tnt-color-text-secondary); }
+  .se-peek:focus-visible { box-shadow: var(--tnt-focus-ring); }
+
+  /* Fiche and the not-found block leave the column until opened */
+  .se-stage { display: none; }
+  .se-stage.is-open {
+    display: flex; flex-direction: column; position: fixed; z-index: 40;
+    top: 50%; left: 50%; transform: translate(-50%, -50%);
+    width: min(44rem, calc(100vw - 2rem));
+    max-height: calc(100dvh - 2rem - env(safe-area-inset-bottom));
+    overflow: auto; overscroll-behavior: contain;
+  }
+  .se-stage.is-open .se-sheet-bar {
+    display: flex; align-items: center; justify-content: space-between; gap: var(--tnt-spacing-2);
+    position: sticky; top: 0; z-index: 2; flex: none;
+    padding: var(--tnt-spacing-2) var(--tnt-spacing-2) var(--tnt-spacing-2) var(--tnt-spacing-4);
+    background: var(--tnt-panel-bg); border-bottom: 1px solid var(--tnt-color-border-subtle);
+  }
+  .se-sheet-label { font-weight: 600; }
+  .se-stage.is-open .se-sheet-close, .se-session.is-open .se-sheet-close {
+    display: inline-flex; align-items: center; justify-content: center; flex: none;
+    width: var(--tnt-control-height-lg); height: var(--tnt-control-height-lg);
+    border: 1px solid var(--tnt-color-border-control); border-radius: var(--tnt-radius-md);
+    background: var(--tnt-color-bg-control); color: var(--tnt-color-text-primary);
+  }
+  .se-sheet-close:hover { background: var(--tnt-color-bg-raised); border-color: var(--tnt-color-text-secondary); }
+  .se-stage--empty.is-open { padding: 0; place-items: stretch; justify-content: flex-start; }
+  .se-stage--empty.is-open .se-notfound { margin: var(--tnt-spacing-4) auto; }
+
+  /* Session list is a side panel, not a third block under the results */
+  .se-session { display: none; }
+  .se-session.is-open {
+    display: flex; position: fixed; z-index: 40; top: 0; right: 0; bottom: 0;
+    width: min(var(--tnt-session-width), calc(100vw - 2.75rem));
+    max-height: none; border-radius: 0;
+    padding-bottom: env(safe-area-inset-bottom);
+    box-shadow: -1.25rem 0 2.5rem color-mix(in srgb, var(--tnt-color-bg-base) 80%, transparent);
+  }
+  .se-session.is-open .se-session-list { max-height: none; overflow: auto; }
+  .se-scrim {
+    position: fixed; inset: 0; z-index: 30; border: 0; padding: 0; cursor: pointer;
+    background: color-mix(in srgb, var(--tnt-color-bg-base) 72%, transparent);
+  }
+  .se-root:has(.is-open) .se-scrim { display: block; }
+
+  /* Always-on session launcher, in the footer so it stays in reach */
+  .se-session-open {
+    display: inline-flex; align-items: center; justify-content: center; gap: var(--tnt-spacing-2);
+    flex: none; height: var(--tnt-control-height-lg); padding: 0 var(--tnt-spacing-3);
+    border: 1px solid var(--tnt-color-border-control); border-radius: var(--tnt-radius-md);
+    background: var(--tnt-color-bg-raised); color: var(--tnt-color-text-primary);
+    font-size: var(--tnt-type-sm); font-weight: 600; touch-action: manipulation;
+  }
+  .se-session-open:hover { border-color: var(--tnt-color-text-secondary); }
+  .se-session-open:focus-visible { box-shadow: var(--tnt-focus-ring); }
+  .se-aside-open {
+    display: inline-flex; align-items: center; justify-content: center; flex: none;
+    height: var(--tnt-control-height-lg); padding: 0 var(--tnt-spacing-3);
+    border: 0; border-radius: var(--tnt-radius-md);
+    background: var(--tnt-button-primary-bg); color: var(--tnt-button-primary-fg);
+    box-shadow: var(--tnt-button-primary-edge); font-size: var(--tnt-type-sm); font-weight: 600;
+  }
+  .se-aside-open:hover { background: var(--tnt-button-primary-bg-hover); }
+  .se-aside-open:focus-visible { box-shadow: var(--tnt-button-primary-edge), var(--tnt-focus-ring); }
+
+  .se-last { position: relative; z-index: 25; flex-wrap: nowrap; min-height: 3.25rem; padding-block: 0.375rem; box-shadow: 0 -0.5rem 1.5rem var(--tnt-color-bg-base); }
+  .se-last-body { flex: 1 1 auto; flex-wrap: nowrap; overflow: hidden; }
+  .se-last-body > * { flex: none; }
+  .se-last-body > .se-last-name { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; overflow-wrap: normal; }
+  /* The add popover stays a bottom sheet, above the footer so the session button stays reachable */
+  .se-popover {
+    position: fixed; top: auto; bottom: calc(4.75rem + env(safe-area-inset-bottom));
+    left: var(--tnt-spacing-3); right: var(--tnt-spacing-3); width: auto; z-index: 20;
+    max-height: calc(100dvh - 8rem); overflow: auto;
+  }
 }
 
 /* ===== Mobile (< 768px) ===== */
@@ -663,12 +764,16 @@ button.se-setlock:hover { background: var(--tnt-color-bg-raised); }
   .se-topbar { gap: var(--tnt-spacing-2); padding-inline: var(--tnt-spacing-2); height: 3.5rem; }
   .se-menu-btn { display: inline-flex; }
   .se-nav { display: none; }
-  .se-nav-current { display: inline; }
+  .se-nav-current { display: none; }
   .se-palette-btn, .se-tool-btn { height: var(--tnt-control-height-lg); min-width: var(--tnt-control-height-lg); justify-content: center; padding: 0 var(--tnt-spacing-2); }
   .se-palette-btn .se-kbd, .se-help-btn { display: none; }
+  /* Header: [menu] [logo] [search field takes the rest] [avatar] */
+  .se-topbar-actions { flex: 1 1 auto; min-width: 0; margin-left: 0; gap: var(--tnt-spacing-2); }
+  .se-palette-btn { flex: 1 1 auto; justify-content: flex-start; gap: var(--tnt-spacing-2); padding: 0 var(--tnt-spacing-3); background: var(--tnt-color-bg-sunken); }
+  .se-palette-btn .se-palette-label { display: block; margin-right: 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; font-size: var(--tnt-type-sm); }
+  .se-tool-btn { flex: none; }
   .se-main { padding: var(--tnt-spacing-2); gap: var(--tnt-spacing-2); }
   .se-body, .se-left, .se-work { gap: var(--tnt-spacing-2); }
-  /* Search: the set lock collapses to an icon button */
   .se-setlock { width: auto; min-width: var(--tnt-control-height-xl); padding: 0 var(--tnt-spacing-1) 0 var(--tnt-spacing-3); gap: var(--tnt-spacing-1); }
   .se-setlock-label, .se-setlock .se-kbd { display: none; }
   .se-setlock--locked { padding-right: 0; }
@@ -679,56 +784,59 @@ button.se-setlock:hover { background: var(--tnt-color-bg-raised); }
   .se-search-field > .se-icon { width: 1rem; height: 1rem; }
   .se-input { font-size: var(--tnt-type-md); }
   .se-search-count { display: none; }
-  /* Lock bar: both halves stay side by side, key caps and value names hidden */
   .se-control-label .se-kbd, .se-hint, .se-tag-name { display: none; }
   .se-lockcell { padding: var(--tnt-spacing-2) var(--tnt-spacing-1) var(--tnt-spacing-2) var(--tnt-spacing-3); }
   .se-tag { height: var(--tnt-control-height-lg); font-size: var(--tnt-type-sm); }
   .se-tag-x { width: 2rem; height: 2rem; }
   .se-lockbar .se-chev { width: 1.75rem; height: var(--tnt-control-height-lg); }
-  /* Stage: card + title side by side, then CTAs, price, chips, multi-add */
-  .se-sg { grid-template-columns: minmax(0, 8.5rem) minmax(0, 1fr); gap: var(--tnt-spacing-3); padding: var(--tnt-spacing-3); }
+  /* Fiche modal uses the full screen; inside it, card and title sit side by side */
+  .se-stage.is-open {
+    top: 0; right: 0; bottom: 0; left: 0; transform: none; width: auto; max-height: none;
+    height: 100dvh; border-radius: 0;
+  }
+  .se-sg { grid-template-columns: minmax(0, 6.25rem) minmax(0, 1fr); gap: var(--tnt-spacing-3) var(--tnt-spacing-2); padding: var(--tnt-spacing-3); align-items: start; }
   .se-lcol, .se-info { display: contents; }
   .se-stage-card { order: 1; grid-column: 1; }
   .se-info-top { order: 2; grid-column: 2; align-self: start; }
-  .se-cta-stack { order: 3; grid-column: 1 / -1; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .se-trendcard { order: 4; grid-column: 1 / -1; }
-  .se-quick { order: 5; grid-column: 1 / -1; }
-  .se-multi { order: 6; grid-column: 1 / -1; grid-template-columns: minmax(0, 1fr); }
+  .se-cta-stack { order: 4; grid-column: 1 / -1; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .se-trendcard { order: 6; grid-column: 1 / -1; }
+  .se-quick { order: 3; grid-column: 1 / -1; }
+  .se-multi { order: 5; grid-column: 1 / -1; }
   .se-card-name { font-size: var(--tnt-type-xl); }
   .se-price strong { font-size: var(--tnt-type-xl); }
   .se-card-line { margin-top: var(--tnt-spacing-1); }
   .se-add-aside .se-kbd, .se-add-primary .se-kbd, .se-add-secondary .se-kbd, .se-btn-primary .se-kbd, .se-last-undo .se-kbd { display: none; }
   .se-add-primary, .se-add-secondary { min-height: 4.5rem; padding: var(--tnt-spacing-3); }
-  .se-chip { height: var(--tnt-control-height-lg); font-size: var(--tnt-type-sm); }
+  .se-chip { height: 2rem; font-size: var(--tnt-type-xs); }
+  .se-chip[class*="se-cond--"]::before { width: 0.3125rem; height: 0.3125rem; }
+  .se-quick { gap: 0.25rem; padding: var(--tnt-spacing-2); }
+  .se-quick .se-chipgrid { gap: 0.25rem; }
+  .se-quick-label { margin-top: 0.125rem; }
   .se-multi-btn { height: var(--tnt-control-height-lg); }
   .se-segmented, .se-stepper { height: var(--tnt-control-height-lg); }
   .se-stepper-btn { width: 2rem; height: var(--tnt-control-height-md); }
-  /* Versions: 2 columns, 44px actions */
-  .se-picker { overflow: visible; }
-  .se-picker-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); overflow: visible; padding: var(--tnt-spacing-2) var(--tnt-spacing-3) var(--tnt-spacing-3); }
+  .se-picker-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: var(--tnt-spacing-2) var(--tnt-spacing-3) var(--tnt-spacing-3); }
   .se-add-mini, .se-add-trigger { height: var(--tnt-control-height-lg); font-size: var(--tnt-type-sm); }
   .se-print-select:hover { border-color: transparent; }
   .se-print.is-selected .se-print-select:hover { border-color: var(--tnt-color-accent-text); }
   .se-popover .se-pop-actions .se-add-mini { height: var(--tnt-control-height-lg); }
-  /* Session: flows with the page */
-  .se-session { position: static; max-height: none; }
-  .se-session-list { max-height: none; overflow: visible; }
-  .se-session-head { padding: var(--tnt-spacing-3); }
+  .se-session.is-open .se-session-head { padding: var(--tnt-spacing-3); }
   .se-resolve, .se-ghost-btn { height: var(--tnt-control-height-lg); }
   .se-undo { width: var(--tnt-control-height-lg); height: var(--tnt-control-height-lg); }
   .se-retry { height: var(--tnt-control-height-lg); padding: 0 var(--tnt-spacing-3); }
   .se-line { padding-left: var(--tnt-spacing-3); }
-  .se-last { position: sticky; bottom: 0; flex-wrap: wrap; gap: var(--tnt-spacing-1) var(--tnt-spacing-2); padding: var(--tnt-spacing-2) var(--tnt-spacing-2) calc(var(--tnt-spacing-2) + env(safe-area-inset-bottom)) var(--tnt-spacing-3); box-shadow: 0 -0.5rem 1.5rem var(--tnt-color-bg-base); }
-  .se-last-body { flex: 1 1 12rem; font-size: var(--tnt-type-sm); }
-  .se-last-undo { height: var(--tnt-control-height-lg); }
-  /* Not found, resume */
+  .se-last { gap: var(--tnt-spacing-2); min-height: 0; padding: var(--tnt-spacing-2) var(--tnt-spacing-2) calc(var(--tnt-spacing-2) + env(safe-area-inset-bottom)); }
+  .se-session-open { flex: 1 1 auto; height: 2.5rem; }
+  /* Only the Session button stays visible; the last add is still announced to screen readers */
+  .se-last-label, .se-last-body, .se-last-undo { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; margin: -1px; padding: 0; border: 0; }
   .se-stage--empty { padding: var(--tnt-spacing-4); }
+  .se-stage--empty.is-open { padding: 0; }
   .se-resume { padding: var(--tnt-spacing-4); }
   .se-resume-facts { grid-template-columns: auto 1fr; }
 }
 @media (max-width: 22.99rem) {
   .se-cta-stack { grid-template-columns: minmax(0, 1fr); }
-  .se-sg { grid-template-columns: minmax(0, 7rem) minmax(0, 1fr); }
+  .se-sg { grid-template-columns: minmax(0, 5.5rem) minmax(0, 1fr); }
   .se-card-name { font-size: var(--tnt-type-lg); }
 }
 @media (min-width: 48rem) { .se-nav-current { display: none; } }
@@ -755,11 +863,13 @@ button.se-setlock:hover { background: var(--tnt-color-bg-raised); }
   <symbol id="i-trend-up" viewBox="0 0 24 24"><path d="M3.5 17l6-6 4 4 7-8"/><path d="M15 7h5.5v5.5"/></symbol>
   <symbol id="i-trend-down" viewBox="0 0 24 24"><path d="M3.5 7l6 6 4-4 7 8"/><path d="M15 17h5.5v-5.5"/></symbol>
   <symbol id="i-trend-flat" viewBox="0 0 24 24"><path d="M4 12h16"/><path d="M16 8l4 4-4 4"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></symbol>
 </svg>
 <a class="se-skip" href="#se-main">Aller au contenu</a>
 <header class="se-topbar">
-  <a class="se-brand" href="#"><img class="se-brand-logo" src="assets/logo.png" alt="" width="1315" height="1197"><span class="se-brand-mark">TNT</span><span class="se-brand-tag">Back-office</span><span class="se-nav-current">· Saisie</span></a>
   <button class="se-menu-btn" type="button" aria-expanded="false" aria-controls="se-nav" aria-label="Ouvrir le menu des sections"><svg class="se-icon" aria-hidden="true"><use href="#i-menu"/></svg></button>
+  <a class="se-brand" href="#"><img class="se-brand-logo" src="assets/logo.png" alt="" width="1315" height="1197"><span class="se-brand-mark">TNT</span><span class="se-brand-tag">Back-office</span><span class="se-nav-current">· Saisie</span></a>
   <nav id="se-nav" class="se-nav" aria-label="Sections du back-office">
     <a class="se-nav-link" href="#" aria-current="page">Saisie</a>
     <a class="se-nav-link" href="#">Stock</a>
@@ -794,7 +904,7 @@ button.se-setlock:hover { background: var(--tnt-color-bg-raised); }
       <span class="se-lockbar-rule" aria-hidden="true"></span>
       <div class="se-lockcell"><span class="se-control-label" id="se-l-lang"><svg class="se-icon" aria-hidden="true"><use href="#i-lock"/></svg>Langue <kbd class="se-kbd se-kbd--label">Alt+L</kbd></span><div class="se-lockcell-ctl" data-testid="sticky-language"><span class="se-tag" id="se-v-lang"><b>FR</b><span class="se-tag-name">· Français</span><button class="se-tag-x" type="button" aria-label="Déverrouiller la langue (Français)"><svg class="se-icon" aria-hidden="true"><use href="#i-x"/></svg></button></span><button class="se-chev" type="button" aria-haspopup="listbox" aria-labelledby="se-l-lang se-v-lang" aria-label="Changer la langue verrouillée"><svg class="se-icon" aria-hidden="true"><use href="#i-chevron"/></svg></button></div></div>
     </section>
-    <section class="se-panel se-stage" aria-labelledby="se-stage-title">
+    <section class="se-panel se-stage" id="se-stage" aria-labelledby="se-stage-title"><div class="se-sheet-bar"><span class="se-sheet-label">Carte sélectionnée</span><button class="se-sheet-close" type="button" data-close aria-label="Fermer la fiche"><svg class="se-icon" aria-hidden="true"><use href="#i-x"/></svg></button></div>
       <div class="se-sg">
         <div class="se-lcol">
           <img class="se-card-img se-stage-card" src="assets/ragavan-mh2-138.jpg" alt="Ragavan, Nimble Pilferer — MH2 #138" width="488" height="680" decoding="async">
@@ -842,44 +952,44 @@ button.se-setlock:hover { background: var(--tnt-color-bg-raised); }
       </div>
     </section>
     <section class="se-panel se-picker" aria-labelledby="se-picker-title">
-      <div class="se-panel-head"><h2 class="se-panel-title" id="se-picker-title">Versions <span class="se-muted">(5)</span></h2><p class="se-hint"><kbd class="se-kbd se-kbd--mini">↑</kbd><kbd class="se-kbd se-kbd--mini">↓</kbd><kbd class="se-kbd se-kbd--mini">←</kbd><kbd class="se-kbd se-kbd--mini">→</kbd><span class="se-hint-text">naviguer · clic : aperçu</span></p></div>
+      <div class="se-panel-head"><h2 class="se-panel-title" id="se-picker-title">Versions <span class="se-muted">(5)</span></h2><p class="se-hint"><kbd class="se-kbd se-kbd--mini">↑</kbd><kbd class="se-kbd se-kbd--mini">↓</kbd><kbd class="se-kbd se-kbd--mini">←</kbd><kbd class="se-kbd se-kbd--mini">→</kbd><span class="se-hint-text"><span class="se-hint-wide">naviguer · clic : aperçu</span><span class="se-hint-narrow">œil : fiche</span></span></p></div>
       <ul class="se-picker-grid" id="se-picker-list" aria-label="Versions de Ragavan, Nimble Pilferer">
         <li class="se-print is-selected" data-testid="printing-option">
-          <button class="se-print-select" type="button" aria-pressed="true" aria-label="Aperçu : MH2 #138, version présélectionnée">
+          <div class="se-print-visual"><button class="se-print-select" type="button" aria-pressed="true" aria-label="Aperçu : MH2 #138, version présélectionnée">
             <img class="se-card-img" src="assets/ragavan-mh2-138.jpg" alt="Ragavan, Nimble Pilferer — MH2 #138" width="488" height="680" loading="lazy" decoding="async"><span class="se-selected-tag" title="Sélectionnée"><svg class="se-icon" aria-hidden="true"><use href="#i-check"/></svg></span>
-          </button>
+          </button><button class="se-peek" type="button" data-open="stage" aria-haspopup="dialog" aria-label="Voir la fiche : MH2 #138, version présélectionnée"><svg class="se-icon" aria-hidden="true"><use href="#i-eye"/></svg></button></div>
           <p class="se-print-caption"><span class="se-setcode">MH2</span><span class="se-print-num">#138</span></p>
           <p class="se-treatment"></p>
           <div class="se-print-actions"><button class="se-add-mini" type="button" data-testid="add-sticky" aria-label="+1 MH2 #138 Normal, NM, FR">+1</button><button class="se-add-mini se-add-mini--foil" type="button" data-testid="add-other-finish" aria-label="+1 MH2 #138 Foil, NM, FR">Foil +1</button></div>
         </li>
         <li class="se-print" data-testid="printing-option">
-          <button class="se-print-select" type="button" aria-pressed="false" aria-label="Aperçu : MH2 #315 Borderless">
+          <div class="se-print-visual"><button class="se-print-select" type="button" aria-pressed="false" aria-label="Aperçu : MH2 #315 Borderless">
             <img class="se-card-img" src="assets/ragavan-mh2-315.jpg" alt="Ragavan, Nimble Pilferer — MH2 #315" width="488" height="680" loading="lazy" decoding="async">
-          </button>
+          </button><button class="se-peek" type="button" data-open="stage" aria-haspopup="dialog" aria-label="Voir la fiche : MH2 #315 Borderless"><svg class="se-icon" aria-hidden="true"><use href="#i-eye"/></svg></button></div>
           <p class="se-print-caption"><span class="se-setcode">MH2</span><span class="se-print-num">#315</span></p>
           <p class="se-treatment">Borderless</p>
           <div class="se-print-actions"><button class="se-add-mini" type="button" data-testid="add-sticky" aria-label="+1 MH2 #315 Normal, NM, FR">+1</button><button class="se-add-mini se-add-mini--foil" type="button" data-testid="add-other-finish" aria-label="+1 MH2 #315 Foil, NM, FR">Foil +1</button></div>
         </li>
         <li class="se-print" data-testid="printing-option">
-          <button class="se-print-select" type="button" aria-pressed="false" aria-label="Aperçu : H2R #11 Timeshifts">
+          <div class="se-print-visual"><button class="se-print-select" type="button" aria-pressed="false" aria-label="Aperçu : H2R #11 Timeshifts">
             <img class="se-card-img" src="assets/ragavan-h2r-11.jpg" alt="Ragavan, Nimble Pilferer — H2R #11" width="488" height="680" loading="lazy" decoding="async">
-          </button>
+          </button><button class="se-peek" type="button" data-open="stage" aria-haspopup="dialog" aria-label="Voir la fiche : H2R #11 Timeshifts"><svg class="se-icon" aria-hidden="true"><use href="#i-eye"/></svg></button></div>
           <p class="se-print-caption"><span class="se-setcode">H2R</span><span class="se-print-num">#11</span></p>
           <p class="se-treatment">Timeshifts</p>
           <div class="se-print-actions"><button class="se-add-mini" type="button" data-testid="add-sticky" aria-label="+1 H2R #11 Normal, NM, FR">+1</button><button class="se-add-mini se-add-mini--foil" type="button" data-testid="add-other-finish" aria-label="+1 H2R #11 Foil, NM, FR">Foil +1</button></div>
         </li>
         <li class="se-print" data-testid="printing-option">
-          <button class="se-print-select" type="button" aria-pressed="false" aria-label="Aperçu : MUL #21 Showcase">
+          <div class="se-print-visual"><button class="se-print-select" type="button" aria-pressed="false" aria-label="Aperçu : MUL #21 Showcase">
             <img class="se-card-img" src="assets/ragavan-mul-21.jpg" alt="Ragavan, Nimble Pilferer — MUL #21" width="488" height="680" loading="lazy" decoding="async">
-          </button>
+          </button><button class="se-peek" type="button" data-open="stage" aria-haspopup="dialog" aria-label="Voir la fiche : MUL #21 Showcase"><svg class="se-icon" aria-hidden="true"><use href="#i-eye"/></svg></button></div>
           <p class="se-print-caption"><span class="se-setcode">MUL</span><span class="se-print-num">#21</span></p>
           <p class="se-treatment">Showcase</p>
           <div class="se-print-actions"><button class="se-add-mini" type="button" data-testid="add-sticky" aria-label="+1 MUL #21 Normal, NM, FR">+1</button><button class="se-add-mini se-add-mini--foil" type="button" data-testid="add-other-finish" aria-label="+1 MUL #21 Foil, NM, FR">Foil +1</button></div>
         </li>
         <li class="se-print" data-testid="printing-option">
-          <button class="se-print-select" type="button" aria-pressed="false" aria-label="Aperçu : PMH2 #138s">
+          <div class="se-print-visual"><button class="se-print-select" type="button" aria-pressed="false" aria-label="Aperçu : PMH2 #138s">
             <img class="se-card-img" src="assets/ragavan-pmh2-138s.jpg" alt="Ragavan, Nimble Pilferer — PMH2 #138s" width="488" height="680" loading="lazy" decoding="async">
-          </button>
+          </button><button class="se-peek" type="button" data-open="stage" aria-haspopup="dialog" aria-label="Voir la fiche : PMH2 #138s"><svg class="se-icon" aria-hidden="true"><use href="#i-eye"/></svg></button></div>
           <p class="se-print-caption"><span class="se-setcode">PMH2</span><span class="se-print-num">#138s</span></p>
           <p class="se-treatment"></p>
           <div class="se-print-actions se-print-actions--one"><button class="se-add-mini se-add-mini--foil" type="button" data-testid="add-other-finish" aria-label="+1 PMH2 #138s Foil, NM, FR">Foil +1</button></div>
@@ -889,9 +999,9 @@ button.se-setlock:hover { background: var(--tnt-color-bg-raised); }
     </section>
   </div>
   </div>
-  <aside class="se-panel se-session" aria-labelledby="se-session-title">
+  <aside class="se-panel se-session" id="se-session" aria-labelledby="se-session-title">
       <div class="se-session-head">
-        <h2 class="se-session-title" id="se-session-title">Session</h2>
+        <div class="se-session-title-row"><h2 class="se-session-title" id="se-session-title">Session</h2><button class="se-sheet-close" type="button" data-close aria-label="Fermer la session"><svg class="se-icon" aria-hidden="true"><use href="#i-x"/></svg></button></div>
         <div class="se-kpis"><div class="se-kpi"><b class="se-num">412</b>cartes</div><div class="se-kpi"><b class="se-num">318</b>lignes</div><div class="se-kpi"><b class="se-num">2 140 €</b>estimés</div></div>
         <div class="se-session-actions">
           <button class="se-resolve" type="button" data-testid="to-resolve-counter"><svg class="se-icon" aria-hidden="true"><use href="#i-alert"/></svg>À résoudre : 3</button>
@@ -976,9 +1086,81 @@ button.se-setlock:hover { background: var(--tnt-color-bg-raised); }
 </div>
 </main>
 <footer class="se-last" data-testid="last-added-banner" role="status" aria-live="polite">
+  <button class="se-session-open" type="button" data-open="session" aria-controls="se-session" aria-haspopup="dialog" aria-expanded="false"><svg class="se-icon" aria-hidden="true"><use href="#i-list"/></svg><span>Session</span><span class="se-count">412</span><span class="se-visually-hidden"> cartes</span></button>
   <span class="se-last-label"><svg class="se-icon" aria-hidden="true"><use href="#i-check"/></svg>Dernier ajout</span>
   <span class="se-last-body"><span class="se-last-name">Sheoldred, the Apocalypse</span><span class="se-setcode">DMU</span><span class="se-print-num">#107</span><span class="se-cond se-cond--nm" title="Near Mint">NM</span><span class="se-lang">FR</span><span class="se-finish se-finish--foil">Foil</span><span class="se-last-qty">×1</span></span>
   <button class="se-last-undo" type="button" data-testid="last-added-undo">Annuler <kbd class="se-kbd">Ctrl+Z</kbd></button>
 </footer>
+<button class="se-scrim" type="button" data-close tabindex="-1" aria-label="Fermer le panneau"></button>
+
+<script>
+(function () {
+  var mq = window.matchMedia("(max-width: 63.99rem)");
+  var stage = document.getElementById("se-stage");
+  var session = document.getElementById("se-session");
+  var lastTrigger = null;
+  function pane(which) { return which === "session" ? session : stage; }
+  function setOpen(which, on) {
+    var el = pane(which);
+    if (!el) return;
+    el.classList.toggle("is-open", on);
+    if (on) {
+      el.setAttribute("role", "dialog");
+      el.setAttribute("aria-modal", "true");
+      el.setAttribute("aria-hidden", "false");
+      var close = el.querySelector("[data-close]");
+      if (close) close.focus();
+    } else {
+      el.removeAttribute("role");
+      el.removeAttribute("aria-modal");
+      el.setAttribute("aria-hidden", mq.matches ? "true" : "false");
+    }
+    document.querySelectorAll('[data-open="' + which + '"]').forEach(function (btn) {
+      if (btn.hasAttribute("aria-expanded")) btn.setAttribute("aria-expanded", on ? "true" : "false");
+    });
+  }
+  function closeAll() {
+    setOpen("stage", false);
+    setOpen("session", false);
+  }
+  document.addEventListener("click", function (e) {
+    if (e.target.closest("[data-close]")) {
+      closeAll();
+      if (lastTrigger) lastTrigger.focus();
+      return;
+    }
+    var opener = e.target.closest("[data-open]");
+    if (opener && mq.matches) {
+      lastTrigger = opener;
+      var which = opener.getAttribute("data-open");
+      var on = !pane(which).classList.contains("is-open");
+      closeAll();
+      if (on) setOpen(which, true);
+      return;
+    }
+    if (mq.matches && e.target.closest(".se-print-select")) {
+      lastTrigger = e.target.closest(".se-print-select");
+      closeAll();
+      setOpen("stage", true);
+    }
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key !== "Escape") return;
+    var open = (stage && stage.classList.contains("is-open")) || (session && session.classList.contains("is-open"));
+    if (!open) return;
+    closeAll();
+    if (lastTrigger) lastTrigger.focus();
+  });
+  function sync() {
+    if (!mq.matches) closeAll();
+    [stage, session].forEach(function (el) {
+      if (!el || el.classList.contains("is-open")) return;
+      el.setAttribute("aria-hidden", mq.matches ? "true" : "false");
+    });
+  }
+  if (mq.addEventListener) mq.addEventListener("change", sync);
+  sync();
+})();
+</script>
 </body>
 </html>
