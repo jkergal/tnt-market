@@ -236,12 +236,37 @@ ol, ul { padding: 0; list-style: none; }
   --tnt-sf-drawer-width: min(24rem, calc(100vw - 2.75rem));
   --tnt-sf-scrim: color-mix(in srgb, var(--tnt-color-bg-sunken) 72%, transparent);
   --tnt-sf-dim-opacity: 0.45;
+  --tnt-sf-mana-w: #f8f6d8;
+  --tnt-sf-mana-u: #aae0fa;
+  --tnt-sf-mana-b: #b9a3d6;
+  --tnt-sf-mana-r: #f9aa8f;
+  --tnt-sf-mana-g: #9bd3ae;
+  --tnt-sf-mana-c: #cac5c0;
+  --tnt-sf-glow-w: #e8d98a;
+  --tnt-sf-glow-u: #2e8fe0;
+  --tnt-sf-glow-b: #8a4fc8;
+  --tnt-sf-glow-r: var(--tnt-primitive-garnet-glow);
+  --tnt-sf-glow-g: #2f9e5a;
+  --tnt-sf-mana-ink: var(--tnt-primitive-neutral-1000);
   --tnt-sf-shadow-drawer: -1rem 0 2rem -1rem var(--tnt-color-bg-sunken);
 }
 
 /* ===== Storefront base (more air than the back-office: 16px text, 44px targets) ===== */
 body.sf-root { font-size: var(--tnt-type-md); line-height: 1.5; min-height: 100dvh; display: flex; flex-direction: column; }
 body.sf-has-drawer { overflow: hidden; }
+
+/* Colour glow: when exactly one colour is filtered, a soft halo of that colour sits behind the page, under the header (same recipe as the stock-entry stage glow) */
+body.sf-root[data-mana-glow] { position: relative; --sf-glow: transparent; }
+body.sf-root[data-mana-glow="w"] { --sf-glow: var(--tnt-sf-glow-w); }
+body.sf-root[data-mana-glow="u"] { --sf-glow: var(--tnt-sf-glow-u); }
+body.sf-root[data-mana-glow="b"] { --sf-glow: var(--tnt-sf-glow-b); }
+body.sf-root[data-mana-glow="r"] { --sf-glow: var(--tnt-sf-glow-r); }
+body.sf-root[data-mana-glow="g"] { --sf-glow: var(--tnt-sf-glow-g); }
+body.sf-root[data-mana-glow]::before {
+  content: ""; position: absolute; inset: 0 0 auto 0; height: min(44rem, 90vh); pointer-events: none;
+  background: radial-gradient(60% 100% at 50% 0, color-mix(in srgb, var(--sf-glow) 46%, transparent), color-mix(in srgb, var(--sf-glow) 16%, transparent) 55%, transparent 80%);
+}
+body.sf-root[data-mana-glow] > .sf-header, body.sf-root[data-mana-glow] > .sf-main { position: relative; }
 a { color: inherit; }
 select, input { font: inherit; color: inherit; }
 .sf-btn {
@@ -258,20 +283,20 @@ select, input { font: inherit; color: inherit; }
 
 /* ===== Header: compact bar, search always visible under it ===== */
 .sf-header { background: var(--tnt-color-bg-base); border-top: 2px solid var(--tnt-topbar-rule); border-bottom: 1px solid var(--tnt-color-border-subtle); }
-.sf-header-inner { max-width: var(--tnt-sf-container); margin-inline: auto; padding: var(--tnt-spacing-2) var(--tnt-sf-gutter) var(--tnt-spacing-3); display: flex; flex-direction: column; gap: var(--tnt-spacing-2); }
-.sf-bar { display: flex; align-items: center; gap: var(--tnt-spacing-2); min-height: var(--tnt-control-height-lg); }
-.sf-menu-btn { display: inline-flex; }
+.sf-header-inner { max-width: var(--tnt-sf-container); margin-inline: auto; padding: var(--tnt-spacing-2) var(--tnt-sf-gutter) var(--tnt-spacing-3); display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "menu brand actions" "search search search"; align-items: center; gap: var(--tnt-spacing-2) var(--tnt-spacing-3); }
+.sf-menu-btn { grid-area: menu; display: inline-flex; }
 .sf-brand { display: inline-flex; align-items: center; gap: var(--tnt-spacing-2); min-height: var(--tnt-control-height-lg); color: var(--tnt-color-text-primary); text-decoration: none; white-space: nowrap; font-family: var(--tnt-font-display); font-size: var(--tnt-type-xl); font-weight: 600; letter-spacing: -0.005em; font-optical-sizing: auto; }
 .sf-brand-logo { display: block; height: 2rem; width: auto; flex: none; }
-.sf-nav { display: none; margin-left: auto; }
-.sf-actions { display: flex; align-items: center; gap: var(--tnt-spacing-1); margin-left: auto; }
+.sf-brand { grid-area: brand; justify-self: start; }
+.sf-nav { display: none; grid-area: nav; }
+.sf-actions { display: flex; align-items: center; gap: var(--tnt-spacing-1); grid-area: actions; justify-self: end; }
 .sf-link { display: inline-flex; align-items: center; gap: var(--tnt-spacing-2); min-width: var(--tnt-control-height-lg); min-height: var(--tnt-control-height-lg); padding-inline: var(--tnt-spacing-3); justify-content: center; border-radius: var(--tnt-radius-md); color: var(--tnt-color-text-secondary); text-decoration: none; font-weight: 500; white-space: nowrap; }
 .sf-link:hover { background: var(--tnt-color-bg-raised); color: var(--tnt-color-text-primary); }
 .sf-link .se-icon { width: 1.25rem; height: 1.25rem; }
 .sf-link-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; margin: -1px; }
 .sf-link .se-count { min-width: 1.375rem; height: 1.375rem; font-size: var(--tnt-type-xs); font-weight: 600; background: var(--tnt-color-accent); border-color: var(--tnt-color-accent-edge); color: var(--tnt-color-accent-foreground); }
 .sf-search {
-  display: flex; align-items: center; gap: var(--tnt-spacing-1); height: var(--tnt-sf-search-height); padding-left: var(--tnt-spacing-3); overflow: hidden;
+  grid-area: search; display: flex; align-items: center; gap: var(--tnt-spacing-1); height: var(--tnt-sf-search-height); padding-left: var(--tnt-spacing-3); overflow: hidden;
   background: var(--tnt-color-bg-sunken); border: 1px solid var(--tnt-color-border-control); border-radius: var(--tnt-radius-lg);
 }
 .sf-search:focus-within { border-color: var(--tnt-color-accent-text); box-shadow: 0 0 0 4px color-mix(in srgb, var(--tnt-color-accent) 18%, transparent); }
@@ -289,23 +314,27 @@ select, input { font: inherit; color: inherit; }
 
 /* ===== Page ===== */
 .sf-main { flex: 1; width: 100%; max-width: var(--tnt-sf-container); margin-inline: auto; padding: var(--tnt-spacing-5) var(--tnt-sf-gutter) var(--tnt-spacing-8); min-width: 0; }
-.sf-title { font-family: var(--tnt-font-display); font-optical-sizing: auto; font-size: var(--tnt-type-xl); font-weight: 600; line-height: 1.15; letter-spacing: -0.01em; overflow-wrap: anywhere; text-wrap: balance; }
-.sf-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--tnt-spacing-4); margin-top: var(--tnt-spacing-4); }
+.sf-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--tnt-spacing-4); margin-top: 0; }
 .sf-results { position: relative; display: flex; flex-direction: column; gap: var(--tnt-spacing-4); min-width: 0; }
 
 /* Toolbar: count, filters button (below 1024px), sort, sort note */
-.sf-toolbar { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--tnt-spacing-2); align-items: center; }
-.sf-count { grid-column: 1 / -1; font-size: var(--tnt-type-md); color: var(--tnt-color-text-secondary); }
+.sf-toolbar { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--tnt-spacing-2); align-items: center; }
+.sf-count { font-size: var(--tnt-type-md); color: var(--tnt-color-text-secondary); }
 .sf-count b { font-weight: 600; color: var(--tnt-color-text-primary); }
 .sf-refreshing { display: inline-flex; align-items: center; gap: var(--tnt-spacing-1); margin-left: var(--tnt-spacing-2); font-size: var(--tnt-type-sm); color: var(--tnt-color-text-muted); }
 .sf-refreshing .se-icon { color: var(--tnt-color-accent-text); }
 .sf-filters-btn { padding-inline: var(--tnt-spacing-3); }
 .sf-filters-btn .se-count { background: var(--tnt-color-accent); border-color: var(--tnt-color-accent-edge); color: var(--tnt-color-accent-foreground); }
 .sf-sort { position: relative; display: flex; align-items: center; gap: var(--tnt-spacing-2); min-width: 0; min-height: var(--tnt-control-height-lg); padding-left: var(--tnt-spacing-3); border: 1px solid var(--tnt-color-border-control); border-radius: var(--tnt-radius-md); background: var(--tnt-color-bg-control); }
+.sf-sorts { grid-column: 1 / -1; display: flex; gap: var(--tnt-spacing-2); min-width: 0; }
+.sf-sort--by { flex: 1.5 1 0; }
+.sf-sort--dir { flex: 1 1 0; }
+.sf-sort.is-disabled { opacity: 0.5; }
+.sf-sort.is-disabled select { cursor: not-allowed; }
 .sf-sort:focus-within { box-shadow: var(--tnt-focus-ring); }
 .sf-sort > span { font-size: var(--tnt-type-sm); color: var(--tnt-color-text-muted); white-space: nowrap; }
 .sf-selectbox { position: relative; flex: 1; min-width: 0; display: flex; align-items: center; }
-.sf-selectbox select { appearance: none; width: 100%; min-width: 0; height: 2.625rem; padding: 0 2rem 0 0; border: 0; border-radius: var(--tnt-radius-md); background: none; color: var(--tnt-color-text-primary); font-size: var(--tnt-type-md); font-weight: 600; cursor: pointer; text-overflow: ellipsis; }
+.sf-selectbox select { appearance: none; width: 100%; min-width: 0; height: 2.625rem; padding: 0 2rem 0 0; border: 0; border-radius: var(--tnt-radius-md); background: none; color: var(--tnt-color-text-primary); font-size: var(--tnt-type-md); font-weight: 400; cursor: pointer; text-overflow: ellipsis; }
 .sf-selectbox select:focus-visible { box-shadow: none; }
 .sf-selectbox select option { background: var(--tnt-color-bg-elevated); color: var(--tnt-color-text-primary); }
 .sf-selectbox .se-icon { position: absolute; right: var(--tnt-spacing-3); color: var(--tnt-color-text-secondary); pointer-events: none; }
@@ -340,50 +369,28 @@ select, input { font: inherit; color: inherit; }
 .sf-card-placeholder { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--tnt-spacing-1); aspect-ratio: var(--tnt-card-ratio); padding: var(--tnt-spacing-2); border: 1px dashed var(--tnt-color-border-control); border-radius: 4.75% / 3.4%; background: var(--tnt-color-card-frame); color: var(--tnt-color-text-muted); text-align: center; font-size: var(--tnt-type-xs); line-height: 1.3; }
 .sf-card-placeholder b { font-family: var(--tnt-font-display); font-size: var(--tnt-type-base); font-weight: 600; color: var(--tnt-color-text-secondary); text-wrap: balance; }
 .sf-tile-body { display: flex; flex: 1; flex-direction: column; align-items: flex-start; gap: var(--tnt-spacing-1); min-width: 0; width: 100%; }
-.sf-tile-name { font-family: var(--tnt-font-display); font-optical-sizing: auto; font-size: var(--tnt-type-md); font-weight: 600; line-height: 1.2; letter-spacing: -0.005em; overflow-wrap: anywhere; text-wrap: balance; }
+.sf-tile-name { font-family: var(--tnt-font-display); font-optical-sizing: auto; font-size: var(--tnt-type-md); font-weight: 600; line-height: 1.2; letter-spacing: -0.005em; overflow-wrap: anywhere; text-wrap: balance; min-height: 2.4em; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
 .sf-tile-name a { text-decoration: none; }
 .sf-tile-name a::after { content: ""; position: absolute; inset: 0; border-radius: var(--tnt-radius-lg); }
 .sf-tile-name a:focus-visible { box-shadow: none; }
 .sf-tile-name a:focus-visible::after { box-shadow: var(--tnt-focus-ring); }
-.sf-picker { position: relative; z-index: 1; }
 .sf-tile-name a:hover { text-decoration: underline; text-underline-offset: 0.18em; }
 .sf-tile-type { width: 100%; font-size: var(--tnt-type-xs); color: var(--tnt-color-text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .sf-tile-price { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--tnt-spacing-2); margin-top: var(--tnt-spacing-1); }
 .sf-tile-price > span:first-child { flex: 0 0 100%; font-size: var(--tnt-type-xs); color: var(--tnt-color-text-muted); }
 .sf-tile-price strong { font-family: var(--tnt-font-display); font-size: var(--tnt-type-lg); font-weight: 600; letter-spacing: -0.01em; }
-.sf-tile-price .se-finish { align-self: center; }
-.sf-tile-ref { font-size: var(--tnt-type-xs); color: var(--tnt-color-text-muted); margin-top: var(--tnt-spacing-1); }
+.sf-tile-set { width: 100%; font-size: var(--tnt-type-xs); color: var(--tnt-color-text-secondary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sf-tile-price--none { visibility: hidden; }
+.sf-tile-price--ref strong { color: var(--tnt-color-text-secondary); }
+.sf-versions { font-size: var(--tnt-type-sm); color: var(--tnt-color-text-secondary); text-decoration: underline; text-underline-offset: 0.2em; }
 .sf-stock { display: inline-flex; align-items: center; gap: var(--tnt-spacing-2); font-size: var(--tnt-type-sm); font-weight: 600; color: var(--tnt-color-status-success); }
 .sf-stock::before { content: ""; width: 0.5rem; height: 0.5rem; border-radius: 50%; background: currentColor; flex: none; }
 .sf-stock--in { color: var(--tnt-color-status-success); }
 .sf-stock--low { color: var(--tnt-color-status-warning); }
 .sf-stock--out { color: var(--tnt-color-text-secondary); }
 .sf-stock--out::before { background: none; box-shadow: inset 0 0 0 2px currentColor; }
-.sf-finishes { display: flex; flex-wrap: wrap; gap: var(--tnt-spacing-1); }
 .sf-tile--soldout .sf-tile-media { opacity: 0.5; filter: grayscale(0.5); }
 .sf-tile--soldout .sf-card-placeholder { opacity: 0.6; }
-
-/* Compact printing picker: selected printing first, "+N" when the rest does not fit */
-.sf-picker { container: picker / inline-size; display: flex; flex-wrap: nowrap; align-items: center; gap: var(--tnt-spacing-1); width: 100%; margin-top: auto; padding-top: var(--tnt-spacing-2); }
-.sf-print, .sf-more {
-  display: inline-flex; align-items: center; justify-content: center; flex: none; min-height: var(--tnt-control-height-lg); padding: 0 var(--tnt-spacing-2); line-height: 1;
-  border: 1px solid var(--tnt-color-border-control); border-radius: var(--tnt-radius-md); background: var(--tnt-color-bg-control); color: var(--tnt-color-text-secondary);
-  font-size: var(--tnt-type-xs); font-weight: 500; white-space: nowrap; font-variant-numeric: tabular-nums;
-}
-.sf-print:hover, .sf-more:hover { background: var(--tnt-color-bg-raised); border-color: var(--tnt-color-text-secondary); }
-.sf-print[aria-pressed="true"] { background: var(--tnt-color-bg-raised); border-color: var(--tnt-color-accent-text); box-shadow: inset 0 0 0 1px var(--tnt-color-accent-text); color: var(--tnt-color-text-primary); font-weight: 600; }
-.sf-print[data-i="2"], .sf-print[data-i="3"], .sf-more--w2, .sf-more--w3 { display: none; }
-.sf-more { min-width: var(--tnt-control-height-lg); padding: 0 var(--tnt-spacing-1); }
-@container picker (min-width: 11.5rem) {
-  .sf-print[data-i="2"] { display: inline-flex; }
-  .sf-more--w1 { display: none; }
-  .sf-more--w2 { display: inline-flex; }
-}
-@container picker (min-width: 15rem) {
-  .sf-print[data-i="3"] { display: inline-flex; }
-  .sf-more--w2 { display: none; }
-  .sf-more--w3 { display: inline-flex; }
-}
 
 /* Pagination */
 .sf-pagination ul { display: flex; justify-content: center; align-items: center; gap: var(--tnt-spacing-1); }
@@ -415,11 +422,21 @@ select, input { font: inherit; color: inherit; }
 .sf-toggle { display: inline-flex; align-items: center; justify-content: center; min-width: var(--tnt-control-height-lg); min-height: var(--tnt-control-height-lg); padding: 0 var(--tnt-spacing-3); line-height: 1; border: 1px solid var(--tnt-color-border-control); border-radius: var(--tnt-radius-md); background: var(--tnt-color-bg-control); color: var(--tnt-color-text-secondary); font-size: var(--tnt-type-base); font-weight: 500; }
 .sf-toggle:hover { background: var(--tnt-color-bg-raised); border-color: var(--tnt-color-text-secondary); }
 .sf-toggle[aria-pressed="true"] { background: var(--tnt-color-bg-raised); border-color: var(--tnt-color-accent-text); box-shadow: inset 0 0 0 1px var(--tnt-color-accent-text); color: var(--tnt-color-text-primary); font-weight: 600; }
+.sf-toggles--mana { gap: var(--tnt-spacing-2); }
+.sf-toggle.sf-mana { width: var(--tnt-control-height-lg); padding: 0; }
+.sf-mana-icon { display: block; flex: none; width: 1.75rem; height: 1.75rem; fill: none; }
+.sf-mana-icon--sm { width: 1.25rem; height: 1.25rem; }
+.sf-mana--w { --sf-mana-bg: var(--tnt-sf-mana-w); }
+.sf-mana--u { --sf-mana-bg: var(--tnt-sf-mana-u); }
+.sf-mana--b { --sf-mana-bg: var(--tnt-sf-mana-b); }
+.sf-mana--r { --sf-mana-bg: var(--tnt-sf-mana-r); }
+.sf-mana--g { --sf-mana-bg: var(--tnt-sf-mana-g); }
+.sf-mana--c { --sf-mana-bg: var(--tnt-sf-mana-c); }
 .sf-field { display: flex; flex-direction: column; gap: var(--tnt-spacing-1); min-width: 0; font-size: var(--tnt-type-sm); color: var(--tnt-color-text-secondary); }
 .sf-field > input, .sf-field .sf-selectbox { min-height: var(--tnt-control-height-lg); border: 1px solid var(--tnt-color-border-control); border-radius: var(--tnt-radius-md); background: var(--tnt-color-bg-sunken); }
 .sf-field > input { width: 100%; padding: 0 var(--tnt-spacing-3); font-size: var(--tnt-type-md); }
 .sf-field > input::placeholder { color: var(--tnt-color-text-muted); }
-.sf-field .sf-selectbox select { padding-left: var(--tnt-spacing-3); font-weight: 500; height: 2.625rem; }
+.sf-field .sf-selectbox select { padding-left: var(--tnt-spacing-3); height: 2.625rem; }
 .sf-field-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--tnt-spacing-2); }
 
 /* ===== Refinement in progress ===== */
@@ -460,13 +477,10 @@ select, input { font: inherit; color: inherit; }
 
 /* ===== Tablet and up (>= 768px) ===== */
 @media (min-width: 48rem) {
+  .sf-header-inner { grid-template-columns: auto minmax(0, 1fr) auto auto; grid-template-areas: "brand search nav actions"; gap: var(--tnt-spacing-3) var(--tnt-spacing-4); padding-block: var(--tnt-spacing-3); }
   .sf-menu-btn { display: none; }
   .sf-nav { display: flex; }
-  .sf-actions { margin-left: 0; }
-  .sf-search-submit { width: auto; padding-inline: var(--tnt-spacing-4); }
-  .sf-search-submit span { display: inline; }
-  .sf-search .se-kbd { display: inline-flex; margin-right: var(--tnt-spacing-1); }
-  .sf-title { font-size: var(--tnt-type-2xl); }
+  .sf-search { width: 100%; max-width: 40rem; justify-self: center; }
   .sf-grid { grid-template-columns: repeat(auto-fill, minmax(var(--tnt-sf-tile-min), 1fr)); gap: var(--tnt-spacing-4); }
   .sf-tile { padding: var(--tnt-spacing-3); gap: var(--tnt-spacing-3); }
   .sf-tile-name { font-size: var(--tnt-type-lg); }
@@ -474,7 +488,8 @@ select, input { font: inherit; color: inherit; }
   .sf-chips { flex-wrap: wrap; overflow: visible; }
   .sf-page--extra { display: list-item; }
   .sf-footer-inner { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--tnt-spacing-6) var(--tnt-spacing-8); }
-  .sf-toolbar { grid-template-columns: minmax(0, 1fr) auto minmax(0, 16rem); }
+  .sf-toolbar { grid-template-columns: minmax(0, 1fr) auto minmax(0, 25rem); }
+  .sf-sorts { grid-column: auto; }
   .sf-count { grid-column: 1; }
   .sf-active { flex-direction: row; flex-wrap: wrap; align-items: center; column-gap: var(--tnt-spacing-4); }
   .sf-empty { padding: var(--tnt-spacing-8); }
@@ -484,7 +499,9 @@ select, input { font: inherit; color: inherit; }
 
 /* ===== Desktop (>= 1024px): filters inline, labels shown, hover-capable densities ===== */
 @media (min-width: 64rem) {
-  .sf-search { max-width: 46rem; width: 100%; margin-inline: auto; }
+  .sf-search-submit { width: auto; padding-inline: var(--tnt-spacing-4); }
+  .sf-search-submit span { display: inline; }
+  .sf-search .se-kbd { display: inline-flex; margin-right: var(--tnt-spacing-1); }
   .sf-link-label { position: static; width: auto; height: auto; overflow: visible; clip: auto; margin: 0; }
   .sf-link { padding-inline: var(--tnt-spacing-3); }
   .sf-layout { grid-template-columns: var(--tnt-sf-filters-width) minmax(0, 1fr); gap: var(--tnt-spacing-8); align-items: start; }
@@ -493,11 +510,14 @@ select, input { font: inherit; color: inherit; }
   .sf-filters-body { overflow: visible; padding: 0; }
   .sf-filters::before { content: "Filtres"; display: block; padding-bottom: var(--tnt-spacing-2); border-bottom: 1px solid var(--tnt-color-border-subtle); font-family: var(--tnt-font-display); font-size: var(--tnt-type-lg); font-weight: 600; }
   .sf-filters-btn { display: none; }
-  .sf-toolbar { grid-template-columns: minmax(0, 1fr) 20rem; }
-  .sf-toggle, .sf-print, .sf-more { min-height: var(--tnt-control-height-md); }
+  .sf-toolbar { grid-template-columns: minmax(0, 1fr) 25rem; }
+  .sf-toggle { min-height: var(--tnt-control-height-md); }
   .sf-toggle { min-width: var(--tnt-control-height-md); padding-inline: var(--tnt-spacing-2); }
+  .sf-toggles--mana { gap: var(--tnt-spacing-1); }
+  .sf-toggle.sf-mana { width: var(--tnt-control-height-md); padding: 0; }
+  .sf-mana-icon { width: 1.5rem; height: 1.5rem; }
+  .sf-mana-icon--sm { width: 1.25rem; height: 1.25rem; }
   .sf-chip { min-height: var(--tnt-control-height-md); }
-  .sf-more { min-width: var(--tnt-control-height-md); }
   .sf-check { min-height: var(--tnt-control-height-md); }
   .sf-facet-sum { min-height: var(--tnt-control-height-lg); }
   .sf-footer-inner { grid-template-columns: repeat(4, minmax(0, 1fr)); }
@@ -518,7 +538,7 @@ select, input { font: inherit; color: inherit; }
 }
 </style>
 </head>
-<body class="sf-root sf-has-drawer">
+<body class="sf-root sf-has-drawer" data-mana-glow="r">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
   <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
   <symbol id="i-search-x" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5M8.5 8.5l5 5M13.5 8.5l-5 5"/></symbol>
@@ -535,19 +555,19 @@ select, input { font: inherit; color: inherit; }
   <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11a7 7 0 0 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></symbol>
   <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></symbol>
   <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.5-5.8"/><path d="M20 4v5h-5"/></symbol>
+
+  <symbol id="m-w" viewBox="0 0 32 32"><circle cx="16" cy="16" r="16" style="fill:var(--sf-mana-bg)"/><circle cx="16" cy="16" r="4.5" style="fill:var(--tnt-sf-mana-ink)"/><path d="M16 5.5v3.5M16 23v3.5M5.5 16H9M23 16h3.5M8.600 8.600l2.500 2.500M20.900 20.900l2.500 2.500M23.400 8.600l-2.500 2.500M11.100 20.900l-2.500 2.500" fill="none" stroke="var(--tnt-sf-mana-ink)" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="m-u" viewBox="0 0 32 32"><circle cx="16" cy="16" r="16" style="fill:var(--sf-mana-bg)"/><path d="M16 5.500S9 13.700 9 18.300a7 7 0 0 0 14 0C23 13.700 16 5.500 16 5.500z" style="fill:var(--tnt-sf-mana-ink)"/></symbol>
+  <symbol id="m-b" viewBox="0 0 32 32"><circle cx="16" cy="16" r="16" style="fill:var(--sf-mana-bg)"/><path d="M16 5.500a8 8 0 0 0-8 8c0 2.700 1.300 5 3.300 6.400V25h2.400v-2.300h4.600V25h2.400v-5.100c2-1.400 3.300-3.700 3.300-6.400a8 8 0 0 0-8-8z" style="fill:var(--tnt-sf-mana-ink)"/><circle cx="12.5" cy="14" r="2.3" style="fill:var(--sf-mana-bg)"/><circle cx="19.5" cy="14" r="2.3" style="fill:var(--sf-mana-bg)"/></symbol>
+  <symbol id="m-r" viewBox="0 0 32 32"><circle cx="16" cy="16" r="16" style="fill:var(--sf-mana-bg)"/><path d="M17 5c.4 4.200 6 6.800 6 12.500a7 7 0 0 1-14 0c0-2.800 1.300-4.600 2.800-6 .1 1.800.9 3 2.100 3.400.2-3.900.3-6.900 3.100-9.900z" style="fill:var(--tnt-sf-mana-ink)"/></symbol>
+  <symbol id="m-g" viewBox="0 0 32 32"><circle cx="16" cy="16" r="16" style="fill:var(--sf-mana-bg)"/><g style="fill:var(--tnt-sf-mana-ink)"><circle cx="16" cy="11" r="5.200"/><circle cx="11" cy="17" r="4.800"/><circle cx="21" cy="17" r="4.800"/><rect x="14.800" y="16" width="2.400" height="10"/></g></symbol>
+  <symbol id="m-c" viewBox="0 0 32 32"><circle cx="16" cy="16" r="16" style="fill:var(--sf-mana-bg)"/><path d="M16 6 25 16 16 26 7 16z" style="fill:var(--tnt-sf-mana-ink)"/></symbol>
 </svg>
 <a class="se-skip" href="#sf-main">Aller au contenu</a>
 <header class="sf-header">
   <div class="sf-header-inner">
-    <div class="sf-bar">
-      <button class="sf-iconbtn sf-menu-btn" type="button" aria-expanded="false" aria-controls="sf-nav" aria-label="Ouvrir le menu"><svg class="se-icon" aria-hidden="true"><use href="#i-menu"/></svg></button>
-      <a class="sf-brand" href="#"><img class="sf-brand-logo" src="assets/logo.png" alt="" width="1315" height="1197"><span>TNT</span></a>
-      <nav id="sf-nav" class="sf-nav" aria-label="Navigation principale"><a class="sf-link" href="#">Arrivages</a></nav>
-      <div class="sf-actions">
-        <a class="sf-link" href="#" data-testid="account-link"><svg class="se-icon" aria-hidden="true"><use href="#i-user"/></svg><span class="sf-link-label">Compte</span></a>
-        <a class="sf-link" href="#" data-testid="cart-link" aria-label="Panier, 2 articles"><svg class="se-icon" aria-hidden="true"><use href="#i-cart"/></svg><span class="sf-link-label">Panier</span><span class="se-count" aria-hidden="true">2</span></a>
-      </div>
-    </div>
+    <button class="sf-iconbtn sf-menu-btn" type="button" aria-expanded="false" aria-controls="sf-nav" aria-label="Ouvrir le menu"><svg class="se-icon" aria-hidden="true"><use href="#i-menu"/></svg></button>
+    <a class="sf-brand" href="#"><img class="sf-brand-logo" src="assets/logo.png" alt="" width="1315" height="1197"><span>TNT</span></a>
     <form class="sf-search" role="search" action="#">
       <svg class="se-icon" aria-hidden="true"><use href="#i-search"/></svg>
       <label class="se-visually-hidden" for="sf-q">Rechercher une carte</label>
@@ -556,22 +576,27 @@ select, input { font: inherit; color: inherit; }
       <kbd class="se-kbd" aria-hidden="true">/</kbd>
       <button class="sf-search-submit" type="submit" aria-label="Rechercher"><svg class="se-icon" aria-hidden="true"><use href="#i-search"/></svg><span>Rechercher</span></button>
     </form>
+    <nav id="sf-nav" class="sf-nav" aria-label="Navigation principale"><a class="sf-link" href="#">Arrivages</a></nav>
+    <div class="sf-actions">
+      <a class="sf-link" href="#" data-testid="account-link"><svg class="se-icon" aria-hidden="true"><use href="#i-user"/></svg><span class="sf-link-label">Compte</span></a>
+      <a class="sf-link" href="#" data-testid="cart-link" aria-label="Panier, 2 articles"><svg class="se-icon" aria-hidden="true"><use href="#i-cart"/></svg><span class="sf-link-label">Panier</span><span class="se-count" aria-hidden="true">2</span></a>
+    </div>
   </div>
 </header>
 <main class="sf-main" id="sf-main">
-  <h1 class="sf-title">Résultats pour « ragavan »</h1>
+  <h1 class="se-visually-hidden">Résultats pour « ragavan »</h1>
   <div class="sf-layout">
       <div class="sf-scrim is-open" aria-hidden="true"></div>
       <aside class="sf-filters is-open" id="sf-filters" role="dialog" aria-modal="true" aria-labelledby="sf-filters-title" data-testid="filters">
         <div class="sf-filters-head"><h2 class="sf-filters-title" id="sf-filters-title">Filtres (3)</h2><button class="sf-iconbtn" type="button" aria-label="Fermer les filtres" data-testid="filters-close"><svg class="se-icon" aria-hidden="true"><use href="#i-x"/></svg></button></div>
         <div class="sf-filters-body">
-        <details class="sf-facet"><summary class="sf-facet-sum"><span>Set</span><svg class="se-icon" aria-hidden="true"><use href="#i-chevron"/></svg></summary><div class="sf-facet-body"><label class="sf-field"><span>Set</span><span class="sf-selectbox"><select><option>Tous les sets</option><option>Modern Horizons 2 (MH2)</option><option>Modern Horizons 2 Reprints (H2R)</option></select><svg class="se-icon" aria-hidden="true"><use href="#i-chevron"/></svg></span></label></div></details>
-        <details class="sf-facet" open><summary class="sf-facet-sum"><span>Couleurs</span><svg class="se-icon" aria-hidden="true"><use href="#i-chevron"/></svg></summary><div class="sf-facet-body"><div class="sf-toggles" role="group" aria-label="Couleurs"><button class="sf-toggle" type="button" aria-pressed="false">Blanc</button><button class="sf-toggle" type="button" aria-pressed="false">Bleu</button><button class="sf-toggle" type="button" aria-pressed="false">Noir</button><button class="sf-toggle" type="button" aria-pressed="true">Rouge</button><button class="sf-toggle" type="button" aria-pressed="false">Vert</button></div></div></details>
+        <details class="sf-facet"><summary class="sf-facet-sum"><span>Set</span><svg class="se-icon" aria-hidden="true"><use href="#i-chevron"/></svg></summary><div class="sf-facet-body"><label class="sf-field"><span class="se-visually-hidden">Set</span><span class="sf-selectbox"><select><option>Tous les sets</option><option>Modern Horizons 2 (MH2)</option><option>Modern Horizons 2 Reprints (H2R)</option></select><svg class="se-icon" aria-hidden="true"><use href="#i-chevron"/></svg></span></label></div></details>
+        <details class="sf-facet" open><summary class="sf-facet-sum"><span>Couleurs</span><svg class="se-icon" aria-hidden="true"><use href="#i-chevron"/></svg></summary><div class="sf-facet-body"><div class="sf-toggles sf-toggles--mana" role="group" aria-label="Couleurs"><button class="sf-toggle sf-mana" type="button" aria-pressed="false" aria-label="Blanc" title="Blanc"><svg class="sf-mana-icon sf-mana--w" aria-hidden="true"><use href="#m-w"/></svg></button><button class="sf-toggle sf-mana" type="button" aria-pressed="false" aria-label="Bleu" title="Bleu"><svg class="sf-mana-icon sf-mana--u" aria-hidden="true"><use href="#m-u"/></svg></button><button class="sf-toggle sf-mana" type="button" aria-pressed="false" aria-label="Noir" title="Noir"><svg class="sf-mana-icon sf-mana--b" aria-hidden="true"><use href="#m-b"/></svg></button><button class="sf-toggle sf-mana" type="button" aria-pressed="true" aria-label="Rouge" title="Rouge"><svg class="sf-mana-icon sf-mana--r" aria-hidden="true"><use href="#m-r"/></svg></button><button class="sf-toggle sf-mana" type="button" aria-pressed="false" aria-label="Vert" title="Vert"><svg class="sf-mana-icon sf-mana--g" aria-hidden="true"><use href="#m-g"/></svg></button><button class="sf-toggle sf-mana" type="button" aria-pressed="false" aria-label="Incolore" title="Incolore"><svg class="sf-mana-icon sf-mana--c" aria-hidden="true"><use href="#m-c"/></svg></button></div></div></details>
         <details class="sf-facet"><summary class="sf-facet-sum"><span>Valeur de mana</span><svg class="se-icon" aria-hidden="true"><use href="#i-chevron"/></svg></summary><div class="sf-facet-body"><div class="sf-toggles" role="group" aria-label="Valeur de mana"><button class="sf-toggle" type="button" aria-pressed="false">0</button><button class="sf-toggle" type="button" aria-pressed="false">1</button><button class="sf-toggle" type="button" aria-pressed="false">2</button><button class="sf-toggle" type="button" aria-pressed="false">3</button><button class="sf-toggle" type="button" aria-pressed="false">4</button><button class="sf-toggle" type="button" aria-pressed="false">5</button><button class="sf-toggle" type="button" aria-pressed="false">6</button><button class="sf-toggle" type="button" aria-pressed="false">7 et +</button></div></div></details>
         <details class="sf-facet" open><summary class="sf-facet-sum"><span>Type</span><svg class="se-icon" aria-hidden="true"><use href="#i-chevron"/></svg></summary><div class="sf-facet-body"><label class="sf-check"><input type="checkbox" checked data-testid="filter-type-creature"><span class="sf-check-box"><svg class="se-icon" aria-hidden="true"><use href="#i-check"/></svg></span>Créature</label><label class="sf-check"><input type="checkbox"><span class="sf-check-box"><svg class="se-icon" aria-hidden="true"><use href="#i-check"/></svg></span>Éphémère</label><label class="sf-check"><input type="checkbox"><span class="sf-check-box"><svg class="se-icon" aria-hidden="true"><use href="#i-check"/></svg></span>Rituel</label><label class="sf-check"><input type="checkbox"><span class="sf-check-box"><svg class="se-icon" aria-hidden="true"><use href="#i-check"/></svg></span>Artefact</label><label class="sf-check"><input type="checkbox"><span class="sf-check-box"><svg class="se-icon" aria-hidden="true"><use href="#i-check"/></svg></span>Enchantement</label><label class="sf-check"><input type="checkbox"><span class="sf-check-box"><svg class="se-icon" aria-hidden="true"><use href="#i-check"/></svg></span>Terrain</label><label class="sf-field"><span>Sous-type</span><input type="text" placeholder="Gobelin, Singe…"></label></div></details>
         <details class="sf-facet"><summary class="sf-facet-sum"><span>Rareté</span><svg class="se-icon" aria-hidden="true"><use href="#i-chevron"/></svg></summary><div class="sf-facet-body"><div class="sf-toggles" role="group" aria-label="Rareté"><button class="sf-toggle" type="button" aria-pressed="false">Commune</button><button class="sf-toggle" type="button" aria-pressed="false">Peu commune</button><button class="sf-toggle" type="button" aria-pressed="false">Rare</button><button class="sf-toggle" type="button" aria-pressed="false">Mythique</button></div></div></details>
-        <details class="sf-facet"><summary class="sf-facet-sum"><span>Texte de la carte</span><svg class="se-icon" aria-hidden="true"><use href="#i-chevron"/></svg></summary><div class="sf-facet-body"><label class="sf-field"><span>Texte de la carte</span><input type="text" placeholder="Célérité, piocher…"></label></div></details>
-        <details class="sf-facet"><summary class="sf-facet-sum"><span>Format</span><svg class="se-icon" aria-hidden="true"><use href="#i-chevron"/></svg></summary><div class="sf-facet-body"><label class="sf-field"><span>Format</span><span class="sf-selectbox"><select><option>Tous les formats</option><option>Modern</option><option>Legacy</option><option>Commander</option></select><svg class="se-icon" aria-hidden="true"><use href="#i-chevron"/></svg></span></label></div></details>
+        <details class="sf-facet"><summary class="sf-facet-sum"><span>Texte de la carte</span><svg class="se-icon" aria-hidden="true"><use href="#i-chevron"/></svg></summary><div class="sf-facet-body"><label class="sf-field"><span class="se-visually-hidden">Texte de la carte</span><input type="text" placeholder="Célérité, piocher…"></label></div></details>
+        <details class="sf-facet"><summary class="sf-facet-sum"><span>Format</span><svg class="se-icon" aria-hidden="true"><use href="#i-chevron"/></svg></summary><div class="sf-facet-body"><label class="sf-field"><span class="se-visually-hidden">Format</span><span class="sf-selectbox"><select><option>Tous les formats</option><option>Modern</option><option>Legacy</option><option>Commander</option></select><svg class="se-icon" aria-hidden="true"><use href="#i-chevron"/></svg></span></label></div></details>
         <details class="sf-facet" open><summary class="sf-facet-sum"><span>Finition</span><svg class="se-icon" aria-hidden="true"><use href="#i-chevron"/></svg></summary><div class="sf-facet-body"><label class="sf-check"><input type="checkbox"><span class="sf-check-box"><svg class="se-icon" aria-hidden="true"><use href="#i-check"/></svg></span>Normal</label><label class="sf-check"><input type="checkbox" checked data-testid="filter-finish-foil"><span class="sf-check-box"><svg class="se-icon" aria-hidden="true"><use href="#i-check"/></svg></span>Foil</label><label class="sf-check"><input type="checkbox"><span class="sf-check-box"><svg class="se-icon" aria-hidden="true"><use href="#i-check"/></svg></span>Etched</label></div></details>
         <details class="sf-facet"><summary class="sf-facet-sum"><span>Langue</span><svg class="se-icon" aria-hidden="true"><use href="#i-chevron"/></svg></summary><div class="sf-facet-body"><div class="sf-toggles" role="group" aria-label="Langue"><button class="sf-toggle" type="button" aria-pressed="false">FR</button><button class="sf-toggle" type="button" aria-pressed="false">EN</button><button class="sf-toggle" type="button" aria-pressed="false">DE</button><button class="sf-toggle" type="button" aria-pressed="false">IT</button><button class="sf-toggle" type="button" aria-pressed="false">ES</button><button class="sf-toggle" type="button" aria-pressed="false">JA</button></div></div></details>
         <details class="sf-facet"><summary class="sf-facet-sum"><span>État</span><svg class="se-icon" aria-hidden="true"><use href="#i-chevron"/></svg></summary><div class="sf-facet-body"><div class="sf-toggles" role="group" aria-label="État"><button class="sf-toggle" type="button" aria-pressed="false">MT</button><button class="sf-toggle" type="button" aria-pressed="false">NM</button><button class="sf-toggle" type="button" aria-pressed="false">EX</button><button class="sf-toggle" type="button" aria-pressed="false">GD</button><button class="sf-toggle" type="button" aria-pressed="false">LP</button><button class="sf-toggle" type="button" aria-pressed="false">PL</button><button class="sf-toggle" type="button" aria-pressed="false">PO</button></div></div></details>
@@ -583,12 +608,15 @@ select, input { font: inherit; color: inherit; }
     <div class="sf-toolbar">
       <p class="sf-count" role="status" data-testid="result-count"><b class="se-num">128</b> cartes</p>
       <button class="sf-btn sf-filters-btn" type="button" aria-expanded="false" aria-controls="sf-filters" data-testid="filters-open"><svg class="se-icon" aria-hidden="true"><use href="#i-sliders"/></svg>Filtres <span class="se-count">2</span></button>
-      <label class="sf-sort"><span>Tri</span><span class="sf-selectbox"><select data-testid="sort-select" aria-describedby="sf-sort-note"><option>Pertinence</option><option>Nom</option><option>Prix croissant</option><option>Prix décroissant</option><option>Date de sortie</option><option>Ajouté au stock</option></select><svg class="se-icon" aria-hidden="true"><use href="#i-chevron"/></svg></span></label>
+      <div class="sf-sorts" role="group" aria-label="Tri des résultats">
+        <label class="sf-sort sf-sort--by"><span>Tri</span><span class="sf-selectbox"><select data-testid="sort-select" aria-describedby="sf-sort-note"><option selected>Pertinence</option><option>Nom</option><option>Prix</option><option>Date de sortie</option><option>Ajouté au stock</option></select><svg class="se-icon" aria-hidden="true"><use href="#i-chevron"/></svg></span></label>
+        <label class="sf-sort sf-sort--dir is-disabled"><span class="se-visually-hidden">Ordre du tri</span><span class="sf-selectbox"><select data-testid="sort-order-select" disabled><option>Décroissant</option><option>Croissant</option></select><svg class="se-icon" aria-hidden="true"><use href="#i-chevron"/></svg></span></label>
+      </div>
       <p class="sf-sort-note" id="sf-sort-note"><svg class="se-icon" aria-hidden="true"><use href="#i-info"/></svg>Les cartes en stock d'abord</p>
     </div>
     <div class="sf-active">
       <label class="sf-check"><input type="checkbox" data-testid="in-stock-only"><span class="sf-check-box"><svg class="se-icon" aria-hidden="true"><use href="#i-check"/></svg></span>En stock seulement</label>
-      <ul class="sf-chips" aria-label="Filtres actifs"><li><button class="sf-chip" type="button" aria-label="Retirer le filtre Couleur : Rouge">Rouge<svg class="se-icon" aria-hidden="true"><use href="#i-x"/></svg></button></li><li><button class="sf-chip" type="button" aria-label="Retirer le filtre Type : Créature">Créature<svg class="se-icon" aria-hidden="true"><use href="#i-x"/></svg></button></li><li><button class="sf-clear" type="button">Tout effacer</button></li></ul>
+      <ul class="sf-chips" aria-label="Filtres actifs"><li><button class="sf-chip" type="button" aria-label="Retirer le filtre Couleur : Rouge"><svg class="sf-mana-icon sf-mana-icon--sm sf-mana--r" aria-hidden="true"><use href="#m-r"/></svg>Rouge<svg class="se-icon" aria-hidden="true"><use href="#i-x"/></svg></button></li><li><button class="sf-chip" type="button" aria-label="Retirer le filtre Type : Créature">Créature<svg class="se-icon" aria-hidden="true"><use href="#i-x"/></svg></button></li><li><button class="sf-clear" type="button">Tout effacer</button></li></ul>
     </div>
     <ul class="sf-grid" data-testid="result-grid">
       <li class="sf-tile" data-testid="result-tile">
@@ -596,10 +624,10 @@ select, input { font: inherit; color: inherit; }
         <div class="sf-tile-body">
           <h3 class="sf-tile-name"><a href="#">Ragavan, Nimble Pilferer</a></h3>
           <p class="sf-tile-type" title="Créature légendaire — Singe pirate">Créature légendaire — Singe pirate</p>
-          <p class="sf-tile-price"><span>À partir de</span> <strong class="se-num">41,90 €</strong> <span class="se-finish">Normal</span></p>
-          <p class="sf-stock sf-stock--in">En stock · 12</p>
-          <ul class="sf-finishes" aria-label="Finitions disponibles"><li class="se-finish">Normal</li><li class="se-finish se-finish--foil">Foil</li></ul>
-          <div class="sf-picker" role="group" aria-label="Impressions de Ragavan, Nimble Pilferer"><button class="sf-print" type="button" data-i="1" aria-pressed="true" aria-label="MH2 numéro 138">MH2 138</button><button class="sf-print" type="button" data-i="2" aria-pressed="false" aria-label="MH2 numéro 315">MH2 315</button><button class="sf-print" type="button" data-i="3" aria-pressed="false" aria-label="H2R numéro 11">H2R 11</button><button class="sf-more sf-more--w1" type="button" aria-label="Voir 4 autres impressions">+4</button><button class="sf-more sf-more--w2" type="button" aria-label="Voir 3 autres impressions">+3</button><button class="sf-more sf-more--w3" type="button" aria-label="Voir 2 autres impressions">+2</button></div>
+          <p class="sf-tile-set" title="Modern Horizons 2">Modern Horizons 2</p>
+          <p class="sf-tile-price"><span>À partir de</span> <strong class="se-num">41,90 €</strong></p>
+          <p class="sf-stock sf-stock--in">Version en stock</p>
+          <p class="sf-versions">+ 7 autres versions</p>
         </div>
       </li>
       <li class="sf-tile" data-testid="result-tile">
@@ -607,10 +635,10 @@ select, input { font: inherit; color: inherit; }
         <div class="sf-tile-body">
           <h3 class="sf-tile-name"><a href="#">Fury</a></h3>
           <p class="sf-tile-type" title="Créature — Incarnation élémentaire">Créature — Incarnation élémentaire</p>
-          <p class="sf-tile-price"><span>À partir de</span> <strong class="se-num">24,50 €</strong> <span class="se-finish">Normal</span></p>
-          <p class="sf-stock sf-stock--in">En stock · 7</p>
-          <ul class="sf-finishes" aria-label="Finitions disponibles"><li class="se-finish">Normal</li><li class="se-finish se-finish--foil">Foil</li></ul>
-          <div class="sf-picker" role="group" aria-label="Impressions de Fury"><button class="sf-print" type="button" data-i="1" aria-pressed="true" aria-label="MH2 numéro 126">MH2 126</button></div>
+          <p class="sf-tile-set" title="Modern Horizons 2">Modern Horizons 2</p>
+          <p class="sf-tile-price"><span>À partir de</span> <strong class="se-num">24,50 €</strong></p>
+          <p class="sf-stock sf-stock--in">Version en stock</p>
+          <p class="sf-versions">+ 3 autres versions</p>
         </div>
       </li>
       <li class="sf-tile" data-testid="result-tile">
@@ -618,10 +646,10 @@ select, input { font: inherit; color: inherit; }
         <div class="sf-tile-body">
           <h3 class="sf-tile-name"><a href="#">Dragon's Rage Channeler</a></h3>
           <p class="sf-tile-type" title="Créature — Humain chaman">Créature — Humain chaman</p>
-          <p class="sf-tile-price"><span>À partir de</span> <strong class="se-num">4,90 €</strong> <span class="se-finish">Normal</span></p>
+          <p class="sf-tile-set" title="Modern Horizons 2">Modern Horizons 2</p>
+          <p class="sf-tile-price"><span>À partir de</span> <strong class="se-num">4,90 €</strong></p>
           <p class="sf-stock sf-stock--low">Plus que 1</p>
-          <ul class="sf-finishes" aria-label="Finitions disponibles"><li class="se-finish">Normal</li><li class="se-finish se-finish--foil">Foil</li></ul>
-          <div class="sf-picker" role="group" aria-label="Impressions de Dragon's Rage Channeler"><button class="sf-print" type="button" data-i="1" aria-pressed="true" aria-label="MH2 numéro 130">MH2 130</button></div>
+          <p class="sf-versions">+ 2 autres versions</p>
         </div>
       </li>
       <li class="sf-tile" data-testid="result-tile">
@@ -629,10 +657,10 @@ select, input { font: inherit; color: inherit; }
         <div class="sf-tile-body">
           <h3 class="sf-tile-name"><a href="#">Sheoldred, the Apocalypse</a></h3>
           <p class="sf-tile-type" title="Créature légendaire — Praetor phyrexian">Créature légendaire — Praetor phyrexian</p>
-          <p class="sf-tile-price"><span>À partir de</span> <strong class="se-num">69,50 €</strong> <span class="se-finish">Normal</span></p>
-          <p class="sf-stock sf-stock--in">En stock · 4</p>
-          <ul class="sf-finishes" aria-label="Finitions disponibles"><li class="se-finish">Normal</li><li class="se-finish se-finish--foil">Foil</li></ul>
-          <div class="sf-picker" role="group" aria-label="Impressions de Sheoldred, the Apocalypse"><button class="sf-print" type="button" data-i="1" aria-pressed="true" aria-label="DMU numéro 107">DMU 107</button></div>
+          <p class="sf-tile-set" title="Dominaria uni">Dominaria uni</p>
+          <p class="sf-tile-price"><span>À partir de</span> <strong class="se-num">69,50 €</strong></p>
+          <p class="sf-stock sf-stock--in">Version en stock</p>
+          <p class="sf-versions">+ 2 autres versions</p>
         </div>
       </li>
       <li class="sf-tile" data-testid="result-tile">
@@ -640,10 +668,10 @@ select, input { font: inherit; color: inherit; }
         <div class="sf-tile-body">
           <h3 class="sf-tile-name"><a href="#">Atraxa, Grand Unifier</a></h3>
           <p class="sf-tile-type" title="Créature légendaire — Ange horreur phyrexian">Créature légendaire — Ange horreur phyrexian</p>
-          <p class="sf-tile-price"><span>À partir de</span> <strong class="se-num">12,80 €</strong> <span class="se-finish">Normal</span></p>
-          <p class="sf-stock sf-stock--in">En stock · 3</p>
-          <ul class="sf-finishes" aria-label="Finitions disponibles"><li class="se-finish">Normal</li><li class="se-finish se-finish--foil">Foil</li></ul>
-          <div class="sf-picker" role="group" aria-label="Impressions de Atraxa, Grand Unifier"><button class="sf-print" type="button" data-i="1" aria-pressed="true" aria-label="ONE numéro 196">ONE 196</button></div>
+          <p class="sf-tile-set" title="Phyrexia : Tous ne feront qu'un">Phyrexia : Tous ne feront qu'un</p>
+          <p class="sf-tile-price"><span>À partir de</span> <strong class="se-num">12,80 €</strong></p>
+          <p class="sf-stock sf-stock--in">Version en stock</p>
+          <p class="sf-versions">+ 1 autre version</p>
         </div>
       </li>
       <li class="sf-tile" data-testid="result-tile">
@@ -651,10 +679,10 @@ select, input { font: inherit; color: inherit; }
         <div class="sf-tile-body">
           <h3 class="sf-tile-name"><a href="#">Orcish Bowmasters</a></h3>
           <p class="sf-tile-type" title="Créature — Orc archer">Créature — Orc archer</p>
-          <p class="sf-tile-price"><span>À partir de</span> <strong class="se-num">19,90 €</strong> <span class="se-finish">Normal</span></p>
-          <p class="sf-stock sf-stock--in">En stock · 9</p>
-          <ul class="sf-finishes" aria-label="Finitions disponibles"><li class="se-finish">Normal</li><li class="se-finish se-finish--foil">Foil</li></ul>
-          <div class="sf-picker" role="group" aria-label="Impressions de Orcish Bowmasters"><button class="sf-print" type="button" data-i="1" aria-pressed="true" aria-label="LTR numéro 103">LTR 103</button></div>
+          <p class="sf-tile-set" title="Le Seigneur des anneaux : Chroniques de la Terre du Milieu">Le Seigneur des anneaux : Chroniques de la Terre du Milieu</p>
+          <p class="sf-tile-price"><span>À partir de</span> <strong class="se-num">19,90 €</strong></p>
+          <p class="sf-stock sf-stock--in">Version en stock</p>
+          <p class="sf-versions">+ 4 autres versions</p>
         </div>
       </li>
       <li class="sf-tile" data-testid="result-tile">
@@ -662,10 +690,10 @@ select, input { font: inherit; color: inherit; }
         <div class="sf-tile-body">
           <h3 class="sf-tile-name"><a href="#">Ledger Shredder</a></h3>
           <p class="sf-tile-type" title="Créature — Oiseau artificier">Créature — Oiseau artificier</p>
-          <p class="sf-tile-price"><span>À partir de</span> <strong class="se-num">3,20 €</strong> <span class="se-finish">Normal</span></p>
-          <p class="sf-stock sf-stock--in">En stock · 24</p>
-          <ul class="sf-finishes" aria-label="Finitions disponibles"><li class="se-finish">Normal</li><li class="se-finish se-finish--foil">Foil</li></ul>
-          <div class="sf-picker" role="group" aria-label="Impressions de Ledger Shredder"><button class="sf-print" type="button" data-i="1" aria-pressed="true" aria-label="SNC numéro 46">SNC 46</button></div>
+          <p class="sf-tile-set" title="Les Rues de la Nouvelle-Capenna">Les Rues de la Nouvelle-Capenna</p>
+          <p class="sf-tile-price"><span>À partir de</span> <strong class="se-num">3,20 €</strong></p>
+          <p class="sf-stock sf-stock--in">Version en stock</p>
+          <p class="sf-versions">+ 2 autres versions</p>
         </div>
       </li>
       <li class="sf-tile" data-testid="result-tile">
@@ -673,10 +701,10 @@ select, input { font: inherit; color: inherit; }
         <div class="sf-tile-body">
           <h3 class="sf-tile-name"><a href="#">Solitude</a></h3>
           <p class="sf-tile-type" title="Créature — Incarnation élémentaire">Créature — Incarnation élémentaire</p>
-          <p class="sf-tile-price"><span>À partir de</span> <strong class="se-num">39,00 €</strong> <span class="se-finish se-finish--foil">Foil</span></p>
-          <p class="sf-stock sf-stock--in">En stock · 2</p>
-          <ul class="sf-finishes" aria-label="Finitions disponibles"><li class="se-finish se-finish--foil">Foil</li></ul>
-          <div class="sf-picker" role="group" aria-label="Impressions de Solitude"><button class="sf-print" type="button" data-i="1" aria-pressed="true" aria-label="MH2 numéro 32">MH2 32</button></div>
+          <p class="sf-tile-set" title="Modern Horizons 2">Modern Horizons 2</p>
+          <p class="sf-tile-price"><span>À partir de</span> <strong class="se-num">39,00 €</strong></p>
+          <p class="sf-stock sf-stock--in">Version en stock</p>
+          <p class="sf-versions">+ 1 autre version</p>
         </div>
       </li>
       <li class="sf-tile" data-testid="result-tile">
@@ -684,10 +712,10 @@ select, input { font: inherit; color: inherit; }
         <div class="sf-tile-body">
           <h3 class="sf-tile-name"><a href="#">Grief</a></h3>
           <p class="sf-tile-type" title="Créature — Incarnation élémentaire">Créature — Incarnation élémentaire</p>
-          <p class="sf-tile-price"><span>À partir de</span> <strong class="se-num">8,50 €</strong> <span class="se-finish se-finish--etched">Etched</span></p>
-          <p class="sf-stock sf-stock--in">En stock · 5</p>
-          <ul class="sf-finishes" aria-label="Finitions disponibles"><li class="se-finish se-finish--foil">Foil</li><li class="se-finish se-finish--etched">Etched</li></ul>
-          <div class="sf-picker" role="group" aria-label="Impressions de Grief"><button class="sf-print" type="button" data-i="1" aria-pressed="true" aria-label="MH2 numéro 88">MH2 88</button></div>
+          <p class="sf-tile-set" title="Modern Horizons 2">Modern Horizons 2</p>
+          <p class="sf-tile-price"><span>À partir de</span> <strong class="se-num">8,50 €</strong></p>
+          <p class="sf-stock sf-stock--in">Version en stock</p>
+          <p class="sf-versions">+ 2 autres versions</p>
         </div>
       </li>
       <li class="sf-tile" data-testid="result-tile">
@@ -695,10 +723,10 @@ select, input { font: inherit; color: inherit; }
         <div class="sf-tile-body">
           <h3 class="sf-tile-name"><a href="#">Goblin Guide</a></h3>
           <p class="sf-tile-type" title="Créature — Éclaireur gobelin">Créature — Éclaireur gobelin</p>
-          <p class="sf-tile-price"><span>À partir de</span> <strong class="se-num">6,20 €</strong> <span class="se-finish">Normal</span></p>
-          <p class="sf-stock sf-stock--in">En stock · 11</p>
-          <ul class="sf-finishes" aria-label="Finitions disponibles"><li class="se-finish">Normal</li><li class="se-finish se-finish--foil">Foil</li></ul>
-          <div class="sf-picker" role="group" aria-label="Impressions de Goblin Guide"><button class="sf-print" type="button" data-i="1" aria-pressed="true" aria-label="ZEN numéro 126">ZEN 126</button></div>
+          <p class="sf-tile-set" title="Zendikar">Zendikar</p>
+          <p class="sf-tile-price"><span>À partir de</span> <strong class="se-num">6,20 €</strong></p>
+          <p class="sf-stock sf-stock--in">Version en stock</p>
+          <p class="sf-versions">+ 3 autres versions</p>
         </div>
       </li>
       <li class="sf-tile sf-tile--soldout" data-testid="result-tile">
@@ -706,10 +734,10 @@ select, input { font: inherit; color: inherit; }
         <div class="sf-tile-body">
           <h3 class="sf-tile-name"><a href="#">Endurance</a></h3>
           <p class="sf-tile-type" title="Créature — Incarnation élémentaire">Créature — Incarnation élémentaire</p>
-          <p class="sf-tile-ref">Réf. Cardmarket : 11,40 € · Normal</p>
+          <p class="sf-tile-set" title="Modern Horizons 2">Modern Horizons 2</p>
+          <p class="sf-tile-price sf-tile-price--ref"><span>Réf. Cardmarket</span> <strong class="se-num">11,40 €</strong></p>
           <p class="sf-stock sf-stock--out">Épuisé</p>
-          
-          <div class="sf-picker" role="group" aria-label="Impressions de Endurance"><button class="sf-print" type="button" data-i="1" aria-pressed="true" aria-label="MH2 numéro 171">MH2 171</button></div>
+          <p class="sf-versions">+ 2 autres versions</p>
         </div>
       </li>
       <li class="sf-tile sf-tile--soldout" data-testid="result-tile">
@@ -717,10 +745,9 @@ select, input { font: inherit; color: inherit; }
         <div class="sf-tile-body">
           <h3 class="sf-tile-name"><a href="#">Monastery Swiftspear</a></h3>
           <p class="sf-tile-type" title="Créature — Humain moine">Créature — Humain moine</p>
-          
+          <p class="sf-tile-set" title="Les Khans de Tarkir">Les Khans de Tarkir</p>
+          <p class="sf-tile-price sf-tile-price--none" aria-hidden="true"><span>À partir de</span> <strong class="se-num">0,00 €</strong></p>
           <p class="sf-stock sf-stock--out">Épuisé</p>
-          
-          <div class="sf-picker" role="group" aria-label="Impressions de Monastery Swiftspear"><button class="sf-print" type="button" data-i="1" aria-pressed="true" aria-label="KTK numéro 118">KTK 118</button></div>
         </div>
       </li>
     </ul>
@@ -768,5 +795,46 @@ select, input { font: inherit; color: inherit; }
     <p class="sf-footer-note">Réservation en ligne, paiement et retrait en boutique.</p>
   </div>
 </footer>
+<script>
+/* Cosmetic only: lets the colour toggles be tried out (pressed state, chips, glow). Not needed to read the frozen state. */
+(function () {
+  var COLORS = { Blanc: 'w', Bleu: 'u', Noir: 'b', Rouge: 'r', Vert: 'g', Incolore: 'c' };
+  var group = document.querySelector('.sf-toggles--mana');
+  var chips = document.querySelector('.sf-chips');
+  if (!group) return;
+  var buttons = Array.prototype.slice.call(group.querySelectorAll('.sf-mana'));
+  function sync() {
+    var on = buttons.filter(function (b) { return b.getAttribute('aria-pressed') === 'true'; });
+    var keys = on.map(function (b) { return COLORS[b.getAttribute('aria-label')]; });
+    if (keys.length === 1 && keys[0] !== 'c') document.body.setAttribute('data-mana-glow', keys[0]);
+    else document.body.removeAttribute('data-mana-glow');
+    if (!chips) return;
+    Array.prototype.slice.call(chips.querySelectorAll('li[data-mana-chip]')).forEach(function (li) { li.remove(); });
+    var first = chips.firstElementChild;
+    on.forEach(function (b) {
+      var name = b.getAttribute('aria-label'), k = COLORS[name];
+      var li = document.createElement('li');
+      li.setAttribute('data-mana-chip', k);
+      li.innerHTML = '<button class="sf-chip" type="button" aria-label="Retirer le filtre Couleur : ' + name + '"><svg class="sf-mana-icon sf-mana-icon--sm sf-mana--' + k + '" aria-hidden="true"><use href="#m-' + k + '"/></svg>' + name + '<svg class="se-icon" aria-hidden="true"><use href="#i-x"/></svg></button>';
+      chips.insertBefore(li, first);
+    });
+    Array.prototype.slice.call(chips.querySelectorAll('li:not([data-mana-chip]) > .sf-chip[aria-label^="Retirer le filtre Couleur"]')).forEach(function (c) { c.parentNode.remove(); });
+  }
+  buttons.forEach(function (b) {
+    b.addEventListener('click', function () {
+      b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') === 'true' ? 'false' : 'true');
+      sync();
+    });
+  });
+  if (chips) chips.addEventListener('click', function (e) {
+    var chip = e.target.closest('li[data-mana-chip] .sf-chip');
+    if (!chip) return;
+    var k = chip.parentNode.getAttribute('data-mana-chip');
+    buttons.forEach(function (b) { if (COLORS[b.getAttribute('aria-label')] === k) b.setAttribute('aria-pressed', 'false'); });
+    sync();
+  });
+  sync();
+})();
+</script>
 </body>
 </html>
