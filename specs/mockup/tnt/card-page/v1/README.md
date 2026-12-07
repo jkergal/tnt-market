@@ -6,29 +6,37 @@ design system: the one of `tnt/stock-entry/consolidated` ("Garnet Refined", read
 
 Screen: "Fiche carte", ux.md 8.3 (and 8.8 for the condition description).
 
+Visible copy says **version**, not "impression".
+
+## What changed
+
+- One section does the job the tiles and the gallery were both doing. "Autres versions en stock" is a single horizontal rail of other versions that are actually in stock (the current version is not repeated). Ragavan's pages freeze ten of them, so the row scrolls sideways at desktop width as well as on a phone. `sold-out-everywhere` has no rail, because nothing is in stock. `double-faced` keeps a one-line empty notice in that same role.
+- Stock rows are not selectable. Every line already has its own "Ajouter". The foil sheen and the "Aperçu Foil" label left with that selection: they only appeared when a foil line was the checked one. Foil stays written on the line (badge and price).
+- The Verso icon is the horizontal mirror of the Recto icon (`scaleX(-1)`, origin at the center).
+
 ## Variants
 
-Static, self-contained HTML (inline `<style>`, images in `assets/`). Visible copy is French. `index.html` is the showcase page, not a variant. No script: the foil preview and the flip control are pure CSS (`:has()` on native radio inputs).
+Static, self-contained HTML (inline `<style>`, images in `assets/`). Visible copy is French. `index.html` is the showcase page, not a variant. No script: the flip control is pure CSS (`:has()` on native radio inputs).
 
 | File | Frozen state |
 | --- | --- |
-| `in-stock.html` | Ragavan, Nimble Pilferer, MH2 #138. Five stock lines (Normal NM FR, Normal NM EN, Normal EX EN, Foil NM EN, Foil EX EN) sorted by finish then condition, steppers capped at the available quantity ("Plus que 1" locks the stepper at 1), "Ajouter". The Foil NM line is selected, so the image carries the foil effect (and the "Aperçu Foil" label). The condition description of the first line is open (ux 8.8). "Aussi en stock": three `sf-tile` for MH2 #315, H2R #11 and MUL #21. Printing gallery of the five printings with their stock badge (PMH2 #138s is "Épuisé"), card details, Cardmarket reference prices with date and finish. |
-| `printing-no-stock.html` | Same card, PMH2 #138s (Promo prerelease), no stock: "Aucun exemplaire de cette impression en stock" and "Autres impressions en stock" (four tiles). Gallery marks this printing as current and "Épuisé". |
-| `double-faced.html` | Fable of the Mirror-Breaker // Reflection of Kiki-Jiki, NEO #141, with the Recto / Verso control (native radios, clickable without script; the back face is a labelled 63:88 placeholder). Details list both faces. Normal NM EN line selected (no foil effect). No other printing in stock. |
-| `sold-out-everywhere.html` | Counterspell, MH2 #267: "Épuisé dans toutes les impressions", links to arrivals and search, Cardmarket reference prices, gallery of three printings all "Épuisé" (7ED #66 and MMQ #69 are placeholders). |
+| `in-stock.html` | Ragavan, Nimble Pilferer, MH2 #138. Five stock lines (Normal NM FR, Normal NM EN, Normal EX EN, Foil NM EN, Foil EX EN) sorted by finish then condition, steppers capped at the available quantity ("Plus que 1" locks the stepper at 1), "Ajouter" on every line, no row selection. The condition description of the first line is open (ux 8.8). Full-width rail of ten other in-stock versions (the regular MH2 #138 is the page itself, so it is absent). Card details, Cardmarket reference prices with date and finish. |
+| `printing-no-stock.html` | Same card, PMH2 #138s (Promo prerelease), no stock: "Aucun exemplaire de cette version en stock" and the same kind of rail, ten other in-stock versions, including MH2 #138. |
+| `double-faced.html` | Fable of the Mirror-Breaker // Reflection of Kiki-Jiki, NEO #141, with the Recto / Verso control (native radios, clickable without script; Verso icon mirrored; the back face is a labelled 63:88 placeholder). Details list both faces. No row selection. "Autres versions en stock" says there is no other version in stock. |
+| `sold-out-everywhere.html` | Counterspell, MH2 #267: "Épuisé dans toutes les versions", links to arrivals and search, Cardmarket reference prices. No version rail. |
 
 ## Layout
 
 DOM order equals visual order at every width inside `main` (no `order`, no grid placement that moves content):
 
-1. back link, 2. card image (with flip control for double-faced cards), 3. name and printing line, 4. stock table, 5. "Aussi en stock", 6. printing gallery, 7. details, 8. Cardmarket reference price (in `sold-out-everywhere` it sits right after the notice, because the stock table is empty).
+1. back link, 2. card image (with flip control for double-faced cards), 3. name and version line, 4. stock table (or the no-stock notice), 5. "Autres versions en stock" when there is something to show (full width, under the hero; on `double-faced` the empty sentence stays in the content column), 6. details, 7. Cardmarket reference price (in `sold-out-everywhere` it sits right after the notice, because the stock table is empty).
 
 | Width | Behaviour |
 | --- | --- |
-| < 768px | Single column, image capped at 15rem and centered. Stock lines are cards on three rows: radio, badges and price; availability; stepper and a full-width "Ajouter" (44px targets, 48px for the button). Gallery auto-fills 6.5rem columns. Condition description is a bottom sheet. |
-| 768px – 1023px | Image column (`clamp(12rem, 28vw, 20rem)`, sticky) next to the content. Rows keep the stacked layout. Details in two columns. Description is still a bottom sheet. |
-| 1024px – 1279px | Description becomes a popover under the badge. Details and reference price side by side (2fr / 1fr), gallery full width. Labels of Compte and Panier appear (frame). |
-| ≥ 1280px | Stock line fits on one row: radio, badges, price, availability, stepper, "Ajouter". |
+| < 768px | Single column, image capped at 15rem and centered. Stock lines are cards on three rows: badges and price; availability; stepper and a full-width "Ajouter" (44px targets, 48px for the button). The version rail scrolls sideways (10.5rem cards, the next card peeks). Condition description is a bottom sheet. |
+| 768px – 1023px | Image column (`clamp(12rem, 28vw, 20rem)`, sticky) next to the content. Rows keep the stacked layout. The rail stays full width under the hero and still scrolls. Details in two columns. Description is still a bottom sheet. |
+| 1024px – 1279px | Description becomes a popover under the badge. Details and reference price side by side (2fr / 1fr), the version rail spans both columns. Labels of Compte and Panier appear (frame). |
+| ≥ 1280px | Stock line fits on one row: badges, price, availability, stepper, "Ajouter". The rail still scrolls: ten 10.5rem cards do not fit the container. |
 
 ### Header DOM order (decision)
 
@@ -36,20 +44,19 @@ As asked, the header DOM is written in the mobile visual order: menu, logo, Comp
 
 ## Behaviour notes
 
-- **Foil effect**: `.cp-sheen` over the image, only `opacity` (layer pulse, show/hide) and `transform` (a sweeping band) are animated. It shows only when a Foil line is selected (`:has(input[data-finish="foil"]:checked)` on the radio of the line) and stops under the existing `prefers-reduced-motion` rule (the tint stays, the band is parked outside the card). The finish is always written too: on the line and in the "Aperçu Foil" label.
-- **Line selection**: the round radio of each line (44px target, accessible name with condition, language, finish and price) selects the line shown on the image. It is not required to add to the cart.
+- **Stock lines**: not a radiogroup. Each line is badges, price, availability, a capped stepper and "Ajouter". Nothing on the row changes the card image.
 - **Condition description** (ux 8.8): the badge is a 44px button (`aria-haspopup="dialog"`). The open dialog shows the name, a short description and the link to the condition guide. It has no scrim and does not trap focus (`aria-modal="false"`), so the page stays readable; in a real build a bottom sheet may get one.
-- **Printing gallery**: links, one per printing, each with its own URL (ux 8.3). The current one is `aria-current`. Arrow-key roving is not frozen (to build with the design-system selection grid).
-- **"Aussi en stock" tiles** follow `sf-tile` (stretched link on the name, no picker, no finish badge, no "+ N autres versions": a tile here is one printing). The finish is written in the price label ("À partir de · Foil") because ux principle 2.3 requires it on every price. The type slot carries the treatment (Borderless, Timeshifts, Showcase).
+- **Other versions**: one link per in-stock version, in a horizontal rail (`overflow-x: auto`, `scroll-snap-type: x proximity`, thin scrollbar, `overscroll-behavior-x: contain`). The whole card is the link. The finish is written in the price label ("À partir de · Foil") because ux principle 2.3 requires it on every price. The treatment sits under the set code (Borderless, Retro, Timeshifted, Showcase, …). Several cards reuse the five Ragavan photos already in `assets/`; the set code and treatment distinguish them.
+- **Flip control**: Recto uses `#i-flip`. Verso uses the same symbol with `.cp-flip-back` (`scaleX(-1)`), so the two arrows are mirrors.
 - **Not frozen**: the stock skeleton while stock loads (reuse the `refining.html` skeleton of `search-results`, same boxes as the real rows), the stock error with "Réessayer", the add-to-cart confirmation with "Voir le panier", the open menu, hover states.
 
 ## Tokens added (second `:root` block, none in the anchors)
 
-`--tnt-sf-card-col` (image column, `clamp(12rem, 28vw, 20rem)`), `--tnt-sf-art-max` (15rem, mobile image cap), `--tnt-sf-pop-width` (19rem), `--tnt-sf-sheet-shadow`, `--tnt-sf-sheen-duration` (3.2s) and `--tnt-sf-sheen-band` (foil band gradient built from `--tnt-color-foil-*`). No new colour, no new primitive. Removed from the inherited storefront block because unused here: mana colours and glows, filter sidebar width, drawer width and shadow, dim opacity.
+`--tnt-sf-card-col` (image column, `clamp(12rem, 28vw, 20rem)`), `--tnt-sf-art-max` (15rem, mobile image cap), `--tnt-sf-pop-width` (19rem) and `--tnt-sf-sheet-shadow`. No new colour, no new primitive. `--tnt-sf-sheen-duration` and `--tnt-sf-sheen-band` were removed with the foil preview. Removed from the inherited storefront block because unused here: mana colours and glows, filter sidebar width, drawer width and shadow, dim opacity.
 
 ## Components introduced here
 
-`cp-row` (stock line), `cp-stepper` (44px version of the back-office stepper, capped), `cp-radio`, `cp-cond-btn` + `cp-pop` (condition popover / bottom sheet), `cp-art` + `cp-sheen` (image with foil effect), `cp-flip` (face control), `cp-print` (gallery item), `cp-panel`, `cp-notice`, `cp-dl`, `cp-legal`, `cp-ref-list`. Condition, language and finish badges are the anchor atoms enlarged to 24px height and 13px text inside stock lines (storefront density).
+`cp-row` (stock line), `cp-stepper` (44px version of the back-office stepper, capped), `cp-cond-btn` + `cp-pop` (condition popover / bottom sheet), `cp-art` (card image), `cp-flip` (face control, with `cp-flip-back` on Verso), `cp-version` (one card in the horizontal rail), `cp-panel`, `cp-notice`, `cp-dl`, `cp-legal`, `cp-ref-list`. Condition, language and finish badges are the anchor atoms enlarged to 24px height and 13px text inside stock lines (storefront density). `cp-radio`, `cp-sheen` and `cp-print` are gone.
 
 ## Simplified or faked
 

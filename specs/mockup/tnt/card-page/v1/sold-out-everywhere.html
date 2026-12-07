@@ -330,7 +330,7 @@ select, input { font: inherit; color: inherit; }
 .sf-footer-link { display: inline-flex; align-items: center; gap: var(--tnt-spacing-2); min-height: var(--tnt-control-height-lg); color: var(--tnt-color-text-primary); text-underline-offset: 0.2em; }
 .sf-footer-link .se-icon { color: var(--tnt-color-text-muted); }
 .sf-conds { display: flex; flex-wrap: wrap; gap: var(--tnt-spacing-1); margin-bottom: var(--tnt-spacing-2); }
-.sf-lang { display: inline-flex; gap: 0; padding: 0; overflow: hidden; border: 1px solid var(--tnt-color-border-control); border-radius: var(--tnt-radius-md); background: var(--tnt-color-bg-sunken); }
+.sf-lang { display: flex; width: fit-content; margin-top: var(--tnt-spacing-4); gap: 0; padding: 0; overflow: hidden; border: 1px solid var(--tnt-color-border-control); border-radius: var(--tnt-radius-md); background: var(--tnt-color-bg-sunken); }
 .sf-lang button { min-width: var(--tnt-control-height-lg); min-height: var(--tnt-control-height-lg); padding: 0 var(--tnt-spacing-3); border: 1px solid transparent; border-radius: var(--tnt-radius-sm); background: none; color: var(--tnt-color-text-secondary); font-weight: 500; }
 .sf-lang button[aria-checked="true"] { background: var(--tnt-color-bg-raised); border-color: var(--tnt-color-accent-text); color: var(--tnt-color-text-primary); font-weight: 600; }
 .sf-footer-note { grid-column: 1 / -1; padding-top: var(--tnt-spacing-4); border-top: 1px solid var(--tnt-color-border-subtle); font-size: var(--tnt-type-sm); color: var(--tnt-color-text-muted); }
@@ -342,8 +342,6 @@ select, input { font: inherit; color: inherit; }
   --tnt-sf-art-max: 15rem;
   --tnt-sf-pop-width: 19rem;
   --tnt-sf-sheet-shadow: 0 -1rem 2rem -1rem var(--tnt-color-bg-sunken);
-  --tnt-sf-sheen-duration: 3.2s;
-  --tnt-sf-sheen-band: linear-gradient(105deg, transparent 30%, color-mix(in srgb, var(--tnt-color-foil-1) 60%, transparent) 42%, color-mix(in srgb, var(--tnt-color-foil-2) 60%, transparent) 50%, color-mix(in srgb, var(--tnt-color-foil-3) 60%, transparent) 58%, transparent 70%);
 }
 
 /* ===== Page ===== */
@@ -354,25 +352,18 @@ select, input { font: inherit; color: inherit; }
 .cp-content { display: flex; flex-direction: column; gap: var(--tnt-spacing-5); min-width: 0; }
 .cp-below { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--tnt-spacing-5); margin-top: var(--tnt-spacing-8); }
 .cp-section { display: flex; flex-direction: column; gap: var(--tnt-spacing-3); min-width: 0; }
+.cp-content > [data-testid="other-printings"] { margin-block: var(--tnt-spacing-5); }
 .cp-h2 { font-family: var(--tnt-font-display); font-optical-sizing: auto; font-size: var(--tnt-type-lg); font-weight: 600; line-height: 1.2; letter-spacing: -0.005em; }
 .cp-h2 .se-muted { font-family: var(--tnt-font-sans); font-size: var(--tnt-type-md); }
 .cp-panel { min-width: 0; background: var(--tnt-panel-bg); border: 1px solid var(--tnt-panel-border); border-radius: var(--tnt-radius-lg); box-shadow: var(--tnt-panel-edge); }
 .cp-panel-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--tnt-spacing-2); padding: var(--tnt-spacing-3) var(--tnt-spacing-4); border-bottom: 1px solid var(--tnt-color-border-subtle); }
 .cp-panel-body { display: flex; flex-direction: column; gap: var(--tnt-spacing-3); padding: var(--tnt-spacing-4); }
 
-/* Card image, with the foil effect (opacity and transform only) */
+/* Card image */
 .cp-art { display: flex; flex-direction: column; gap: var(--tnt-spacing-3); width: min(100%, var(--tnt-sf-art-max)); margin-inline: auto; }
 .cp-art-frame { position: relative; border-radius: 4.75% / 3.4%; box-shadow: var(--tnt-card-hero-shadow); }
 .cp-art-frame .se-card-img { box-shadow: 0 0 0 1px var(--tnt-color-border-subtle); }
 .cp-art-caption { font-size: var(--tnt-type-sm); color: var(--tnt-color-text-muted); text-align: center; }
-.cp-sheen { position: absolute; inset: 0; overflow: hidden; border-radius: inherit; opacity: 0; pointer-events: none; transition: opacity 240ms ease-out; }
-.cp-sheen::before { content: ""; position: absolute; inset: 0; background: var(--tnt-foil-fill); mix-blend-mode: soft-light; opacity: 0.4; animation: cp-pulse 4s ease-in-out infinite alternate; }
-.cp-sheen::after { content: ""; position: absolute; inset: 0; width: 60%; background: var(--tnt-sf-sheen-band); mix-blend-mode: screen; transform: translateX(-120%); animation: cp-sweep var(--tnt-sf-sheen-duration) ease-in-out infinite; }
-@keyframes cp-pulse { from { opacity: 0.22; } to { opacity: 0.5; } }
-@keyframes cp-sweep { 0% { transform: translateX(-120%); } 60%, 100% { transform: translateX(260%); } }
-.cp-top:has(.cp-radio input[data-finish="foil"]:checked) .cp-sheen { opacity: 1; }
-.cp-foil-tag { display: none; align-self: center; }
-.cp-top:has(.cp-radio input[data-finish="foil"]:checked) .cp-foil-tag { display: inline-flex; }
 
 /* Flip control (double-faced cards): native radios, no script */
 .cp-flip-input { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); margin: -1px; }
@@ -382,6 +373,7 @@ select, input { font: inherit; color: inherit; }
 .cp-flip { display: flex; gap: 2px; padding: 2px; border: 1px solid var(--tnt-color-border-control); border-radius: var(--tnt-radius-md); background: var(--tnt-color-bg-sunken); }
 .cp-flip label { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: var(--tnt-spacing-2); min-height: 2.5rem; padding: 0 var(--tnt-spacing-3); border: 1px solid transparent; border-radius: var(--tnt-radius-sm); color: var(--tnt-color-text-secondary); font-size: var(--tnt-type-base); font-weight: 500; text-align: center; cursor: pointer; }
 .cp-flip label:hover { color: var(--tnt-color-text-primary); }
+.cp-flip-back { transform: scaleX(-1); transform-origin: center; }
 #cp-face-front:checked ~ .cp-flip label[for="cp-face-front"], #cp-face-back:checked ~ .cp-flip label[for="cp-face-back"] { background: var(--tnt-color-bg-raised); border-color: var(--tnt-color-accent-text); color: var(--tnt-color-text-primary); font-weight: 600; }
 .cp-flip-input:focus-visible ~ .cp-flip label[for="cp-face-front"], .cp-flip-input:focus-visible ~ .cp-flip label[for="cp-face-back"] { box-shadow: none; }
 #cp-face-front:focus-visible ~ .cp-flip label[for="cp-face-front"], #cp-face-back:focus-visible ~ .cp-flip label[for="cp-face-back"] { box-shadow: var(--tnt-focus-ring); }
@@ -396,24 +388,17 @@ select, input { font: inherit; color: inherit; }
 
 /* Stock table: one row per stock line (list, so the markup stays a list at every width) */
 .cp-rows { display: flex; flex-direction: column; }
-.cp-row { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "radio attrs price" "avail avail avail" "buy buy buy"; align-items: center; gap: var(--tnt-spacing-1) var(--tnt-spacing-2); padding: var(--tnt-spacing-3) var(--tnt-spacing-3) var(--tnt-spacing-3) var(--tnt-spacing-1); border-top: 1px solid var(--tnt-color-border-subtle); }
+.cp-row { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "attrs price" "avail avail" "buy buy"; align-items: center; gap: var(--tnt-spacing-1) var(--tnt-spacing-2); padding: var(--tnt-spacing-3) var(--tnt-spacing-4); border-top: 1px solid var(--tnt-color-border-subtle); }
 .cp-row:first-child { border-top: 0; }
-.cp-row:has(.cp-radio input:checked) { background: var(--tnt-color-accent-subtle); box-shadow: inset 2px 0 0 var(--tnt-color-accent-text); }
-.cp-radio { grid-area: radio; position: relative; display: inline-grid; place-items: center; width: var(--tnt-control-height-lg); height: var(--tnt-control-height-lg); cursor: pointer; }
-.cp-radio input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
-.cp-radio-dot { display: grid; place-items: center; width: 1.375rem; height: 1.375rem; border: 1px solid var(--tnt-color-border-control); border-radius: 50%; background: var(--tnt-color-bg-sunken); }
-.cp-radio input:checked + .cp-radio-dot { border-color: var(--tnt-color-accent-edge); background: var(--tnt-color-accent); }
-.cp-radio input:checked + .cp-radio-dot::after { content: ""; width: 0.5rem; height: 0.5rem; border-radius: 50%; background: var(--tnt-color-accent-foreground); }
-.cp-radio input:focus-visible + .cp-radio-dot { box-shadow: var(--tnt-focus-ring); }
 .cp-attrs { grid-area: attrs; display: flex; flex-wrap: wrap; align-items: center; gap: var(--tnt-spacing-1) var(--tnt-spacing-2); min-width: 0; }
 .cp-attrs .se-cond, .cp-attrs .se-lang, .cp-attrs .se-finish { height: 1.5rem; padding-inline: 0.375rem; font-size: var(--tnt-type-sm); }
 .cp-attrs .se-cond::before { width: 0.5rem; height: 0.5rem; }
 .cp-condwrap { position: relative; display: inline-flex; }
-.cp-cond-btn { display: inline-grid; place-items: center; min-width: var(--tnt-control-height-lg); min-height: var(--tnt-control-height-lg); margin-inline: calc(var(--tnt-spacing-2) * -1); padding: 0; border: 0; background: none; border-radius: var(--tnt-radius-md); }
+.cp-cond-btn { display: inline-flex; align-items: center; justify-content: flex-start; min-width: var(--tnt-control-height-lg); min-height: var(--tnt-control-height-lg); padding: 0; border: 0; background: none; border-radius: var(--tnt-radius-md); }
 .cp-cond-btn[aria-expanded="true"] .se-cond { border-color: var(--tnt-color-accent-text); }
 .cp-price { grid-area: price; justify-self: end; font-family: var(--tnt-font-display); font-size: var(--tnt-type-lg); font-weight: 600; letter-spacing: -0.01em; white-space: nowrap; }
-.cp-avail { grid-area: avail; padding-left: calc(var(--tnt-control-height-lg) + var(--tnt-spacing-2)); }
-.cp-buy { grid-area: buy; display: flex; align-items: center; gap: var(--tnt-spacing-2); padding-left: calc(var(--tnt-control-height-lg) + var(--tnt-spacing-2)); margin-top: var(--tnt-spacing-1); }
+.cp-avail { grid-area: avail; }
+.cp-buy { grid-area: buy; display: flex; align-items: center; gap: var(--tnt-spacing-2); margin-top: var(--tnt-spacing-1); }
 .cp-buy .sf-btn { flex: 1; min-height: calc(var(--tnt-control-height-lg) + 6px); }
 .cp-stepper { flex: none; display: flex; align-items: center; padding: 0 2px; border: 1px solid var(--tnt-color-border-control); border-radius: var(--tnt-radius-md); background: var(--tnt-color-bg-sunken); }
 .cp-stepper-btn { display: inline-flex; align-items: center; justify-content: center; width: var(--tnt-control-height-lg); height: var(--tnt-control-height-lg); border: 0; border-radius: var(--tnt-radius-sm); background: none; color: var(--tnt-color-text-secondary); }
@@ -437,21 +422,19 @@ select, input { font: inherit; color: inherit; }
 .cp-notice-text { color: var(--tnt-color-text-secondary); }
 .cp-notice-actions { display: flex; flex-direction: column; align-items: stretch; gap: var(--tnt-spacing-2); }
 
-/* Printing gallery */
-.cp-gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 6.5rem), 1fr)); gap: var(--tnt-spacing-3); }
-.cp-print { position: relative; display: flex; flex-direction: column; gap: var(--tnt-spacing-2); height: 100%; padding: var(--tnt-spacing-2); background: var(--tnt-panel-bg); border: 1px solid var(--tnt-panel-border); border-radius: var(--tnt-radius-lg); color: inherit; text-decoration: none; }
-.cp-print:hover { border-color: var(--tnt-color-border-default); }
-.cp-print[aria-current="true"] { border-color: var(--tnt-color-accent-text); box-shadow: inset 0 0 0 1px var(--tnt-color-accent-text); }
-.cp-print .se-card-img { box-shadow: 0 0 0 1px var(--tnt-color-border-subtle); }
-.cp-print--out .se-card-img, .cp-print--out .sf-card-placeholder { opacity: 0.5; filter: grayscale(0.5); }
-.cp-print-cap { display: flex; flex-wrap: wrap; align-items: center; gap: var(--tnt-spacing-1) var(--tnt-spacing-2); font-size: var(--tnt-type-sm); font-weight: 600; }
-.cp-print-cap .se-setcode { height: 1.5rem; font-size: var(--tnt-type-sm); padding-inline: 0.375rem; }
-.cp-print-treat { min-height: 1.3em; font-size: var(--tnt-type-xs); color: var(--tnt-color-text-muted); }
-.cp-print .sf-stock { font-size: var(--tnt-type-xs); }
-.cp-print-link { text-decoration: none; }
-.cp-print-link::after { content: ""; position: absolute; inset: 0; border-radius: var(--tnt-radius-lg); }
-.cp-print-link:focus-visible { box-shadow: none; }
-.cp-print-link:focus-visible::after { box-shadow: var(--tnt-focus-ring); }
+/* Other in-stock versions: one horizontal rail. The current version is not listed. */
+.cp-version-rail { display: flex; gap: var(--tnt-spacing-3); min-width: 0; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity; padding-bottom: var(--tnt-spacing-2); scrollbar-width: thin; scrollbar-color: var(--tnt-color-border-control) transparent; }
+.cp-version-rail > li { flex: 0 0 10.5rem; scroll-snap-align: start; min-width: 0; }
+.cp-version { display: flex; flex-direction: column; gap: var(--tnt-spacing-2); height: 100%; padding: var(--tnt-spacing-2); background: var(--tnt-panel-bg); border: 1px solid var(--tnt-panel-border); border-radius: var(--tnt-radius-lg); color: inherit; text-decoration: none; }
+.cp-version:hover { border-color: var(--tnt-color-border-default); }
+.cp-version:focus-visible { box-shadow: var(--tnt-focus-ring); }
+.cp-version .se-card-img { box-shadow: 0 0 0 1px var(--tnt-color-border-subtle); }
+.cp-version-cap { display: flex; flex-wrap: wrap; align-items: center; gap: var(--tnt-spacing-1) var(--tnt-spacing-2); font-size: var(--tnt-type-sm); font-weight: 600; }
+.cp-version-cap .se-setcode { height: 1.5rem; font-size: var(--tnt-type-sm); padding-inline: 0.375rem; }
+.cp-version-treat { min-height: 1.3em; font-size: var(--tnt-type-xs); color: var(--tnt-color-text-muted); }
+.cp-version-price { display: flex; flex-direction: column; gap: 2px; font-size: var(--tnt-type-xs); color: var(--tnt-color-text-muted); }
+.cp-version-price strong { font-family: var(--tnt-font-display); font-size: var(--tnt-type-md); font-weight: 600; color: var(--tnt-color-text-primary); }
+.cp-version .sf-stock { font-size: var(--tnt-type-xs); }
 
 /* Details and reference price */
 .cp-dl { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--tnt-spacing-3); }
@@ -465,11 +448,6 @@ select, input { font: inherit; color: inherit; }
 .cp-legal { display: flex; flex-wrap: wrap; gap: var(--tnt-spacing-2); }
 .cp-legal li { display: inline-flex; align-items: center; gap: var(--tnt-spacing-2); min-height: 1.75rem; padding: 0 var(--tnt-spacing-2); border: 1px solid var(--tnt-color-border-default); border-radius: var(--tnt-radius-sm); font-size: var(--tnt-type-sm); }
 .cp-legal li b { font-weight: 600; }
-.cp-ref-list { display: flex; flex-direction: column; }
-.cp-ref-list li { display: flex; align-items: baseline; justify-content: space-between; gap: var(--tnt-spacing-3); padding-block: var(--tnt-spacing-2); border-top: 1px solid var(--tnt-color-border-subtle); }
-.cp-ref-list li:first-child { border-top: 0; }
-.cp-ref-list strong { font-family: var(--tnt-font-display); font-size: var(--tnt-type-lg); font-weight: 600; color: var(--tnt-color-text-secondary); }
-.cp-ref-note { font-size: var(--tnt-type-sm); color: var(--tnt-color-text-muted); }
 
 /* ===== Tablet and up (>= 768px) ===== */
 @media (min-width: 48rem) {
@@ -486,11 +464,12 @@ select, input { font: inherit; color: inherit; }
   .cp-pop { position: absolute; inset: auto auto auto 0; top: calc(100% + var(--tnt-spacing-1)); width: var(--tnt-sf-pop-width); padding: var(--tnt-spacing-3); border: 1px solid var(--tnt-color-border-control); border-radius: var(--tnt-radius-lg); box-shadow: var(--tnt-card-hero-shadow), var(--tnt-panel-edge); }
   .cp-below { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); align-items: start; }
   .cp-below > .cp-section--wide { grid-column: 1 / -1; }
+  .cp-content > [data-testid="other-printings"] { margin-block: 0; }
 }
 
 /* ===== Wide desktop (>= 1280px): the stock row fits on one line ===== */
 @media (min-width: 80rem) {
-  .cp-row { grid-template-columns: auto minmax(0, 1fr) 6.5rem 9rem auto; grid-template-areas: "radio attrs price avail buy"; gap: var(--tnt-spacing-3); }
+  .cp-row { grid-template-columns: minmax(0, 1fr) 6.5rem 9rem auto; grid-template-areas: "attrs price avail buy"; gap: var(--tnt-spacing-3); }
   .cp-avail, .cp-buy { padding-left: 0; margin-top: 0; }
   .cp-buy .sf-btn { flex: none; min-width: 7.5rem; }
 }
@@ -578,9 +557,8 @@ select, input { font: inherit; color: inherit; }
   <a class="cp-back" href="#" data-testid="back-to-results"><svg class="se-icon" aria-hidden="true"><use href="#i-chevron-left"/></svg>Résultats pour « counterspell »</a>
   <div class="cp-top">
     <figure class="cp-art" data-testid="card-image">
-      <div class="cp-art-frame"><img class="se-card-img" src="assets/counterspell-mh2-267.jpg" alt="Counterspell — MH2 #267" width="488" height="680" fetchpriority="high"><span class="cp-sheen" aria-hidden="true"></span></div>
+      <div class="cp-art-frame"><img class="se-card-img" src="assets/counterspell-mh2-267.jpg" alt="Counterspell — MH2 #267" width="488" height="680" fetchpriority="high"></div>
       <figcaption class="cp-art-caption">Modern Horizons 2 · MH2 #267</figcaption>
-      
     </figure>
     <div class="cp-content">
       <header class="cp-head">
@@ -591,46 +569,13 @@ select, input { font: inherit; color: inherit; }
       </header>
       <section class="cp-panel cp-notice" aria-labelledby="cp-sold-title" data-testid="sold-out-notice">
         <span class="cp-notice-icon" aria-hidden="true"><svg class="se-icon" aria-hidden="true"><use href="#i-info"/></svg></span>
-        <h2 class="cp-notice-title" id="cp-sold-title">Épuisé dans toutes les impressions</h2>
-        <p class="cp-notice-text">Aucun exemplaire de Counterspell n’est disponible pour le moment, quelle que soit l’impression. Les arrivages sont ajoutés au fil de la semaine.</p>
+        <h2 class="cp-notice-title" id="cp-sold-title">Épuisé dans toutes les versions</h2>
+        <p class="cp-notice-text">Aucun exemplaire de Counterspell n’est disponible pour le moment, quelle que soit la version. Les arrivages sont ajoutés au fil de la semaine.</p>
         <div class="cp-notice-actions"><a class="sf-btn sf-btn--primary" href="#">Voir les arrivages</a><a class="sf-btn" href="#">Chercher une autre carte</a></div>
       </section>
-    <section class="cp-panel" aria-labelledby="cp-ref-title" data-testid="reference-price">
-      <div class="cp-panel-head"><h2 class="cp-h2" id="cp-ref-title">Prix de référence Cardmarket</h2></div>
-      <div class="cp-panel-body">
-        <p class="cp-ref-note">Tendance du marché, pas le prix de la boutique. Mis à jour le 6 décembre 2026.</p>
-        <ul class="cp-ref-list">
-          <li><span class="se-finish">Normal</span><strong class="se-num">1,90 €</strong></li>
-          <li><span class="se-finish se-finish--foil">Foil</span><strong class="se-num">4,60 €</strong></li>
-        </ul>
-      </div>
-    </section>
     </div>
   </div>
   <div class="cp-below">
-    <section class="cp-section cp-section--wide" aria-labelledby="cp-gallery-title" data-testid="printing-gallery">
-      <h2 class="cp-h2" id="cp-gallery-title">Impressions <span class="se-muted">(3)</span></h2>
-      <ul class="cp-gallery" aria-label="Impressions de cette carte, celles en stock d'abord">
-        <li><div class="cp-print cp-print--out" data-testid="printing-option">
-          <img class="se-card-img" src="assets/counterspell-mh2-267.jpg" alt="Counterspell — MH2 #267" width="488" height="680" loading="lazy">
-          <p class="cp-print-cap"><span class="se-setcode">MH2</span><span class="se-num">#267</span></p>
-          <p class="cp-print-treat"></p>
-          <p class="sf-stock sf-stock--out"><a class="cp-print-link" href="#" aria-current="true">Épuisé<span class="se-visually-hidden"> : MH2 #267 (impression affichée)</span></a></p>
-        </div></li>
-        <li><div class="cp-print cp-print--out" data-testid="printing-option">
-          <div class="sf-card-placeholder" role="img" aria-label="Illustration non disponible : Counterspell"><b>Counterspell</b><span>7ED #66</span><span>Illustration à venir</span></div>
-          <p class="cp-print-cap"><span class="se-setcode">7ED</span><span class="se-num">#66</span></p>
-          <p class="cp-print-treat"></p>
-          <p class="sf-stock sf-stock--out"><a class="cp-print-link" href="#">Épuisé<span class="se-visually-hidden"> : 7ED #66</span></a></p>
-        </div></li>
-        <li><div class="cp-print cp-print--out" data-testid="printing-option">
-          <div class="sf-card-placeholder" role="img" aria-label="Illustration non disponible : Counterspell"><b>Counterspell</b><span>MMQ #69</span><span>Illustration à venir</span></div>
-          <p class="cp-print-cap"><span class="se-setcode">MMQ</span><span class="se-num">#69</span></p>
-          <p class="cp-print-treat"></p>
-          <p class="sf-stock sf-stock--out"><a class="cp-print-link" href="#">Épuisé<span class="se-visually-hidden"> : MMQ #69</span></a></p>
-        </div></li>
-      </ul>
-    </section>
     <section class="cp-panel" aria-labelledby="cp-details-title" data-testid="card-details">
       <div class="cp-panel-head"><h2 class="cp-h2" id="cp-details-title">Détails de la carte</h2></div>
       <div class="cp-panel-body">
