@@ -374,6 +374,10 @@ button.se-setlock:hover { background: var(--tnt-color-bg-raised); }
 .se-stage-card { box-shadow: var(--tnt-glow-card-selected), 0 1.75rem 2.5rem -1.125rem var(--tnt-color-bg-sunken), 0 0 0 1px color-mix(in srgb, var(--tnt-color-text-primary) 8%, transparent); overflow: hidden; }
 .se-lcol { display: flex; flex-direction: column; gap: var(--tnt-spacing-3); min-width: 0; }
 .se-info { display: flex; flex-direction: column; gap: 0.625rem; min-width: 0; }
+/* The price card is last in the DOM (its place in the mobile reading order); on wider layouts it sits under the card */
+.se-sg { grid-template-rows: auto 1fr; }
+.se-info { grid-column: 2; grid-row: 1 / -1; }
+.se-trendcard { grid-column: 1; grid-row: 2; align-self: start; }
 .se-info-top { display: flex; flex-direction: column; gap: 0.625rem; min-width: 0; }
 .se-card-name { font-family: var(--tnt-font-display); font-optical-sizing: auto; font-size: var(--tnt-type-2xl); font-weight: 600; line-height: 1.1; letter-spacing: -0.01em; overflow-wrap: anywhere; text-wrap: balance; }
 .se-card-line { display: flex; flex-wrap: wrap; align-items: center; gap: var(--tnt-spacing-1) var(--tnt-spacing-2); margin-top: var(--tnt-spacing-2); font-size: var(--tnt-type-sm); color: var(--tnt-color-text-secondary); }
@@ -788,14 +792,12 @@ button.se-setlock:hover { background: var(--tnt-color-bg-raised); }
     top: 0; right: 0; bottom: 0; left: 0; transform: none; width: auto; max-height: none;
     height: 100dvh; border-radius: 0;
   }
-  .se-sg { grid-template-columns: minmax(0, 6.25rem) minmax(0, 1fr); gap: var(--tnt-spacing-3) var(--tnt-spacing-2); padding: var(--tnt-spacing-3); align-items: start; }
+  .se-sg { grid-template-columns: minmax(0, 6.25rem) minmax(0, 1fr); grid-template-rows: none; gap: var(--tnt-spacing-3) var(--tnt-spacing-2); padding: var(--tnt-spacing-3); align-items: start; }
   .se-lcol, .se-info { display: contents; }
-  .se-stage-card { order: 1; grid-column: 1; }
-  .se-info-top { order: 2; grid-column: 2; align-self: start; }
-  .se-cta-stack { order: 4; grid-column: 1 / -1; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .se-trendcard { order: 6; grid-column: 1 / -1; }
-  .se-quick { order: 3; grid-column: 1 / -1; }
-  .se-multi { order: 5; grid-column: 1 / -1; }
+  .se-stage-card { grid-column: 1; }
+  .se-info-top { grid-column: 2; align-self: start; }
+  .se-quick, .se-cta-stack, .se-multi, .se-trendcard { grid-column: 1 / -1; grid-row: auto; }
+  .se-cta-stack { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .se-card-name { font-size: var(--tnt-type-xl); }
   .se-price strong { font-size: var(--tnt-type-xl); }
   .se-card-line { margin-top: var(--tnt-spacing-1); }

@@ -374,6 +374,10 @@ button.se-setlock:hover { background: var(--tnt-color-bg-raised); }
 .se-stage-card { box-shadow: var(--tnt-glow-card-selected), 0 1.75rem 2.5rem -1.125rem var(--tnt-color-bg-sunken), 0 0 0 1px color-mix(in srgb, var(--tnt-color-text-primary) 8%, transparent); overflow: hidden; }
 .se-lcol { display: flex; flex-direction: column; gap: var(--tnt-spacing-3); min-width: 0; }
 .se-info { display: flex; flex-direction: column; gap: 0.625rem; min-width: 0; }
+/* The price card is last in the DOM (its place in the mobile reading order); on wider layouts it sits under the card */
+.se-sg { grid-template-rows: auto 1fr; }
+.se-info { grid-column: 2; grid-row: 1 / -1; }
+.se-trendcard { grid-column: 1; grid-row: 2; align-self: start; }
 .se-info-top { display: flex; flex-direction: column; gap: 0.625rem; min-width: 0; }
 .se-card-name { font-family: var(--tnt-font-display); font-optical-sizing: auto; font-size: var(--tnt-type-2xl); font-weight: 600; line-height: 1.1; letter-spacing: -0.01em; overflow-wrap: anywhere; text-wrap: balance; }
 .se-card-line { display: flex; flex-wrap: wrap; align-items: center; gap: var(--tnt-spacing-1) var(--tnt-spacing-2); margin-top: var(--tnt-spacing-2); font-size: var(--tnt-type-sm); color: var(--tnt-color-text-secondary); }
@@ -616,10 +620,9 @@ button.se-setlock:hover { background: var(--tnt-color-bg-raised); }
   .se-resume-wrap { flex: 1; min-height: 0; overflow: auto; }
   .se-stage--large { --se-card-col: clamp(14rem, 19vw, 17.5rem); }
   /* Left column never exceeds the stage height: the card preview shrinks, the trend card keeps its size */
-  .se-sg { flex: 1 1 0; min-height: 0; grid-template-rows: minmax(0, 1fr); align-items: stretch; }
+  .se-sg { flex: 1 1 0; min-height: 0; grid-template-rows: minmax(0, auto) auto minmax(0, 1fr); align-items: stretch; }
   .se-lcol { min-height: 0; }
   .se-lcol .se-stage-card { flex: 0 1 auto; min-height: 0; width: auto; max-width: 100%; align-self: flex-start; }
-  .se-lcol .se-trendcard { flex: none; }
   .se-info { min-height: 0; overflow: auto; overscroll-behavior: contain; }
 }
 
@@ -794,14 +797,12 @@ button.se-setlock:hover { background: var(--tnt-color-bg-raised); }
     top: 0; right: 0; bottom: 0; left: 0; transform: none; width: auto; max-height: none;
     height: 100dvh; border-radius: 0;
   }
-  .se-sg { grid-template-columns: minmax(0, 6.25rem) minmax(0, 1fr); gap: var(--tnt-spacing-3) var(--tnt-spacing-2); padding: var(--tnt-spacing-3); align-items: start; }
+  .se-sg { grid-template-columns: minmax(0, 6.25rem) minmax(0, 1fr); grid-template-rows: none; gap: var(--tnt-spacing-3) var(--tnt-spacing-2); padding: var(--tnt-spacing-3); align-items: start; }
   .se-lcol, .se-info { display: contents; }
-  .se-stage-card { order: 1; grid-column: 1; }
-  .se-info-top { order: 2; grid-column: 2; align-self: start; }
-  .se-cta-stack { order: 4; grid-column: 1 / -1; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .se-trendcard { order: 6; grid-column: 1 / -1; }
-  .se-quick { order: 3; grid-column: 1 / -1; }
-  .se-multi { order: 5; grid-column: 1 / -1; }
+  .se-stage-card { grid-column: 1; }
+  .se-info-top { grid-column: 2; align-self: start; }
+  .se-quick, .se-cta-stack, .se-multi, .se-trendcard { grid-column: 1 / -1; grid-row: auto; }
+  .se-cta-stack { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .se-card-name { font-size: var(--tnt-type-xl); }
   .se-price strong { font-size: var(--tnt-type-xl); }
   .se-card-line { margin-top: var(--tnt-spacing-1); }
@@ -908,12 +909,6 @@ button.se-setlock:hover { background: var(--tnt-color-bg-raised); }
       <div class="se-sg">
         <div class="se-lcol">
           <img class="se-card-img se-stage-card" src="assets/ragavan-mh2-138.jpg" alt="Ragavan, Nimble Pilferer — MH2 #138" width="488" height="680" decoding="async">
-          <section class="se-inset-card se-trendcard" aria-label="Évolution du prix sur 7 jours">
-          <div class="se-trend-head"><b>Évolution du prix</b><span>7 derniers jours</span></div>
-          <svg class="se-spark" viewBox="0 0 218 72" role="img" aria-label="Courbe du prix, de 31,20 € à 33,90 € sur 7 jours"><line class="se-spark-grid" x1="8" x2="210" y1="12" y2="12"/><line class="se-spark-grid" x1="8" x2="210" y1="37" y2="37"/><line class="se-spark-grid" x1="8" x2="210" y1="62" y2="62"/><path class="se-spark-area" d="M8.0,58.7 L41.7,53.7 L75.3,43.7 L109.0,35.3 L142.7,28.7 L176.3,20.3 L210.0,13.7 L210.0,66 L8.0,66 Z"/><polyline class="se-spark-line" points="8.0,58.7 41.7,53.7 75.3,43.7 109.0,35.3 142.7,28.7 176.3,20.3 210.0,13.7"/><circle class="se-spark-dot" cx="210" cy="13.7" r="3.5"/></svg>
-          <div class="se-trend-axis"><span>J-7 · 31,20 €</span><span>auj. · 33,90 €</span></div>
-          <p class="se-trend"><svg class="se-icon" aria-hidden="true"><use href="#i-trend-up"/></svg><span><b>En nette hausse</b> : +2,70 € (+8,7 %) sur 7 jours.</span></p>
-        </section>
         </div>
         <div class="se-info">
           <div class="se-info-top">
@@ -949,6 +944,12 @@ button.se-setlock:hover { background: var(--tnt-color-bg-raised); }
           <button class="se-multi-btn" type="button" data-testid="add-quantity"><span>Ajouter ×3</span><span class="se-multi-sep" aria-hidden="true"></span><small>Normal · NM · FR</small></button>
         </div>
         </div>
+        <section class="se-inset-card se-trendcard" aria-label="Évolution du prix sur 7 jours">
+          <div class="se-trend-head"><b>Évolution du prix</b><span>7 derniers jours</span></div>
+          <svg class="se-spark" viewBox="0 0 218 72" role="img" aria-label="Courbe du prix, de 31,20 € à 33,90 € sur 7 jours"><line class="se-spark-grid" x1="8" x2="210" y1="12" y2="12"/><line class="se-spark-grid" x1="8" x2="210" y1="37" y2="37"/><line class="se-spark-grid" x1="8" x2="210" y1="62" y2="62"/><path class="se-spark-area" d="M8.0,58.7 L41.7,53.7 L75.3,43.7 L109.0,35.3 L142.7,28.7 L176.3,20.3 L210.0,13.7 L210.0,66 L8.0,66 Z"/><polyline class="se-spark-line" points="8.0,58.7 41.7,53.7 75.3,43.7 109.0,35.3 142.7,28.7 176.3,20.3 210.0,13.7"/><circle class="se-spark-dot" cx="210" cy="13.7" r="3.5"/></svg>
+          <div class="se-trend-axis"><span>J-7 · 31,20 €</span><span>auj. · 33,90 €</span></div>
+          <p class="se-trend"><svg class="se-icon" aria-hidden="true"><use href="#i-trend-up"/></svg><span><b>En nette hausse</b> : +2,70 € (+8,7 %) sur 7 jours.</span></p>
+        </section>
       </div>
     </section>
     <section class="se-panel se-picker" aria-labelledby="se-picker-title">

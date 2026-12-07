@@ -71,7 +71,7 @@ Iteration after review. The search results (Versions) are the main view, so the 
 Simple choices made on mobile, to review:
 
 - The multi-add row stays right under the CTAs, inside the stage, not after the Versions grid as suggested in the handoff. It belongs to the stage and an extra DOM move would only desync reading order.
-- Mobile reorders the stage with CSS `order` (CTAs and price card before the chips). Reading order therefore differs from visual order on mobile inside the stage only.
+- Stage reading order (fixed after consolidation, 2026-12-07). The mobile stage used CSS `order` to show the price card last while it came second in the DOM (inside the card column), so screen readers read it before the title. The price card is now the last child of the stage grid: from 768px up it is placed under the card (`grid-row: 2`, the info column spans all rows; at ≥ 1280px the rows are `minmax(0, auto) auto minmax(0, 1fr)` so the card still shrinks first on short screens), and on mobile every block follows the DOM order with no `order` property. Desktop and tablet rendering is unchanged (checked at 1280×800, 1366×650, 1100×800, 1440×900, tablet modal at 820px, mobile modal at 390px).
 - Desktop DOM order is lock bar → stage → Versions (so that the mobile order above needs no extra reorder); on desktop the Versions panel sits visually to the left of the stage, so keyboard order (lock bar, stage, Versions) differs from left-to-right order. Arrow keys drive the Versions list, so this is believed acceptable; to be confirmed.
 
 ## Earlier quick fixes (folded from the scratch log)

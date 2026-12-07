@@ -201,7 +201,7 @@ uses them.
 | LastAddedBanner | Inline above the workspace | < 768px: sticky at the bottom, wraps, undo 2.75rem, key cap hidden |
 | ResumeCard | 4-column facts, 1.5rem padding | < 768px: 2-column facts, 1rem padding, key cap hidden |
 | LockBar / SearchBar | Search bar, then lock bar above Versions (picker column) | < 1024px: stacked on top of the page, Versions fill the rest; < 768px: set lock is an icon button, halves side by side |
-| Stage (card, ForThisAddCard, AddTarget, PriceEvolutionCard) | Panel between picker and session; `+1` / `Foil +1` side by side in the right column | 1024-1279px: stacked above Versions; < 1024px: modal (tablet) or full screen (mobile), order card → "Pour cet ajout" → CTAs → multi-add → price evolution on mobile |
+| Stage (card, ForThisAddCard, AddTarget, PriceEvolutionCard) | Panel between picker and session; `+1` / `Foil +1` side by side in the right column | 1024-1279px: stacked above Versions; < 1024px: modal (tablet) or full screen (mobile), order card → "Pour cet ajout" → CTAs → multi-add → price evolution on mobile. This is also the DOM order (the price card is the last grid child, placed under the card from 768px up), so no CSS `order` is needed |
 | Session column | 22.5rem, full height to the footer | 1024-1279px: sticky right column; < 1024px: right drawer opened from the footer |
 | Badge / Kbd / SessionLine | Same at all sizes | Kbd hidden < 768px; session line keeps its thumbnail |
 
