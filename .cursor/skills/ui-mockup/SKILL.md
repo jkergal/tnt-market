@@ -50,6 +50,7 @@ routing through app state, and without touching real app code.
 - **No design system provided:** when the user gives no design-system instruction or input (no source page, no mockup to iterate on, no named design system/tokens file/brand/palette in the request), benchmark reference products and derive `--tnt-*` tokens — see "No design system provided — benchmark" below. Any explicit user instruction or input always wins.
 - **Visible copy is French.** Labels, buttons, headings, empty states, notices, and any other text a user would read are French (the app's i18n values). Generated `README.md` files stay in English.
 - **Responsive level is a scoping decision, not an afterthought**: one of `desktop-only`, `desktop+mobile`, `mobile-first` (see Step 1.5), recorded in the README as a `responsive:` line. Responsiveness is done in pure CSS (media queries) inside the same single HTML file — never via JS, never as separate per-device files.
+- **Showcase page**: whenever a version folder (`v*/` or `consolidated/`) holds **two or more** variant HTML files, it also holds an `index.html` showcase generated from `.cursor/skills/ui-mockup/templates/showcase.html` — see "Showcase page" below. `index.html` is tooling, not a variant: never treat it as a mockup to edit, list it as a variant, or screenshot it.
 - Never route this through the spec-driven gates — no story required, no formal review. Disposable by design.
 - Never commit automatically.
 
@@ -176,7 +177,7 @@ Breakpoints: the benchmark defines none — use the Tailwind defaults / the skil
     - **Content priority**: order content by mobile priority (the main task first), not just the desktop order stacked; tables, long lists and dense toolbars get an explicit mobile treatment (stacked cards, horizontal scroll *inside* its own container, overflow menu).
     - **Robustness**: images/video `max-width: 100%; height: auto`, `min-width: 0` on flex/grid children that hold long text, `overflow-wrap: anywhere` on user-generated strings, no horizontal page scroll at any width from 320px up.
   - Applies to all levels: both layouts use the same markup and classnames (a responsive-only element, e.g. a mobile menu button, is hidden/shown by CSS, not by JS); any state that only exists on one screen size (e.g. an open mobile menu) is not frozen unless the user asked for it; no horizontal page scroll at any supported width.
-  - Never add a device frame/preview chrome around the page — the user resizes the browser window (or uses DevTools) to see each layout.
+  - Never add a device frame/preview chrome inside a mockup HTML file — the file itself stays plain. Device switching (desktop/tablet/mobile) lives only in the separate `index.html` showcase page (see "Showcase page"), or the user resizes the browser window / uses DevTools.
 - The requested state is hardcoded directly in the markup (no JS to reach it). Optional cosmetic-only JS is fine (e.g. a hover preview toggle) but must never be required to see the intended state.
 - **First mockup ever for this `<page-name>`**: always starts at `specs/mockup/<shop>/<page-name>/v1/<variant-slug>.html` — never write directly under `<page-name>/` or into `consolidated/`. This holds even when there's no comparison in play yet; `v1/` is simply "the current, not-yet-consolidated direction." Step 1.6 is skipped in this case, so there's no "continue vs new version" choice to act on here.
 - **If Step 1.6's answer was "continue v{N}"**, edit that file in place in its current `v{N}/` folder according to the new instructions instead of regenerating from scratch — this is what makes rapid iteration actually rapid.
@@ -197,6 +198,7 @@ Start-Process specs/mockup/<shop>/<page-name>/<version-folder>/<variant-slug>.ht
 - Confirm the frozen state actually matches what was requested (right branch, right sub-components visible/hidden).
 - Confirm visible copy is French.
 - Confirm the responsive level is honoured, at representative widths: mobile ≈ 390px (and 320px for `mobile-first`), tablet ≈ 768px (`desktop+mobile` and `mobile-first`), desktop ≈ 1280px. `desktop-only`: the "not available on mobile" notice shows at mobile/tablet widths and the desktop layout is untouched. Other levels: no horizontal overflow, nothing clipped or overlapping, the intermediate tablet layout looks intentional. When Playwright is available (`pnpm dlx playwright --version`), check with throw-away screenshots, e.g. `pnpm dlx playwright screenshot --viewport-size=390,844 --full-page "file:///$((Get-Location).Path -replace '\\','/')/<file>.html" .scratch/<name>-mobile.png`, and look at them; otherwise reason from the CSS. Fix problems before handing back (the quick-fix reply stays short, but the check still applies to the part that was changed).
+- **Showcase refresh**: if the version folder now holds two or more variant HTML files, create or update its `index.html` per "Showcase page" before opening anything. When a showcase exists, open `index.html` (deep-linked to the variant just touched with `#<variant-slug>`) instead of the bare variant file; a single-variant folder has no showcase and opens the variant directly.
 - **Always open the file(s) just written or edited** — the one just produced in Step 3, whichever mode was used (source, instructions-only, mockup-iteration in place, or the new sibling version folder). If a new version folder was created for comparison, open both the new variant and the prior version so they land side by side for the user to judge. Do this as the last action before handing back — the user should never have to ask "can you open it." This applies unconditionally, including in **quick fix** calls — opening the file is never skipped, only the checklist narration and the README update are.
 - **Quick fix**: don't narrate this checklist in the reply — just confirm the edit happened and open the file. Keep the response to a sentence or two.
 
@@ -206,7 +208,7 @@ Start-Process specs/mockup/<shop>/<page-name>/<version-folder>/<variant-slug>.ht
 
 - Path: `specs/mockup/<shop>/<page-name>/<version-folder>/<variant-slug>.html` — one file per variant (`variant-slug` defaults to `default` when nothing specific was requested), `<version-folder>` is `v1/`, `v2/`, ... while a direction is being iterated on, or `consolidated/` once a decision has been made (see "Versioning and consolidation lifecycle" below). Never write a variant HTML directly under `specs/mockup/<shop>/<page-name>/`.
 - `specs/mockup/<shop>/<page-name>/<version-folder>/README.md` — one README per version folder (including `consolidated/`), in English, created on first call into that folder, updated on later calls into the same folder **except quick fix calls** (see Step 3 quick-fix branch), which log to that folder's `.quick-fixes.md` instead:
-  - list of variants present in this folder and what each one freezes
+  - list of variants present in this folder and what each one freezes (plus a line noting `index.html` is the showcase page, when present)
   - `responsive:` line near the top — one of `desktop-only` | `desktop+mobile` | `mobile-first` — plus the breakpoint(s) used (e.g. `responsive: mobile-first (768px, 1024px)`) and where they came from (project's real breakpoints vs. defaults). Later calls and the `ui-prototype` / `ui-prototype-style-sync` skills read this line.
   - which page/section the design tokens were copied from (or, when the mockup was benchmarked, a `design system: benchmarked` line with the source URLs and what was kept or rejected; or note if no anchor existed)
   - what was simplified or faked (e.g. "upload not wired, static thumbnails instead")
@@ -215,7 +217,33 @@ Start-Process specs/mockup/<shop>/<page-name>/<version-folder>/<variant-slug>.ht
 - **On a normal call, before writing a `v*/` folder's README**: check for that folder's `.quick-fixes.md`. If present, fold each logged line into the README update as part of this call's "what changed" record (so nothing quick-fixed is lost), then delete `.quick-fixes.md` — it's a scratch buffer, not a permanent artifact alongside the README.
 - **If a new version folder (`v2/`, `v3/`, ...) was created this call for comparison**, its README must lead with a `⚠ Comparison status: PENDING DECISION` section (see below) plus a delta summary against the prior version folder (what changed and why — UI/UX ideas benchmarked and their sources, trade-offs), not just the variant list.
 - Never commit automatically. If asked to commit, treat `specs/mockup/**` like any other change — check `git status` first, stage only the relevant mockup files.
-- `consolidated/` (populated only once a consolidation happens) also holds `<variant-slug>.png` (full-page desktop screenshot; plus `<variant-slug>.mobile.png` when the level is not `desktop-only`), `design-tokens.md` + `design-tokens.json`, and `design-components.md` (see "Design-system extraction" below). Mention all of these next to the corresponding variant in `consolidated/README.md`'s variant list so none is mistaken for stray output.
+- `consolidated/` (populated only once a consolidation happens) also holds `<variant-slug>.png` (full-page desktop screenshot; plus `<variant-slug>.mobile.png` when the level is not `desktop-only`), `design-tokens.md` + `design-tokens.json`, and `design-components.md` (see "Design-system extraction" below). Mention all of these next to the corresponding variant in `consolidated/README.md`'s variant list so none is mistaken for stray output. Also list `index.html` (showcase) there when present.
+
+---
+
+## Showcase page
+
+A browsable `index.html` that lets the user flip through every variant of a folder quickly. It applies to **every version folder** (`v1/`, `v2/`, ... and `consolidated/`) that holds **two or more variant HTML files**. A folder with a single variant gets none (delete a stale `index.html` if the folder drops back to one variant).
+
+**What it provides** (all already implemented in the template, do not rewrite it):
+- a sidebar listing the variants; ← / → keys and buttons to switch; `F` toggles fullscreen, `Esc` exits;
+- desktop / tablet (820px) / mobile (390px) icon buttons, desktop by default;
+- an in-page "fullscreen" (fills the browser viewport, never the browser's own fullscreen API) with an opaque, accent-bordered overlay bar: previous/next, variant picker, device icons, screenshot, exit, collapse;
+- on narrow screens (≤560px, down to 320px) the picker is replaced by the variant name above the tools, and the buttons shrink to fit;
+- the bar collapses to a single eye icon (crossed-out eye to collapse, eye to expand); state remembered in `localStorage`;
+- drag and dock: the expanded bar is dragged by its grip/background and snaps to the top or bottom edge; the collapsed icon snaps to any of the four corners; positions remembered in `localStorage`;
+- a screenshot button (overlay and top bar) that copies a PNG of the current variant, without overlay or showcase chrome, to the clipboard (tab capture, Chromium browsers; the browser asks for permission on each click);
+- flash-free switching through two stacked iframes; URL hash deep-linking (`index.html#<variant-slug>`); an "open in new tab" link.
+
+**How to generate or refresh it**:
+1. Copy `.cursor/skills/ui-mockup/templates/showcase.html` to `<version-folder>/index.html` (only when absent; otherwise just update the list below).
+2. Replace both `SHOWCASE_TITLE` occurrences with `<Page name> · <version-folder>` (e.g. `Saisie de stock · v1`).
+3. Fill the `screens` array in the inline script: one `{ file: '<variant-slug>.html', label: '<French state name>' }` per variant HTML in the folder (everything except `index.html`), in a sensible reading order (default/happy path first, then edge states). Take the label from the variant's `<title>` without the page/shop suffix.
+4. Touch nothing else in the template. If a feature must change, change `templates/showcase.html` itself and note it, so all showcases stay consistent.
+
+**When to refresh**: whenever a variant HTML is added, removed or renamed in the folder (Step 3/4), and at consolidation (the `consolidated/` folder gets its own freshly generated `index.html`, not a copy of the winner's — the `v*/` folders are deleted). Quick fixes that only edit an existing variant don't require a refresh.
+
+**Notes**: the showcase is a dev-only viewer, outside the design-system extraction and not part of the screenshots. It loads variants via iframes with relative paths, so it works from `file://`; keyboard shortcuts while focus is inside a variant only work when served over HTTP (same-origin).
 
 ---
 
@@ -233,7 +261,7 @@ Every `<page-name>` mockup lives under version folders — `v1/`, `v2/`, `v3/`, 
 
      Then delete every `v*/` folder for this `<page-name>` (winner and losers alike), unless the user chose to keep them — `consolidated/` is now the sole source of truth on disk.
   3. Do **not** commit the consolidation automatically (same rule as Step 5) — but suggest a ready-to-use commit message capturing the decision (e.g. `style(mockup): adopt flat-dark direction for checkout review mockup`), so the decision itself becomes the durable git history instead of a folder.
-  4. Open the consolidated file per Step 4.
+  4. If `consolidated/` holds two or more variant HTML files, generate its `index.html` showcase (see "Showcase page"). Then open per Step 4 (the showcase when present).
   5. **Capture a full-page screenshot of the consolidated file**, next to it (`specs/mockup/<shop>/<page-name>/consolidated/<variant-slug>.png`, same basename as the HTML) — overwrite any existing screenshot at that path. This applies after every consolidation, regardless of which mode (source, instructions-only, mockup-iteration) produced the winning variant. Use Playwright's CLI via `pnpm dlx` (do not add a project dependency). If it is already available (`pnpm dlx playwright --version` succeeds), use it directly:
      ```powershell
      pnpm dlx playwright screenshot --full-page --viewport-size=1280,800 "file:///$((Get-Location).Path -replace '\\','/')/specs/mockup/<shop>/<page-name>/consolidated/<variant-slug>.html" specs/mockup/<shop>/<page-name>/consolidated/<variant-slug>.png
