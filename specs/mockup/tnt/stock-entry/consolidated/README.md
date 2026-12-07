@@ -1,121 +1,134 @@
-consolidated_on: 2026-12-03
+consolidated_on: 2026-12-07
 
-# Stock entry mockup — consolidated ("Garnet vault", from v2)
+# Stock entry mockup — consolidated ("Garnet Refined", from v1)
 
-Winning direction: `v2/` "Garnet vault" (warm black + garnet, Bricolage Grotesque + IBM Plex Sans). The competing `v1/` direction (cool ink + amber, Inter + JetBrains Mono) was rejected. Both folders were snapshotted in git (`0eab665`, `style(mockup): snapshot stock-entry directions before consolidation`) and then deleted; `consolidated/` is now the only source of truth on disk.
+Winning direction: `v1/` "Garnet Refined" (the handoff pack `_handoff-A/` applied on top of the previous "Garnet vault" consolidation). The `v1/` folder was committed in git and then deleted; `consolidated/` is the only source of truth on disk. Sections below are the former `v1/` README, kept as the record of what changed. Where they say `consolidated/` they mean the previous (2026-12-03) consolidation, now replaced.
 
-responsive: desktop+mobile (768px, 1024px) — Tailwind default breakpoints (`md`, `lg`), the project defines no custom breakpoint yet.
+Artifacts: the six variants, `index.html` (showcase), one desktop (`<variant>.png`, 1280×800) and one mobile (`<variant>.mobile.png`, 390×844) full-page screenshot per variant, `design-tokens.md`, `design-tokens.json` and `design-components.md` (proposals, regenerated for this consolidation).
 
-design system: benchmarked (no design system in the repo yet: `src/app/globals.css` only imports Tailwind, `src/design-system/` holds `cn` only). Sources below.
+responsive: desktop+mobile (768px, 1024px, 1280px) — inherited from `consolidated/`. The project still defines no custom breakpoint, so the values are Tailwind defaults (`md`, `lg`, `xl`). `1280px` (`xl`) is new, see "Layout and breakpoints".
 
-## Variants and artifacts
+design system: the one of `consolidated/` (benchmarked, "Garnet vault"). No new benchmark was run. All colour, type and spacing values are `--tnt-*` tokens declared in each file's `:root`.
 
-Images are the real Scryfall illustrations in `assets/` (plus the shop logo `assets/logo.png`).
+## Variants
 
-| File | Frozen state | Screenshots |
-| --- | --- | --- |
-| `mixed-batch.html` | No set lock, query `ragavan`, 5 printings (MH2 #138 preselected, PMH2 #138s with "+1" disabled), session of 412 cards with a failed line, a set-aside line and the "Dernier ajout" banner. | `mixed-batch.png`, `mixed-batch.mobile.png` |
-| `set-lock.html` | Lock chip "MH2 + H2R", input `138`, a single printing, larger preview. | `set-lock.png`, `set-lock.mobile.png` |
-| `not-found.html` | Input `ragvan`, no match: supported query forms, optional note and "Mettre de côté". | `not-found.png`, `not-found.mobile.png` |
-| `unlocked.html` | Same screen as `mixed-batch` but with État and Langue left on "À chaque ajout" (nothing locked): the "+ Ajouter" popover is open on MH2 #138 (État NM and Langue FR preselected from the last add). | `unlocked.png`, `unlocked.mobile.png` |
-| `unlocked-center.html` | Same state as `unlocked` but with the popover open on the central `+1` target instead of the versions list. | `unlocked-center.png`, `unlocked-center.mobile.png` |
-| `resume-session.html` | Unfinished session on open: inert entry bar, session facts, "Reprendre la session…" as primary action. | `resume-session.png`, `resume-session.mobile.png` |
+All files are static, self-contained HTML (inline `<style>`, assets in `assets/`). Visible copy is French.
 
-Screenshots are full-page captures (desktop 1280×800, mobile 390×844) taken with Playwright at consolidation.
+| File | Frozen state |
+| --- | --- |
+| `mixed-batch.html` | The state of `reference-A.html`: query `ragavan`, 5 printings (MH2 #138 selected, PMH2 #138s foil only), État NM and Langue FR locked, no set lock, session of 412 cards with a failed line and an "À résoudre" line, "Dernier ajout" footer. |
+| `set-lock.html` | Set lock chip "MH2 + H2R" in the search bar, input `138`, a single printing, larger card, Versions panel collapsed to one tile plus the two scope notes. |
+| `not-found.html` | Input `ragvan`, no match: supported query forms in the Versions panel, the not-found block (note, "Mettre de côté") replaces the stage. |
+| `unlocked.html` | État and Langue left on "À chaque ajout"; tile popover open on MH2 #138; "Pour cet ajout" chips preselected NM · FR from the last add. |
+| `unlocked-center.html` | Same as `unlocked` but nothing chosen yet (no chip selected, captions "à préciser", amber prompt, accent ring on the "Pour cet ajout" card); no popover open. |
+| `resume-session.html` | Unfinished session on open: inert search bar and lock bar, resume card, no session column, no footer. |
 
-Design-system extraction (proposals, not applied to the real design system):
+## What changed against `consolidated/`
 
-- `design-tokens.md` + `design-tokens.json` — colours, typography, spacing, radius/border/shadow and breakpoints, as proposed `--tnt-primitive-*` / `--tnt-*` tokens.
-- `design-components.md` — component families, variants, states, implied Tier 3 tokens and responsive behaviour.
+- **Layout.** The session column starts at the top of the body and runs down to the footer (360px). The left column is: search bar, then a work area with the picker column (lock bar above the Versions panel, 404px) and the stage panel. The "Dernier ajout" banner became a full-width footer.
+- **Search bar.** No "Carte" label and no shortcut-hint line above it (the input keeps `aria-label="Carte"`). The set lock lives inside the left of the bar (268px slot, panel background, 1px divider, `Alt+S` key cap, bare chevron). With a lock, the slot shows the garnet-tint chip with its cross; the chevron stays on the right.
+- **Lock bar.** One bar (État | Langue) above the Versions panel, same border, radius and top highlight as the panels. Removable badges, bare chevrons, empty state "À chaque ajout".
+- **Versions.** 3 columns, `↑ ↓ ← →` hint in the header (the "Ajout en NM FR · verrouillés" strip is gone), a reserved subtitle line on every tile, `+1` / `Foil +1` row (2fr 3fr, 28px). A missing finish renders only the existing button at full width, with no explanatory text and no disabled button (PMH2 #138s shows only "Foil +1").
+- **Stage.** Garnet glow behind the card, stronger red glow on the card, new "Évolution du prix" card (7-point line chart, 3-state sentence), "Pour cet ajout" card (État 4 columns × 2 rows, 12 languages 6 columns × 2 rows, `title` with the French language name), Both cards are borderless. `+1` and `Foil +1` side by side in the right column, multi-add row directly under them (see "Add targets in the right column").
+- **Session.** Three stat cards (412 / 318 / 2 140 €), the latest line has a 13% green tint and a 2px marker.
+- **Key caps.** Every key cap has the visible edge (`--tnt-color-border-kbd`), including inside both CTAs.
+- **Tokens added in `:root`** (proposals, `design-tokens.*` is not regenerated here): `--tnt-color-border-kbd`, `--tnt-glow-card-selected`, `--tnt-glow-stage`, `--tnt-surface-inset-card`, `--tnt-line-success-tint`, `--tnt-color-trend-up|down|flat`, `--tnt-color-text-on-foil` (+ `-muted`), `--tnt-color-accent-foreground-muted`, `--tnt-size-search|lock-set|picker|tile-action|cta|multi`, `--tnt-spacing-5|8`, `--tnt-type-2xl|entry`, `--tnt-foil-fill`, `--tnt-focus-ring-inset`, plus the primitives behind them (`neutral-600`, `garnet-100`, `garnet-glow`, `garnet-glow-deep`). `--tnt-session-width` is now 22.5rem (was 24rem) and `--tnt-topbar-height` 3.5rem (was 3rem).
 
-## What the direction is (delta against the rejected v1)
+## Add targets in the right column (iteration after review)
 
-- **Palette.** Warm near-black neutrals (`#0e0c0c` base, `#161312` panels) instead of cool blue-grey ink. Garnet brand `#a3182f` instead of amber, used only as a solid fill (primary add target, "Mettre de côté", "Reprendre…", selected-printing tag) plus its on-dark tint `#f27a8e` for current state (nav underline, active entry field, selected printing outline, set-lock chip). A 2px garnet rule tops the top bar and the resume card. Red never fills a panel or a list line.
-- **Brand vs error vs condition.** Errors ("Échec", retry) are coral `#ff9a72`, never filled: icon + text + left marker on a neutral tint. A filled dark garnet target and a light coral outline cannot be confused, by luminance as well as hue. PL is tangerine `#f2895e`, PO brick `#d65a45`, and the condition badges always carry the code text. Session line states use a 2px left marker (success, danger, warning).
-- **Foil.** Gradient cyan / lavender / pale gold, with no pink, so foil never reads as red.
-- **Typography.** **Bricolage Grotesque** (card name, session and resume titles, banner card name, "+1" / "Foil +1" figures, brand) + **IBM Plex Sans** (all UI, set codes, collector numbers and shortcuts with `tabular-nums lining-nums`). Bricolage Grotesque replaced Fraunces, whose serif was rejected in review. Labels are small sentence-case text; uppercase was rejected because Chrome exposes `text-transform` in accessible names ("ÉTAT" instead of "État"). Three weights in the page: 400 / 500 / 600.
-- **Surfaces and borders.** Panel radius 5px, hairline borders, a 1px top inner highlight instead of shadows. One shadow only, under the preview card (and the popover). Prices and resume facts sit between hairline rules. Control borders use a dedicated `--tnt-color-border-control` token (≥ 3:1); decorative rules stay subtle.
-- **Buttons.** Primary = garnet fill + 1px inner `#e0566a` edge (the fill alone is 2.5:1 against the page; the edge brings the boundary to 5:1). Secondary = neutral control fill + 3:1 border. Foil target = 1px foil-gradient border on a foil-tinted surface.
-- **Motion.** Colour changes are instant. The only animation is a `transform: scale()` press feedback on add targets and printings, removed under `prefers-reduced-motion`.
-- **Layout-preserving fixes.** At 1366×650 the set-lock preview art height is `100dvh - 16rem`; below 768px the redundant "FR" badge is hidden inside the language selector. Add targets are `flex: none`, so typography can never compress them.
+> Mobile fiche modal (below 768px) now reads: card + title → "Pour cet ajout" (État, Langue) → `+1` / `Foil +1` → multi-add → price evolution. The chips sit right above the CTAs and the price card moved to the bottom. The tablet modal is unchanged. The order below describes the desktop and tablet stage.
 
-## Change log (folded from v2)
+The first v1 pass stacked the two CTAs at full width and put the multi-add row under both stage columns, so the stage scrolled on short screens and hid the multi-add bar. A first fix (sticky full-width dock, hidden chart, shrunken card) went too far and was reverted. Current state:
 
-- **Token cleanup pass** (from the open points of the first extraction):
-  - Spacing back on the 4px grid: badge, key cap, count and set code inline padding (0.3 / 0.35 / 0.375 / 0.4rem) → `0.25rem`; badge and caption gaps → `0.25rem`; session line row gap (0.2rem) → `0.25rem`; `.se-code` padding → `0 0.5rem`; `+ Ajouter` trigger gap → `0.25rem`.
-  - The "Dernier ajout" banner marker uses `--tnt-line-marker-width` (2px) like session lines (was 3px).
-  - Condition NM has its own primitive `--tnt-primitive-green-300` (`#9fdc5a`); `status-success` keeps jade `#6ccb8f`. NM green is now close to EX lime (`#b7cf5a`); the code text keeps them distinguishable. Contrast of the new green was not recomputed.
-  - `resume-session.html` style block is identical to the other variants (it has no session line in its markup, it only carried stale line CSS).
+- `+1` (garnet) and `Foil +1` (foil gradient, black text) sit **side by side inside the right-hand column** of the stage (the one with the title, price and "Pour cet ajout"). Each button shows the figure, then the caption, then its key cap underneath (the column is too narrow for the key cap on the right). When the stage is wider than 44rem (tablet) the key cap goes back to the right.
+- The multi-add row sits **directly under them, in the same column**, where the stacked `Foil +1` used to be: label "Plusieurs exemplaires", Normal/Foil segmented control and stepper on one line, then the "Ajouter ×N | Normal · NM · FR" button at full column width.
+- The price evolution card (with its chart), the card size and the left column are exactly as in the first v1 pass. Nothing is sticky, nothing is hidden on short screens.
+- Result: at 1440×900 and 1920×1080 the stage fits with no scroll. On shorter desktop screens (1366×650) the stage still scrolls inside its panel and the multi-add row is below the fold until scrolled. Known and accepted for now; options if it must go (not applied): compact "Pour cet ajout" chips, smaller card, or a taller top of the stage.
+- Tablet and mobile keep their flow (CTAs side by side from 368px on mobile, multi-add last).
+## Layout and breakpoints
 
-- **Session line thumbnails** (`mixed-batch`, `set-lock`, `not-found`): each session line shows a 3rem card thumbnail (63:88) in a first grid column. Real illustrations where available in `assets/`, otherwise a neutral placeholder. `--tnt-session-width` is 24rem.
-- **Session line layout and hierarchy**: the two info rows next to the thumbnail are packed at the top; reading order is (1) card name semibold with the price (or `Échec`) right-aligned, (2) a quieter meta row with set code and number as muted text, then condition, language and finish badges at weight 400, then `×N` pushed right. Status labels stay semibold.
-- **Brand mark**: the top bar shows the shop logo (`assets/logo.png`, 1.85rem tall) before the word `TNT`; `Back-office` tag hidden below 1024px.
-- **Global hierarchy pass**: info badges, key caps and add-target summaries at 400; field labels and secondary actions at 500; the thing the user scans for or acts on carries the weight.
-- **Atoms share one box model**: badges and key caps `height 1.25rem`, `padding-inline 0.375rem`, `line-height 1`, centred on both axes, radius `sm`, 2xs text, weight 400; key caps use an inset 1px bottom shadow instead of a 2px bottom border. Size ladder: badge 1.25rem (1.125rem in session lines) → small button 1.75rem → medium 2.25rem → large 2.75rem → field 3rem → add targets ≥ 5.25rem (4.5rem on mobile).
-- **Panel "Impressions" renamed "Versions"**; each version caption reserves two rows so the `+1` / `Foil +1` row aligns across cards.
-- **`À résoudre` session line** has an 8% warning tint, consistent with the success and danger tints.
-- **Multi-add (`Plusieurs exemplaires`)**: Normal/Foil segmented control, full-width stepper, then a two-line button `Ajouter ×3` / `Normal · NM · FR`.
-- **Locked values model (État, Langue)**: the two top dropdowns lock values for the whole session (lock icon, `À chaque ajout` when empty, full badge with a cross when locked). The `Finition` dropdown is gone: finish is chosen by the button itself. A context strip in the Versions panel says what is added (`Ajout en NM FR · verrouillés`).
-- **Unlocked state** (`unlocked`, `unlocked-center`): each version card shows a single `+ Ajouter ⌄` trigger opening an 18rem popover (État chips, Langue chips, `+1` and `Foil +1`); the central targets and the multi-add button get the same popover pattern, with a chevron next to the shortcut hint. On desktop the versions list stops scrolling while a popover is open (`:has(.se-popover)`); below 1024px the popover is fixed to the bottom of the screen. `color-scheme: dark` makes native scrollbars dark.
-- **Foil surface**: foil add targets have a 110° gradient fill mixing the three foil colours at 12% into the control background (20% into raised on hover), tokens `--tnt-foil-surface` / `--tnt-foil-surface-hover`.
-- **Add targets**: vertical padding 1rem (0.75rem on mobile), min height 5.25rem (4.5rem on mobile), identical box for `+1` and `Foil +1`; their key caps follow the shared atom.
-- **Versions grid spacing**: column gap 1rem, compact `+ Ajouter` trigger with an SVG plus icon.
-- **Hint above the search field**: mini key caps (1rem) followed by their label.
-- **Not-found layout** (quick fixes): the desktop grid is `minmax(16rem, 22rem)` picker / `1fr` preview / session column (this replaced an intermediate fixed 30rem preview column), and the not-found block is centred in the preview panel at max 20rem.
+| Width | Layout |
+| --- | --- |
+| ≥ 1280px | Desktop, as in the reference: no page scroll. Picker column (lock bar + Versions), stage and session are three panes. The Versions grid, the stage and the session list scroll inside their panels. The picker column (`clamp(19rem, 28vw, 25.25rem)`), the card column and the stage gutter are fluid, so the stage stays usable between 1280 and 1440 wide (404px / 240px at 1440). |
+| 1024px – 1279px | Compact desktop (new). The three panes do not fit (the stage would get under 200px for its info column). Session column on the right (sticky), left side stacked: search bar, lock bar, stage, Versions (auto-fill grid). The page scrolls. |
+| 768px – 1023px | Tablet, one column (see "One column: versions first"). Search bar, lock bar, then the Versions panel filling the rest of the viewport (auto-fill grid, ~10rem tiles, scrolls inside its panel). Top bar loses its labels. |
+| < 768px | Mobile, same model: search bar (set lock collapses to an icon button) → lock bar (halves side by side, key caps and value names hidden) → Versions (2 columns, 44px actions). The fiche modal is full screen (card + title side by side, then "Pour cet ajout" chips 44px, `+1` / `Foil +1`, multi-add, price evolution). Key caps hidden. |
 
-## Verification (carried over from v2)
+## One column: versions first (below 1024px)
 
-Checked in Chromium at 1366×650, 768, 390 and 320 px: no horizontal page scroll, no clipped content in overflow containers, no page scroll at 1366×650 (only the session list and the picker scroll). Focus order identical across variants (same DOM). No orphan class, no hard-coded colour outside `:root`, no `var(--tnt-primitive-*)` outside the token tiers.
+Iteration after review. The search results (Versions) are the main view, so the card fiche and the session no longer stack under them.
 
-## Contrast (WCAG 2.1 AA)
+- **Layout.** The page is `100dvh`; search bar and lock bar stay put, the Versions panel takes the rest and scrolls inside itself. No page scroll (the resume screen keeps its normal flow).
+- **Fiche = modal.** Each printing tile has an eye button (`.se-peek`, 44px, bottom-right over the thumbnail, `aria-label="Voir la fiche : …"`). It opens the stage panel as a centered modal (tablet, `min(44rem, 100vw - 2rem)`) or full screen (mobile), with a sticky header ("Carte sélectionnée") and a close button. Clicking the thumbnail itself also opens it. The panel header hint reads "œil : fiche" instead of the arrow-key hint. In `not-found`, the "Mettre de côté" block opens the same way from a button in the Versions header.
+- **Session = overlay panel.** A "Session" button with the card count sits at the left of the sticky "Dernier ajout" footer (full width above it on mobile), so it is always in reach. It opens the session column as a right-hand drawer (`min(22.5rem, 100vw - 2.75rem)`) with a close button; the scrim and `Esc` also close it.
+- **Modal behaviour.** Small JS block (open/close, focus to the close button, `aria-modal`, `Esc`, return of focus, closes when the viewport goes back to ≥ 1024px). Purely cosmetic: the closed state is the frozen state, no JS is needed to read the mockup. `resume-session` has no session and no Versions, so none of this applies.
+- **Popover** (`unlocked*`) stays a bottom sheet, positioned above the footer.
+- **Mobile header (below 768px).** `[menu] [logo TNT] [search field] [avatar]`. The menu button moved before the logo in the markup (hidden on desktop, so no desktop change) so reading order matches the visual order. The "Rechercher ou agir…" palette button is now a real field that takes all the remaining width (label with ellipsis, no key cap) instead of a small icon. The "· Saisie" current-section label is dropped on mobile (the open menu still marks the current page); the Help button stays hidden as before. Checked at 320px, 390px, 820px and 1300px.
+- **Bottom bar (below 1024px).** One compact line of 57px, no wrapping. On tablet: Session button, last add (name ellipsised), Annuler. On mobile only the Session button is visible; the last add stays available to screen readers only (so Annuler is not reachable on mobile in this mockup, to be reviewed).
+- **Mobile fiche modal order.** Card + title, then "Pour cet ajout", then the `+1` / `Foil +1` CTAs, multi-add, price evolution last. The État / Langue chips are 2rem high there (below the 44px target, above the WCAG 2.2 AA 24px floor) with tight gaps, and the card preview column is 6.25rem (5.5rem below 23rem) so it is about as tall as the title / price block next to it.
+- From 1024px up nothing changes: the eye, the modal headers and the footer button are hidden, the stage and the session are in the page.
 
-Computed from the token hex values (relative luminance, sRGB). Tinted backgrounds are composited over the panel colour (`color-mix` in sRGB).
+Simple choices made on mobile, to review:
+
+- The multi-add row stays right under the CTAs, inside the stage, not after the Versions grid as suggested in the handoff. It belongs to the stage and an extra DOM move would only desync reading order.
+- Mobile reorders the stage with CSS `order` (CTAs and price card before the chips). Reading order therefore differs from visual order on mobile inside the stage only.
+- Desktop DOM order is lock bar → stage → Versions (so that the mobile order above needs no extra reorder); on desktop the Versions panel sits visually to the left of the stage, so keyboard order (lock bar, stage, Versions) differs from left-to-right order. Arrow keys drive the Versions list, so this is believed acceptable; to be confirmed.
+
+## Earlier quick fixes (folded from the scratch log)
+
+- Multi-add row on one line (finish toggle | stepper | "Ajouter ×N"); the "Normal · NM · FR" caption shows only when the row is at least 23rem wide (always kept for screen readers).
+- `unlocked`: lock bar restored after a mistaken removal (`resume-session` never had one).
+- Stage (`set-lock`, `mixed-batch`, `unlocked`, `unlocked-center`): the left column (card + trend card) always fits the stage height on desktop; the card shrinks, the trend card keeps its size, and stays left-aligned.
+- `set-lock`: removed the "Hors set verrouillé" picker note; uses the same card column as `mixed-batch`.
+- `unlocked-center`: add buttons disabled and greyed until a state and a language are chosen; "Pour cet ajout" border uses the warning colour.
+
+## Decisions from HANDOFF section 6
+
+1. **Radius.** Containers use `--tnt-radius-lg` (8px): panels, search bar, lock bar, stat cards, popover, resume card. Controls keep `--tnt-radius-md` (5px: buttons, chips, CTAs, inputs) and small atoms `--tnt-radius-sm` (3px). 8px wins on containers because the reference uses it consistently on every large surface, and 5px stays on controls so nested controls keep a smaller radius than their container. Same values in all six variants.
+2. **Borderless cards.** `--tnt-surface-inset-card` on `--tnt-color-bg-elevated` is essentially invisible as a boundary (1.0:1); it is only a grouping hint, every element inside carries its own contrast. The reference used the decorative `line-2` border on the chips inside it (1.5:1, fails 3:1), so chips use `--tnt-color-border-control` instead (4.0:1 against the card fill). Rows that change are in the contrast table below.
+3. **Trend thresholds and colours** are the proposals of the handoff (stable under 5% of the J-7 price, jade up / amber down / ivory flat, never coral). Not validated. Only the "En nette hausse" state is frozen; `.se-trend--down` and `.se-trend--flat` exist in the CSS but no variant shows them.
+4. **Price data source is faked**: 7 hardcoded points (31,20 € → 33,90 €), same series in every variant.
+5. **Vertical budget.** At 1440×900 the stage fits with no scroll. At 1366×650 it scrolls inside its panel as the handoff asks; touch targets and the price card are kept (see "Add targets in the right column").
+6. **Variants beyond `mixed-batch`** — undefined states, flagged for review:
+   - `set-lock`: card column larger (`clamp(14rem, 19vw, 17.5rem)`), Versions panel shrinks to its content, the two scope notes of `consolidated/` move under the single tile, price card kept. Stat values differ from `mixed-batch` (431 / 335 / 2 318 €), as in `consolidated/`.
+   - `not-found`: stage panel shows only the not-found block (no card, no glow). Versions panel (0) holds the supported query forms. The old `Ctrl+Entrée` hint above the search bar is now only on the "Mettre de côté" CTA.
+   - `unlocked` / `unlocked-center` — **decision: merge.** The inline "Pour cet ajout" card is the popover content for the central targets, so the central `+1` / `Foil +1` and the multi-add no longer open a popover; they add with the chips. The tile `+ Ajouter ⌄` popover stays (a tile cannot see the card's chips) and now offers the 12 languages. `unlocked` shows the chips preselected from the last add (NM · FR) with an adapted subtitle ("Rien n'est verrouillé…"). `unlocked-center` was a "popover on the central target" state; it now freezes the first add when nothing is chosen: chips empty, captions "à préciser", an amber prompt with icon + text, an accent ring on the card. This changes the interaction model, review it before consolidating.
+   - `resume-session`: no session column and no footer (the numbers live in the resume card, a full session column would suggest an active session). Search bar and lock bar are inert and dimmed to 40%, with static badges (no cross, no chevron, no key caps). The lock bar is limited to the picker column width.
+   - Tile popover opens upward on desktop so it stays inside the scrollable Versions panel; for tiles in columns 2 and 3 it would need right alignment, not frozen here.
+7. `design-tokens.*` and `design-components.md` were regenerated at consolidation (2026-12-07).
+
+## Verification
+
+Checked in Chromium (Playwright, throw-away captures): 1366×650, 1280×720, 1024×768, 768×1024, 390×844 and 320×640 on all six variants. No horizontal page scroll at any width. No page scroll at 1366×650 and 1280×720 (only the Versions grid, the stage and the session list scroll). Mixed-batch compared with `reference-A.html` at 1440×900: layout, columns, glow, chips, CTAs, multi-add row and session column match; known differences: chip borders (contrast fix above), the stage multi-add row sits right under the columns instead of at the bottom of a fixed 900px artboard, session lines use `consolidated/` structure.
+
+Static checks on the six files: no orphan class, no duplicate id, no hard-coded hex outside `:root`, no `var(--tnt-primitive-*)` outside the token tiers, visible copy in French.
+
+## Contrast (rows that change or are new — WCAG 2.1 AA, computed from token hex values)
 
 | Pair | Ratio | Requirement |
 | --- | --- | --- |
-| Primary text `#f4eee7` on base / elevated / raised / control / sunken | 16.9 / 16.1 / 15.1 / 14.1 / 17.3 | 4.5 |
-| Secondary text `#cfc4be` on the same surfaces | 11.4 / 10.8 / 10.2 / 9.5 / 11.7 | 4.5 |
-| Muted text `#a39591` on the same surfaces | 6.8 / 6.4 / 6.0 / 5.6 / 6.9 | 4.5 |
-| Ivory on garnet `#a3182f` (primary targets, kbd text inside) | 6.7 | 4.5 |
-| Ivory on garnet hover `#b51f38` | 5.7 | 4.5 |
-| Garnet edge `#e0566a` vs base / elevated (primary boundary) | 5.3 / 5.0 | 3 |
-| Garnet fill alone vs base (for reference, not relied upon) | 2.5 | — |
-| Brand on dark `#f27a8e` vs base / elevated / sunken (nav marker, field border, selection) | 7.4 / 7.0 / 7.6 | 3 |
-| Ivory / brand icon on lock chip `#2a0f14` | 15.5 / 6.8 | 4.5 / 3 |
-| Error coral `#ff9a72` on failed line tint / on elevated | 7.8 / 8.9 | 4.5 |
-| Primary / muted text on failed line tint | 14.1 / 5.6 | 4.5 |
-| Warning amber `#e9b949` on elevated / on "À résoudre" tint | 10.1 / 8.8 | 4.5 |
-| Warning border (60 %) vs elevated | 4.4 | 3 |
-| Success jade `#6ccb8f` on elevated ("Dernier ajout") | 9.3 | 4.5 |
-| Condition code text on its tint — MT / NM / EX / GD / LP / PL / PO | 13.6 / 13.6 / 13.3 / 13.3 / 13.6 / 13.8 / 14.5 | 4.5 |
-| Condition swatch on its tint — MT / NM / EX / GD / LP / PL / PO | 7.6 / 7.9 / 8.8 / 9.0 / 7.4 / 6.5 / 4.3 | 3 (swatch is redundant with the code) |
-| Foil gradient stops vs control fill (cyan / lavender / gold) | 11.6 / 8.8 / 12.0 | 3 |
-| Etched dashed border vs elevated | 12.5 | 3 |
-| Control border `#7d706c` vs base / elevated / control / sunken | 4.1 / 3.9 / 3.4 / 4.2 | 3 |
-| Focus ring ivory vs base gap / vs elevated | 16.9 / 16.1 | 3 |
-| Kbd outline on garnet (ivory 50 %) | 2.6 | decorative, text is 6.7 |
+| Chip border `#7d706c` vs borderless card fill (sunken 50% over panel) | 4.0 | 3 |
+| Reference chip border `#3a3230` vs the same fill (not used) | 1.5 | 3 (fails) |
+| Selected chip border `#f27a8e` vs raised `#1d1918` | 6.6 | 3 |
+| Chip text `#cfc4be` on control / selected `#f4eee7` on raised | 9.5 / 15.1 | 4.5 |
+| Muted / secondary / primary text on the borderless card fill | 6.7 / 11.3 / 16.8 | 4.5 |
+| Trend jade `#6ccb8f` / amber `#e9b949` / ivory-grey `#cfc4be` on the card fill | 9.7 / 10.6 / 11.3 | 4.5 |
+| Chart line `#f27a8e` vs card fill | 7.3 | 3 |
+| Amber prompt on the card fill (`unlocked-center`) | 10.6 | 4.5 |
+| Key cap border `#54494a` vs control fill (decorative edge) | 1.9 | decorative, text is 9.5 |
+| Black `#0e0c0c` on foil gradient stops (cyan / lavender / gold) | 13.8 / 10.5 / 14.3 | 4.5 |
+| Caption `#241f1e` on the same stops | 11.6 / 8.8 / 12.0 | 4.5 |
+| Caption `#f4dcdd` on garnet `#a3182f` | 5.9 | 4.5 |
+| Primary / secondary / muted text on the 13% success tint | 12.7 / 8.6 / 5.1 | 4.5 |
+| Search bar border `#f27a8e` vs sunken field | 7.6 | 3 |
+| Selected tile border `#f27a8e` vs panel | 7.0 | 3 |
 
-Focus: 2px base-coloured gap + 2px ivory ring on every focusable element. On garnet targets, the ring is added to the inner edge, so it stays visible on dark and on red. Status is never colour-only: "Échec" and "À résoudre" carry text and an icon, conditions carry their code, and foil and etched carry their label.
-
-## Benchmark sources
-
-Throw-away captures at 1440×900, analysed from the images. Blocked: Moxfield and Cardmarket (Cloudflare), Secret Lair and Courtyard (403). Also looked at, not retained: Netflix, Scryfall, Archidekt, Goldin (light theme), Ferrari.
-
-| Family | Source | Palette / type / density / surfaces / product image | Kept | Rejected |
-| --- | --- | --- | --- | --- |
-| MTG / TCG tool | [17lands card data](https://www.17lands.com/card_data) | Charcoal `#1f1f1f`–`#2b2b2b`, default sans, very dense grid, card tiles with a coloured left stripe | Left stripe as a state marker on session lines | Bootstrap greys, blue links, low hierarchy |
-| MTG / TCG tool | [ManaBox](https://manabox.app/) | Warm charcoal, amber accent, rounded tiles with a coloured stripe per binder, right-aligned values | Warm (not blue) dark neutrals, right-aligned tabular prices | Large radii, amber accent (v1's) |
-| MTG / TCG shop | [TCGplayer search](https://www.tcgplayer.com/search/magic/product?q=ragavan) | Light, card art in a thin frame, big bold price with small currency, green market price | Price as the strongest figure next to the art | Light theme, electric-blue CTA |
-| MTG / TCG game | [MTG Arena](https://magic.wizards.com/en/mtgarena) | Deep black, orange-red reserved for one CTA, display caps | Red reserved for a single primary action per view | Gradient pill button with glow |
-| Premium collectibles | [Alt](https://www.alt.xyz/) | Near-black stage for graded cards, serif display headline, small grey caps metadata, hairline dividers | Hairline rules, product on a dark stage | Purple CTA, red used for countdowns (reads as error) |
-| Premium collectibles | [Fanatics Collect](https://www.fanaticscollect.com/) | Light page with very dark oxblood feature tiles | Very dark garnet as the "subtle" brand tint (`#2a0f14`, set-lock chip) | Light page, violet gradients |
-| Red on dark, game | [Valorant](https://playvalorant.com/en-us/) | `#ff4655` only on CTAs, strict rectangles, condensed caps | Strict, low-radius rectangles; red only where the action is | Condensed caps everywhere |
-| Red on dark, game | [Diablo IV](https://diablo4.blizzard.com/en-us/) | Dark blood-red primary with a lighter red hairline, warm brown-black neutrals, bordered dark secondary | Dark red fill + lighter inner edge for the primary; warm blacks | Grunge textures, serif caps in UI |
+All other rows of `consolidated/README.md` are unchanged.
 
 ## Simplified or faked
 
-- Prices, set membership and collector numbers are sample data; selectors, palette, shortcuts panel and user menu are shown closed; no JS.
-- Hover and press states exist in CSS but are not frozen in any variant.
-- Session lines without a matching illustration in `assets/` use a neutral placeholder thumbnail.
+- Prices, price history, set membership, collector numbers and session data are sample data; dropdown lists, popovers other than the one shown, shortcuts panel and user menu are closed; no JS.
+- Hover, press and focus states exist in CSS but are not frozen.
+- Session lines without a matching illustration use a neutral placeholder thumbnail.
 
 Disposable visual-iteration artifact, outside the spec-driven gates — no story needed, not a production reference. Downstream spec or design skills consume the consolidated output.

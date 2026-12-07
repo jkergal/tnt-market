@@ -1,7 +1,7 @@
 {
   "page": "stock-entry",
   "sourceVariant": "specs/mockup/tnt/stock-entry/consolidated/mixed-batch.html",
-  "consolidatedOn": "2026-12-03",
+  "consolidatedOn": "2026-12-07",
   "status": "proposal",
   "existingDesignSystemFound": false,
   "color": [
@@ -20,6 +20,10 @@
     { "value": "#a3182f", "roleObserved": "primary fill, top bar rule, resume card rule", "proposedPrimitive": "--tnt-primitive-garnet-700", "proposedSemantic": "--tnt-color-accent", "matchesExisting": null },
     { "value": "#b51f38", "roleObserved": "primary fill on hover", "proposedPrimitive": "--tnt-primitive-garnet-600", "proposedSemantic": "--tnt-color-accent-hover", "matchesExisting": null },
     { "value": "#e0566a", "roleObserved": "1px inner edge of primary, lock chip border", "proposedPrimitive": "--tnt-primitive-garnet-400", "proposedSemantic": "--tnt-color-accent-edge", "matchesExisting": null },
+    { "value": "#54494a", "roleObserved": "key cap edge", "proposedPrimitive": "--tnt-primitive-neutral-600", "proposedSemantic": "--tnt-color-border-kbd", "matchesExisting": null },
+    { "value": "#f4dcdd", "roleObserved": "caption text on garnet targets", "proposedPrimitive": "--tnt-primitive-garnet-100", "proposedSemantic": "--tnt-color-accent-foreground-muted", "matchesExisting": null },
+    { "value": "#c81e3c", "roleObserved": "glow behind the selected card", "proposedPrimitive": "--tnt-primitive-garnet-glow", "proposedSemantic": "--tnt-glow-card-selected", "matchesExisting": null },
+    { "value": "#be1c38", "roleObserved": "stage radial glow", "proposedPrimitive": "--tnt-primitive-garnet-glow-deep", "proposedSemantic": "--tnt-glow-stage", "matchesExisting": null },
     { "value": "#f27a8e", "roleObserved": "current state on dark: nav underline, active field, selected printing, open trigger, checked chip", "proposedPrimitive": "--tnt-primitive-garnet-300", "proposedSemantic": "--tnt-color-accent-text", "matchesExisting": null },
     { "value": "#6ccb8f", "roleObserved": "success", "proposedPrimitive": "--tnt-primitive-jade-300", "proposedSemantic": "--tnt-color-status-success", "matchesExisting": null },
     { "value": "#9fdc5a", "roleObserved": "condition NM", "proposedPrimitive": "--tnt-primitive-green-300", "proposedSemantic": "--tnt-color-condition-nm", "matchesExisting": null },
@@ -51,7 +55,7 @@
       { "family": "Bricolage Grotesque", "usedFor": "display: brand, card name, titles, banner card name, add target figures", "weights": [600], "token": "--tnt-font-display" },
       { "family": "IBM Plex Sans", "usedFor": "all UI text, codes and numbers", "weights": [400, 500, 600, 700], "token": "--tnt-font-sans" }
     ],
-    "sizeScale": { "2xs": "0.6875rem", "xs": "0.75rem", "sm": "0.8125rem", "base": "0.875rem", "md": "1rem", "lg": "1.125rem", "xl": "1.375rem" },
+    "sizeScale": { "2xs": "0.6875rem", "xs": "0.75rem", "sm": "0.8125rem", "base": "0.875rem", "md": "1rem", "lg": "1.125rem", "xl": "1.375rem", "2xl": "1.5rem", "entry": "1.25rem" },
     "tracking": { "caps": "0.07em", "label": "0.015em" },
     "scale": [
       { "role": "resume title (display)", "fontSizePx": 22, "lineHeightPx": 25.3, "weight": 600, "letterSpacingPx": -0.22, "proposedToken": "--tnt-font-title-lg-*" },
@@ -59,7 +63,7 @@
       { "role": "card name, session title, not-found title (display)", "fontSizePx": 18, "lineHeightPx": 21.6, "weight": 600, "letterSpacingPx": -0.09, "proposedToken": "--tnt-font-title-md-*" },
       { "role": "brand word (display)", "fontSizePx": 18, "lineHeightPx": 26.1, "weight": 600, "letterSpacingPx": -0.09, "proposedToken": "--tnt-font-brand-*" },
       { "role": "banner card name, forms title (display)", "fontSizePx": 16, "lineHeightPx": 23.2, "weight": 600, "letterSpacingPx": 0, "proposedToken": "--tnt-font-title-sm-*" },
-      { "role": "entry input", "fontSizePx": 18, "lineHeightPx": 0, "weight": 500, "letterSpacingPx": 0, "proposedToken": "--tnt-font-input-lg-*" },
+      { "role": "entry input", "fontSizePx": 20, "lineHeightPx": 0, "weight": 500, "letterSpacingPx": 0, "proposedToken": "--tnt-font-input-lg-*" },
       { "role": "price figure", "fontSizePx": 18, "lineHeightPx": 26.1, "weight": 600, "letterSpacingPx": -0.18, "proposedToken": "--tnt-font-price-*" },
       { "role": "primary button (resume)", "fontSizePx": 16, "lineHeightPx": 23.2, "weight": 600, "letterSpacingPx": 0, "proposedToken": "--tnt-font-button-lg-*" },
       { "role": "body, nav link, session line name", "fontSizePx": 14, "lineHeightPx": 20.3, "weight": 400, "letterSpacingPx": 0, "proposedToken": "--tnt-font-body-*" },
@@ -79,6 +83,8 @@
    { "valuePx": 8, "whereObserved": "default small gap, panel head bottom, line padding, .se-code padding", "proposedPrimitive": "--tnt-spacing-2" },
     { "valuePx": 12, "whereObserved": "page padding, workspace gap, field padding", "proposedPrimitive": "--tnt-spacing-3" },
     { "valuePx": 16, "whereObserved": "panel padding, top bar padding, add target padding, picker column gap", "proposedPrimitive": "--tnt-spacing-4" },
+    { "valuePx": 20, "whereObserved": "stage and card gutters", "proposedPrimitive": "--tnt-spacing-5" },
+    { "valuePx": 32, "whereObserved": "large gaps", "proposedPrimitive": "--tnt-spacing-8" },
     { "valuePx": 24, "whereObserved": "resume card padding", "proposedPrimitive": "--tnt-spacing-6" }
   ],
   "radiusBorderShadow": [
@@ -102,10 +108,15 @@
   "responsive": {
     "level": "desktop+mobile",
     "breakpoints": [
-      { "condition": "(min-width: 64rem)", "proposedToken": "--tnt-breakpoint-lg", "whatChanges": "app fills the viewport (100dvh), panels scroll inside; versions list stops scrolling while a popover is open; not-found grid minmax(16rem, 22rem) / 1fr / session" },
-      { "condition": "(max-width: 63.99rem)", "proposedToken": "--tnt-breakpoint-lg", "whatChanges": "top bar loses labels; entry bar 2 columns, locked values on their own row; workspace 2 columns, versions panel full width; preview art 17rem; popover fixed to the bottom" },
-      { "condition": "(min-width: 48rem)", "proposedToken": "--tnt-breakpoint-md", "whatChanges": "preview art keeps intrinsic width; current page label hidden" },
-      { "condition": "(max-width: 47.99rem)", "proposedToken": "--tnt-breakpoint-md", "whatChanges": "menu button replaces nav; single column; versions scroll horizontally with snap; 44px touch targets; key caps and hints hidden; input 16px; add targets 4.5rem; sticky banner; resume facts 2 columns" },
+      { "condition": "(min-width: 80rem)", "proposedToken": "--tnt-breakpoint-xl", "whatChanges": "three-pane desktop, no page scroll: picker column, stage, session 22.5rem; fluid picker and card columns" },
+      { "condition": "(max-width: 79.99rem)", "proposedToken": "--tnt-breakpoint-xl", "whatChanges": "compact desktop 1024-1279px: session column on the right, left side stacked, page scrolls" },
+      { "condition": "(max-width: 89.99rem) | (max-width: 84.99rem)", "proposedToken": null, "whatChanges": "top bar role hidden / tool and user labels hidden" },
+      { "condition": "(min-width: 64rem)", "proposedToken": "--tnt-breakpoint-lg", "whatChanges": "desktop layouts apply" },
+      { "condition": "(max-width: 63.99rem)", "proposedToken": "--tnt-breakpoint-lg", "whatChanges": "one column, versions first (100dvh); fiche as centred modal from the eye button; session as right drawer; popover as bottom sheet" },
+      { "condition": "(min-width: 48rem)", "proposedToken": "--tnt-breakpoint-md", "whatChanges": "current page label hidden in the top bar" },
+      { "condition": "(max-width: 47.99rem)", "proposedToken": "--tnt-breakpoint-md", "whatChanges": "mobile: search field in header, set lock as icon, Versions 2 columns, full-screen fiche modal, 44px targets, key caps hidden" },
+      { "condition": "(max-width: 22.99rem)", "proposedToken": null, "whatChanges": "320px tweaks" },
+      { "condition": "@container stage (min-width: 44rem) | (max-width: 33rem); @container multi (min-width: 23rem)", "proposedToken": null, "whatChanges": "add-target key cap placement, compact stage, multi-add on one line" },
       { "condition": "(prefers-reduced-motion: reduce)", "proposedToken": null, "whatChanges": "all transitions and animations removed" }
     ]
   },

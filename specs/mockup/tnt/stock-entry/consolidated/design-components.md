@@ -1,7 +1,7 @@
 # Design components extract — `stock-entry`
 
 Source: `specs/mockup/tnt/stock-entry/consolidated/mixed-batch.html` (consolidated on
-`2026-12-03`), plus `set-lock`, `not-found`, `unlocked`, `unlocked-center` and
+`2026-12-07`, "Garnet Refined"), plus `set-lock`, `not-found`, `unlocked`, `unlocked-center` and
 `resume-session` for the states they alone show. Screenshot: `mixed-batch.png`
 (+ `mixed-batch.mobile.png`). Companion tokens doc: `design-tokens.md`
 (+ `design-tokens.json`).
@@ -169,6 +169,18 @@ uses them.
 - **Anatomy**: 2px garnet top rule → brand (logo 1.85rem + `TNT` + tag) → nav links (current: 600 + 2px accent-text underline) → actions (palette button 15rem with key cap, tool buttons, avatar + role).
 - **Tier 3 component tokens implied**: `--tnt-topbar-height` (exist, 3rem; 3.5rem on mobile), `--tnt-topbar-rule` (exist).
 
+### Components added or reworked in the 2026-12-07 consolidation
+
+- **`LockBar`** (feature: stock-entry) — one bar (État | Langue) above the Versions panel, same border, radius and top highlight as `Panel`. Removable value badges, bare chevrons, empty state "À chaque ajout". Replaces the two labelled `Select` fields of the entry bar. Below 768px: halves side by side, key caps and value names hidden.
+- **`SearchBar` with set lock** — no label and no hint line above (the input keeps `aria-label="Carte"`); the set lock lives inside its left (`--tnt-size-lock-set`, panel background, 1px divider, `Alt+S` key cap). With a lock: garnet-tint chip with cross. Height `--tnt-size-search`, typed text `--tnt-type-entry`.
+- **`AddTarget`** — now `+1` (garnet) and `Foil +1` (`--tnt-foil-fill`, black text) side by side in the stage's right column. Figure, caption, key cap underneath; key cap goes right when the stage container is wider than 44rem. Height `--tnt-size-cta`. A multi-add row sits directly under them: "Plusieurs exemplaires", Normal/Foil segmented control, stepper, "Ajouter ×N" button (`--tnt-size-multi`).
+- **`ForThisAddCard`** ("Pour cet ajout", feature: stock-entry) — borderless card (`--tnt-surface-inset-card`) holding État chips (4 columns × 2 rows) and Langue chips (12 languages, 6 columns × 2 rows, `title` with the French name). States: preselected from the last add (`unlocked`); empty with "à préciser" captions, amber prompt and accent ring (`unlocked-center`). The central `+1` / `Foil +1` use these chips instead of opening a popover; the tile `+ Ajouter ⌄` popover stays and now offers the 12 languages.
+- **`PriceEvolutionCard`** — borderless card, 7-point line chart (accent-text stroke) and a 3-state trend sentence coloured with `--tnt-color-trend-{up,down,flat}`.
+- **`StatCard`** — three cards at the top of the session column (cards, lines OK, total value: 412 / 318 / 2 140 €). The latest session line carries `--tnt-line-success-tint` and a 2px success marker.
+- **`PrintingTile`** — 3 columns, reserved subtitle line, `+1` / `Foil +1` row (2fr 3fr, `--tnt-size-tile-action`). A missing finish renders only the existing button at full width (no disabled button). Eye button (`.se-peek`, 44px) below 1024px.
+- **`Footer` ("Dernier ajout")** — full-width footer replacing the banner; holds the "Session" button below 1024px.
+- **`Modal` / `Drawer`** (below 1024px) — the stage opens as a centred modal (tablet) or full screen (mobile) with sticky header and close button; the session opens as a right drawer (`min(22.5rem, 100vw - 2.75rem)`) with scrim and `Esc`. Closed state is the frozen state; the small open/close script is cosmetic.
+- **`Glow`** — `--tnt-glow-stage` behind the card and `--tnt-glow-card-selected` on the card.
 ### `StatusLabel`
 
 - **Maps to family**: none — inline status text.
@@ -188,6 +200,9 @@ uses them.
 | AddTarget | ≥ 5.25rem, key caps visible | < 768px: 4.5rem, key caps hidden |
 | LastAddedBanner | Inline above the workspace | < 768px: sticky at the bottom, wraps, undo 2.75rem, key cap hidden |
 | ResumeCard | 4-column facts, 1.5rem padding | < 768px: 2-column facts, 1rem padding, key cap hidden |
+| LockBar / SearchBar | Search bar, then lock bar above Versions (picker column) | < 1024px: stacked on top of the page, Versions fill the rest; < 768px: set lock is an icon button, halves side by side |
+| Stage (card, ForThisAddCard, AddTarget, PriceEvolutionCard) | Panel between picker and session; `+1` / `Foil +1` side by side in the right column | 1024-1279px: stacked above Versions; < 1024px: modal (tablet) or full screen (mobile), order card → "Pour cet ajout" → CTAs → multi-add → price evolution on mobile |
+| Session column | 22.5rem, full height to the footer | 1024-1279px: sticky right column; < 1024px: right drawer opened from the footer |
 | Badge / Kbd / SessionLine | Same at all sizes | Kbd hidden < 768px; session line keeps its thumbnail |
 
 ## 3. Class composition notes
