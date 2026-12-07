@@ -1,4 +1,9 @@
-# Search results mockup (storefront), v1
+﻿consolidated_on: 2026-12-07
+
+> Winning direction: 1/ (the only version). Sections below are the former v1 README, kept as the record of what changed. Where they say "variants", they mean the four files of this folder.
+
+Artifacts: the four variants, index.html (showcase, not a variant), one desktop (<variant>.png, 1280x800) and one mobile (<variant>.mobile.png, 390x844) full-page screenshot per variant, design-tokens.md, design-tokens.json and design-components.md (proposals, never applied to the real design system). Screenshots show the frozen state only (no hover, no open <select>).
+# Search results mockup (storefront), consolidated
 
 responsive: mobile-first (768px, 1024px, 1280px; the last one only changes the tile name size). Breakpoints are the Tailwind defaults (`md`, `lg`, `xl`) written in rem, same as `tnt/stock-entry/consolidated`: the project still defines no custom breakpoint. Checked at 320, 390, 768, 1024 and 1440px.
 
@@ -97,4 +102,5 @@ Replaces the previous "dimmed stale tiles" treatment.
 - **Five tiles use the labelled 63:88 placeholder**: Goblin Guide and Monastery Swiftspear have no sample illustration, and Dragon's Rage Channeler, Grief and Endurance would have had a wrong one: in `tnt/stock-entry/consolidated/assets`, `dragons-rage-channeler-mh2-130.jpg`, `grief-mh2-88.jpg` and `endurance-mh2-171.jpg` actually show Goblin Traprunner, Hell Mongrel and Sanctum Weaver. Those files were not copied here and the anchor was left untouched (to fix in the anchor).
 - **Card names are English.** French names are not in the sample data; ux.md 4.1 shows the English name when none exists in the interface language. The "matched name" line is not shown.
 - Prices, stock figures, printings per card, address, hours and contact are sample data. Hover preview of a printing, open `<select>` lists and the open menu are not frozen. Foil effect on images is not used on tiles (it belongs to the card page).
-Disposable visual-iteration artifact, outside the spec-driven gates: no story needed, not a production reference. Downstream spec or design skills consume the consolidated output. Not consolidated; commit `specs/mockup/tnt/search-results/v1/` by hand after review.
+Disposable visual-iteration artifact, outside the spec-driven gates: no story needed, not a production reference. Downstream spec or design skills consume the consolidated output. Consolidated from `v1/` on 2026-12-07 (v1 committed as `af5217d`, then deleted); `consolidated/` is the only source of truth on disk. The `.quick-fixes.md` scratch log of v1 (removal of the top progress bar in `refining.html`) is already reflected in the HTML and in the "Skeleton loading" section above.
+

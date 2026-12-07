@@ -1,0 +1,108 @@
+{
+  "page": "search-results",
+  "sourceVariant": "specs/mockup/tnt/search-results/consolidated/results.html",
+  "consolidatedOn": "2026-12-07",
+  "status": "proposal",
+  "existingDesignSystemFound": false,
+  "color": [
+    { "value": "#0a0808", "roleObserved": "search field, checkbox box, sunken surfaces, card frame", "proposedPrimitive": "--tnt-primitive-neutral-1000", "proposedSemantic": "--tnt-color-bg-sunken, --tnt-color-card-frame", "matchesExisting": null },
+    { "value": "#0e0c0c", "roleObserved": "page and header background, focus-ring gap", "proposedPrimitive": "--tnt-primitive-neutral-950", "proposedSemantic": "--tnt-color-bg-base", "matchesExisting": null },
+    { "value": "#161312", "roleObserved": "tiles, filters drawer, empty-state panel, footer", "proposedPrimitive": "--tnt-primitive-neutral-900", "proposedSemantic": "--tnt-color-bg-elevated", "matchesExisting": null },
+    { "value": "#1d1918", "roleObserved": "hover surfaces, selected toggle, current page, selected language", "proposedPrimitive": "--tnt-primitive-neutral-850", "proposedSemantic": "--tnt-color-bg-raised", "matchesExisting": null },
+    { "value": "#241f1e", "roleObserved": "buttons, selects, toggles, chips, badges, skeleton base", "proposedPrimitive": "--tnt-primitive-neutral-800", "proposedSemantic": "--tnt-color-bg-control", "matchesExisting": null },
+    { "value": "#2b2523", "roleObserved": "panel and tile border, dividers, skeleton card edge", "proposedPrimitive": "--tnt-primitive-neutral-750", "proposedSemantic": "--tnt-color-border-subtle", "matchesExisting": null },
+    { "value": "#3a3230", "roleObserved": "tile hover border, badge border, skeleton shine", "proposedPrimitive": "--tnt-primitive-neutral-700", "proposedSemantic": "--tnt-color-border-default", "matchesExisting": null },
+    { "value": "#54494a", "roleObserved": "key cap edge", "proposedPrimitive": "--tnt-primitive-neutral-600", "proposedSemantic": "--tnt-color-border-kbd", "matchesExisting": null },
+    { "value": "#7d706c", "roleObserved": "control borders (>= 3:1)", "proposedPrimitive": "--tnt-primitive-neutral-500", "proposedSemantic": "--tnt-color-border-control", "matchesExisting": null },
+    { "value": "#a39591", "roleObserved": "muted text, icons, placeholders, type line", "proposedPrimitive": "--tnt-primitive-neutral-400", "proposedSemantic": "--tnt-color-text-muted", "matchesExisting": null },
+    { "value": "#cfc4be", "roleObserved": "secondary text, set name, other-versions link", "proposedPrimitive": "--tnt-primitive-neutral-300", "proposedSemantic": "--tnt-color-text-secondary", "matchesExisting": null },
+    { "value": "#f4eee7", "roleObserved": "primary text, focus ring, text on garnet", "proposedPrimitive": "--tnt-primitive-neutral-50", "proposedSemantic": "--tnt-color-text-primary, --tnt-color-border-focus, --tnt-color-accent-foreground", "matchesExisting": null },
+    { "value": "#2a0f14", "roleObserved": "empty-state icon background", "proposedPrimitive": "--tnt-primitive-garnet-950", "proposedSemantic": "--tnt-color-accent-subtle", "matchesExisting": null },
+    { "value": "#a3182f", "roleObserved": "primary button, header top rule, cart count, checked box", "proposedPrimitive": "--tnt-primitive-garnet-700", "proposedSemantic": "--tnt-color-accent", "matchesExisting": null },
+    { "value": "#b51f38", "roleObserved": "primary button hover", "proposedPrimitive": "--tnt-primitive-garnet-600", "proposedSemantic": "--tnt-color-accent-hover", "matchesExisting": null },
+    { "value": "#e0566a", "roleObserved": "inner edge of primary, cart count border", "proposedPrimitive": "--tnt-primitive-garnet-400", "proposedSemantic": "--tnt-color-accent-edge", "matchesExisting": null },
+    { "value": "#f27a8e", "roleObserved": "current state: selected toggle ring, current page, active field, clear link, new chip", "proposedPrimitive": "--tnt-primitive-garnet-300", "proposedSemantic": "--tnt-color-accent-text", "matchesExisting": null },
+    { "value": "#c81e3c", "roleObserved": "red colour glow behind the page", "proposedPrimitive": "--tnt-primitive-garnet-glow", "proposedSemantic": "--tnt-sf-glow-r", "matchesExisting": null },
+    { "value": "#6ccb8f", "roleObserved": "in-stock line", "proposedPrimitive": "--tnt-primitive-jade-300", "proposedSemantic": "--tnt-color-status-success", "matchesExisting": null },
+    { "value": "#e9b949", "roleObserved": "low-stock line", "proposedPrimitive": "--tnt-primitive-amber-300", "proposedSemantic": "--tnt-color-status-warning", "matchesExisting": null },
+    { "value": "#4fc4cf", "roleObserved": "condition MT (footer guide)", "proposedPrimitive": "--tnt-primitive-teal-300", "proposedSemantic": "--tnt-color-condition-mt", "matchesExisting": null },
+    { "value": "#9fdc5a", "roleObserved": "condition NM (footer guide)", "proposedPrimitive": "--tnt-primitive-green-300", "proposedSemantic": "--tnt-color-condition-nm", "matchesExisting": null },
+    { "value": "#b7cf5a", "roleObserved": "condition EX (footer guide)", "proposedPrimitive": "--tnt-primitive-lime-300", "proposedSemantic": "--tnt-color-condition-ex", "matchesExisting": null },
+    { "value": "#e3c552", "roleObserved": "condition GD (footer guide)", "proposedPrimitive": "--tnt-primitive-yellow-300", "proposedSemantic": "--tnt-color-condition-gd", "matchesExisting": null },
+    { "value": "#efa24e", "roleObserved": "condition LP (footer guide)", "proposedPrimitive": "--tnt-primitive-orange-300", "proposedSemantic": "--tnt-color-condition-lp", "matchesExisting": null },
+    { "value": "#f2895e", "roleObserved": "condition PL (footer guide)", "proposedPrimitive": "--tnt-primitive-tangerine-300", "proposedSemantic": "--tnt-color-condition-pl", "matchesExisting": null },
+    { "value": "#d65a45", "roleObserved": "condition PO (footer guide)", "proposedPrimitive": "--tnt-primitive-brick-400", "proposedSemantic": "--tnt-color-condition-po", "matchesExisting": null },
+    { "value": "#f8f6d8", "roleObserved": "mana symbol background, white", "proposedPrimitive": "--tnt-primitive-mana-white", "proposedSemantic": "--tnt-sf-mana-w", "matchesExisting": null },
+    { "value": "#aae0fa", "roleObserved": "mana symbol background, blue", "proposedPrimitive": "--tnt-primitive-mana-blue", "proposedSemantic": "--tnt-sf-mana-u", "matchesExisting": null },
+    { "value": "#b9a3d6", "roleObserved": "mana symbol background, black (violet)", "proposedPrimitive": "--tnt-primitive-mana-black", "proposedSemantic": "--tnt-sf-mana-b", "matchesExisting": null },
+    { "value": "#f9aa8f", "roleObserved": "mana symbol background, red", "proposedPrimitive": "--tnt-primitive-mana-red", "proposedSemantic": "--tnt-sf-mana-r", "matchesExisting": null },
+    { "value": "#9bd3ae", "roleObserved": "mana symbol background, green", "proposedPrimitive": "--tnt-primitive-mana-green", "proposedSemantic": "--tnt-sf-mana-g", "matchesExisting": null },
+    { "value": "#cac5c0", "roleObserved": "mana symbol background, colourless", "proposedPrimitive": "--tnt-primitive-mana-colorless", "proposedSemantic": "--tnt-sf-mana-c", "matchesExisting": null },
+    { "value": "#e8d98a", "roleObserved": "page glow, white filtered alone", "proposedPrimitive": "--tnt-primitive-glow-white", "proposedSemantic": "--tnt-sf-glow-w", "matchesExisting": null },
+    { "value": "#2e8fe0", "roleObserved": "page glow, blue filtered alone", "proposedPrimitive": "--tnt-primitive-glow-blue", "proposedSemantic": "--tnt-sf-glow-u", "matchesExisting": null },
+    { "value": "#8a4fc8", "roleObserved": "page glow, black filtered alone (violet)", "proposedPrimitive": "--tnt-primitive-glow-black", "proposedSemantic": "--tnt-sf-glow-b", "matchesExisting": null },
+    { "value": "#2f9e5a", "roleObserved": "page glow, green filtered alone", "proposedPrimitive": "--tnt-primitive-glow-green", "proposedSemantic": "--tnt-sf-glow-g", "matchesExisting": null }
+  ],
+  "typography": {
+    "families": [
+      { "family": "Bricolage Grotesque", "usedFor": "display: brand, tile name, tile price, facet and drawer titles, empty-state title", "weights": [600] },
+      { "family": "IBM Plex Sans", "usedFor": "body and every other text", "weights": [400, 500, 600, 700] }
+    ],
+    "scale": [
+      { "role": "body (storefront)", "fontSizePx": 16, "lineHeightPx": 24, "weight": 400, "letterSpacingPx": 0, "proposedToken": "--tnt-font-body-md-*" },
+      { "role": "brand", "fontSizePx": 22, "lineHeightPx": 31.9, "weight": 600, "letterSpacingPx": -0.11, "proposedToken": "--tnt-font-brand-*" },
+      { "role": "empty-state title", "fontSizePx": 22, "lineHeightPx": 26.4, "weight": 600, "letterSpacingPx": 0, "proposedToken": "--tnt-font-title-*" },
+      { "role": "heading-sm (filters title)", "fontSizePx": 18, "lineHeightPx": 26.1, "weight": 600, "letterSpacingPx": 0, "proposedToken": "--tnt-font-heading-sm-*" },
+      { "role": "tile name (768-1279px)", "fontSizePx": 18, "lineHeightPx": 21.6, "weight": 600, "letterSpacingPx": -0.09, "proposedToken": "--tnt-font-tile-name-*" },
+      { "role": "tile name (mobile, 1280px+)", "fontSizePx": 16, "lineHeightPx": 19.2, "weight": 600, "letterSpacingPx": -0.08, "proposedToken": "--tnt-font-tile-name-*" },
+      { "role": "tile price (768px+)", "fontSizePx": 22, "lineHeightPx": 31.9, "weight": 600, "letterSpacingPx": -0.22, "proposedToken": "--tnt-font-price-*" },
+      { "role": "tile price (mobile)", "fontSizePx": 18, "lineHeightPx": 26.1, "weight": 600, "letterSpacingPx": -0.18, "proposedToken": "--tnt-font-price-*" },
+      { "role": "label (buttons, chips, toggles, facet summary)", "fontSizePx": 14, "lineHeightPx": 20.3, "weight": 600, "letterSpacingPx": 0, "proposedToken": "--tnt-font-label-*" },
+      { "role": "caption (stock, versions, sort note)", "fontSizePx": 13, "lineHeightPx": 19.5, "weight": 600, "letterSpacingPx": 0, "proposedToken": "--tnt-font-caption-*" },
+      { "role": "meta (tile type and set, cart count)", "fontSizePx": 12, "lineHeightPx": 18, "weight": 400, "letterSpacingPx": 0, "proposedToken": "--tnt-font-meta-*" },
+      { "role": "badge", "fontSizePx": 11, "lineHeightPx": 11, "weight": 400, "letterSpacingPx": 0.77, "proposedToken": "--tnt-font-badge-*" },
+      { "role": "footer heading (uppercase)", "fontSizePx": 13, "lineHeightPx": 19.5, "weight": 600, "letterSpacingPx": 0.91, "proposedToken": "--tnt-font-footer-heading-*" }
+    ]
+  },
+  "spacing": [
+    { "valuePx": 4, "whereObserved": "badge padding, toggle gaps from 1024px, header action gap", "proposedPrimitive": "--tnt-primitive-space-1" },
+    { "valuePx": 8, "whereObserved": "tile padding (mobile), chip and toolbar gaps, facet body gap", "proposedPrimitive": "--tnt-primitive-space-2" },
+    { "valuePx": 12, "whereObserved": "tile padding and grid gap (mobile), control padding", "proposedPrimitive": "--tnt-primitive-space-3" },
+    { "valuePx": 16, "whereObserved": "grid gap (768px+), layout gap, drawer padding", "proposedPrimitive": "--tnt-primitive-space-4" },
+    { "valuePx": 20, "whereObserved": "page top padding", "proposedPrimitive": "--tnt-primitive-space-5" },
+    { "valuePx": 24, "whereObserved": "footer padding and gaps", "proposedPrimitive": "--tnt-primitive-space-6" },
+    { "valuePx": 32, "whereObserved": "page bottom padding, sidebar-to-grid gap (1024px+), empty-state padding (768px+), gutter maximum", "proposedPrimitive": "--tnt-primitive-space-8" }
+  ],
+  "radiusBorderShadow": [
+    { "type": "radius", "value": "0.1875rem", "whereObserved": "badges, key cap, checkbox box", "proposedToken": "--tnt-primitive-radius-sm" },
+    { "type": "radius", "value": "0.3125rem", "whereObserved": "buttons, selects, toggles, chips, pagination", "proposedToken": "--tnt-primitive-radius-md" },
+    { "type": "radius", "value": "0.5rem", "whereObserved": "tiles, search bar, empty-state panel", "proposedToken": "--tnt-primitive-radius-lg" },
+    { "type": "radius", "value": "4.75% / 3.4%", "whereObserved": "card image, placeholder, skeleton card", "proposedToken": "--tnt-card-radius" },
+    { "type": "border", "value": "1px solid border-subtle", "whereObserved": "tiles, panels, facets, header bottom, footer top", "proposedToken": "--tnt-panel-border" },
+    { "type": "border", "value": "1px solid border-control", "whereObserved": "buttons, selects, toggles, chips, checkboxes", "proposedToken": "--tnt-color-border-control" },
+    { "type": "border", "value": "2px solid accent", "whereObserved": "header top rule", "proposedToken": "--tnt-topbar-rule" },
+    { "type": "shadow", "value": "inset 0 1px 0 text-primary 5%", "whereObserved": "tile and panel top edge", "proposedToken": "--tnt-panel-edge" },
+    { "type": "shadow", "value": "-1rem 0 2rem -1rem bg-sunken", "whereObserved": "filters drawer", "proposedToken": "--tnt-sf-shadow-drawer" },
+    { "type": "shadow", "value": "0 0 0 2px bg-base, 0 0 0 4px border-focus", "whereObserved": "focus ring", "proposedToken": "--tnt-focus-ring" },
+    { "type": "shadow", "value": "0 0 0 4px accent 18%", "whereObserved": "search bar focus halo", "proposedToken": "--tnt-search-focus-halo" },
+    { "type": "shadow", "value": "radial-gradient 60% 100% at 50% 0, glow 46% then 16%, 44rem high", "whereObserved": "page colour glow", "proposedToken": "--tnt-sf-glow-page" }
+  ],
+  "responsive": {
+    "level": "mobile-first",
+    "breakpoints": [
+      { "condition": "base (< 48rem)", "proposedToken": "n/a", "whatChanges": "2-column grid, two-row header, filters in a right drawer, chips scroll in one row, footer 1 column" },
+      { "condition": "(min-width: 48rem)", "proposedToken": "--tnt-breakpoint-md", "whatChanges": "one-row header, auto-fill grid (3 columns at 768px), chips wrap, count and sorts on one row, footer 2 columns" },
+      { "condition": "(min-width: 64rem)", "proposedToken": "--tnt-breakpoint-lg", "whatChanges": "filters become a 16rem inline sidebar, Filtres button hidden, search label and key cap, Compte and Panier labels, 36px toggles and chips, footer 4 columns" },
+      { "condition": "(min-width: 80rem)", "proposedToken": "--tnt-breakpoint-xl", "whatChanges": "tile name back to 1rem" },
+      { "condition": "(max-width: 22.99rem)", "proposedToken": "", "whatChanges": "tile name 0.875rem, brand 1.125rem" }
+    ]
+  },
+  "openQuestions": [
+    "Mana and glow colours: Tier 1 primitives or storefront-only component tokens? Mana symbols are approximate inline SVG, replace with the official mana font or assets.",
+    "Unused leftovers in the CSS: --tnt-sf-dim-opacity, .sf-progress, .is-refining. Do not port.",
+    "Anchor :root tokens unused here (--se-*, --tnt-size-picker, foil tokens, ...) belong to the stock-entry extraction.",
+    "Body 16px on the storefront vs 14px in the back-office: per-surface body size or alias tokens.",
+    "Control height switches 44px to 36px at 1024px by width; (pointer: fine) would be more accurate.",
+    "Skeleton keyframes declared per file: design-system Skeleton or storefront feature."
+  ]
+}
