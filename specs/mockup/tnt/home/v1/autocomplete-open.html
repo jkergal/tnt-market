@@ -333,7 +333,6 @@ select, input { font: inherit; color: inherit; }
 .sf-lang { display: flex; width: fit-content; margin-top: var(--tnt-spacing-4); gap: 0; padding: 0; overflow: hidden; border: 1px solid var(--tnt-color-border-control); border-radius: var(--tnt-radius-md); background: var(--tnt-color-bg-sunken); }
 .sf-lang button { min-width: var(--tnt-control-height-lg); min-height: var(--tnt-control-height-lg); padding: 0 var(--tnt-spacing-3); border: 1px solid transparent; border-radius: var(--tnt-radius-sm); background: none; color: var(--tnt-color-text-secondary); font-weight: 500; }
 .sf-lang button[aria-checked="true"] { background: var(--tnt-color-bg-raised); border-color: var(--tnt-color-accent-text); color: var(--tnt-color-text-primary); font-weight: 600; }
-.sf-footer-note { grid-column: 1 / -1; padding-top: var(--tnt-spacing-4); border-top: 1px solid var(--tnt-color-border-subtle); font-size: var(--tnt-type-sm); color: var(--tnt-color-text-muted); }
 
 
 
@@ -382,19 +381,13 @@ select, input { font: inherit; color: inherit; }
 /* ===== Hero: the search bar is the centre of the first screen ===== */
 .hm-hero { display: flex; flex-direction: column; align-items: center; gap: var(--tnt-spacing-3); padding-block: var(--tnt-spacing-4) var(--tnt-spacing-2); text-align: center; }
 .hm-title { font-family: var(--tnt-font-display); font-optical-sizing: auto; font-size: clamp(1.5rem, 1.1rem + 2vw, 2.25rem); font-weight: 600; line-height: 1.15; letter-spacing: -0.01em; text-wrap: balance; }
-.hm-lead { max-width: 36rem; color: var(--tnt-color-text-secondary); text-wrap: balance; }
 .hm-combo { width: 100%; max-width: var(--tnt-sf-hero-width); text-align: left; }
 .hm-search { height: var(--tnt-sf-hero-search-height); }
 .hm-search .sf-search-input { font-size: var(--tnt-type-lg); }
-.hm-hints-wrap { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--tnt-spacing-1) var(--tnt-spacing-2); }
-.hm-hints-label { color: var(--tnt-color-text-muted); font-size: var(--tnt-type-sm); }
-.hm-hints { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--tnt-spacing-2); }
-.hm-hint { display: inline-flex; align-items: center; min-height: var(--tnt-control-height-lg); padding: 0 var(--tnt-spacing-3); border: 1px solid var(--tnt-color-border-control); border-radius: var(--tnt-radius-md); background: var(--tnt-color-bg-control); color: var(--tnt-color-text-primary); font-size: var(--tnt-type-base); font-weight: 500; text-decoration: none; }
-.hm-hint:hover { background: var(--tnt-color-bg-raised); }
 
 /* ===== Autocomplete list (ux 4.1): ARIA combobox, listbox under the field ===== */
 .hm-suggest { margin-top: var(--tnt-spacing-1); overflow: hidden; background: var(--tnt-color-bg-elevated); border: 1px solid var(--tnt-color-border-control); border-radius: var(--tnt-radius-lg); box-shadow: var(--tnt-sf-suggest-shadow), var(--tnt-panel-edge); }
-.hm-opt { display: grid; grid-template-columns: var(--tnt-sf-thumb-width) minmax(0, 1fr); align-items: center; gap: var(--tnt-spacing-3); min-height: 4.5rem; padding: var(--tnt-spacing-2) var(--tnt-spacing-3) var(--tnt-spacing-2) calc(var(--tnt-spacing-3) - 3px); border-left: 3px solid transparent; border-top: 1px solid var(--tnt-color-border-subtle); cursor: pointer; }
+.hm-opt { display: grid; grid-template-columns: var(--tnt-sf-thumb-width) minmax(0, 1fr) auto; align-items: center; gap: var(--tnt-spacing-3); min-height: 4.5rem; padding: var(--tnt-spacing-2) var(--tnt-spacing-3) var(--tnt-spacing-2) calc(var(--tnt-spacing-3) - 3px); border-left: 3px solid transparent; border-top: 1px solid var(--tnt-color-border-subtle); cursor: pointer; }
 .hm-opt:first-child { border-top: 0; }
 .hm-opt:hover { background: var(--tnt-color-bg-raised); }
 .hm-opt[aria-selected="true"] { background: var(--tnt-color-bg-raised); border-left-color: var(--tnt-color-accent-text); }
@@ -407,10 +400,9 @@ select, input { font: inherit; color: inherit; }
 .hm-opt-print .se-setcode { height: 1.5rem; font-size: var(--tnt-type-sm); padding-inline: 0.375rem; }
 .hm-opt-meta { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--tnt-spacing-2); font-size: var(--tnt-type-sm); color: var(--tnt-color-text-muted); }
 .hm-opt-meta b { font-weight: 600; color: var(--tnt-color-text-primary); }
+.hm-opt-count { font-weight: 600; color: var(--tnt-color-text-secondary); white-space: nowrap; }
+.hm-opt .se-kbd { display: none; }
 .hm-opt--all { grid-template-columns: auto minmax(0, 1fr) auto; min-height: var(--tnt-control-height-lg); color: var(--tnt-color-text-secondary); font-weight: 500; }
-.hm-opt--all .se-kbd { display: none; }
-.hm-note { display: flex; flex-direction: column; gap: var(--tnt-spacing-2); width: 100%; max-width: var(--tnt-sf-hero-width); margin: var(--tnt-spacing-5) auto 0; padding: var(--tnt-spacing-3); border: 1px dashed var(--tnt-color-border-control); border-radius: var(--tnt-radius-lg); }
-.hm-note-title { font-size: var(--tnt-type-sm); color: var(--tnt-color-text-muted); }
 .hm-under { opacity: 0.35; pointer-events: none; }
 
 /* ===== Sections ===== */
@@ -429,32 +421,57 @@ select, input { font: inherit; color: inherit; }
 .hm-more { display: flex; flex-direction: column; }
 .hm-more .sf-btn { justify-content: center; }
 
-/* Reservation explainer, shop details */
-.hm-info { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--tnt-spacing-4); margin-top: var(--tnt-spacing-8); }
+/* Shop spotlight: a curated pitch, not another arrivals grid.
+   Below 1024px: horizontal rows (image beside the reason). From 1024px: one tall lead, three compact rows. */
+.hm-spot-list { display: flex; flex-direction: column; gap: var(--tnt-spacing-3); }
+.hm-spot-list > li { min-width: 0; }
+.hm-pick {
+  display: grid; grid-template-columns: 6.5rem minmax(0, 1fr); align-items: center; gap: var(--tnt-spacing-3);
+  height: 100%; min-height: 7.5rem; padding: var(--tnt-spacing-3);
+  background: var(--tnt-panel-bg); border: 1px solid var(--tnt-panel-border); border-radius: var(--tnt-radius-lg);
+  box-shadow: var(--tnt-panel-edge); color: inherit; text-decoration: none;
+}
+.hm-pick:hover { border-color: var(--tnt-color-border-default); background: var(--tnt-color-bg-raised); }
+.hm-pick:focus-visible { box-shadow: var(--tnt-panel-edge), var(--tnt-focus-ring); }
+.hm-pick:active { border-color: var(--tnt-color-border-control); }
+.hm-pick--lead {
+  grid-template-columns: 8.75rem minmax(0, 1fr); border-color: var(--tnt-color-border-default);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--tnt-color-accent-subtle) 80%, transparent), transparent 72%), var(--tnt-panel-bg);
+}
+.hm-pick--lead:hover {
+  border-color: var(--tnt-color-accent-edge);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--tnt-color-accent-subtle) 80%, transparent), transparent 72%), var(--tnt-color-bg-raised);
+}
+.hm-pick-media { min-width: 0; }
+.hm-pick-media .se-card-img { box-shadow: 0 0 0 1px var(--tnt-color-border-subtle); }
+.hm-pick-body { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-width: 0; }
+.hm-kicker {
+  display: inline-flex; align-items: center; min-height: 1.5rem; padding-inline: 0.375rem;
+  border-radius: var(--tnt-radius-sm); border: 1px solid var(--tnt-color-border-default);
+  background: var(--tnt-color-bg-sunken); color: var(--tnt-color-text-secondary);
+  font-size: var(--tnt-type-2xs); font-weight: 600; letter-spacing: var(--tnt-tracking-caps); text-transform: uppercase;
+}
+.hm-kicker--move {
+  border-color: color-mix(in srgb, var(--tnt-color-status-warning) 45%, transparent);
+  background: color-mix(in srgb, var(--tnt-color-status-warning) 12%, var(--tnt-color-bg-elevated));
+  color: var(--tnt-color-status-warning);
+}
+.hm-pick-name { font-family: var(--tnt-font-display); font-optical-sizing: auto; font-weight: 600; font-size: var(--tnt-type-md); line-height: 1.25; letter-spacing: -0.01em; overflow-wrap: anywhere; }
+.hm-pick--lead .hm-pick-name { font-size: var(--tnt-type-lg); }
+.hm-pick-set { max-width: 100%; color: var(--tnt-color-text-muted); font-size: var(--tnt-type-sm); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hm-pick-note { color: var(--tnt-color-text-secondary); font-size: var(--tnt-type-sm); line-height: 1.4; }
+.hm-pick-price { margin-top: var(--tnt-spacing-1); font-family: var(--tnt-font-display); font-size: var(--tnt-type-lg); font-weight: 600; letter-spacing: -0.01em; }
+.hm-pick--lead .hm-pick-price { font-size: var(--tnt-type-xl); }
+.hm-pick .hm-attrs { min-height: 0; }
+
+/* Reservation explainer. Address and hours stay in the footer. */
+.hm-info { margin-top: var(--tnt-spacing-8); }
 .hm-panel { display: flex; flex-direction: column; gap: var(--tnt-spacing-4); min-width: 0; padding: var(--tnt-spacing-4); background: var(--tnt-panel-bg); border: 1px solid var(--tnt-panel-border); border-radius: var(--tnt-radius-lg); box-shadow: var(--tnt-panel-edge); }
 .hm-steps { display: flex; flex-direction: column; gap: var(--tnt-spacing-3); counter-reset: hm-step; }
 .hm-steps li { position: relative; display: flex; flex-direction: column; gap: 2px; padding-left: 2.75rem; counter-increment: hm-step; }
 .hm-steps li::before { content: counter(hm-step); position: absolute; left: 0; top: 0; display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: 50%; background: var(--tnt-color-accent-subtle); color: var(--tnt-color-accent-text); font-family: var(--tnt-font-display); font-weight: 700; }
 .hm-steps b { font-weight: 600; }
 .hm-steps span { color: var(--tnt-color-text-secondary); }
-.hm-shop address { font-style: normal; color: var(--tnt-color-text-secondary); }
-.hm-shop dl { display: grid; grid-template-columns: auto 1fr; gap: var(--tnt-spacing-1) var(--tnt-spacing-4); }
-.hm-shop dt { color: var(--tnt-color-text-primary); }
-.hm-shop dd { margin: 0; color: var(--tnt-color-text-secondary); white-space: nowrap; }
-.hm-link { display: inline-flex; align-items: center; gap: var(--tnt-spacing-2); min-height: var(--tnt-control-height-lg); width: fit-content; color: var(--tnt-color-text-primary); font-weight: 500; text-underline-offset: 0.2em; }
-.hm-link .se-icon { color: var(--tnt-color-text-muted); }
-
-/* Entry points: recently arrived sets, condition guide */
-.hm-entry { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--tnt-spacing-6); margin-top: var(--tnt-spacing-8); }
-.hm-entry .hm-section { margin-top: 0; }
-.hm-sets { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--tnt-spacing-2); }
-.hm-set { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--tnt-spacing-3); min-height: 3.5rem; padding: var(--tnt-spacing-2) var(--tnt-spacing-3); background: var(--tnt-panel-bg); border: 1px solid var(--tnt-panel-border); border-radius: var(--tnt-radius-lg); color: inherit; text-decoration: none; }
-.hm-set:hover { border-color: var(--tnt-color-border-default); background: var(--tnt-color-bg-raised); }
-.hm-set .se-setcode { height: 1.5rem; min-width: 2.75rem; font-size: var(--tnt-type-sm); }
-.hm-set-name { font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.hm-set-count { color: var(--tnt-color-text-muted); font-size: var(--tnt-type-sm); white-space: nowrap; }
-.hm-guide .sf-conds { margin-bottom: 0; }
-.hm-guide p { color: var(--tnt-color-text-secondary); }
 
 /* ===== Frame and tablet (>= 768px) ===== */
 @media (min-width: 48rem) {
@@ -470,15 +487,13 @@ select, input { font: inherit; color: inherit; }
   .sf-tile-name { font-size: var(--tnt-type-lg); }
   .sf-tile-price strong { font-size: var(--tnt-type-xl); }
   .hm-more { align-items: center; }
-  .hm-info { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--tnt-spacing-5); }
   .hm-panel { padding: var(--tnt-spacing-5); }
-  .hm-sets { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .hm-entry { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: var(--tnt-spacing-5); align-items: start; }
+  .hm-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--tnt-spacing-4) var(--tnt-spacing-5); }
   .sf-footer-inner { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--tnt-spacing-6) var(--tnt-spacing-8); }
   .sf-empty { padding: var(--tnt-spacing-8); }
   .sf-empty-actions { flex-direction: row; flex-wrap: wrap; align-items: center; }
   .sf-empty-actions .sf-btn { justify-content: center; }
-  .hm-opt--all .se-kbd { display: inline-flex; }
+  .hm-opt .se-kbd { display: inline-flex; }
 }
 
 /* ===== Desktop (>= 1024px) ===== */
@@ -486,9 +501,11 @@ select, input { font: inherit; color: inherit; }
   .sf-search .se-kbd { display: inline-flex; margin-right: var(--tnt-spacing-1); }
   .sf-link-label { position: static; width: auto; height: auto; overflow: visible; clip: auto; margin: 0; }
   .sf-link { padding-inline: var(--tnt-spacing-3); }
-  .hm-hint { min-height: var(--tnt-control-height-md); }
   .sf-grid.hm-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  .hm-info { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
+  .hm-spot-list { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); grid-template-rows: repeat(3, auto); gap: var(--tnt-spacing-4); align-items: stretch; }
+  .hm-spot-list > li:first-child { grid-column: 1; grid-row: 1 / span 3; }
+  .hm-pick--lead { grid-template-columns: minmax(0, 14rem) minmax(0, 1fr); padding: var(--tnt-spacing-5); }
+  .hm-pick--lead .hm-pick-name { font-size: var(--tnt-type-xl); }
   .sf-footer-inner { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
 
@@ -500,6 +517,8 @@ select, input { font: inherit; color: inherit; }
 @media (max-width: 22.99rem) {
   .sf-tile-name { font-size: var(--tnt-type-base); }
   .sf-brand { font-size: var(--tnt-type-lg); }
+  .hm-pick { grid-template-columns: 5.25rem minmax(0, 1fr); gap: var(--tnt-spacing-2); padding: var(--tnt-spacing-2); }
+  .hm-pick--lead { grid-template-columns: 6.5rem minmax(0, 1fr); }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -535,12 +554,11 @@ select, input { font: inherit; color: inherit; }
 
   <section class="hm-hero" aria-labelledby="hm-title">
     <h1 class="hm-title" id="hm-title">Trouvez votre carte, réservez-la en ligne</h1>
-    <p class="hm-lead">Le stock de la boutique en temps réel, avec l'état, la langue et la finition de chaque exemplaire.</p>
     <div class="hm-combo">
       <form class="sf-search hm-search" role="search" action="#">
         <svg class="se-icon" aria-hidden="true"><use href="#i-search"/></svg>
         <label class="se-visually-hidden" for="hm-q">Rechercher une carte</label>
-        <input class="sf-search-input" id="hm-q" type="search" role="combobox" aria-autocomplete="list" aria-expanded="true" aria-controls="hm-list" aria-activedescendant="hm-opt-1" name="q" value="eclair" placeholder="Rechercher une carte, un set…" autocomplete="off" enterkeyhint="search" data-testid="search-field">
+        <input class="sf-search-input" id="hm-q" type="search" role="combobox" aria-autocomplete="list" aria-expanded="true" aria-controls="hm-list" aria-activedescendant="hm-opt-1" name="q" value="foudre" placeholder="Rechercher une carte, un set…" autocomplete="off" enterkeyhint="search" data-testid="search-field">
         <button class="sf-search-clear" type="button" aria-label="Effacer la recherche"><svg class="se-icon" aria-hidden="true"><use href="#i-x"/></svg></button>
         <kbd class="se-kbd" aria-hidden="true">/</kbd>
         <button class="sf-search-submit" type="submit" aria-label="Rechercher"><svg class="se-icon" aria-hidden="true"><use href="#i-search"/></svg><span>Rechercher</span></button>
@@ -548,48 +566,24 @@ select, input { font: inherit; color: inherit; }
       <ul class="hm-suggest" id="hm-list" role="listbox" aria-label="Suggestions de cartes" data-testid="search-suggestions">
         <li class="hm-opt" id="hm-opt-1" role="option" aria-selected="true" data-testid="search-suggestion">
           <span class="hm-opt-thumb" aria-hidden="true"><img class="se-card-img" src="assets/lightning-bolt-2x2-117.jpg" alt="" width="488" height="680"></span>
-          <span class="hm-opt-text"><span class="hm-opt-name"><span class="hm-match">Éclair</span> · Lightning Bolt</span><span class="hm-opt-meta"><span class="sf-stock sf-stock--in">En stock · 9</span><span class="se-sep" aria-hidden="true">·</span><span>dès <b class="se-num">1,90 €</b></span></span></span>
+          <span class="hm-opt-text"><span class="hm-opt-name"><span class="hm-match">Foudre</span> · Lightning Bolt</span><span class="hm-opt-meta"><span class="hm-opt-count">47 versions</span><span class="se-sep" aria-hidden="true">·</span><span class="sf-stock sf-stock--in">En stock · 9</span><span class="se-sep" aria-hidden="true">·</span><span>dès <b class="se-num">1,90 €</b></span></span></span>
+          <kbd class="se-kbd" aria-hidden="true">Entrée</kbd>
         </li>
         <li class="hm-opt" id="hm-opt-2" role="option" aria-selected="false" data-testid="search-suggestion">
           <span class="hm-opt-thumb" aria-hidden="true"><span class="hm-opt-ph">CL</span></span>
-          <span class="hm-opt-text"><span class="hm-opt-name"><span class="hm-match">Éclair</span> en chaîne · Chain Lightning</span><span class="hm-opt-meta"><span class="sf-stock sf-stock--in">En stock · 2</span><span class="se-sep" aria-hidden="true">·</span><span>dès <b class="se-num">3,50 €</b></span></span></span>
+          <span class="hm-opt-text"><span class="hm-opt-name"><span class="hm-match">Foudre</span> du jugement · Judgment Bolt</span><span class="hm-opt-meta"><span class="hm-opt-count">8 versions</span><span class="se-sep" aria-hidden="true">·</span><span class="sf-stock sf-stock--in">En stock · 2</span><span class="se-sep" aria-hidden="true">·</span><span>dès <b class="se-num">3,50 €</b></span></span></span>
         </li>
         <li class="hm-opt" id="hm-opt-3" role="option" aria-selected="false" data-testid="search-suggestion">
           <span class="hm-opt-thumb" aria-hidden="true"><span class="hm-opt-ph">FB</span></span>
-          <span class="hm-opt-text"><span class="hm-opt-name"><span class="hm-match">Éclair</span> de feu · Firebolt</span><span class="hm-opt-meta"><span class="sf-stock sf-stock--out">Épuisé</span></span></span>
+          <span class="hm-opt-text"><span class="hm-opt-name"><span class="hm-match">Foudre</span> irradiante · Radiating Lightning</span><span class="hm-opt-meta"><span class="hm-opt-count">4 versions</span><span class="se-sep" aria-hidden="true">·</span><span class="sf-stock sf-stock--out">Épuisé</span></span></span>
         </li>
         <li class="hm-opt hm-opt--all" id="hm-opt-all" role="option" aria-selected="false" data-testid="search-all-results">
           <svg class="se-icon" aria-hidden="true"><use href="#i-search"/></svg>
-          <span>Voir tous les résultats pour « eclair »</span>
-          <kbd class="se-kbd" aria-hidden="true">Entrée</kbd>
+          <span>Voir tous les résultats pour « foudre »</span>
         </li>
       </ul>
     </div>
   </section>
-  <aside class="hm-note" aria-label="Note de maquette : saisie d'un set et d'un numéro" data-testid="mockup-note">
-    <p class="hm-note-title">Autre saisie : un code de set suivi d'un numéro. La version exacte est proposée en premier.</p>
-    <div class="hm-combo">
-      <form class="sf-search hm-search" role="search" action="#">
-        <svg class="se-icon" aria-hidden="true"><use href="#i-search"/></svg>
-        <label class="se-visually-hidden" for="hm-q-2">Rechercher une carte</label>
-        <input class="sf-search-input" id="hm-q-2" type="search" role="combobox" aria-autocomplete="list" aria-expanded="true" aria-controls="hm-list-2" aria-activedescendant="hm-p-opt-1" name="q" value="2X2 117" placeholder="Rechercher une carte, un set…" autocomplete="off" enterkeyhint="search" data-testid="search-field">
-        <button class="sf-search-clear" type="button" aria-label="Effacer la recherche"><svg class="se-icon" aria-hidden="true"><use href="#i-x"/></svg></button>
-        <kbd class="se-kbd" aria-hidden="true">/</kbd>
-        <button class="sf-search-submit" type="submit" aria-label="Rechercher"><svg class="se-icon" aria-hidden="true"><use href="#i-search"/></svg><span>Rechercher</span></button>
-      </form>
-      <ul class="hm-suggest" id="hm-list-2" role="listbox" aria-label="Suggestions de cartes" data-testid="search-suggestions-print">
-        <li class="hm-opt" id="hm-p-opt-1" role="option" aria-selected="true" data-testid="search-suggestion">
-          <span class="hm-opt-thumb" aria-hidden="true"><img class="se-card-img" src="assets/lightning-bolt-2x2-117.jpg" alt="" width="488" height="680"></span>
-          <span class="hm-opt-text"><span class="hm-opt-print"><span class="se-setcode">2X2</span><span class="se-num">#117</span><span>Double Masters 2022</span></span><span class="hm-opt-name"><span class="hm-match">Éclair</span> · Lightning Bolt</span><span class="hm-opt-meta"><span class="sf-stock sf-stock--in">En stock · 4</span><span class="se-sep" aria-hidden="true">·</span><span>dès <b class="se-num">1,90 €</b></span></span></span>
-        </li>
-        <li class="hm-opt hm-opt--all" id="hm-p-opt-all" role="option" aria-selected="false" data-testid="search-all-results">
-          <svg class="se-icon" aria-hidden="true"><use href="#i-search"/></svg>
-          <span>Voir tous les résultats pour « 2X2 117 »</span>
-          <kbd class="se-kbd" aria-hidden="true">Entrée</kbd>
-        </li>
-      </ul>
-    </div>
-  </aside>
   <div class="hm-under" inert>
   <section class="hm-section" aria-labelledby="hm-arr-title" data-testid="arrivals">
     <div class="hm-head"><h2 class="hm-h2" id="hm-arr-title">Derniers arrivages</h2><p class="hm-sub">Ajoutés au stock aujourd'hui et hier</p></div>
@@ -599,7 +593,7 @@ select, input { font: inherit; color: inherit; }
         <div class="sf-tile-body">
           <h3 class="sf-tile-name"><a href="#">Sheoldred, the Apocalypse</a></h3>
           <p class="hm-attrs"><span class="se-cond se-cond--nm"><span aria-hidden="true">NM</span><span class="se-visually-hidden">Near Mint</span></span><span class="se-lang">EN</span><span class="se-finish se-finish--foil">Foil</span></p>
-          <p class="sf-tile-type" title="Créature légendaire — Horreur phyrexiane">Créature légendaire — Horreur phyrexiane</p>
+          <p class="sf-tile-type" title="Créature légendaire : phyrexian et horreur">Créature légendaire : phyrexian et horreur</p>
           <p class="sf-tile-set" title="Dominaria United">Dominaria United</p>
           <p class="sf-tile-price"><span>Arrivé aujourd'hui</span> <strong class="se-num">78,00 €</strong></p>
           <p class="sf-stock sf-stock--low">Plus que 1</p>
@@ -621,7 +615,7 @@ select, input { font: inherit; color: inherit; }
         <div class="sf-tile-body">
           <h3 class="sf-tile-name"><a href="#">Ragavan, Nimble Pilferer</a></h3>
           <p class="hm-attrs"><span class="se-cond se-cond--nm"><span aria-hidden="true">NM</span><span class="se-visually-hidden">Near Mint</span></span><span class="se-lang">EN</span><span class="se-finish se-finish--foil">Foil</span></p>
-          <p class="sf-tile-type" title="Créature légendaire — Singe pirate">Créature légendaire — Singe pirate</p>
+          <p class="sf-tile-type" title="Créature légendaire : singe et pirate">Créature légendaire : singe et pirate</p>
           <p class="sf-tile-set" title="Modern Horizons 2">Modern Horizons 2</p>
           <p class="sf-tile-price"><span>Arrivé aujourd'hui</span> <strong class="se-num">64,00 €</strong></p>
           <p class="sf-stock sf-stock--low">Plus que 1</p>
@@ -643,7 +637,7 @@ select, input { font: inherit; color: inherit; }
         <div class="sf-tile-body">
           <h3 class="sf-tile-name"><a href="#">Fable of the Mirror-Breaker // Reflection of Kiki-Jiki</a></h3>
           <p class="hm-attrs"><span class="se-cond se-cond--ex"><span aria-hidden="true">EX</span><span class="se-visually-hidden">Excellent</span></span><span class="se-lang">EN</span><span class="se-finish">Normal</span></p>
-          <p class="sf-tile-type" title="Enchantement — Saga">Enchantement — Saga</p>
+          <p class="sf-tile-type" title="Enchantement : épopée">Enchantement : épopée</p>
           <p class="sf-tile-set" title="Kamigawa: Neon Dynasty">Kamigawa: Neon Dynasty</p>
           <p class="sf-tile-price"><span>Arrivé aujourd'hui</span> <strong class="se-num">7,90 €</strong></p>
           <p class="sf-stock sf-stock--in">En stock · 4</p>
@@ -654,7 +648,7 @@ select, input { font: inherit; color: inherit; }
         <div class="sf-tile-body">
           <h3 class="sf-tile-name"><a href="#">Orcish Bowmasters</a></h3>
           <p class="hm-attrs"><span class="se-cond se-cond--nm"><span aria-hidden="true">NM</span><span class="se-visually-hidden">Near Mint</span></span><span class="se-lang">FR</span><span class="se-finish se-finish--foil">Foil</span></p>
-          <p class="sf-tile-type" title="Créature — Orque archer">Créature — Orque archer</p>
+          <p class="sf-tile-type" title="Créature : orque et archer">Créature : orque et archer</p>
           <p class="sf-tile-set" title="Tales of Middle-earth">Tales of Middle-earth</p>
           <p class="sf-tile-price"><span>Arrivé aujourd'hui</span> <strong class="se-num">34,00 €</strong></p>
           <p class="sf-stock sf-stock--low">Plus que 1</p>
@@ -676,7 +670,7 @@ select, input { font: inherit; color: inherit; }
         <div class="sf-tile-body">
           <h3 class="sf-tile-name"><a href="#">Solitude</a></h3>
           <p class="hm-attrs"><span class="se-cond se-cond--lp"><span aria-hidden="true">LP</span><span class="se-visually-hidden">Light Played</span></span><span class="se-lang">EN</span><span class="se-finish">Normal</span></p>
-          <p class="sf-tile-type" title="Créature — Incarnation élémentaire">Créature — Incarnation élémentaire</p>
+          <p class="sf-tile-type" title="Créature : élémental et incarnation">Créature : élémental et incarnation</p>
           <p class="sf-tile-set" title="Modern Horizons 2">Modern Horizons 2</p>
           <p class="sf-tile-price"><span>Arrivé hier</span> <strong class="se-num">27,50 €</strong></p>
           <p class="sf-stock sf-stock--in">En stock · 3</p>
@@ -687,7 +681,7 @@ select, input { font: inherit; color: inherit; }
         <div class="sf-tile-body">
           <h3 class="sf-tile-name"><a href="#">Ledger Shredder</a></h3>
           <p class="hm-attrs"><span class="se-cond se-cond--nm"><span aria-hidden="true">NM</span><span class="se-visually-hidden">Near Mint</span></span><span class="se-lang">EN</span><span class="se-finish se-finish--foil">Foil</span></p>
-          <p class="sf-tile-type" title="Créature — Oiseau">Créature — Oiseau</p>
+          <p class="sf-tile-type" title="Créature : oiseau">Créature : oiseau</p>
           <p class="sf-tile-set" title="Streets of New Capenna">Streets of New Capenna</p>
           <p class="sf-tile-price"><span>Arrivé hier</span> <strong class="se-num">6,50 €</strong></p>
           <p class="sf-stock sf-stock--in">En stock · 5</p>
@@ -698,7 +692,7 @@ select, input { font: inherit; color: inherit; }
         <div class="sf-tile-body">
           <h3 class="sf-tile-name"><a href="#">Atraxa, Grand Unifier</a></h3>
           <p class="hm-attrs"><span class="se-cond se-cond--nm"><span aria-hidden="true">NM</span><span class="se-visually-hidden">Near Mint</span></span><span class="se-lang">EN</span><span class="se-finish se-finish--etched">Etched</span></p>
-          <p class="sf-tile-type" title="Créature légendaire — Ange phyrexian">Créature légendaire — Ange phyrexian</p>
+          <p class="sf-tile-type" title="Créature légendaire : phyrexian et ange">Créature légendaire : phyrexian et ange</p>
           <p class="sf-tile-set" title="Phyrexia: All Will Be One">Phyrexia: All Will Be One</p>
           <p class="sf-tile-price"><span>Arrivé hier</span> <strong class="se-num">38,00 €</strong></p>
           <p class="sf-stock sf-stock--low">Plus que 1</p>
@@ -709,7 +703,7 @@ select, input { font: inherit; color: inherit; }
         <div class="sf-tile-body">
           <h3 class="sf-tile-name"><a href="#">Thoughtseize</a></h3>
           <p class="hm-attrs"><span class="se-cond se-cond--ex"><span aria-hidden="true">EX</span><span class="se-visually-hidden">Excellent</span></span><span class="se-lang">EN</span><span class="se-finish">Normal</span></p>
-          <p class="sf-tile-type" title="Sorcellerie">Sorcellerie</p>
+          <p class="sf-tile-type" title="Rituel">Rituel</p>
           <p class="sf-tile-set" title="Double Masters">Double Masters</p>
           <p class="sf-tile-price"><span>Arrivé hier</span> <strong class="se-num">9,90 €</strong></p>
           <p class="sf-stock sf-stock--in">En stock · 6</p>
@@ -720,7 +714,7 @@ select, input { font: inherit; color: inherit; }
         <div class="sf-tile-body">
           <h3 class="sf-tile-name"><a href="#">Urza's Saga</a></h3>
           <p class="hm-attrs"><span class="se-cond se-cond--nm"><span aria-hidden="true">NM</span><span class="se-visually-hidden">Near Mint</span></span><span class="se-lang">EN</span><span class="se-finish">Normal</span></p>
-          <p class="sf-tile-type" title="Enchantement terre — Saga d’Urza">Enchantement terre — Saga d’Urza</p>
+          <p class="sf-tile-type" title="Terrain-enchantement : Épopée d’Urza">Terrain-enchantement : Épopée d’Urza</p>
           <p class="sf-tile-set" title="Modern Horizons 2">Modern Horizons 2</p>
           <p class="sf-tile-price"><span>Arrivé hier</span> <strong class="se-num">18,50 €</strong></p>
           <p class="sf-stock sf-stock--in">En stock · 2</p>
@@ -729,45 +723,71 @@ select, input { font: inherit; color: inherit; }
     </ul>
     <div class="hm-more"><a class="sf-btn" href="#" data-testid="view-all-arrivals">Voir tous les arrivages<svg class="se-icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></a></div>
   </section>
-  <div class="hm-info">
-    <section class="hm-panel" aria-labelledby="hm-how-title" data-testid="how-it-works">
-      <h2 class="hm-h2" id="hm-how-title">Réservez en ligne, payez et retirez en boutique</h2>
-      <ol class="hm-steps">
-        <li><b>Réservez en ligne</b><span>Ajoutez vos cartes au panier et confirmez : les exemplaires sont mis de côté pour vous.</span></li>
-        <li><b>Nous préparons votre commande</b><span>Vous êtes prévenu dès qu'elle est prête à retirer.</span></li>
-        <li><b>Payez et retirez en boutique</b><span>Le paiement se fait sur place : il n'y a pas de paiement en ligne.</span></li>
-      </ol>
-    </section>
-    <section class="hm-panel hm-shop" aria-labelledby="hm-shop-title" data-testid="shop-info">
-      <h2 class="hm-h2" id="hm-shop-title">La boutique</h2>
-      <address>TNT<br>14 rue des Lombards<br>69002 Lyon</address>
-      <dl>
-        <dt>Mardi – vendredi</dt><dd>11 h – 19 h</dd>
-        <dt>Samedi</dt><dd>10 h – 19 h</dd>
-        <dt>Dimanche, lundi</dt><dd>Fermé</dd>
-      </dl>
-      <a class="hm-link" href="#"><svg class="se-icon" aria-hidden="true"><use href="#i-pin"/></svg>Itinéraire</a>
-    </section>
-  </div>
-  <div class="hm-entry">
-    <section class="hm-section" aria-labelledby="hm-sets-title">
-      <div class="hm-head"><h2 class="hm-h2" id="hm-sets-title">Sets récemment arrivés</h2><p class="hm-sub">Cartes ajoutées au stock cette semaine</p></div>
-      <ul class="hm-sets">
-        <li><a class="hm-set" href="#" data-testid="recent-set-link"><span class="se-setcode">MH3</span><span class="hm-set-name">Modern Horizons 3</span><span class="hm-set-count se-num">212 cartes</span></a></li>
-        <li><a class="hm-set" href="#" data-testid="recent-set-link"><span class="se-setcode">OTJ</span><span class="hm-set-name">Outlaws of Thunder Junction</span><span class="hm-set-count se-num">96 cartes</span></a></li>
-        <li><a class="hm-set" href="#" data-testid="recent-set-link"><span class="se-setcode">DSK</span><span class="hm-set-name">Duskmourn: House of Horror</span><span class="hm-set-count se-num">64 cartes</span></a></li>
-        <li><a class="hm-set" href="#" data-testid="recent-set-link"><span class="se-setcode">FDN</span><span class="hm-set-name">Foundations</span><span class="hm-set-count se-num">58 cartes</span></a></li>
-        <li><a class="hm-set" href="#" data-testid="recent-set-link"><span class="se-setcode">LTR</span><span class="hm-set-name">Tales of Middle-earth</span><span class="hm-set-count se-num">41 cartes</span></a></li>
-        <li><a class="hm-set" href="#" data-testid="recent-set-link"><span class="se-setcode">2X2</span><span class="hm-set-name">Double Masters 2022</span><span class="hm-set-count se-num">33 cartes</span></a></li>
-      </ul>
-    </section>
-    <section class="hm-panel hm-guide" aria-labelledby="hm-guide-title" data-testid="condition-guide">
-      <h2 class="hm-h2" id="hm-guide-title">Guide des états</h2>
-      <div class="sf-conds" aria-hidden="true"><span class="se-cond se-cond--mt">MT</span><span class="se-cond se-cond--nm">NM</span><span class="se-cond se-cond--ex">EX</span><span class="se-cond se-cond--gd">GD</span><span class="se-cond se-cond--lp">LP</span><span class="se-cond se-cond--pl">PL</span><span class="se-cond se-cond--po">PO</span></div>
-      <p>Chaque exemplaire est décrit par un état, de Mint à Poor. Sur une fiche carte, touchez un état pour lire sa description.</p>
-      <a class="hm-link" href="#" data-testid="condition-guide-link">Comprendre les états des cartes<svg class="se-icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
-    </section>
-  </div>
+  <section class="hm-section" aria-labelledby="hm-spot-title" data-testid="spotlight">
+    <div class="hm-head"><h2 class="hm-h2" id="hm-spot-title">En vitrine</h2><p class="hm-sub">Les cartes que la boutique choisit de mettre en avant</p></div>
+    <ul class="hm-spot-list">
+      <li>
+        <a class="hm-pick hm-pick--lead" href="#" data-testid="spotlight-card">
+          <span class="hm-pick-media"><img class="se-card-img" src="assets/juzam-djinn-arn-29.jpg" alt="" width="488" height="680" loading="lazy"></span>
+          <span class="hm-pick-body">
+            <span class="hm-kicker">Pièce ancienne</span>
+            <h3 class="hm-pick-name">Juzám Djinn</h3>
+            <p class="hm-attrs"><span class="se-cond se-cond--lp"><span aria-hidden="true">LP</span><span class="se-visually-hidden">Light Played</span></span><span class="se-lang">EN</span><span class="se-finish">Normal</span></p>
+            <p class="hm-pick-set" title="Arabian Nights">Arabian Nights · 1993</p>
+            <p class="hm-pick-note">Tirage Arabian Nights. L’une des plus anciennes pièces du rayon.</p>
+            <strong class="hm-pick-price se-num">890,00 €</strong>
+          </span>
+        </a>
+      </li>
+      <li>
+        <a class="hm-pick" href="#" data-testid="spotlight-card">
+          <span class="hm-pick-media"><img class="se-card-img" src="assets/badlands-3ed-282.jpg" alt="" width="488" height="680" loading="lazy"></span>
+          <span class="hm-pick-body">
+            <span class="hm-kicker">Bi-land</span>
+            <h3 class="hm-pick-name">Badlands</h3>
+            <p class="hm-attrs"><span class="se-cond se-cond--nm"><span aria-hidden="true">NM</span><span class="se-visually-hidden">Near Mint</span></span><span class="se-lang">EN</span><span class="se-finish">Normal</span></p>
+            <p class="hm-pick-set" title="Revised Edition">Revised Edition · 1994</p>
+            <p class="hm-pick-note">Un des dix bi-lands originaux.</p>
+            <strong class="hm-pick-price se-num">540,00 €</strong>
+          </span>
+        </a>
+      </li>
+      <li>
+        <a class="hm-pick" href="#" data-testid="spotlight-card">
+          <span class="hm-pick-media"><img class="se-card-img" src="assets/underground-sea-3ed-290.jpg" alt="" width="488" height="680" loading="lazy"></span>
+          <span class="hm-pick-body">
+            <span class="hm-kicker">Bi-land</span>
+            <h3 class="hm-pick-name">Underground Sea</h3>
+            <p class="hm-attrs"><span class="se-cond se-cond--ex"><span aria-hidden="true">EX</span><span class="se-visually-hidden">Excellent</span></span><span class="se-lang">EN</span><span class="se-finish">Normal</span></p>
+            <p class="hm-pick-set" title="Revised Edition">Revised Edition · 1994</p>
+            <p class="hm-pick-note">Le bi-land le plus demandé du rayon.</p>
+            <strong class="hm-pick-price se-num">1 180,00 €</strong>
+          </span>
+        </a>
+      </li>
+      <li>
+        <a class="hm-pick" href="#" data-testid="spotlight-card">
+          <span class="hm-pick-media"><img class="se-card-img" src="assets/mana-crypt-2xm-270.jpg" alt="" width="488" height="680" loading="lazy"></span>
+          <span class="hm-pick-body">
+            <span class="hm-kicker hm-kicker--move">Tirage limité</span>
+            <h3 class="hm-pick-name">Mana Crypt</h3>
+            <p class="hm-attrs"><span class="se-cond se-cond--nm"><span aria-hidden="true">NM</span><span class="se-visually-hidden">Near Mint</span></span><span class="se-lang">EN</span><span class="se-finish">Normal</span></p>
+            <p class="hm-pick-set" title="Double Masters">Double Masters</p>
+            <p class="hm-pick-note">Réimpression rare d’un classique des années 90.</p>
+            <strong class="hm-pick-price se-num">36,00 €</strong>
+          </span>
+        </a>
+      </li>
+    </ul>
+  </section>
+  <section class="hm-panel hm-info" aria-labelledby="hm-how-title" data-testid="how-it-works">
+    <h2 class="hm-h2" id="hm-how-title">Click &amp; Collect</h2>
+    <ol class="hm-steps">
+      <li><b>Réservez en ligne</b><span>Ajoutez vos cartes au panier et confirmez : les exemplaires sont mis de côté pour vous.</span></li>
+      <li><b>Nous préparons votre commande</b><span>Vous êtes prévenu dès qu'elle est prête à retirer.</span></li>
+      <li><b>Payez et retirez en boutique</b><span>Le paiement se fait sur place : il n'y a pas de paiement en ligne.</span></li>
+    </ol>
+  </section>
   </div>
 </main>
 <footer class="sf-footer">
@@ -796,7 +816,6 @@ select, input { font: inherit; color: inherit; }
       <a class="sf-footer-link" href="#">Comprendre les états des cartes</a>
       <div class="sf-lang" role="radiogroup" aria-label="Langue du site" data-testid="language-switch"><button type="button" role="radio" aria-checked="true">FR</button><button type="button" role="radio" aria-checked="false">EN</button></div>
     </section>
-    <p class="sf-footer-note">Réservation en ligne, paiement et retrait en boutique.</p>
   </div>
 </footer>
 </body>
