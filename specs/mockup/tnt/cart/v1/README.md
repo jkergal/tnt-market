@@ -8,7 +8,7 @@ Screen: "Panier et réservation", ux.md 8.5, with the inline sign-in block of 8.
 
 ## Variants
 
-Static, self-contained HTML (inline `<style>`, images in `assets/`). Visible copy is French. `index.html` is the showcase page, not a variant. No script.
+Together the variants cover the whole flow: cart, sign-in, summary, conflict, confirmation. Static, self-contained HTML (inline `<style>`, images in `assets/`). Visible copy is French. `index.html` is the showcase page, not a variant. No script.
 
 | File | Frozen state |
 | --- | --- |
@@ -17,6 +17,7 @@ Static, self-contained HTML (inline `<style>`, images in `assets/`). Visible cop
 | `summary.html` | Signed in. Steps with Récapitulatif current. Merge notice ("2 cartes de votre panier précédent ont été ajoutées", "Ragavan, Nimble Pilferer : quantité ramenée à 1"). Read-only lines, pickup block (reminder, address, hours, name of the customer), total and "Confirmer la réservation" as the last element of the page. |
 | `stock-conflict.html` | After a failed confirmation. Alert "Le stock a changé : 2 lignes ont été ajustées". Ragavan Foil is flagged "N'est plus disponible · retirée de la réservation" (dimmed, struck total), Fable is flagged "Plus que 1 disponible · quantité ramenée de 2 à 1", Sheoldred is unchanged. Total 70,50 € (2 cartes), the customer confirms again. |
 | `empty.html` | "Votre panier est vide" with "Rechercher une carte" and "Voir les derniers arrivages". No header badge. |
+| `confirmation.html` | Order confirmation (ux 8.6), the step after "Confirmer la réservation": "Réservation confirmée", order number 4F7K in large type, "À retirer et payer en boutique", the shop phone for cancellations, "Mes commandes" and "Continuer mes achats", the ordered lines (read-only) with total, and the pickup block. The cart is empty, so the header has no badge. "Mes commandes" (list and detail with status timeline) is not mocked. |
 
 ## Layout
 
@@ -34,7 +35,7 @@ DOM order equals visual order at every width inside `main` (no CSS `order`, no p
 - **Removal**: the line is replaced in place by "Retiré · Annuler" (announced by a status region) and drops out of the count and total.
 - **Sign-in**: native tabs pattern (`role="tablist"`, roving `tabindex`); the sign-in panel is the frozen one. The password field has a labelled `aria-pressed` toggle. Inputs are 16px and 48px high.
 - **Stock conflict**: flags combine an icon, a colour and a sentence; nothing relies on colour alone. The unavailable line is dimmed but stays readable.
-- **Not frozen**: cart loading skeleton (reuse the `refining.html` skeleton of `search-results`), the confirmation error with "Réessayer", the "Créer un compte" tab, field validation errors, the open menu, hover states, the order confirmation screen (8.6).
+- **Not frozen**: cart loading skeleton (reuse the `refining.html` skeleton of `search-results`), the confirmation error with "Réessayer", the "Créer un compte" tab, field validation errors, the open menu, hover states, the order list and detail with the status timeline (8.6).
 
 ## Tokens added (second `:root` block, none in the anchors)
 
@@ -42,11 +43,11 @@ DOM order equals visual order at every width inside `main` (no CSS `order`, no p
 
 ## Components introduced here
 
-`ct-line` (cart line, with `--gone` and `--removed` states), `ct-flag` (inline conflict flag), `ct-banner` (info, ok and warning notices), `ct-note` (pickup reminder), `ct-summary` (sticky bar that becomes a panel), `ct-steps` (reservation steps), `ct-tabs` and `ct-input` (sign-in block), `ct-mini` (compact recap line), `ct-empty`. Panels, headings, stepper, badges and buttons are reused from the anchors.
+`ct-line` (cart line, with `--gone` and `--removed` states), `ct-flag` (inline conflict flag), `ct-banner` (info, ok and warning notices), `ct-note` (pickup reminder), `ct-summary` (sticky bar that becomes a panel), `ct-steps` (reservation steps), `ct-tabs` and `ct-input` (sign-in block), `ct-mini` (compact recap line), `ct-empty`, `ct-confirm` (confirmation hero with the order number). Panels, headings, stepper, badges and buttons are reused from the anchors.
 
 ## Test identifiers
 
-`cart-lines`, `cart-line`, `cart-quantity`, `cart-remove`, `cart-undo`, `cart-total`, `cart-summary`, `reserve-button`, `confirm-reservation`, `pickup-reminder`, `pickup-info`, `merge-notice`, `stock-conflict-notice`, `line-conflict`, `signin-block`, `signin-tab`, `signup-tab`, `signin-email`, `signin-password`, `password-toggle`, `forgot-password`, `signin-submit`, `reservation-steps`, `empty-cart`.
+`cart-lines`, `cart-line`, `cart-quantity`, `cart-remove`, `cart-undo`, `cart-total`, `cart-summary`, `reserve-button`, `confirm-reservation`, `pickup-reminder`, `pickup-info`, `merge-notice`, `stock-conflict-notice`, `line-conflict`, `signin-block`, `signin-tab`, `signup-tab`, `signin-email`, `signin-password`, `password-toggle`, `forgot-password`, `signin-submit`, `reservation-steps`, `empty-cart`, `order-confirmation`, `order-number`, `order-lines`, `order-total`, `my-orders-link`.
 
 ## Simplified or faked
 
@@ -55,3 +56,4 @@ DOM order equals visual order at every width inside `main` (no CSS `order`, no p
 - Mana symbols are not used on this screen.
 
 Disposable visual-iteration artifact, outside the spec-driven gates: no story needed, not a production reference. Downstream spec or design skills consume the consolidated output.
+

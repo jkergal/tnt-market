@@ -446,7 +446,7 @@ select, input { font: inherit; color: inherit; }
 .ct-dl dt { font-size: var(--tnt-type-sm); color: var(--tnt-color-text-muted); }
 .ct-dl dd { margin: 0; overflow-wrap: anywhere; }
 .ct-hours { display: grid; grid-template-columns: auto 1fr; gap: 2px var(--tnt-spacing-4); }
-.ct-hours dd { white-space: nowrap; }
+.ct-hours dt, .ct-hours dd { white-space: nowrap; }
 
 /* Empty cart */
 .ct-empty { display: flex; flex-direction: column; align-items: flex-start; gap: var(--tnt-spacing-3); padding: var(--tnt-spacing-5); }
@@ -456,16 +456,28 @@ select, input { font: inherit; color: inherit; }
 .ct-empty-text { color: var(--tnt-color-text-secondary); max-width: 40ch; }
 .ct-empty-actions { display: flex; flex-direction: column; align-items: stretch; gap: var(--tnt-spacing-2); width: 100%; }
 
+/* Confirmation (8.6) */
+.ct-confirm { display: flex; flex-direction: column; align-items: flex-start; gap: var(--tnt-spacing-3); padding: var(--tnt-spacing-5); }
+.ct-confirm-icon { display: grid; place-items: center; width: 3rem; height: 3rem; border-radius: 50%; background: color-mix(in srgb, var(--tnt-color-status-success) 16%, var(--tnt-color-bg-elevated)); color: var(--tnt-color-status-success); }
+.ct-confirm-icon .se-icon { width: 1.5rem; height: 1.5rem; }
+.ct-confirm-label { color: var(--tnt-color-text-secondary); }
+.ct-order-number { font-family: var(--tnt-font-display); font-size: clamp(2.5rem, 2rem + 4vw, 4rem); font-weight: 700; line-height: 1; letter-spacing: 0.08em; }
+.ct-confirm-status { font-size: var(--tnt-type-lg); font-weight: 600; }
+.ct-confirm-actions { display: flex; flex-direction: column; align-items: stretch; gap: var(--tnt-spacing-2); width: 100%; }
 /* ===== Tablet (>= 768px) ===== */
 @media (min-width: 48rem) {
   .ct-line { grid-template-columns: 5rem minmax(0, 1fr) auto; grid-template-areas: "thumb info buy"; align-items: start; gap: var(--tnt-spacing-4); }
   .ct-buy { flex-wrap: nowrap; justify-content: flex-end; }
   .ct-line-total { min-width: 5.5rem; margin-left: var(--tnt-spacing-2); text-align: right; }
   .ct-line--removed { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "msg act"; align-items: center; }
-  .ct-empty { padding: var(--tnt-spacing-6); }
+  .ct-empty, .ct-confirm { padding: var(--tnt-spacing-6); }
+  .ct-confirm-actions { flex-direction: row; flex-wrap: wrap; width: auto; }
   .ct-empty-actions { flex-direction: row; flex-wrap: wrap; width: auto; }
   .ct-auth { padding: var(--tnt-spacing-5); }
   .ct-dl { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 48rem) and (max-width: 79.99rem) {
+  .ct-layout--auth .ct-dl { grid-template-columns: minmax(0, 1fr); }
 }
 
 /* ===== Desktop (>= 1024px): summary panel beside the lines ===== */
