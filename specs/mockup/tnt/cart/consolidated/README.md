@@ -1,4 +1,10 @@
-# Cart and reservation mockup (storefront), v1
+consolidated_on: 2026-12-09
+
+> Winning direction: `v1/` (the only version). Sections below are the former v1 README, kept as the record of what this screen freezes. Where they say "variants", they mean the six files of this folder.
+
+Artifacts: the six variants, `index.html` (showcase, not a variant), one desktop (`<variant>.png`, 1280×800) and one mobile (`<variant>.mobile.png`, 390×844) full-page screenshot per variant, `design-tokens.md`, `design-tokens.json` and `design-components.md` (proposals, never applied to the real design system). Screenshots show the frozen state only (no hover, no open menu).
+
+# Cart and reservation mockup (storefront), consolidated
 
 responsive: mobile-first (768px, 1024px, 1280px). Breakpoints are the Tailwind defaults (`md`, `lg`, `xl`) written in rem, as in the anchors: the project still defines no custom breakpoint. Checked at 320, 390, 768, 1024 and 1440px.
 
@@ -12,12 +18,14 @@ Together the variants cover the whole flow: cart, sign-in, summary, conflict, co
 
 | File | Frozen state |
 | --- | --- |
-| `cart.html` | Three lines: Ragavan MH2 #138 Foil (NM, EN, "Plus que 1", stepper locked at 1), Fable of the Mirror-Breaker // Reflection of Kiki-Jiki NEO #141 (NM, FR, quantity 2 of 4), Sheoldred, the Apocalypse DMU #107 (NM, EN, quantity 1 of 3). A fourth line, Lightning Bolt 2X2 #117, was just removed and shows "Retiré · Annuler". Total 144,00 € (4 cartes), "Réserver", and the reminder "Paiement et retrait en boutique, pas de paiement en ligne". Header cart badge counts lines (3). |
-| `inline-sign-in.html` | Steps "Panier (3) › Connexion › Récapitulatif" with Connexion current. Tabs "Se connecter" (selected) / "Créer un compte", e-mail, password with show/hide button, "Mot de passe oublié ?", "Se connecter et réserver". Cart recap beside (desktop) or below (mobile). Only the sign-in tab is frozen. |
-| `summary.html` | Signed in. Steps with Récapitulatif current. Merge notice ("2 cartes de votre panier précédent ont été ajoutées", "Ragavan, Nimble Pilferer : quantité ramenée à 1"). Read-only lines, pickup block (reminder, address, hours, name of the customer), total and "Confirmer la réservation" as the last element of the page. |
-| `stock-conflict.html` | After a failed confirmation. Alert "Le stock a changé : 2 lignes ont été ajustées". Ragavan Foil is flagged "N'est plus disponible · retirée de la réservation" (dimmed, struck total), Fable is flagged "Plus que 1 disponible · quantité ramenée de 2 à 1", Sheoldred is unchanged. Total 70,50 € (2 cartes), the customer confirms again. |
-| `empty.html` | "Votre panier est vide" with "Rechercher une carte" and "Voir les derniers arrivages". No header badge. |
-| `confirmation.html` | Order confirmation (ux 8.6), the step after "Confirmer la réservation": "Réservation confirmée", order number 4F7K in large type, "À retirer et payer en boutique", the shop phone for cancellations, "Mes commandes" and "Continuer mes achats", the ordered lines (read-only) with total, and the pickup block. The cart is empty, so the header has no badge. "Mes commandes" (list and detail with status timeline) is not mocked. |
+| `cart.html` | Three lines: Ragavan MH2 #138 Foil (NM, EN, "Plus que 1", stepper locked at 1), Fable of the Mirror-Breaker // Reflection of Kiki-Jiki NEO #141 (NM, FR, quantity 2 of 4), Sheoldred, the Apocalypse DMU #107 (NM, EN, quantity 1 of 3). A fourth line, Lightning Bolt 2X2 #117, was just removed and shows "Retiré · Annuler". Total 144,00 € (4 cartes), "Réserver", and the reminder "Paiement et retrait en boutique, pas de paiement en ligne". Header cart badge counts lines (3). Screenshot: `cart.png`, `cart.mobile.png`. |
+| `inline-sign-in.html` | Steps "Panier (3) › Connexion › Récapitulatif" with Connexion current. Tabs "Se connecter" (selected) / "Créer un compte", e-mail, password with show/hide button, "Mot de passe oublié ?", "Se connecter et réserver". Cart recap beside (desktop) or below (mobile). Only the sign-in tab is frozen. Screenshot: `inline-sign-in.png`, `inline-sign-in.mobile.png`. |
+| `summary.html` | Signed in. Steps with Récapitulatif current. Merge notice ("2 cartes de votre panier précédent ont été ajoutées", "Ragavan, Nimble Pilferer : quantité ramenée à 1"). Read-only lines, pickup block (reminder, address, hours, name of the customer), total and "Confirmer la réservation" as the last element of the page. Screenshot: `summary.png`, `summary.mobile.png`. |
+| `stock-conflict.html` | After a failed confirmation. Alert "Le stock a changé : 2 lignes ont été ajustées". Ragavan Foil is flagged "N'est plus disponible · retirée de la réservation" (dimmed, struck total), Fable is flagged "Plus que 1 disponible · quantité ramenée de 2 à 1", Sheoldred is unchanged. Total 70,50 € (2 cartes), the customer confirms again. Screenshot: `stock-conflict.png`, `stock-conflict.mobile.png`. |
+| `empty.html` | "Votre panier est vide" with "Rechercher une carte" and "Voir les derniers arrivages". No header badge. Screenshot: `empty.png`, `empty.mobile.png`. |
+| `confirmation.html` | Order confirmation (ux 8.6), the step after "Confirmer la réservation": "Réservation confirmée", order number 4F7K in large type, "À retirer et payer en boutique", the shop phone for cancellations, "Mes commandes" and "Continuer mes achats", the ordered lines (read-only) with total, and the pickup block. The cart is empty, so the header has no badge. "Mes commandes" (list and detail with status timeline) is not mocked. Screenshot: `confirmation.png`, `confirmation.mobile.png`. |
+
+`design-tokens.md`, `design-tokens.json` and `design-components.md` sit next to these files. They are proposals for the real design system, not edits to it.
 
 ## Layout
 
@@ -56,4 +64,3 @@ DOM order equals visual order at every width inside `main` (no CSS `order`, no p
 - Mana symbols are not used on this screen.
 
 Disposable visual-iteration artifact, outside the spec-driven gates: no story needed, not a production reference. Downstream spec or design skills consume the consolidated output.
-
