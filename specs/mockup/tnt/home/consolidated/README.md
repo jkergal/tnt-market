@@ -1,4 +1,10 @@
-# Home mockup (storefront), v1
+consolidated_on: 2026-12-08
+
+> Winning direction: `v1/` (the only version). Sections below are the former v1 README, kept as the record of what changed. Where they say "variants", they mean the five files of this folder.
+
+Artifacts: the five variants, `index.html` (showcase, not a variant), one desktop (`<variant>.png`, 1280×800) and one mobile (`<variant>.mobile.png`, 390×844) full-page screenshot per variant, `design-tokens.md`, `design-tokens.json` and `design-components.md` (proposals, never applied to the real design system). Screenshots show the frozen state only (no hover, no open menu).
+
+# Home mockup (storefront), consolidated
 
 responsive: mobile-first (768px, 1024px, 1280px). Breakpoints are the Tailwind defaults (`md`, `lg`, `xl`) written in rem, as in `tnt/stock-entry/consolidated`, `tnt/search-results/consolidated` and `tnt/card-page/consolidated`: the project still defines no custom breakpoint. Checked at 320, 390, 768, 1024 and 1440px.
 
@@ -20,15 +26,17 @@ Static, self-contained HTML (inline `<style>`, images in `assets/`). Visible cop
 
 | File | Frozen state |
 | --- | --- |
-| `default.html` | Centred search bar, 12 latest arrivals (6 shown below 768px) with "Voir tous les arrivages", the "En vitrine" spotlight (Juzám Djinn, Badlands, Underground Sea, Mana Crypt), then the Click & Collect explainer. Address, hours and the condition guide live only in the footer. |
-| `autocomplete-open.html` | One search field, suggestions open for « foudre » (ARIA combobox, first option highlighted). Each name row shows how many versions the card page lists (`47 versions`), stock and the lowest price. The highlighted row carries the Entrée key cap from 768px up. The last row, "Voir tous les résultats", and the Rechercher button both go to the search page. The page under the list is dimmed and `inert`. |
-| `autocomplete-set-code.html` | Same page, one field, query `2X2 117`. The only card row is the exact printing (set code, collector number, "Cette version"), not a version count. "Voir tous les résultats" is still the way to the search page. |
-| `arrivals-loading.html` | Skeleton tiles with the exact footprint of the real tiles (same classes and boxes, `sf-shimmer`, off under `prefers-reduced-motion`). Section has `aria-busy="true"` and a visually hidden status. |
-| `no-arrivals.html` | The arrivals block is replaced by an invitation to search (`sf-empty`). |
+| `default.html` | Centred search bar, 12 latest arrivals (6 shown below 768px) with "Voir tous les arrivages", the "En vitrine" spotlight (Juzám Djinn, Badlands, Underground Sea, Mana Crypt), then the Click & Collect explainer. Address, hours and the condition guide live only in the footer. Screenshot: `default.png`, `default.mobile.png`. |
+| `autocomplete-open.html` | One search field, suggestions open for « foudre » (ARIA combobox, first option highlighted). Each name row shows how many versions the card page lists (`47 versions`), stock and the lowest price. The highlighted row carries the Entrée key cap from 768px up. The last row, "Voir tous les résultats", and the Rechercher button both go to the search page. The page under the list is dimmed and `inert`. Screenshot: `autocomplete-open.png`, `autocomplete-open.mobile.png`. |
+| `autocomplete-set-code.html` | Same page, one field, query `2X2 117`. The only card row is the exact printing (set code, collector number, "Cette version"), not a version count. "Voir tous les résultats" is still the way to the search page. Screenshot: `autocomplete-set-code.png`, `autocomplete-set-code.mobile.png`. |
+| `arrivals-loading.html` | Skeleton tiles with the exact footprint of the real tiles (same classes and boxes, `sf-shimmer`, off under `prefers-reduced-motion`). Section has `aria-busy="true"` and a visually hidden status. Screenshot: `arrivals-loading.png`, `arrivals-loading.mobile.png`. |
+| `no-arrivals.html` | The arrivals block is replaced by an invitation to search (`sf-empty`). Screenshot: `no-arrivals.png`, `no-arrivals.mobile.png`. |
+
+`design-tokens.md`, `design-tokens.json` and `design-components.md` sit next to these files. They are proposals for the real design system, not edits to it.
 
 ## Layout
 
-DOM order equals visual order at every width inside `main` (no `order`). The spotlight's lead is the first item and spans the left column from 768px, so the visual column change does not reorder the cards. 1. h1 and search (centre of the first screen), 2. latest arrivals and "Voir tous les arrivages", 3. spotlight, 4. Click & Collect.
+DOM order equals visual order at every width inside `main` (no `order`). The spotlight's lead is the first item and spans the left column from 1024px, so the visual column change does not reorder the cards. 1. h1 and search (centre of the first screen), 2. latest arrivals and "Voir tous les arrivages", 3. spotlight, 4. Click & Collect.
 
 Header: the search bar is no longer in the header (it is the centre of the first screen, ux.md section 3). The header is a single row. Its DOM is written in the visual order at every width: menu button, logo, "Arrivages" (hidden below 768px), Compte, Panier. So this screen does not need the accepted keyboard-order gap of the other storefront headers (there is no search row to reorder).
 
