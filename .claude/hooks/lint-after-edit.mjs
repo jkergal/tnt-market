@@ -1,10 +1,13 @@
 // PostToolUse hook (Write, Edit, MultiEdit; Cursor: Write): lints the file the agent just edited
 // with the fast (non type-aware) config.
 // Safe fixes are applied; remaining errors are sent back to the agent as additional context.
+// An edit of a source of the generated agent config (.standards/, .agentignore.yml) runs
+// `pnpm agents:sync`.
 // Fails silently: a broken hook must never block the agent.
 import { spawnSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import path from 'node:path';
+import { isAgentConfigSource } from './agent-config-sources.mjs';
 import { additionalContextOutput, editedFileOf } from './hook-io.mjs';
 import { formatMessages } from './remediation.mjs';
 
@@ -31,6 +34,10 @@ function shouldLint(filePath) {
 try {
   const input = await readInput();
   const filePath = editedFileOf(input);
+  if (filePath !== undefined && isAgentConfigSource(filePath, process.cwd())) {
+    // Regenerates the agent rules and ignore files; a failure is caught by `pnpm check:agents`.
+    spawnSync('pnpm agents:sync', { shell: true, stdio: 'ignore', timeout: 25_000 });
+  }
   if (!shouldLint(filePath)) {
     process.exit(0);
   }

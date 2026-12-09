@@ -10,15 +10,16 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 ## Project map
 
-- Commands: `pnpm check` (format, lint, typecheck, knip, depcruise, shared, jscpd, traceability, standards, ratchet, unit tests) ends every task and runs on pre-push and in CI; `pnpm check:full` adds integration tests and the build; `pnpm db:worktree:init` creates the database of the current worktree.
+- Commands: `pnpm check` (format, lint, typecheck, knip, depcruise, shared, jscpd, traceability, standards, agents, ratchet, unit tests) ends every task and runs on pre-push and in CI; `pnpm check:full` adds integration tests and the build; `pnpm db:worktree:init` creates the database of the current worktree.
 - Code placement (enforced by depcruise and `pnpm check:shared`, details in `.standards/architecture/code-placement.md`):
   - `src/core`: technical services, no business logic.
   - `src/design-system`: generic UI that does not know the domain.
   - `src/features/<x>`: one feature; features never import each other.
   - `src/features/shared`: business code used by at least 2 features.
   - `src/app`: routing and assembly only.
-- Standards: `.standards/` (registry `index.yml`, meta-standard `how-to-follow-standards.md`). UI code follows `.standards/ui/design-system.md`, test code follows `.standards/testing/test-strategy.md`; `pnpm check:standards` verifies the registry and the `Applicable standards` section of every plan.
-- Rules: `.cursor/rules/std-*.mdc` and `.claude/rules/std-*.md`, generated from `.standards/index.yml`.
+- Skills: `.claude/skills/` (single source, read by Cursor and Claude Code).
+- Standards: `.standards/` (registry `index.yml`, meta-standard `how-to-follow-standards.md`). UI code follows `.standards/ui/design-system.md`, test code follows `.standards/testing/test-strategy.md`; `pnpm check:standards` verifies the registry and the `Applicable standards` section of every plan. Standards are loaded into both agents by rules generated from `.standards/index.yml` (`pnpm agents:sync`, never edit `std-*` by hand).
+- Read restrictions: `.agentignore.yml` (generates `.cursorignore`, `.cursorindexingignore` and the `Read` deny rules of `.claude/settings.json`).
 - Feature workflow: Spec Kit (`.specify/`, specs in `specs/`), constitution in `.specify/memory/constitution.md`.
 - Open follow-ups (deferred work, known debt): `.project/follow-up/open/`.
 - Harness: hooks in `.claude/settings.json` + `.claude/hooks/` (run by Cursor and Claude Code), CI in `.github/workflows/`. Thresholds are never lowered.

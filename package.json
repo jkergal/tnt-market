@@ -53,15 +53,6 @@
     "db:worktree:drop": "bash scripts/db-worktree-drop.sh",
     "db:worktree:list": "bash scripts/db-worktree-list.sh"
   },
-  "lint-staged": {
-    "*.{ts,tsx,js,mjs}": [
-      "pnpm lint:staged",
-      "prettier --write"
-    ],
-    "*.{json,md,yml,yaml,css}": [
-      "prettier --write"
-    ]
-  },
   "dependencies": {
     "@hookform/resolvers": "^7.0.9",
     "@prisma/adapter-pg": "^7.10.1",
