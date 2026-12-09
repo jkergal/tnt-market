@@ -1,48 +1,19 @@
 import { describe, expect, it } from 'vitest';
 import {
-  type AgentConfigIo,
   checkAgentConfig,
   expandBraces,
   planAgentConfig,
   renderStandardRules,
   standardSlug,
 } from './check-agent-config';
-
-const indexYml = `version: '1'
-standards:
-  - id: 'testing/test-strategy'
-    path: '.standards/testing/test-strategy.md'
-    matchers:
-      - 'src/**/*.test.{ts,tsx}'
-      - 'test/**/*.ts'
-    severity: 'must'
-    description: 'What to test: levels, fakes.'
-`;
-
-/** In-memory repository: file path → content. Directories are derived from the paths. */
-function memoryIo(files: Record<string, string>): AgentConfigIo {
-  const paths = Object.keys(files);
-  return {
-    readFile: (file) => files[file],
-    exists: (file) => file in files || paths.some((path) => path.startsWith(`${file}/`)),
-    listDir: (dir) => [
-      ...new Set(
-        paths
-          .filter((path) => path.startsWith(`${dir}/`))
-          .map((path) => path.slice(dir.length + 1).split('/')[0] ?? ''),
-      ),
-    ],
-  };
-}
-
-const identity = (...[, content]: [string, string]) => Promise.resolve(content);
-const shout = (...[, content]: [string, string]) => Promise.resolve(content.toUpperCase());
-
-/** A repository where every generated file is up to date. */
-async function syncedFiles(files: Record<string, string>): Promise<Record<string, string>> {
-  const plan = await planAgentConfig(memoryIo(files), identity);
-  return { ...files, ...Object.fromEntries(plan.files.map((file) => [file.path, file.content])) };
-}
+import {
+  indexYml,
+  sources,
+  memoryIo,
+  identity,
+  shout,
+  syncedFiles,
+} from './check-agent-config.helpers';
 
 describe('standardSlug', () => {
   it('replaces the slashes of a standard id with dashes', () => {
@@ -106,15 +77,15 @@ describe('renderStandardRules', () => {
 
 describe('checkAgentConfig: standard rules', () => {
   it('accepts a repository whose rules are up to date', async () => {
-    const files = await syncedFiles({ '.standards/index.yml': indexYml });
+    const files = await syncedFiles(sources());
 
     expect(await checkAgentConfig(memoryIo(files), identity)).toEqual([]);
   });
 
   it('compares with the formatted output, ignoring line endings', async () => {
-    const plan = await planAgentConfig(memoryIo({ '.standards/index.yml': indexYml }), shout);
+    const plan = await planAgentConfig(memoryIo(sources('deny: []\n')), shout);
     const files = {
-      '.standards/index.yml': indexYml,
+      ...sources('deny: []\n'),
       ...Object.fromEntries(
         plan.files.map((file) => [file.path, file.content.replaceAll('\n', '\r\n')]),
       ),
@@ -125,10 +96,11 @@ describe('checkAgentConfig: standard rules', () => {
   });
 
   it('reports a missing rule', async () => {
-    const messages = await checkAgentConfig(
-      memoryIo({ '.standards/index.yml': indexYml }),
-      identity,
-    );
+    const files = await syncedFiles(sources());
+    delete files['.cursor/rules/std-testing-test-strategy.mdc'];
+    delete files['.claude/rules/std-testing-test-strategy.md'];
+
+    const messages = await checkAgentConfig(memoryIo(files), identity);
 
     expect(messages).toEqual([
       expect.stringContaining(
@@ -144,7 +116,7 @@ describe('checkAgentConfig: standard rules', () => {
   });
 
   it('reports a rule edited by hand', async () => {
-    const files = await syncedFiles({ '.standards/index.yml': indexYml });
+    const files = await syncedFiles(sources());
     const rule = '.claude/rules/std-testing-test-strategy.md';
     files[rule] = `${files[rule] ?? ''}Also do this.\n`;
 
@@ -156,14 +128,14 @@ describe('checkAgentConfig: standard rules', () => {
   });
 
   it('reports a rule whose matchers changed in the registry', async () => {
-    const files = await syncedFiles({ '.standards/index.yml': indexYml });
+    const files = await syncedFiles(sources());
     files['.standards/index.yml'] = indexYml.replace("'test/**/*.ts'", "'test/**/*.tsx'");
 
     expect(await checkAgentConfig(memoryIo(files), identity)).toHaveLength(2);
   });
 
   it('reports an orphan std-* rule whose standard no longer exists', async () => {
-    const files = await syncedFiles({ '.standards/index.yml': indexYml });
+    const files = await syncedFiles(sources());
     files['.cursor/rules/std-gone.mdc'] = 'old';
     files['.claude/rules/std-gone.md'] = 'old';
 
@@ -176,7 +148,7 @@ describe('checkAgentConfig: standard rules', () => {
   });
 
   it('ignores hand-written rules that do not use the std- prefix', async () => {
-    const files = await syncedFiles({ '.standards/index.yml': indexYml });
+    const files = await syncedFiles(sources());
     files['.cursor/rules/custom.mdc'] = 'mine';
     files['.claude/rules/custom.md'] = 'mine';
 
@@ -184,10 +156,10 @@ describe('checkAgentConfig: standard rules', () => {
   });
 
   it('reports an invalid registry instead of generating rules', async () => {
-    const messages = await checkAgentConfig(
-      memoryIo({ '.standards/index.yml': 'standards: nope' }),
-      identity,
-    );
+    const files = await syncedFiles(sources());
+    files['.standards/index.yml'] = 'standards: nope';
+
+    const messages = await checkAgentConfig(memoryIo(files), identity);
 
     expect(messages).toEqual([expect.stringContaining('How to fix: run `pnpm check:standards`')]);
   });
@@ -195,7 +167,7 @@ describe('checkAgentConfig: standard rules', () => {
 
 describe('planAgentConfig', () => {
   it('lists the orphan std-* rules to remove', async () => {
-    const files = await syncedFiles({ '.standards/index.yml': indexYml });
+    const files = await syncedFiles(sources());
     files['.cursor/rules/std-gone.mdc'] = 'old';
 
     const plan = await planAgentConfig(memoryIo(files), identity);
@@ -206,7 +178,7 @@ describe('planAgentConfig', () => {
 
 describe('checkAgentConfig: legacy Cursor locations', () => {
   it('reports a skill put back under .cursor/skills', async () => {
-    const files = await syncedFiles({ '.standards/index.yml': indexYml });
+    const files = await syncedFiles(sources());
     files['.cursor/skills/x/SKILL.md'] = 'skill';
 
     expect(await checkAgentConfig(memoryIo(files), identity)).toEqual([
@@ -217,7 +189,7 @@ describe('checkAgentConfig: legacy Cursor locations', () => {
   });
 
   it('reports a .cursor/hooks.json, which would run every hook twice in Cursor', async () => {
-    const files = await syncedFiles({ '.standards/index.yml': indexYml });
+    const files = await syncedFiles(sources());
     files['.cursor/hooks.json'] = '{}';
 
     expect(await checkAgentConfig(memoryIo(files), identity)).toEqual([

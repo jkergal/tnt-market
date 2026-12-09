@@ -1,2 +1,3 @@
-# Soft ignore: keep out of automatic search, still openable with @
+# Generated from `.agentignore.yml` by `pnpm agents:sync`. Do not edit.
+# Cursor does not search these files, but can still open them.
 .scratch/

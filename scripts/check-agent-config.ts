@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { parse } from 'yaml';
-import type { z } from 'zod';
+import { z } from 'zod';
 import { indexSchema } from './check-standards';
 
 const INDEX_FILE = '.standards/index.yml';
@@ -10,7 +10,18 @@ const CURSOR_RULES = '.cursor/rules';
 const CLAUDE_RULES = '.claude/rules';
 const GENERATED_PREFIX = 'std-';
 const GENERATED_NOTICE = `<!-- Generated from \`${INDEX_FILE}\` by \`pnpm agents:sync\`. Do not edit. -->`;
-const SYNC_HINT = `How to fix: edit \`${INDEX_FILE}\`, then run \`pnpm agents:sync\`.`;
+const IGNORE_FILE = '.agentignore.yml';
+const SETTINGS_FILE = '.claude/settings.json';
+const READ_RULE = 'Read(';
+const syncHint = (source: string) =>
+  `How to fix: edit \`${source}\`, then run \`pnpm agents:sync\`.`;
+
+const agentIgnoreSchema = z.object({
+  deny: z.array(z.string().min(1)).default([]),
+  search_only: z.array(z.string().min(1)).default([]),
+});
+
+type AgentIgnore = z.infer<typeof agentIgnoreSchema>;
 
 /** Cursor-only locations that would split a single source between the two agents. */
 const LEGACY_LOCATIONS = [
@@ -44,11 +55,20 @@ export type Format = (file: string, content: string) => Promise<string>;
 export interface GeneratedFile {
   path: string;
   content: string;
+  /** The source file to edit instead of this one. */
+  source: string;
+}
+
+/** The new `.claude/settings.json`: only its `Read(...)` deny rules are generated. */
+export interface GeneratedSettings extends GeneratedFile {
+  readRules: string[];
 }
 
 export interface AgentConfigPlan {
   /** Every generated file with its expected (formatted) content. */
   files: GeneratedFile[];
+  /** `.claude/settings.json` with the generated Read deny rules; undefined when it cannot be read. */
+  settings?: GeneratedSettings;
   /** Generated files that no longer have a source and must be deleted. */
   remove: string[];
   /** Problems that prevent the generation. */
@@ -98,10 +118,12 @@ export function renderStandardRules(entry: StandardEntry): GeneratedFile[] {
     {
       path: `${CURSOR_RULES}/${GENERATED_PREFIX}${slug}.mdc`,
       content: `${cursorFrontmatter}\n${body}`,
+      source: INDEX_FILE,
     },
     {
       path: `${CLAUDE_RULES}/${GENERATED_PREFIX}${slug}.md`,
       content: `${claudeFrontmatter}\n${body}`,
+      source: INDEX_FILE,
     },
   ];
 }
@@ -121,38 +143,159 @@ function listGenerated(io: AgentConfigIo, dir: string, extension: string): strin
     .map((name) => `${dir}/${name}`);
 }
 
-/** Computes every generated file and the stale ones, without writing anything. */
-export async function planAgentConfig(io: AgentConfigIo, format: Format): Promise<AgentConfigPlan> {
+/**
+ * Claude Code `Read` deny rule for a gitignore pattern: a directory covers its content, and a
+ * pattern without a slash matches at any depth when it has a wildcard.
+ */
+export function toClaudeReadRule(pattern: string): string {
+  const isDirectory = pattern.endsWith('/');
+  let body = isDirectory ? pattern.slice(0, -1) : pattern;
+  if (body.startsWith('/')) body = body.slice(1);
+  else if (!body.includes('/') && /[*?[]/.test(body)) body = `**/${body}`;
+  return `Read(./${body}${isDirectory ? '/**' : ''})`;
+}
+
+function readAgentIgnore(io: AgentConfigIo): AgentIgnore | string {
+  let ignore: AgentIgnore;
+  try {
+    ignore = agentIgnoreSchema.parse(parse(io.readFile(IGNORE_FILE) ?? ''));
+  } catch {
+    return `${IGNORE_FILE} is missing or not valid. How to fix: give it a \`deny:\` and a \`search_only:\` list of gitignore patterns.`;
+  }
+  const negated = [...ignore.deny, ...ignore.search_only].filter((entry) => entry.startsWith('!'));
+  return negated.length === 0
+    ? ignore
+    : `${IGNORE_FILE} has negated patterns (${negated.map((entry) => JSON.stringify(entry)).join(', ')}): a Claude Code deny rule allows no exception. How to fix: remove them and list only the files to hide (for example \`.env.local\` instead of \`.env*\` plus \`!.env.example\`).`;
+}
+
+function renderIgnoreFile(file: string, explanation: string, patterns: string[]): GeneratedFile {
+  const header = [
+    `# Generated from \`${IGNORE_FILE}\` by \`pnpm agents:sync\`. Do not edit.`,
+    `# ${explanation}`,
+  ];
+  return { path: file, content: `${[...header, ...patterns].join('\n')}\n`, source: IGNORE_FILE };
+}
+
+type Settings = Record<string, unknown> & { permissions?: Record<string, unknown> };
+
+function parseSettings(content: string | undefined): Settings | undefined {
+  if (content === undefined) return {};
+  try {
+    const value: unknown = JSON.parse(content);
+    return typeof value === 'object' && value !== null && !Array.isArray(value)
+      ? (value as Settings)
+      : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+function denyRules(settings: Settings): string[] {
+  const deny = settings.permissions?.deny;
+  return Array.isArray(deny) ? deny.filter((rule): rule is string => typeof rule === 'string') : [];
+}
+
+function renderSettings(settings: Settings, readRules: string[]): string {
+  const deny = [...denyRules(settings).filter((rule) => !rule.startsWith(READ_RULE)), ...readRules];
+  return `${JSON.stringify({ ...settings, permissions: { ...settings.permissions, deny } }, null, 2)}\n`;
+}
+
+async function planReadRestrictions(
+  io: AgentConfigIo,
+  format: Format,
+): Promise<Pick<AgentConfigPlan, 'files' | 'settings' | 'errors'>> {
+  const ignore = readAgentIgnore(io);
+  if (typeof ignore === 'string') return { files: [], errors: [ignore] };
+  const files = [
+    renderIgnoreFile('.cursorignore', 'Cursor does not read these files.', ignore.deny),
+    renderIgnoreFile(
+      '.cursorindexingignore',
+      'Cursor does not search these files, but can still open them.',
+      ignore.search_only,
+    ),
+  ];
+  const settings = parseSettings(io.readFile(SETTINGS_FILE));
+  if (settings === undefined) {
+    return {
+      files,
+      errors: [
+        `${SETTINGS_FILE} is not valid JSON. How to fix: repair the JSON, then run \`pnpm agents:sync\`.`,
+      ],
+    };
+  }
+  const readRules = ignore.deny.map(toClaudeReadRule);
+  const content = await format(SETTINGS_FILE, renderSettings(settings, readRules));
+  return {
+    files,
+    settings: { path: SETTINGS_FILE, content, source: IGNORE_FILE, readRules },
+    errors: [],
+  };
+}
+
+async function planStandardRules(
+  io: AgentConfigIo,
+): Promise<Pick<AgentConfigPlan, 'files' | 'remove' | 'errors'>> {
   const entries = readRegistry(io);
   if (typeof entries === 'string') return { files: [], remove: [], errors: [entries] };
-
-  const files = await Promise.all(
-    entries.flatMap(renderStandardRules).map(async (file) => ({
-      path: file.path,
-      content: await format(file.path, file.content),
-    })),
-  );
+  const files = entries.flatMap(renderStandardRules);
   const expected = new Set(files.map((file) => file.path));
   const remove = [
     ...listGenerated(io, CURSOR_RULES, '.mdc'),
     ...listGenerated(io, CLAUDE_RULES, '.md'),
   ].filter((file) => !expected.has(file));
-  return { files, remove, errors: [] };
+  return Promise.resolve({ files, remove, errors: [] });
+}
+
+/** Computes every generated file and the stale ones, without writing anything. */
+export async function planAgentConfig(io: AgentConfigIo, format: Format): Promise<AgentConfigPlan> {
+  const rules = await planStandardRules(io);
+  const restrictions = await planReadRestrictions(io, format);
+  const files = await Promise.all(
+    [...rules.files, ...restrictions.files].map(async (file) => ({
+      ...file,
+      content: await format(file.path, file.content),
+    })),
+  );
+  return {
+    files,
+    ...(restrictions.settings === undefined ? {} : { settings: restrictions.settings }),
+    remove: rules.remove,
+    errors: [...rules.errors, ...restrictions.errors],
+  };
 }
 
 const normalize = (content: string) => content.replaceAll('\r\n', '\n');
+
+/** Read deny rules on disk that differ from the generated ones. */
+function readRuleDrift(io: AgentConfigIo, settings: GeneratedSettings): string[] {
+  const current = denyRules(parseSettings(io.readFile(SETTINGS_FILE)) ?? {}).filter((rule) =>
+    rule.startsWith(READ_RULE),
+  );
+  const hint = syncHint(IGNORE_FILE);
+  return [
+    ...current
+      .filter((rule) => !settings.readRules.includes(rule))
+      .map((rule) => `${SETTINGS_FILE} has an extra Read deny rule: ${rule}. ${hint}`),
+    ...settings.readRules
+      .filter((rule) => !current.includes(rule))
+      .map((rule) => `${SETTINGS_FILE} lacks the Read deny rule: ${rule}. ${hint}`),
+  ];
+}
 
 /** Lists every generated file that differs from its source, and every stale one. */
 export async function checkAgentConfig(io: AgentConfigIo, format: Format): Promise<string[]> {
   const plan = await planAgentConfig(io, format);
   const drifted = plan.files
     .filter((file) => normalize(io.readFile(file.path) ?? '') !== normalize(file.content))
-    .map((file) => `${file.path} is missing or out of date. ${SYNC_HINT}`);
-  const stale = plan.remove.map((file) => `${file} has no standard in ${INDEX_FILE}. ${SYNC_HINT}`);
+    .map((file) => `${file.path} is missing or out of date. ${syncHint(file.source)}`);
+  const stale = plan.remove.map(
+    (file) => `${file} has no standard in ${INDEX_FILE}. ${syncHint(INDEX_FILE)}`,
+  );
+  const settings = plan.settings === undefined ? [] : readRuleDrift(io, plan.settings);
   const legacy = LEGACY_LOCATIONS.filter((location) => io.exists(location.path)).map(
     (location) => location.message,
   );
-  return [...plan.errors, ...drifted, ...stale, ...legacy];
+  return [...plan.errors, ...drifted, ...stale, ...settings, ...legacy];
 }
 
 const diskIo: AgentConfigIo = {
@@ -193,6 +336,10 @@ async function main(write: boolean): Promise<void> {
     fs.writeFileSync(fullPath, file.content);
   }
   for (const file of plan.remove) fs.rmSync(path.join(process.cwd(), file));
+  if (plan.settings !== undefined && readRuleDrift(diskIo, plan.settings).length > 0) {
+    fs.mkdirSync(path.dirname(plan.settings.path), { recursive: true });
+    fs.writeFileSync(path.join(process.cwd(), plan.settings.path), plan.settings.content);
+  }
   if (plan.errors.length > 0) {
     process.stderr.write(`${plan.errors.join('\n')}\n`);
     process.exitCode = 1;

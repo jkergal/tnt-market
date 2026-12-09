@@ -4,7 +4,11 @@
       {
         "matcher": "Bash|PowerShell",
         "hooks": [
-          { "type": "command", "command": "node .claude/hooks/guard-shell.mjs", "timeout": 10 }
+          {
+            "type": "command",
+            "command": "node .claude/hooks/guard-shell.mjs",
+            "timeout": 10
+          }
         ]
       }
     ],
@@ -12,16 +16,37 @@
       {
         "matcher": "Write|Edit|MultiEdit",
         "hooks": [
-          { "type": "command", "command": "node .claude/hooks/lint-after-edit.mjs", "timeout": 30 }
+          {
+            "type": "command",
+            "command": "node .claude/hooks/lint-after-edit.mjs",
+            "timeout": 30
+          }
         ]
       }
     ],
     "Stop": [
       {
         "hooks": [
-          { "type": "command", "command": "node .claude/hooks/full-check.mjs", "timeout": 300 }
+          {
+            "type": "command",
+            "command": "node .claude/hooks/full-check.mjs",
+            "timeout": 300
+          }
         ]
       }
+    ]
+  },
+  "permissions": {
+    "deny": [
+      "Read(./data/raw/**)",
+      "Read(./data/bulk/**)",
+      "Read(./**/*.bulk.json)",
+      "Read(./**/default-cards*.json)",
+      "Read(./**/all-cards*.json)",
+      "Read(./**/price_guide*.json)",
+      "Read(./**/products_singles*.json)",
+      "Read(./.env)",
+      "Read(./.env.local)"
     ]
   }
 }
