@@ -203,3 +203,25 @@ describe('planAgentConfig', () => {
     expect(plan.remove).toEqual(['.cursor/rules/std-gone.mdc']);
   });
 });
+
+describe('checkAgentConfig: legacy Cursor locations', () => {
+  it('reports a skill put back under .cursor/skills', async () => {
+    const files = await syncedFiles({ '.standards/index.yml': indexYml });
+    files['.cursor/skills/x/SKILL.md'] = 'skill';
+
+    expect(await checkAgentConfig(memoryIo(files), identity)).toEqual([
+      expect.stringContaining(
+        'Skills live in `.claude/skills/` (read by Cursor and Claude Code). How to fix: move',
+      ),
+    ]);
+  });
+
+  it('reports a .cursor/hooks.json, which would run every hook twice in Cursor', async () => {
+    const files = await syncedFiles({ '.standards/index.yml': indexYml });
+    files['.cursor/hooks.json'] = '{}';
+
+    expect(await checkAgentConfig(memoryIo(files), identity)).toEqual([
+      expect.stringContaining('Hooks live in `.claude/settings.json`'),
+    ]);
+  });
+});

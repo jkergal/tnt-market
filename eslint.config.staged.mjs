@@ -3,7 +3,7 @@ import prettier from 'eslint-config-prettier';
 import tseslint from 'typescript-eslint';
 import { lintIgnores, sharedConfig, tsRules, typedFiles } from './eslint.config.mjs';
 
-/** Fast variant of eslint.config.mjs (pre-commit, Cursor hook): same rules minus type information. */
+/** Fast variant of eslint.config.mjs (pre-commit, agent hook): same rules minus type information. */
 export default [
   { ignores: lintIgnores },
   js.configs.recommended,

@@ -1,9 +1,11 @@
-// postToolUse hook: lints the file the agent just edited with the fast (non type-aware) config.
+// PostToolUse hook (Write, Edit, MultiEdit; Cursor: Write): lints the file the agent just edited
+// with the fast (non type-aware) config.
 // Safe fixes are applied; remaining errors are sent back to the agent as additional context.
 // Fails silently: a broken hook must never block the agent.
 import { spawnSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import path from 'node:path';
+import { additionalContextOutput, editedFileOf } from './hook-io.mjs';
 import { formatMessages } from './remediation.mjs';
 
 const LINTED_EXTENSIONS = new Set(['.ts', '.tsx', '.js', '.mjs']);
@@ -28,7 +30,7 @@ function shouldLint(filePath) {
 
 try {
   const input = await readInput();
-  const filePath = input.tool_input?.path ?? input.tool_input?.file_path;
+  const filePath = editedFileOf(input);
   if (!shouldLint(filePath)) {
     process.exit(0);
   }
@@ -59,9 +61,9 @@ try {
   if (messages.length > 0) {
     const shown = messages.slice(0, MAX_REPORTED_MESSAGES).join('\n');
     process.stdout.write(
-      JSON.stringify({
-        additional_context: `ESLint errors remain in ${filePath} after auto-fix:\n${shown}`,
-      }),
+      JSON.stringify(
+        additionalContextOutput(`ESLint errors remain in ${filePath} after auto-fix:\n${shown}`),
+      ),
     );
   }
 } catch {

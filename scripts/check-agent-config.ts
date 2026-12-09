@@ -12,6 +12,20 @@ const GENERATED_PREFIX = 'std-';
 const GENERATED_NOTICE = `<!-- Generated from \`${INDEX_FILE}\` by \`pnpm agents:sync\`. Do not edit. -->`;
 const SYNC_HINT = `How to fix: edit \`${INDEX_FILE}\`, then run \`pnpm agents:sync\`.`;
 
+/** Cursor-only locations that would split a single source between the two agents. */
+const LEGACY_LOCATIONS = [
+  {
+    path: '.cursor/skills',
+    message:
+      '.cursor/skills/ exists. Skills live in `.claude/skills/` (read by Cursor and Claude Code). How to fix: move its content to `.claude/skills/` and delete `.cursor/skills/`.',
+  },
+  {
+    path: '.cursor/hooks.json',
+    message:
+      '.cursor/hooks.json exists. Hooks live in `.claude/settings.json` and `.claude/hooks/` (run by Cursor and Claude Code); a Cursor copy would run every hook twice. How to fix: move its hooks to `.claude/settings.json` and delete `.cursor/hooks.json`.',
+  },
+];
+
 type StandardEntry = z.infer<typeof indexSchema>['standards'][number];
 
 /** Repository access, injected so that the logic is tested without touching the disk. */
@@ -135,7 +149,10 @@ export async function checkAgentConfig(io: AgentConfigIo, format: Format): Promi
     .filter((file) => normalize(io.readFile(file.path) ?? '') !== normalize(file.content))
     .map((file) => `${file.path} is missing or out of date. ${SYNC_HINT}`);
   const stale = plan.remove.map((file) => `${file} has no standard in ${INDEX_FILE}. ${SYNC_HINT}`);
-  return [...plan.errors, ...drifted, ...stale];
+  const legacy = LEGACY_LOCATIONS.filter((location) => io.exists(location.path)).map(
+    (location) => location.message,
+  );
+  return [...plan.errors, ...drifted, ...stale, ...legacy];
 }
 
 const diskIo: AgentConfigIo = {

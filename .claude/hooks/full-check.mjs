@@ -1,13 +1,22 @@
-// stop hook: runs the full lint, the type check and the unit tests related to the changed files at
-// the end of the agent turn. On failure, asks the agent to fix the errors (hooks.json caps the
-// retries with loop_limit).
+// Stop hook: runs the full lint, the type check and the unit tests related to the changed files at
+// the end of the agent turn. On failure, asks the agent to fix the errors, at most once per turn
+// (see mayBlockStop).
 import { spawnSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { changedSourceFiles, GIT_STATUS_COMMAND, relatedTestsCommand } from './changed-files.mjs';
+import { blockStopOutput, mayBlockStop } from './hook-io.mjs';
 
 const MAX_OUTPUT_CHARS = 4000;
-// Three commands must fit in the 300 s timeout of the hook (hooks.json).
+// Three commands must fit in the 300 s timeout of the hook (.claude/settings.json).
 const COMMAND_TIMEOUT_MS = 95_000;
+
+async function readInput() {
+  let raw = '';
+  for await (const chunk of process.stdin) {
+    raw += chunk;
+  }
+  return raw.trim().length > 0 ? JSON.parse(raw) : {};
+}
 
 function listChangedSources() {
   const status = spawnSync(GIT_STATUS_COMMAND, { encoding: 'utf8', shell: true });
@@ -20,7 +29,7 @@ function run(command) {
 }
 
 try {
-  const changedFiles = listChangedSources();
+  const changedFiles = mayBlockStop(await readInput()) ? listChangedSources() : [];
   if (changedFiles.length > 0) {
     const failures = [];
     // The cache is limited to this hook: type-aware rules can serve stale results from a cache,
@@ -41,9 +50,11 @@ try {
     }
     if (failures.length > 0) {
       process.stdout.write(
-        JSON.stringify({
-          followup_message: `The end-of-turn checks failed. Fix these errors:\n\n${failures.join('\n\n')}`,
-        }),
+        JSON.stringify(
+          blockStopOutput(
+            `The end-of-turn checks failed. Fix these errors:\n\n${failures.join('\n\n')}`,
+          ),
+        ),
       );
     }
   }

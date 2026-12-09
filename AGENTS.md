@@ -21,7 +21,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 - Rules: `.cursor/rules/std-*.mdc` and `.claude/rules/std-*.md`, generated from `.standards/index.yml`.
 - Feature workflow: Spec Kit (`.specify/`, specs in `specs/`), constitution in `.specify/memory/constitution.md`.
 - Open follow-ups (deferred work, known debt): `.project/follow-up/open/`.
-- Harness: Cursor hooks in `.cursor/hooks/`, CI in `.github/workflows/`. Thresholds are never lowered.
+- Harness: hooks in `.claude/settings.json` + `.claude/hooks/` (run by Cursor and Claude Code), CI in `.github/workflows/`. Thresholds are never lowered.
 
 ## Language
 

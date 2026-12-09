@@ -3,7 +3,7 @@ import {
   changedSourceFiles,
   GIT_STATUS_COMMAND,
   relatedTestsCommand,
-} from '../../.cursor/hooks/changed-files.mjs';
+} from '../../.claude/hooks/changed-files.mjs';
 
 describe('changedSourceFiles', () => {
   it('lists modified and added source files', () => {

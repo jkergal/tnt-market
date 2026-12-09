@@ -14,7 +14,7 @@ const HARNESS_FILES = [
   /^eslint\.config(\.[\w-]+)?\.mjs$/,
   /^\.dependency-cruiser\.cjs$/,
   /^\.jscpd\.json$/,
-  /^\.cursor\/hooks(\.json|\/)/,
+  /^\.claude\/(settings\.json|hooks\/)/,
   /^\.github\/workflows\//,
   /^\.husky\//,
   /^scripts\/check-[\w-]+\.ts$/,
