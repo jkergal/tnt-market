@@ -17,3 +17,14 @@ Apply `.standards/ui/design-system.md`. Pay particular attention to the judgemen
 - No "AI look": no default purple or indigo, gratuitous gradients, `rounded-2xl` everywhere, oversized padding, uniform card grids that ignore information priority, lorem ipsum.
 - Color is never the only signal; icon-only controls have an accessible name from i18n.
 - Every async view has loading, empty and error states.
+
+## Test code (`src/**/*.test.{ts,tsx}`, `test/`, `scripts/**/*.test.ts`)
+
+Apply `.standards/testing/test-strategy.md`. Pay particular attention to the judgement rules lint cannot check:
+
+- Right level: business logic in unit tests; data access, API routes, server actions and jobs in `*.integration.test.ts` against the Testcontainers database, never a mocked database.
+- Fakes only at external boundaries: a non-HTTP external service (email, clock, storage) goes through an injected interface, and time through Vitest fake timers, never real waits.
+- Components are queried by role and accessible name; `getByTestId` only when no accessible role or name exists.
+- External data comes from small versioned fixtures.
+- Each test proves behavior: an assertion that a mutant of the code under test would still pass is a finding. A Stryker disable comment needs a mutator and a reason that shows the mutant is equivalent.
+- A feature that adds business code extends the Stryker `mutate` globs.

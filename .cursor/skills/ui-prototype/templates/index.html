@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{PROTOTYPE_TITLE}} — prototype</title>
+<style>
+/* Paste the token block + relevant rules copied verbatim from the
+   mockup/real page identified in Step 2 here. Only fall back to a
+   neutral placeholder palette (and say so in README.md) if genuinely no
+   style anchor exists yet. */
+:root{
+  --sans:-apple-system,'Segoe UI',Helvetica,Arial,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:var(--sans);-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:none;padding:0;cursor:pointer}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+/* Screen switch: app.js toggles [hidden] per view (instant, display:none).
+   For an animated enter/exit, have goTo() toggle a class instead, e.g.:
+     .view{opacity:0;transform:translateY(8px);transition:.25s;position:absolute;inset:0;pointer-events:none}
+     .view.is-active{opacity:1;transform:none;position:static;pointer-events:auto}
+   display:none itself cannot be transitioned. */
+.view[hidden]{display:none}
+
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:#111;color:#fff;padding:10px 16px;border-radius:3px;font-size:12.5px;opacity:0;pointer-events:none;transition:.2s;z-index:90}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+.mock{position:fixed;right:14px;bottom:14px;display:flex;align-items:center;gap:8px;z-index:50}
+.mock button{height:28px;padding:0 11px;border:1px solid #ddd;border-radius:14px;background:#fff;font-size:11px;color:#888;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+</style>
+</head>
+<body>
+<main id="app"></main>
+
+<div class="mock">
+  <button id="reset">Reset the prototype</button>
+</div>
+<div class="toast" id="toast"></div>
+
+<!-- Reopened repeatedly across a review session, no build step: cache-bust
+     both scripts on every load so a returning visitor never sees a stale
+     version. `async = false` preserves order — data.js must define
+     window.PROTOTYPE before app.js runs. Loader sits at the end of <body>
+     so the DOM is ready. -->
+<script>
+(function () {
+  var v = Date.now();
+  ['data.js', 'app.js'].forEach(function (f) {
+    var s = document.createElement('script');
+    s.src = f + '?v=' + v;
+    s.async = false;
+    document.body.appendChild(s);
+  });
+})();
+</script>
+</body>
+</html>

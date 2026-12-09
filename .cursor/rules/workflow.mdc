@@ -11,13 +11,12 @@ alwaysApply: true
 - Before claiming completion, run the verification skill. When debugging, use the systematic-debugging skill: find the root cause, no trial-and-error patches.
 - Use the narrowest test command that covers the change (unit or integration subset), for example `pnpm vitest run --project unit <path>`; `vitest related <files>` is an option to run only the tests affected by a change.
 - `pnpm check` (format, lint, typecheck, knip, depcruise, unit tests) is the end-of-task command. It is also what the pre-push hook and CI run. Use `pnpm check:full` when the task touches integration tests or the build.
-- Test names cite the acceptance scenario or edge case identifier they cover (for example `001-US1-AS1: ...`).
+- Test code follows `.standards/testing/test-strategy.md` (test levels, fakes only at external boundaries, scenario identifiers in test names such as `001-US1-AS1: ...`, coverage floor, mutation ratchet). The `testing` rule loads its summary on test files.
 - ESLint errors carry a fix instruction in their message: follow it instead of disabling the rule. A disable comment needs a rule name and a justification (`// eslint-disable-next-line rule -- reason`).
-- Mock only external boundaries: never `vi.mock` an internal module, never stub `fetch` (use MSW), inject external dependencies through an interface, use Vitest fake timers for time, and use a real database (Testcontainers) for data access.
-- Mutation testing (Stryker, `pnpm test:mutation`, weekly in CI and on demand) targets business code. Treat surviving mutants with targeted tests; disable an equivalent mutant with `// Stryker disable next-line <mutator>: reason`. The `thresholds.break` in `stryker.config.mjs` is raised by hand at the end of each feature and never lowered.
+- Mutation testing (Stryker, `pnpm test:mutation`, weekly in CI and on demand) targets business code. The `thresholds.break` in `stryker.config.mjs` is raised by hand at the end of each feature and never lowered.
 - Keep test output short (failures only).
 - Never read or open raw bulk data files (see .cursorignore). Use the small fixtures in the repository.
 - Models and cost: use a strong model for the constitution, specs (specify, clarify) and plans (Opus); use a cheaper model for `/speckit-implement` (Sonnet).
 - One task per chat. Start a new chat per implementation batch.
 - Superpowers skills are partially installed. Skills that are not present (writing-plans, executing-plans, subagent-driven-development, dispatching-parallel-agents, using-git-worktrees) must not be emulated: Spec Kit owns planning and execution.
-- The brainstorming skill is only for the one-off UX phase. It ends by writing to `docs/ux.md` instead of invoking writing-plans, and skips the subagent builder check.
+- The brainstorming skill is only for the one-off UX phase. It ends by writing to `.project/ux.md` instead of invoking writing-plans, and skips the subagent builder check.

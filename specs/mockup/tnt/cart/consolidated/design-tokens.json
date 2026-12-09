@@ -1,0 +1,98 @@
+{
+  "page": "cart",
+  "sourceVariant": "specs/mockup/tnt/cart/consolidated/cart.html",
+  "consolidatedOn": "2026-12-09",
+  "status": "proposal",
+  "existingDesignSystemFound": false,
+  "anchors": [
+    "specs/mockup/tnt/stock-entry/consolidated/design-tokens.json",
+    "specs/mockup/tnt/search-results/consolidated/design-tokens.json",
+    "specs/mockup/tnt/card-page/consolidated/design-tokens.json"
+  ],
+  "color": [
+    { "value": "#0e0c0c", "roleObserved": "Page background", "proposedPrimitive": "--tnt-primitive-neutral-950", "proposedSemantic": "--tnt-color-bg-base", "matchesExisting": "anchor" },
+    { "value": "#161312", "roleObserved": "Summary bar, panels, footer, banner mix base", "proposedPrimitive": "--tnt-primitive-neutral-900", "proposedSemantic": "--tnt-color-bg-elevated", "matchesExisting": "anchor" },
+    { "value": "#1d1918", "roleObserved": "Selected tab, hover fills", "proposedPrimitive": "--tnt-primitive-neutral-850", "proposedSemantic": "--tnt-color-bg-raised", "matchesExisting": "anchor" },
+    { "value": "#0a0808", "roleObserved": "Inputs, stepper track, search field, card frame", "proposedPrimitive": "--tnt-primitive-neutral-1000", "proposedSemantic": "--tnt-color-bg-sunken", "matchesExisting": "anchor" },
+    { "value": "#2b2523", "roleObserved": "Line dividers, card image ring", "proposedPrimitive": "--tnt-primitive-neutral-750", "proposedSemantic": "--tnt-color-border-subtle", "matchesExisting": "anchor" },
+    { "value": "#3a3230", "roleObserved": "Sticky bar top border, recap total rule", "proposedPrimitive": "--tnt-primitive-neutral-700", "proposedSemantic": "--tnt-color-border-default", "matchesExisting": "anchor" },
+    { "value": "#7d706c", "roleObserved": "Control, tab and input borders", "proposedPrimitive": "--tnt-primitive-neutral-500", "proposedSemantic": "--tnt-color-border-control", "matchesExisting": "anchor" },
+    { "value": "#a39591", "roleObserved": "Muted meta, total label on the bar", "proposedPrimitive": "--tnt-primitive-neutral-400", "proposedSemantic": "--tnt-color-text-muted", "matchesExisting": "anchor" },
+    { "value": "#cfc4be", "roleObserved": "Secondary text, printing line", "proposedPrimitive": "--tnt-primitive-neutral-300", "proposedSemantic": "--tnt-color-text-secondary", "matchesExisting": "anchor" },
+    { "value": "#f4eee7", "roleObserved": "Primary text, primary button label", "proposedPrimitive": "--tnt-primitive-neutral-50", "proposedSemantic": "--tnt-color-text-primary", "matchesExisting": "anchor" },
+    { "value": "#a3182f", "roleObserved": "Primary actions, cart badge", "proposedPrimitive": "--tnt-primitive-garnet-700", "proposedSemantic": "--tnt-color-accent", "matchesExisting": "anchor" },
+    { "value": "#b51f38", "roleObserved": "Primary action hover", "proposedPrimitive": "--tnt-primitive-garnet-600", "proposedSemantic": "--tnt-color-accent-hover", "matchesExisting": "anchor" },
+    { "value": "#e0566a", "roleObserved": "Primary button edge", "proposedPrimitive": "--tnt-primitive-garnet-400", "proposedSemantic": "--tnt-color-accent-edge", "matchesExisting": "anchor" },
+    { "value": "#f27a8e", "roleObserved": "Undo, text links, selected tab border, info banner", "proposedPrimitive": "--tnt-primitive-garnet-300", "proposedSemantic": "--tnt-color-accent-text", "matchesExisting": "anchor" },
+    { "value": "#2a0f14", "roleObserved": "Empty-cart icon disc", "proposedPrimitive": "--tnt-primitive-garnet-950", "proposedSemantic": "--tnt-color-accent-subtle", "matchesExisting": "anchor" },
+    { "value": "#6ccb8f", "roleObserved": "In-stock line, completed step, confirmation icon", "proposedPrimitive": "--tnt-primitive-jade-300", "proposedSemantic": "--tnt-color-status-success", "matchesExisting": "anchor" },
+    { "value": "#e9b949", "roleObserved": "Quantity-reduced flag, warning banner", "proposedPrimitive": "--tnt-primitive-amber-300", "proposedSemantic": "--tnt-color-status-warning", "matchesExisting": "anchor" },
+    { "value": "#ff9a72", "roleObserved": "Unavailable line flag", "proposedPrimitive": "--tnt-primitive-coral-300", "proposedSemantic": "--tnt-color-status-danger", "matchesExisting": "anchor" },
+    { "value": "#9fdc5a", "roleObserved": "NM condition dot", "proposedPrimitive": "--tnt-primitive-green-300", "proposedSemantic": "--tnt-color-condition-nm", "matchesExisting": "anchor" }
+  ],
+  "typography": {
+    "families": [
+      { "family": "IBM Plex Sans", "usedFor": "Body, badges, buttons, inputs, steps, flags, meta", "weights": [400, 500, 600] },
+      { "family": "Bricolage Grotesque", "usedFor": "Page title, line names, line totals, order total, order number, summary title", "weights": [600, 700] }
+    ],
+    "scale": [
+      { "role": "cart-title", "fontSizePx": "clamp(24px, 17.6px + 1.8vw, 32px)", "lineHeightPx": "1.15", "weight": 600, "letterSpacingPx": "-0.01em", "proposedToken": "--tnt-font-title-cart-*" },
+      { "role": "order-number", "fontSizePx": "clamp(40px, 32px + 4vw, 64px)", "lineHeightPx": "1", "weight": 700, "letterSpacingPx": "0.08em", "proposedToken": "--tnt-font-order-number-*" },
+      { "role": "line-name", "fontSizePx": 16, "lineHeightPx": "1.2", "weight": 600, "letterSpacingPx": "-0.005em", "proposedToken": "--tnt-font-title-card-*" },
+      { "role": "line-total", "fontSizePx": 18, "lineHeightPx": "inherited", "weight": 600, "letterSpacingPx": "-0.01em", "proposedToken": "--tnt-font-price-*" },
+      { "role": "order-total", "fontSizePx": 22, "lineHeightPx": "inherited", "weight": 600, "letterSpacingPx": "-0.01em", "proposedToken": "--tnt-font-price-total-*" },
+      { "role": "confirmation-status", "fontSizePx": 18, "lineHeightPx": "inherited", "weight": 600, "letterSpacingPx": 0, "proposedToken": "--tnt-font-heading-section-*" },
+      { "role": "empty-title", "fontSizePx": 22, "lineHeightPx": "1.2", "weight": 600, "letterSpacingPx": 0, "proposedToken": "--tnt-font-heading-section-*" },
+      { "role": "caption", "fontSizePx": 13, "lineHeightPx": "inherited", "weight": 400, "letterSpacingPx": 0, "proposedToken": "--tnt-font-caption-*" },
+      { "role": "storefront-badge", "fontSizePx": 13, "lineHeightPx": "height 24", "weight": 400, "letterSpacingPx": 0, "proposedToken": "--tnt-font-badge-storefront-*" },
+      { "role": "field-label", "fontSizePx": 14, "lineHeightPx": "inherited", "weight": 600, "letterSpacingPx": 0, "proposedToken": "--tnt-font-label-*" },
+      { "role": "input", "fontSizePx": 16, "lineHeightPx": "height 48", "weight": 400, "letterSpacingPx": 0, "proposedToken": "--tnt-font-body-*" },
+      { "role": "body", "fontSizePx": 16, "lineHeightPx": "1.5", "weight": 400, "letterSpacingPx": 0, "proposedToken": "--tnt-font-body-*" }
+    ]
+  },
+  "spacing": [
+    { "valuePx": 2, "whereObserved": "Stepper inset, tab track padding, pickup definition stacks, hours grid", "proposedPrimitive": "--tnt-primitive-space-0-5" },
+    { "valuePx": 1, "whereObserved": "Conflict-flag icon offset (0.0625rem)", "proposedPrimitive": "keep with the icon, not a space token" },
+    { "valuePx": 2, "whereObserved": "Banner and note icon offset (0.125rem)", "proposedPrimitive": "keep with the icon, not a space token" },
+    { "valuePx": 4, "whereObserved": "Password toggle inset (0.25rem)", "proposedPrimitive": "--tnt-spacing-1" },
+    { "valuePx": 6, "whereObserved": "Storefront badge and set-code inline padding (0.375rem)", "proposedPrimitive": "--tnt-primitive-space-1-5" },
+    { "valuePx": 56, "whereObserved": "Password field trailing padding (3.5rem)", "proposedPrimitive": "keep with the field, not a space token" },
+    { "valuePx": "4 to 32", "whereObserved": "Anchor scale --tnt-spacing-1 to -8", "proposedPrimitive": "anchor" }
+  ],
+  "radiusBorderShadow": [
+    { "type": "radius", "value": "3px / 5px / 8px", "whereObserved": "Badges / controls, tabs, inputs / banners, panels, summary", "proposedToken": "anchor --tnt-radius-sm / -md / -lg" },
+    { "type": "radius", "value": "50%", "whereObserved": "Empty-cart and confirmation icon discs", "proposedToken": "--tnt-radius-full" },
+    { "type": "radius", "value": "4.75% / 3.4%", "whereObserved": "Line and recap thumbnails", "proposedToken": "--tnt-radius-card-image" },
+    { "type": "border", "value": "1px --tnt-color-border-subtle", "whereObserved": "Line dividers, card rings, panel", "proposedToken": "anchor" },
+    { "type": "border", "value": "1px --tnt-color-border-default", "whereObserved": "Sticky bar top, recap total, desktop total row", "proposedToken": "anchor" },
+    { "type": "border", "value": "1px --tnt-color-border-control", "whereObserved": "Stepper, tabs, inputs, secondary buttons", "proposedToken": "anchor" },
+    { "type": "shadow", "value": "0 -1rem 2rem -1rem sunken", "whereObserved": "Sticky summary bar", "proposedToken": "--tnt-shadow-bar" },
+    { "type": "shadow", "value": "inset 0 1px 0 5% text", "whereObserved": "Desktop summary panel", "proposedToken": "anchor --tnt-panel-edge" },
+    { "type": "shadow", "value": "0 0 0 1px subtle", "whereObserved": "Thumbnail ring", "proposedToken": "anchor border-subtle" }
+  ],
+  "screenTokens": [
+    { "name": "--tnt-sf-line-thumb", "value": "4.5rem", "role": "Mobile line thumbnail column", "proposedToken": "--tnt-cart-line-thumb" },
+    { "name": "--tnt-sf-summary-col", "value": "22rem", "role": "Desktop summary column", "proposedToken": "--tnt-cart-summary-col" },
+    { "name": "--tnt-sf-form-max", "value": "30rem", "role": "Sign-in form max width", "proposedToken": "--tnt-cart-form-max" },
+    { "name": "--tnt-sf-bar-shadow", "value": "0 -1rem 2rem -1rem var(--tnt-color-bg-sunken)", "role": "Sticky summary bar", "proposedToken": "--tnt-shadow-bar" }
+  ],
+  "responsive": {
+    "level": "mobile-first",
+    "breakpoints": [
+      { "condition": "(min-width: 48rem)", "proposedToken": "--tnt-breakpoint-md", "whatChanges": "Header search on the bar, cart line on one row, empty and confirmation actions in a row, pickup facts in 2 columns, footer in 2 columns" },
+      { "condition": "(min-width: 48rem) and (max-width: 79.99rem)", "proposedToken": null, "whatChanges": "Sign-in layout keeps the pickup definition list in one column" },
+      { "condition": "(min-width: 64rem)", "proposedToken": "--tnt-breakpoint-lg", "whatChanges": "Summary becomes a sticky side panel, Retirer shows its label, search submit label and / cap, account and cart labels, footer in 4 columns" },
+      { "condition": "(min-width: 80rem)", "proposedToken": "--tnt-breakpoint-xl", "whatChanges": "Empty rule, kept so the scale matches the anchors" },
+      { "condition": "(max-width: 22.99rem)", "proposedToken": null, "whatChanges": "Brand name drops to 1.125rem" },
+      { "condition": "(prefers-reduced-motion: reduce)", "proposedToken": null, "whatChanges": "Transitions and animations off" }
+    ]
+  },
+  "openQuestions": [
+    "--tnt-sf-line-thumb is 4.5rem, but the tablet rule sets the column to a hardcoded 5rem.",
+    "The 1280px query is empty. Drop it here, or keep it only so every storefront screen shares the same breakpoint list.",
+    "Fluid title and order number are extra clamps beside the home title. Decide whether fluid type becomes a token family.",
+    "Cart badges are 24px / 13px, the same storefront density as the card page. One size decision covers both.",
+    "The cart loading skeleton, the confirmation error, the sign-up tab, field errors and the order list are not frozen, so they have no tokens yet.",
+    "Each variant HTML still has a leftover first title (Fiche carte) before the real one. Browsers use the first."
+  ]
+}

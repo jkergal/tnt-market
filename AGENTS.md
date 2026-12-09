@@ -17,7 +17,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
   - `src/features/<x>`: one feature; features never import each other.
   - `src/features/shared`: business code used by at least 2 features.
   - `src/app`: routing and assembly only.
-- Standards: `.standards/` (registry `index.yml`, meta-standard `how-to-follow-standards.md`). UI code follows `.standards/ui/design-system.md`; `pnpm check:standards` verifies the registry and the `Applicable standards` section of every plan.
+- Standards: `.standards/` (registry `index.yml`, meta-standard `how-to-follow-standards.md`). UI code follows `.standards/ui/design-system.md`, test code follows `.standards/testing/test-strategy.md`; `pnpm check:standards` verifies the registry and the `Applicable standards` section of every plan.
 - Rules: `.cursor/rules/` (workflow, language, architecture). Lint errors carry their fix instruction.
 - Feature workflow: Spec Kit (`.specify/`, specs in `specs/`), constitution in `.specify/memory/constitution.md`.
 - Open follow-ups (deferred work, known debt): `.project/follow-up/open/`.

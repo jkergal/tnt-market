@@ -1,0 +1,822 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Accueil · suggestions ouvertes · TNT</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ===== Tier 1: primitives (only referenced by semantic tokens below) ===== */
+:root {
+  color-scheme: dark;
+  --tnt-primitive-neutral-1000: #0a0808;
+  --tnt-primitive-neutral-950: #0e0c0c;
+  --tnt-primitive-neutral-900: #161312;
+  --tnt-primitive-neutral-850: #1d1918;
+  --tnt-primitive-neutral-800: #241f1e;
+  --tnt-primitive-neutral-750: #2b2523;
+  --tnt-primitive-neutral-700: #3a3230;
+  --tnt-primitive-neutral-600: #54494a;
+  --tnt-primitive-neutral-500: #7d706c;
+  --tnt-primitive-neutral-400: #a39591;
+  --tnt-primitive-neutral-300: #cfc4be;
+  --tnt-primitive-neutral-50: #f4eee7;
+  --tnt-primitive-garnet-950: #2a0f14;
+  --tnt-primitive-garnet-700: #a3182f;
+  --tnt-primitive-garnet-600: #b51f38;
+  --tnt-primitive-garnet-400: #e0566a;
+  --tnt-primitive-garnet-300: #f27a8e;
+  --tnt-primitive-garnet-100: #f4dcdd;
+  --tnt-primitive-garnet-glow: #c81e3c;
+  --tnt-primitive-garnet-glow-deep: #be1c38;
+  --tnt-primitive-coral-300: #ff9a72;
+  --tnt-primitive-amber-300: #e9b949;
+  --tnt-primitive-jade-300: #6ccb8f;
+  --tnt-primitive-green-300: #9fdc5a;
+  --tnt-primitive-teal-300: #4fc4cf;
+  --tnt-primitive-lime-300: #b7cf5a;
+  --tnt-primitive-yellow-300: #e3c552;
+  --tnt-primitive-orange-300: #efa24e;
+  --tnt-primitive-tangerine-300: #f2895e;
+  --tnt-primitive-brick-400: #d65a45;
+  --tnt-primitive-foil-cyan: #8ee7f5;
+  --tnt-primitive-foil-lavender: #c3b4ff;
+  --tnt-primitive-foil-gold: #f1dc9a;
+  --tnt-primitive-etched-silver: #d9d3cc;
+
+  /* ===== Tier 2: semantic ===== */
+  --tnt-color-bg-base: var(--tnt-primitive-neutral-950);
+  --tnt-color-bg-elevated: var(--tnt-primitive-neutral-900);
+  --tnt-color-bg-raised: var(--tnt-primitive-neutral-850);
+  --tnt-color-bg-sunken: var(--tnt-primitive-neutral-1000);
+  --tnt-color-bg-control: var(--tnt-primitive-neutral-800);
+  --tnt-color-text-primary: var(--tnt-primitive-neutral-50);
+  --tnt-color-text-secondary: var(--tnt-primitive-neutral-300);
+  --tnt-color-text-muted: var(--tnt-primitive-neutral-400);
+  --tnt-color-border-subtle: var(--tnt-primitive-neutral-750);
+  --tnt-color-border-default: var(--tnt-primitive-neutral-700);
+  --tnt-color-border-kbd: var(--tnt-primitive-neutral-600);
+  --tnt-color-border-control: var(--tnt-primitive-neutral-500);
+  --tnt-color-border-focus: var(--tnt-primitive-neutral-50);
+  --tnt-color-accent: var(--tnt-primitive-garnet-700);
+  --tnt-color-accent-hover: var(--tnt-primitive-garnet-600);
+  --tnt-color-accent-edge: var(--tnt-primitive-garnet-400);
+  --tnt-color-accent-text: var(--tnt-primitive-garnet-300);
+  --tnt-color-accent-subtle: var(--tnt-primitive-garnet-950);
+  --tnt-color-accent-foreground: var(--tnt-primitive-neutral-50);
+  --tnt-color-accent-foreground-muted: var(--tnt-primitive-garnet-100);
+  --tnt-color-text-on-foil: var(--tnt-primitive-neutral-950);
+  --tnt-color-text-on-foil-muted: var(--tnt-primitive-neutral-800);
+  --tnt-color-status-success: var(--tnt-primitive-jade-300);
+  --tnt-color-status-danger: var(--tnt-primitive-coral-300);
+  --tnt-color-status-warning: var(--tnt-primitive-amber-300);
+  --tnt-color-trend-up: var(--tnt-color-status-success);
+  --tnt-color-trend-down: var(--tnt-color-status-warning);
+  --tnt-color-trend-flat: var(--tnt-color-text-secondary);
+  --tnt-color-condition-mt: var(--tnt-primitive-teal-300);
+  --tnt-color-condition-nm: var(--tnt-primitive-green-300);
+  --tnt-color-condition-ex: var(--tnt-primitive-lime-300);
+  --tnt-color-condition-gd: var(--tnt-primitive-yellow-300);
+  --tnt-color-condition-lp: var(--tnt-primitive-orange-300);
+  --tnt-color-condition-pl: var(--tnt-primitive-tangerine-300);
+  --tnt-color-condition-po: var(--tnt-primitive-brick-400);
+  --tnt-color-foil-1: var(--tnt-primitive-foil-cyan);
+  --tnt-color-foil-2: var(--tnt-primitive-foil-lavender);
+  --tnt-color-foil-3: var(--tnt-primitive-foil-gold);
+  --tnt-color-etched: var(--tnt-primitive-etched-silver);
+  --tnt-color-card-frame: var(--tnt-primitive-neutral-1000);
+
+  --tnt-font-sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --tnt-font-display: "Bricolage Grotesque", "IBM Plex Sans", system-ui, sans-serif;
+  --tnt-type-2xs: 0.6875rem;
+  --tnt-type-xs: 0.75rem;
+  --tnt-type-sm: 0.8125rem;
+  --tnt-type-base: 0.875rem;
+  --tnt-type-md: 1rem;
+  --tnt-type-lg: 1.125rem;
+  --tnt-type-xl: 1.375rem;
+  --tnt-type-2xl: 1.5rem;
+  --tnt-type-entry: 1.25rem;
+  --tnt-tracking-caps: 0.07em;
+  --tnt-tracking-label: 0.015em;
+  --tnt-spacing-1: 0.25rem;
+  --tnt-spacing-2: 0.5rem;
+  --tnt-spacing-3: 0.75rem;
+  --tnt-spacing-4: 1rem;
+  --tnt-spacing-5: 1.25rem;
+  --tnt-spacing-6: 1.5rem;
+  --tnt-spacing-8: 2rem;
+  --tnt-radius-sm: 0.1875rem;
+  --tnt-radius-md: 0.3125rem;
+  --tnt-radius-lg: 0.5rem;
+  --tnt-duration-fast: 120ms;
+
+  /* ===== Tier 3: component ===== */
+  --tnt-card-ratio: 63 / 88;
+  --tnt-control-height-sm: 1.75rem;
+  --tnt-control-height-md: 2.25rem;
+  --tnt-control-height-lg: 2.75rem;
+  --tnt-control-height-xl: 3rem;
+  --tnt-topbar-height: 3.5rem;
+  --tnt-topbar-rule: var(--tnt-color-accent);
+  --tnt-size-search: 3.5rem;
+  --tnt-size-lock-set: 16.75rem;
+  --tnt-size-picker: 25.25rem;
+  --tnt-size-tile-action: 1.75rem;
+  --tnt-size-cta: 4rem;
+  --tnt-size-multi: 3rem;
+  --tnt-session-width: 22.5rem;
+  --tnt-line-thumb-width: 3rem;
+  --tnt-panel-bg: var(--tnt-color-bg-elevated);
+  --tnt-panel-border: var(--tnt-color-border-subtle);
+  --tnt-panel-edge: inset 0 1px 0 color-mix(in srgb, var(--tnt-color-text-primary) 5%, transparent);
+  --tnt-surface-inset-card: color-mix(in srgb, var(--tnt-color-bg-sunken) 50%, transparent);
+  --tnt-line-success-tint: color-mix(in srgb, var(--tnt-color-status-success) 13%, var(--tnt-color-bg-elevated));
+  --tnt-glow-card-selected: 0 0 70px 6px color-mix(in srgb, var(--tnt-primitive-garnet-glow) 55%, transparent);
+  --tnt-glow-stage: radial-gradient(70% 48% at 30% 34%, color-mix(in srgb, var(--tnt-primitive-garnet-glow-deep) 46%, transparent), color-mix(in srgb, var(--tnt-color-accent) 16%, transparent) 55%, transparent 78%);
+  --tnt-button-primary-bg: var(--tnt-color-accent);
+  --tnt-button-primary-bg-hover: var(--tnt-color-accent-hover);
+  --tnt-button-primary-fg: var(--tnt-color-accent-foreground);
+  --tnt-button-primary-edge: inset 0 0 0 1px var(--tnt-color-accent-edge);
+  --tnt-foil-border: linear-gradient(110deg, var(--tnt-color-foil-1), var(--tnt-color-foil-2), var(--tnt-color-foil-3));
+  --tnt-foil-fill: linear-gradient(110deg, var(--tnt-color-foil-1), var(--tnt-color-foil-2), var(--tnt-color-foil-3));
+  --tnt-foil-surface: linear-gradient(110deg, color-mix(in srgb, var(--tnt-color-foil-1) 12%, var(--tnt-color-bg-control)), color-mix(in srgb, var(--tnt-color-foil-2) 12%, var(--tnt-color-bg-control)) 55%, color-mix(in srgb, var(--tnt-color-foil-3) 12%, var(--tnt-color-bg-control)));
+  --tnt-foil-surface-hover: linear-gradient(110deg, color-mix(in srgb, var(--tnt-color-foil-1) 20%, var(--tnt-color-bg-raised)), color-mix(in srgb, var(--tnt-color-foil-2) 20%, var(--tnt-color-bg-raised)) 55%, color-mix(in srgb, var(--tnt-color-foil-3) 20%, var(--tnt-color-bg-raised)));
+  --tnt-card-hero-shadow: 0 1.25rem 2rem -1rem var(--tnt-color-bg-sunken);
+  --tnt-focus-ring: 0 0 0 2px var(--tnt-color-bg-base), 0 0 0 4px var(--tnt-color-border-focus);
+  --tnt-focus-ring-inset: inset 0 0 0 2px var(--tnt-color-bg-base), inset 0 0 0 4px var(--tnt-color-border-focus);
+  --tnt-line-marker-width: 2px;
+  /* Fluid desktop columns (>= 80rem): picker and card column shrink on 1280-1440 wide screens */
+  --se-picker-col: clamp(19rem, 28vw, var(--tnt-size-picker));
+  --se-card-col: clamp(12rem, 16.67vw, 15rem);
+  --se-stage-gap: clamp(1rem, 1.67vw, var(--tnt-spacing-6));
+}
+
+/* ===== Base ===== */
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--tnt-color-bg-base); color: var(--tnt-color-text-primary);
+  font-family: var(--tnt-font-sans); font-size: var(--tnt-type-base); line-height: 1.45;
+  -webkit-font-smoothing: antialiased; font-variant-numeric: tabular-nums lining-nums;
+}
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+button:disabled { cursor: not-allowed; }
+:focus-visible { outline: none; box-shadow: var(--tnt-focus-ring); }
+h1, h2, h3, p, ol, ul, dl { margin: 0; }
+ol, ul { padding: 0; list-style: none; }
+.se-visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; margin: -1px; }
+.se-skip {
+  position: absolute; left: var(--tnt-spacing-2); top: -3rem; z-index: 30; padding: var(--tnt-spacing-2) var(--tnt-spacing-3);
+  background: var(--tnt-button-primary-bg); color: var(--tnt-button-primary-fg); box-shadow: var(--tnt-button-primary-edge);
+  border-radius: var(--tnt-radius-md); font-weight: 600; text-decoration: none;
+}
+.se-skip:focus-visible { top: var(--tnt-spacing-2); box-shadow: var(--tnt-button-primary-edge), var(--tnt-focus-ring); }
+.se-icon { width: 1rem; height: 1rem; flex: none; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+.se-num { font-variant-numeric: tabular-nums lining-nums; white-space: nowrap; }
+.se-muted { color: var(--tnt-color-text-muted); font-weight: 400; }
+.se-sep { color: var(--tnt-color-text-muted); }
+.se-disp { font-family: var(--tnt-font-display); font-optical-sizing: auto; }
+
+/* ===== Atoms: badges and key caps share one box model ===== */
+.se-setcode, .se-cond, .se-lang, .se-finish, .se-kbd {
+  box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center;
+  height: 1.25rem; padding: 0 0.25rem; line-height: 1; letter-spacing: 0;
+  border-radius: var(--tnt-radius-sm); font-size: var(--tnt-type-2xs); font-weight: 400; white-space: nowrap;
+}
+.se-kbd {
+  min-width: 1.25rem; border: 1px solid var(--tnt-color-border-kbd); box-shadow: inset 0 -1px 0 var(--tnt-color-border-kbd);
+  background: var(--tnt-color-bg-control); color: var(--tnt-color-text-secondary); font-family: var(--tnt-font-sans); font-variant-numeric: tabular-nums;
+}
+.se-kbd--mini { height: 1rem; min-width: 1rem; font-size: calc(var(--tnt-type-2xs) - 0.0625rem); }
+.se-kbd--label { height: 1.125rem; font-size: calc(var(--tnt-type-2xs) - 0.0625rem); }
+.se-setcode { min-width: 2.25rem; border: 1px solid var(--tnt-color-border-default); color: var(--tnt-color-text-primary); letter-spacing: var(--tnt-tracking-caps); font-variant-numeric: tabular-nums lining-nums; }
+.se-cond {
+  --se-cond-color: var(--tnt-color-condition-nm);
+  gap: 0.25rem; border: 1px solid color-mix(in srgb, var(--se-cond-color) 45%, transparent);
+  background: color-mix(in srgb, var(--se-cond-color) 10%, var(--tnt-color-bg-elevated)); color: var(--tnt-color-text-primary); letter-spacing: var(--tnt-tracking-caps);
+}
+.se-cond::before, .se-chip[class*="se-cond--"]::before { content: ""; width: 0.375rem; height: 0.375rem; border-radius: 50%; background: var(--se-cond-color); flex: none; }
+.se-cond--mt { --se-cond-color: var(--tnt-color-condition-mt); }
+.se-cond--nm { --se-cond-color: var(--tnt-color-condition-nm); }
+.se-cond--ex { --se-cond-color: var(--tnt-color-condition-ex); }
+.se-cond--gd { --se-cond-color: var(--tnt-color-condition-gd); }
+.se-cond--lp { --se-cond-color: var(--tnt-color-condition-lp); }
+.se-cond--pl { --se-cond-color: var(--tnt-color-condition-pl); }
+.se-cond--po { --se-cond-color: var(--tnt-color-condition-po); }
+.se-lang { border: 1px solid var(--tnt-color-border-subtle); background: var(--tnt-color-bg-control); color: var(--tnt-color-text-secondary); letter-spacing: var(--tnt-tracking-caps); }
+.se-finish { border: 1px solid var(--tnt-color-border-default); color: var(--tnt-color-text-secondary); letter-spacing: 0.02em; }
+.se-finish--foil { color: var(--tnt-color-text-primary); border-color: transparent; background: linear-gradient(var(--tnt-color-bg-raised), var(--tnt-color-bg-raised)) padding-box, var(--tnt-foil-border) border-box; }
+.se-finish--etched { color: var(--tnt-color-text-primary); border-style: dashed; border-color: var(--tnt-color-etched); }
+.se-count {
+  display: inline-flex; align-items: center; justify-content: center; min-width: 1.25rem; height: 1.25rem; padding: 0 0.25rem;
+  border-radius: var(--tnt-radius-sm); border: 1px solid var(--tnt-color-border-default); background: var(--tnt-color-bg-control);
+  color: var(--tnt-color-text-primary); font-size: var(--tnt-type-2xs); font-variant-numeric: tabular-nums;
+}
+.se-pending-chip {
+  box-sizing: border-box; display: inline-flex; align-items: center; height: 1.25rem; padding: 0 0.25rem; line-height: 1; white-space: nowrap;
+  border: 1px dashed color-mix(in srgb, var(--tnt-color-status-warning) 70%, transparent); border-radius: var(--tnt-radius-sm);
+  color: var(--tnt-color-status-warning); font-size: var(--tnt-type-2xs);
+}
+
+/* ===== Card image (63:88) ===== */
+.se-card-img { display: block; width: 100%; height: auto; aspect-ratio: var(--tnt-card-ratio); border-radius: 4.75% / 3.4%; background: var(--tnt-color-card-frame); object-fit: cover; }
+
+
+/* ===== Storefront tokens (added for this screen) ===== */
+:root {
+  --tnt-sf-gutter: clamp(1rem, 4vw, 2rem);
+  --tnt-sf-container: 90rem;
+  --tnt-sf-search-height: 3rem;
+  --tnt-sf-tile-min: 10.25rem;
+  --tnt-sf-scrim: color-mix(in srgb, var(--tnt-color-bg-sunken) 72%, transparent);
+}
+
+/* ===== Storefront base (more air than the back-office: 16px text, 44px targets) ===== */
+body.sf-root { font-size: var(--tnt-type-md); line-height: 1.5; min-height: 100dvh; display: flex; flex-direction: column; }
+
+a { color: inherit; }
+select, input { font: inherit; color: inherit; }
+.sf-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--tnt-spacing-2); min-height: var(--tnt-control-height-lg); padding: 0 var(--tnt-spacing-4);
+  border: 1px solid var(--tnt-color-border-control); border-radius: var(--tnt-radius-md); background: var(--tnt-color-bg-control); color: var(--tnt-color-text-primary);
+  font-size: var(--tnt-type-base); font-weight: 600; line-height: 1; white-space: nowrap; text-decoration: none;
+}
+.sf-btn:hover { background: var(--tnt-color-bg-raised); border-color: var(--tnt-color-text-secondary); }
+.sf-btn--primary { border-color: transparent; background: var(--tnt-button-primary-bg); color: var(--tnt-button-primary-fg); box-shadow: var(--tnt-button-primary-edge); }
+.sf-btn--primary:hover { background: var(--tnt-button-primary-bg-hover); border-color: transparent; }
+.sf-btn--primary:focus-visible { box-shadow: var(--tnt-button-primary-edge), var(--tnt-focus-ring); }
+.sf-iconbtn { display: inline-flex; align-items: center; justify-content: center; flex: none; width: var(--tnt-control-height-lg); height: var(--tnt-control-height-lg); border: 1px solid var(--tnt-color-border-control); border-radius: var(--tnt-radius-md); background: none; color: var(--tnt-color-text-primary); }
+.sf-iconbtn:hover { background: var(--tnt-color-bg-raised); }
+
+/* ===== Header: compact bar, search always visible under it ===== */
+.sf-header { background: var(--tnt-color-bg-base); border-top: 2px solid var(--tnt-topbar-rule); border-bottom: 1px solid var(--tnt-color-border-subtle); }
+.sf-header-inner { max-width: var(--tnt-sf-container); margin-inline: auto; padding: var(--tnt-spacing-2) var(--tnt-sf-gutter); display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "menu brand actions"; align-items: center; gap: var(--tnt-spacing-2) var(--tnt-spacing-3); }
+.sf-menu-btn { grid-area: menu; display: inline-flex; }
+.sf-brand { display: inline-flex; align-items: center; gap: var(--tnt-spacing-2); min-height: var(--tnt-control-height-lg); color: var(--tnt-color-text-primary); text-decoration: none; white-space: nowrap; font-family: var(--tnt-font-display); font-size: var(--tnt-type-xl); font-weight: 600; letter-spacing: -0.005em; font-optical-sizing: auto; }
+.sf-brand-logo { display: block; height: 2rem; width: auto; flex: none; }
+.sf-brand { grid-area: brand; justify-self: start; }
+.sf-nav { display: none; grid-area: nav; }
+.sf-actions { display: flex; align-items: center; gap: var(--tnt-spacing-1); grid-area: actions; justify-self: end; }
+.sf-link { display: inline-flex; align-items: center; gap: var(--tnt-spacing-2); min-width: var(--tnt-control-height-lg); min-height: var(--tnt-control-height-lg); padding-inline: var(--tnt-spacing-3); justify-content: center; border-radius: var(--tnt-radius-md); color: var(--tnt-color-text-secondary); text-decoration: none; font-weight: 500; white-space: nowrap; }
+.sf-link:hover { background: var(--tnt-color-bg-raised); color: var(--tnt-color-text-primary); }
+.sf-link .se-icon { width: 1.25rem; height: 1.25rem; }
+.sf-link-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; margin: -1px; }
+.sf-link .se-count { min-width: 1.375rem; height: 1.375rem; font-size: var(--tnt-type-xs); font-weight: 600; background: var(--tnt-color-accent); border-color: var(--tnt-color-accent-edge); color: var(--tnt-color-accent-foreground); }
+.sf-search {
+  grid-area: search; display: flex; align-items: center; gap: var(--tnt-spacing-1); height: var(--tnt-sf-search-height); padding-left: var(--tnt-spacing-3); overflow: hidden;
+  background: var(--tnt-color-bg-sunken); border: 1px solid var(--tnt-color-border-control); border-radius: var(--tnt-radius-lg);
+}
+.sf-search:focus-within { border-color: var(--tnt-color-accent-text); box-shadow: 0 0 0 4px color-mix(in srgb, var(--tnt-color-accent) 18%, transparent); }
+.sf-search > .se-icon { width: 1.25rem; height: 1.25rem; color: var(--tnt-color-text-muted); }
+.sf-search-input { flex: 1; min-width: 0; height: 100%; border: 0; background: none; outline: none; font-size: var(--tnt-type-md); font-weight: 500; color: var(--tnt-color-text-primary); }
+.sf-search-input:focus-visible { box-shadow: none; }
+.sf-search-input::placeholder { color: var(--tnt-color-text-muted); font-weight: 400; }
+.sf-search-clear { display: inline-flex; align-items: center; justify-content: center; flex: none; width: var(--tnt-control-height-lg); height: var(--tnt-control-height-lg); border: 0; border-radius: var(--tnt-radius-md); background: none; color: var(--tnt-color-text-secondary); }
+.sf-search-clear:hover { background: var(--tnt-color-bg-raised); color: var(--tnt-color-text-primary); }
+.sf-search .se-kbd { display: none; }
+.sf-search-submit { flex: none; align-self: stretch; display: inline-flex; align-items: center; justify-content: center; gap: var(--tnt-spacing-2); width: 3.25rem; padding: 0; border: 0; background: var(--tnt-button-primary-bg); color: var(--tnt-button-primary-fg); box-shadow: var(--tnt-button-primary-edge); font-weight: 600; font-size: var(--tnt-type-base); }
+.sf-search-submit:hover { background: var(--tnt-button-primary-bg-hover); }
+.sf-search-submit:focus-visible { box-shadow: inset 0 0 0 2px var(--tnt-color-bg-base), inset 0 0 0 4px var(--tnt-color-border-focus); }
+.sf-search-submit span { display: none; }
+
+/* ===== Page ===== */
+.sf-main { flex: 1; width: 100%; max-width: var(--tnt-sf-container); margin-inline: auto; padding: var(--tnt-spacing-5) var(--tnt-sf-gutter) var(--tnt-spacing-8); min-width: 0; }
+.sf-results { position: relative; display: flex; flex-direction: column; gap: var(--tnt-spacing-4); min-width: 0; }
+
+/* ===== Result tiles ===== */
+.sf-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--tnt-spacing-3); }
+.sf-tile { position: relative; display: flex; flex-direction: column; gap: var(--tnt-spacing-2); min-width: 0; padding: var(--tnt-spacing-2); background: var(--tnt-panel-bg); border: 1px solid var(--tnt-panel-border); border-radius: var(--tnt-radius-lg); box-shadow: var(--tnt-panel-edge); }
+.sf-tile:hover { border-color: var(--tnt-color-border-default); }
+.sf-tile-media { display: block; border-radius: 4.75% / 3.4%; text-decoration: none; }
+.sf-tile-media .se-card-img { box-shadow: 0 0 0 1px var(--tnt-color-border-subtle); }
+.sf-card-placeholder { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--tnt-spacing-1); aspect-ratio: var(--tnt-card-ratio); padding: var(--tnt-spacing-2); border: 1px dashed var(--tnt-color-border-control); border-radius: 4.75% / 3.4%; background: var(--tnt-color-card-frame); color: var(--tnt-color-text-muted); text-align: center; font-size: var(--tnt-type-xs); line-height: 1.3; }
+.sf-card-placeholder b { font-family: var(--tnt-font-display); font-size: var(--tnt-type-base); font-weight: 600; color: var(--tnt-color-text-secondary); text-wrap: balance; }
+.sf-tile-body { display: flex; flex: 1; flex-direction: column; align-items: flex-start; gap: var(--tnt-spacing-1); min-width: 0; width: 100%; }
+.sf-tile-name { font-family: var(--tnt-font-display); font-optical-sizing: auto; font-size: var(--tnt-type-md); font-weight: 600; line-height: 1.2; letter-spacing: -0.005em; overflow-wrap: anywhere; text-wrap: balance; min-height: 2.4em; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
+.sf-tile-name a { text-decoration: none; }
+.sf-tile-name a::after { content: ""; position: absolute; inset: 0; border-radius: var(--tnt-radius-lg); }
+.sf-tile-name a:focus-visible { box-shadow: none; }
+.sf-tile-name a:focus-visible::after { box-shadow: var(--tnt-focus-ring); }
+.sf-tile-name a:hover { text-decoration: underline; text-underline-offset: 0.18em; }
+.sf-tile-type { width: 100%; font-size: var(--tnt-type-xs); color: var(--tnt-color-text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sf-tile-price { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--tnt-spacing-2); margin-top: var(--tnt-spacing-1); }
+.sf-tile-price > span:first-child { flex: 0 0 100%; font-size: var(--tnt-type-xs); color: var(--tnt-color-text-muted); }
+.sf-tile-price strong { font-family: var(--tnt-font-display); font-size: var(--tnt-type-lg); font-weight: 600; letter-spacing: -0.01em; }
+.sf-tile-set { width: 100%; font-size: var(--tnt-type-xs); color: var(--tnt-color-text-secondary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sf-tile-price--none { visibility: hidden; }
+.sf-tile-price--ref strong { color: var(--tnt-color-text-secondary); }
+.sf-versions { font-size: var(--tnt-type-sm); color: var(--tnt-color-text-secondary); text-decoration: underline; text-underline-offset: 0.2em; }
+.sf-stock { display: inline-flex; align-items: center; gap: var(--tnt-spacing-2); font-size: var(--tnt-type-sm); font-weight: 600; color: var(--tnt-color-status-success); }
+.sf-stock::before { content: ""; width: 0.5rem; height: 0.5rem; border-radius: 50%; background: currentColor; flex: none; }
+.sf-stock--in { color: var(--tnt-color-status-success); }
+.sf-stock--low { color: var(--tnt-color-status-warning); }
+.sf-stock--out { color: var(--tnt-color-text-secondary); }
+.sf-stock--out::before { background: none; box-shadow: inset 0 0 0 2px currentColor; }
+.sf-tile--soldout .sf-tile-media { opacity: 0.5; filter: grayscale(0.5); }
+.sf-tile--soldout .sf-card-placeholder { opacity: 0.6; }
+
+/* ===== Footer ===== */
+.sf-footer { margin-top: auto; background: var(--tnt-color-bg-elevated); border-top: 1px solid var(--tnt-color-border-subtle); }
+.sf-footer-inner { max-width: var(--tnt-sf-container); margin-inline: auto; padding: var(--tnt-spacing-6) var(--tnt-sf-gutter) calc(var(--tnt-spacing-6) + env(safe-area-inset-bottom)); display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--tnt-spacing-6); }
+.sf-footer h2 { margin-bottom: var(--tnt-spacing-2); font-size: var(--tnt-type-sm); font-weight: 600; letter-spacing: var(--tnt-tracking-caps); text-transform: uppercase; color: var(--tnt-color-text-muted); }
+.sf-footer p, .sf-footer dd, .sf-footer address { color: var(--tnt-color-text-secondary); font-style: normal; }
+.sf-footer dl { display: grid; grid-template-columns: auto 1fr; gap: var(--tnt-spacing-1) var(--tnt-spacing-4); }
+.sf-footer dt { color: var(--tnt-color-text-primary); }
+.sf-footer dd { margin: 0; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.sf-footer-link { display: inline-flex; align-items: center; gap: var(--tnt-spacing-2); min-height: var(--tnt-control-height-lg); color: var(--tnt-color-text-primary); text-underline-offset: 0.2em; }
+.sf-footer-link .se-icon { color: var(--tnt-color-text-muted); }
+.sf-conds { display: flex; flex-wrap: wrap; gap: var(--tnt-spacing-1); margin-bottom: var(--tnt-spacing-2); }
+.sf-lang { display: flex; width: fit-content; margin-top: var(--tnt-spacing-4); gap: 0; padding: 0; overflow: hidden; border: 1px solid var(--tnt-color-border-control); border-radius: var(--tnt-radius-md); background: var(--tnt-color-bg-sunken); }
+.sf-lang button { min-width: var(--tnt-control-height-lg); min-height: var(--tnt-control-height-lg); padding: 0 var(--tnt-spacing-3); border: 1px solid transparent; border-radius: var(--tnt-radius-sm); background: none; color: var(--tnt-color-text-secondary); font-weight: 500; }
+.sf-lang button[aria-checked="true"] { background: var(--tnt-color-bg-raised); border-color: var(--tnt-color-accent-text); color: var(--tnt-color-text-primary); font-weight: 600; }
+
+
+
+/* ===== Home tokens (added for this screen) ===== */
+:root {
+  --tnt-sf-hero-width: 44rem;
+  --tnt-sf-hero-search-height: 3.5rem;
+  --tnt-sf-thumb-width: 2.5rem;
+  --tnt-sf-suggest-shadow: 0 1.25rem 2rem -1rem var(--tnt-color-bg-sunken);
+  --tnt-sf-skeleton-base: var(--tnt-color-bg-control);
+  --tnt-sf-skeleton-shine: var(--tnt-color-border-default);
+  --tnt-sf-skeleton-duration: 1.6s;
+}
+
+/* ===== Refinement in progress ===== */
+/* Skeleton placeholders: same boxes as the real tile (same classes, same type scale), only the content is replaced */
+.sk { display: inline-block; width: var(--w, 60%); max-width: 100%; height: 0.8em; vertical-align: middle; border-radius: var(--tnt-radius-sm); }
+.sk-btn { display: block; flex: none; width: var(--w, 4.5rem); min-height: var(--tnt-control-height-lg); border-radius: var(--tnt-radius-md); }
+.sk-shine {
+  background-color: var(--tnt-sf-skeleton-base);
+  background-image: linear-gradient(100deg, transparent 30%, var(--tnt-sf-skeleton-shine) 50%, transparent 70%);
+  background-size: 250% 100%; background-repeat: no-repeat; background-position: -20% 0;
+  animation: sf-shimmer var(--tnt-sf-skeleton-duration) ease-in-out infinite; animation-delay: var(--sk-delay, 0s);
+}
+@keyframes sf-shimmer { from { background-position: -20% 0; } to { background-position: 120% 0; } }
+.sk-card { position: relative; display: block; overflow: hidden; aspect-ratio: var(--tnt-card-ratio); border-radius: 4.75% / 3.4%; box-shadow: 0 0 0 1px var(--tnt-color-border-subtle); }
+.sk-card i { position: absolute; inset-inline: 7%; border-radius: var(--tnt-radius-sm); background: color-mix(in srgb, var(--tnt-color-bg-sunken) 35%, transparent); }
+.sk-card i:nth-child(1) { top: 5%; height: 6%; }
+.sk-card i:nth-child(2) { top: 13%; height: 42%; }
+.sk-card i:nth-child(3) { top: 59%; bottom: 7%; }
+.sf-tile--sk:hover { border-color: var(--tnt-panel-border); }
+.sf-tile--sk .sf-tile-name { display: block; width: 100%; }
+.sf-versions--sk { min-height: 1.5em; text-decoration: none; }
+.sf-stock--sk { min-height: 1.5em; color: var(--tnt-sf-skeleton-base); }
+
+/* ===== Empty state ===== */
+.sf-empty { display: flex; flex-direction: column; gap: var(--tnt-spacing-4); padding: var(--tnt-spacing-5); background: var(--tnt-panel-bg); border: 1px solid var(--tnt-panel-border); border-radius: var(--tnt-radius-lg); box-shadow: var(--tnt-panel-edge); }
+.sf-empty-icon { display: grid; place-items: center; width: 3rem; height: 3rem; border-radius: 50%; background: var(--tnt-color-accent-subtle); color: var(--tnt-color-accent-text); }
+.sf-empty-icon .se-icon { width: 1.5rem; height: 1.5rem; }
+.sf-empty-title { font-family: var(--tnt-font-display); font-optical-sizing: auto; font-size: var(--tnt-type-xl); font-weight: 600; line-height: 1.2; overflow-wrap: anywhere; text-wrap: balance; }
+.sf-empty-text { color: var(--tnt-color-text-secondary); }
+.sf-empty-actions { display: flex; flex-direction: column; align-items: stretch; gap: var(--tnt-spacing-2); }
+.sf-empty-actions .sf-btn { justify-content: flex-start; font-weight: 500; }
+.sf-empty-actions .sf-btn--primary { justify-content: center; font-weight: 600; }
+
+/* ===== Hero: the search bar is the centre of the first screen ===== */
+.hm-hero { display: flex; flex-direction: column; align-items: center; gap: var(--tnt-spacing-3); padding-block: var(--tnt-spacing-4) var(--tnt-spacing-2); text-align: center; }
+.hm-title { font-family: var(--tnt-font-display); font-optical-sizing: auto; font-size: clamp(1.5rem, 1.1rem + 2vw, 2.25rem); font-weight: 600; line-height: 1.15; letter-spacing: -0.01em; text-wrap: balance; }
+.hm-combo { width: 100%; max-width: var(--tnt-sf-hero-width); text-align: left; }
+.hm-search { height: var(--tnt-sf-hero-search-height); }
+.hm-search .sf-search-input { font-size: var(--tnt-type-lg); }
+
+/* ===== Autocomplete list (ux 4.1): ARIA combobox, listbox under the field ===== */
+.hm-suggest { margin-top: var(--tnt-spacing-1); overflow: hidden; background: var(--tnt-color-bg-elevated); border: 1px solid var(--tnt-color-border-control); border-radius: var(--tnt-radius-lg); box-shadow: var(--tnt-sf-suggest-shadow), var(--tnt-panel-edge); }
+.hm-opt { display: grid; grid-template-columns: var(--tnt-sf-thumb-width) minmax(0, 1fr) auto; align-items: center; gap: var(--tnt-spacing-3); min-height: 4.5rem; padding: var(--tnt-spacing-2) var(--tnt-spacing-3) var(--tnt-spacing-2) calc(var(--tnt-spacing-3) - 3px); border-left: 3px solid transparent; border-top: 1px solid var(--tnt-color-border-subtle); cursor: pointer; }
+.hm-opt:first-child { border-top: 0; }
+.hm-opt:hover { background: var(--tnt-color-bg-raised); }
+.hm-opt[aria-selected="true"] { background: var(--tnt-color-bg-raised); border-left-color: var(--tnt-color-accent-text); }
+.hm-opt-thumb .se-card-img { box-shadow: 0 0 0 1px var(--tnt-color-border-subtle); }
+.hm-opt-ph { display: grid; place-items: center; aspect-ratio: var(--tnt-card-ratio); border: 1px dashed var(--tnt-color-border-control); border-radius: 4.75% / 3.4%; background: var(--tnt-color-card-frame); color: var(--tnt-color-text-muted); font-size: var(--tnt-type-2xs); font-weight: 600; letter-spacing: var(--tnt-tracking-caps); }
+.hm-opt-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.hm-opt-name { font-family: var(--tnt-font-display); font-optical-sizing: auto; font-size: var(--tnt-type-md); font-weight: 500; line-height: 1.25; color: var(--tnt-color-text-secondary); overflow-wrap: anywhere; }
+.hm-match { font-weight: 700; color: var(--tnt-color-text-primary); }
+.hm-opt-print { display: flex; flex-wrap: wrap; align-items: center; gap: var(--tnt-spacing-1) var(--tnt-spacing-2); font-size: var(--tnt-type-sm); color: var(--tnt-color-text-secondary); }
+.hm-opt-print .se-setcode { height: 1.5rem; font-size: var(--tnt-type-sm); padding-inline: 0.375rem; }
+.hm-opt-meta { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--tnt-spacing-2); font-size: var(--tnt-type-sm); color: var(--tnt-color-text-muted); }
+.hm-opt-meta b { font-weight: 600; color: var(--tnt-color-text-primary); }
+.hm-opt-count { font-weight: 600; color: var(--tnt-color-text-secondary); white-space: nowrap; }
+.hm-opt .se-kbd { display: none; }
+.hm-opt--all { grid-template-columns: auto minmax(0, 1fr) auto; min-height: var(--tnt-control-height-lg); color: var(--tnt-color-text-secondary); font-weight: 500; }
+.hm-under { opacity: 0.35; pointer-events: none; }
+
+/* ===== Sections ===== */
+.hm-section { display: flex; flex-direction: column; gap: var(--tnt-spacing-4); min-width: 0; margin-top: var(--tnt-spacing-8); }
+.hm-head { display: flex; flex-direction: column; gap: 2px; }
+.hm-h2 { font-family: var(--tnt-font-display); font-optical-sizing: auto; font-size: var(--tnt-type-xl); font-weight: 600; line-height: 1.2; letter-spacing: -0.005em; text-wrap: balance; }
+.hm-sub { color: var(--tnt-color-text-muted); font-size: var(--tnt-type-base); }
+
+/* Arrival tile: sf-tile as is, plus one row of state, language and finish badges under the name */
+.hm-attrs { display: flex; flex-wrap: wrap; align-items: center; gap: var(--tnt-spacing-1); width: 100%; min-height: 1.5rem; }
+.hm-attrs .se-cond, .hm-attrs .se-lang, .hm-attrs .se-finish { height: 1.5rem; padding-inline: 0.375rem; font-size: var(--tnt-type-sm); }
+.hm-attrs .se-cond::before { width: 0.5rem; height: 0.5rem; }
+.hm-attrs--sk { align-items: flex-start; }
+.sk-badge { display: block; width: var(--w, 2rem); height: 1.5rem; border-radius: var(--tnt-radius-sm); }
+.sf-grid.hm-grid > .sf-tile:nth-child(n + 7) { display: none; }
+.hm-more { display: flex; flex-direction: column; }
+.hm-more .sf-btn { justify-content: center; }
+
+/* Shop spotlight: a curated pitch, not another arrivals grid.
+   Below 1024px: horizontal rows (image beside the reason). From 1024px: one tall lead, three compact rows. */
+.hm-spot-list { display: flex; flex-direction: column; gap: var(--tnt-spacing-3); }
+.hm-spot-list > li { min-width: 0; }
+.hm-pick {
+  display: grid; grid-template-columns: 6.5rem minmax(0, 1fr); align-items: center; gap: var(--tnt-spacing-3);
+  height: 100%; min-height: 7.5rem; padding: var(--tnt-spacing-3);
+  background: var(--tnt-panel-bg); border: 1px solid var(--tnt-panel-border); border-radius: var(--tnt-radius-lg);
+  box-shadow: var(--tnt-panel-edge); color: inherit; text-decoration: none;
+}
+.hm-pick:hover { border-color: var(--tnt-color-border-default); background: var(--tnt-color-bg-raised); }
+.hm-pick:focus-visible { box-shadow: var(--tnt-panel-edge), var(--tnt-focus-ring); }
+.hm-pick:active { border-color: var(--tnt-color-border-control); }
+.hm-pick--lead {
+  grid-template-columns: 8.75rem minmax(0, 1fr); border-color: var(--tnt-color-border-default);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--tnt-color-accent-subtle) 80%, transparent), transparent 72%), var(--tnt-panel-bg);
+}
+.hm-pick--lead:hover {
+  border-color: var(--tnt-color-accent-edge);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--tnt-color-accent-subtle) 80%, transparent), transparent 72%), var(--tnt-color-bg-raised);
+}
+.hm-pick-media { min-width: 0; }
+.hm-pick-media .se-card-img { box-shadow: 0 0 0 1px var(--tnt-color-border-subtle); }
+.hm-pick-body { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-width: 0; }
+.hm-kicker {
+  display: inline-flex; align-items: center; min-height: 1.5rem; padding-inline: 0.375rem;
+  border-radius: var(--tnt-radius-sm); border: 1px solid var(--tnt-color-border-default);
+  background: var(--tnt-color-bg-sunken); color: var(--tnt-color-text-secondary);
+  font-size: var(--tnt-type-2xs); font-weight: 600; letter-spacing: var(--tnt-tracking-caps); text-transform: uppercase;
+}
+.hm-kicker--move {
+  border-color: color-mix(in srgb, var(--tnt-color-status-warning) 45%, transparent);
+  background: color-mix(in srgb, var(--tnt-color-status-warning) 12%, var(--tnt-color-bg-elevated));
+  color: var(--tnt-color-status-warning);
+}
+.hm-pick-name { font-family: var(--tnt-font-display); font-optical-sizing: auto; font-weight: 600; font-size: var(--tnt-type-md); line-height: 1.25; letter-spacing: -0.01em; overflow-wrap: anywhere; }
+.hm-pick--lead .hm-pick-name { font-size: var(--tnt-type-lg); }
+.hm-pick-set { max-width: 100%; color: var(--tnt-color-text-muted); font-size: var(--tnt-type-sm); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hm-pick-note { color: var(--tnt-color-text-secondary); font-size: var(--tnt-type-sm); line-height: 1.4; }
+.hm-pick-price { margin-top: var(--tnt-spacing-1); font-family: var(--tnt-font-display); font-size: var(--tnt-type-lg); font-weight: 600; letter-spacing: -0.01em; }
+.hm-pick--lead .hm-pick-price { font-size: var(--tnt-type-xl); }
+.hm-pick .hm-attrs { min-height: 0; }
+
+/* Reservation explainer. Address and hours stay in the footer. */
+.hm-info { margin-top: var(--tnt-spacing-8); }
+.hm-panel { display: flex; flex-direction: column; gap: var(--tnt-spacing-4); min-width: 0; padding: var(--tnt-spacing-4); background: var(--tnt-panel-bg); border: 1px solid var(--tnt-panel-border); border-radius: var(--tnt-radius-lg); box-shadow: var(--tnt-panel-edge); }
+.hm-steps { display: flex; flex-direction: column; gap: var(--tnt-spacing-3); counter-reset: hm-step; }
+.hm-steps li { position: relative; display: flex; flex-direction: column; gap: 2px; padding-left: 2.75rem; counter-increment: hm-step; }
+.hm-steps li::before { content: counter(hm-step); position: absolute; left: 0; top: 0; display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: 50%; background: var(--tnt-color-accent-subtle); color: var(--tnt-color-accent-text); font-family: var(--tnt-font-display); font-weight: 700; }
+.hm-steps b { font-weight: 600; }
+.hm-steps span { color: var(--tnt-color-text-secondary); }
+
+/* ===== Frame and tablet (>= 768px) ===== */
+@media (min-width: 48rem) {
+  .sf-header-inner { grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "brand nav actions"; gap: var(--tnt-spacing-3) var(--tnt-spacing-4); padding-block: var(--tnt-spacing-3); }
+  .sf-menu-btn { display: none; }
+  .sf-nav { display: flex; justify-self: start; }
+  .sf-search-submit { width: auto; padding-inline: var(--tnt-spacing-5); }
+  .sf-search-submit span { display: inline; }
+  .hm-hero { gap: var(--tnt-spacing-4); padding-block: var(--tnt-spacing-8) var(--tnt-spacing-4); }
+  .sf-grid.hm-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--tnt-spacing-4); }
+  .sf-grid.hm-grid > .sf-tile:nth-child(n + 7) { display: flex; }
+  .sf-tile { padding: var(--tnt-spacing-3); gap: var(--tnt-spacing-3); }
+  .sf-tile-name { font-size: var(--tnt-type-lg); }
+  .sf-tile-price strong { font-size: var(--tnt-type-xl); }
+  .hm-more { align-items: center; }
+  .hm-panel { padding: var(--tnt-spacing-5); }
+  .hm-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--tnt-spacing-4) var(--tnt-spacing-5); }
+  .sf-footer-inner { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--tnt-spacing-6) var(--tnt-spacing-8); }
+  .sf-empty { padding: var(--tnt-spacing-8); }
+  .sf-empty-actions { flex-direction: row; flex-wrap: wrap; align-items: center; }
+  .sf-empty-actions .sf-btn { justify-content: center; }
+  .hm-opt .se-kbd { display: inline-flex; }
+}
+
+/* ===== Desktop (>= 1024px) ===== */
+@media (min-width: 64rem) {
+  .sf-search .se-kbd { display: inline-flex; margin-right: var(--tnt-spacing-1); }
+  .sf-link-label { position: static; width: auto; height: auto; overflow: visible; clip: auto; margin: 0; }
+  .sf-link { padding-inline: var(--tnt-spacing-3); }
+  .sf-grid.hm-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .hm-spot-list { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); grid-template-rows: repeat(3, auto); gap: var(--tnt-spacing-4); align-items: stretch; }
+  .hm-spot-list > li:first-child { grid-column: 1; grid-row: 1 / span 3; }
+  .hm-pick--lead { grid-template-columns: minmax(0, 14rem) minmax(0, 1fr); padding: var(--tnt-spacing-5); }
+  .hm-pick--lead .hm-pick-name { font-size: var(--tnt-type-xl); }
+  .sf-footer-inner { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+@media (min-width: 80rem) {
+  .sf-grid.hm-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .sf-tile-name { font-size: var(--tnt-type-md); }
+}
+
+@media (max-width: 22.99rem) {
+  .sf-tile-name { font-size: var(--tnt-type-base); }
+  .sf-brand { font-size: var(--tnt-type-lg); }
+  .hm-pick { grid-template-columns: 5.25rem minmax(0, 1fr); gap: var(--tnt-spacing-2); padding: var(--tnt-spacing-2); }
+  .hm-pick--lead { grid-template-columns: 6.5rem minmax(0, 1fr); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
+}
+</style>
+</head>
+<body class="sf-root">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+  <symbol id="i-search-x" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5M8.5 8.5l5 5M13.5 8.5l-5 5"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+  <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></symbol>
+  <symbol id="i-cart" viewBox="0 0 24 24"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.7 12.4a1 1 0 0 0 1 .8h8.7a1 1 0 0 0 1-.8L20 7H6"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11a7 7 0 0 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></symbol>
+  <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></symbol>
+</svg>
+<a class="se-skip" href="#sf-main">Aller au contenu</a>
+<header class="sf-header">
+  <div class="sf-header-inner">
+    <button class="sf-iconbtn sf-menu-btn" type="button" aria-expanded="false" aria-controls="sf-nav" aria-label="Ouvrir le menu"><svg class="se-icon" aria-hidden="true"><use href="#i-menu"/></svg></button>
+    <a class="sf-brand" href="#"><img class="sf-brand-logo" src="assets/logo.png" alt="" width="1315" height="1197"><span>TNT</span></a>
+    <nav id="sf-nav" class="sf-nav" aria-label="Navigation principale"><a class="sf-link" href="#">Arrivages</a></nav>
+    <div class="sf-actions">
+      <a class="sf-link" href="#" data-testid="account-link"><svg class="se-icon" aria-hidden="true"><use href="#i-user"/></svg><span class="sf-link-label">Compte</span></a>
+      <a class="sf-link" href="#" data-testid="cart-link" aria-label="Panier, 2 articles"><svg class="se-icon" aria-hidden="true"><use href="#i-cart"/></svg><span class="sf-link-label">Panier</span><span class="se-count" aria-hidden="true">2</span></a>
+    </div>
+  </div>
+</header>
+<main class="sf-main" id="sf-main">
+
+  <section class="hm-hero" aria-labelledby="hm-title">
+    <h1 class="hm-title" id="hm-title">Trouvez votre carte, réservez-la en ligne</h1>
+    <div class="hm-combo">
+      <form class="sf-search hm-search" role="search" action="#">
+        <svg class="se-icon" aria-hidden="true"><use href="#i-search"/></svg>
+        <label class="se-visually-hidden" for="hm-q">Rechercher une carte</label>
+        <input class="sf-search-input" id="hm-q" type="search" role="combobox" aria-autocomplete="list" aria-expanded="true" aria-controls="hm-list" aria-activedescendant="hm-opt-1" name="q" value="foudre" placeholder="Rechercher une carte, un set…" autocomplete="off" enterkeyhint="search" data-testid="search-field">
+        <button class="sf-search-clear" type="button" aria-label="Effacer la recherche"><svg class="se-icon" aria-hidden="true"><use href="#i-x"/></svg></button>
+        <kbd class="se-kbd" aria-hidden="true">/</kbd>
+        <button class="sf-search-submit" type="submit" aria-label="Rechercher"><svg class="se-icon" aria-hidden="true"><use href="#i-search"/></svg><span>Rechercher</span></button>
+      </form>
+      <ul class="hm-suggest" id="hm-list" role="listbox" aria-label="Suggestions de cartes" data-testid="search-suggestions">
+        <li class="hm-opt" id="hm-opt-1" role="option" aria-selected="true" data-testid="search-suggestion">
+          <span class="hm-opt-thumb" aria-hidden="true"><img class="se-card-img" src="assets/lightning-bolt-2x2-117.jpg" alt="" width="488" height="680"></span>
+          <span class="hm-opt-text"><span class="hm-opt-name"><span class="hm-match">Foudre</span> · Lightning Bolt</span><span class="hm-opt-meta"><span class="hm-opt-count">47 versions</span><span class="se-sep" aria-hidden="true">·</span><span class="sf-stock sf-stock--in">En stock · 9</span><span class="se-sep" aria-hidden="true">·</span><span>dès <b class="se-num">1,90 €</b></span></span></span>
+          <kbd class="se-kbd" aria-hidden="true">Entrée</kbd>
+        </li>
+        <li class="hm-opt" id="hm-opt-2" role="option" aria-selected="false" data-testid="search-suggestion">
+          <span class="hm-opt-thumb" aria-hidden="true"><span class="hm-opt-ph">CL</span></span>
+          <span class="hm-opt-text"><span class="hm-opt-name"><span class="hm-match">Foudre</span> du jugement · Judgment Bolt</span><span class="hm-opt-meta"><span class="hm-opt-count">8 versions</span><span class="se-sep" aria-hidden="true">·</span><span class="sf-stock sf-stock--in">En stock · 2</span><span class="se-sep" aria-hidden="true">·</span><span>dès <b class="se-num">3,50 €</b></span></span></span>
+        </li>
+        <li class="hm-opt" id="hm-opt-3" role="option" aria-selected="false" data-testid="search-suggestion">
+          <span class="hm-opt-thumb" aria-hidden="true"><span class="hm-opt-ph">FB</span></span>
+          <span class="hm-opt-text"><span class="hm-opt-name"><span class="hm-match">Foudre</span> irradiante · Radiating Lightning</span><span class="hm-opt-meta"><span class="hm-opt-count">4 versions</span><span class="se-sep" aria-hidden="true">·</span><span class="sf-stock sf-stock--out">Épuisé</span></span></span>
+        </li>
+        <li class="hm-opt hm-opt--all" id="hm-opt-all" role="option" aria-selected="false" data-testid="search-all-results">
+          <svg class="se-icon" aria-hidden="true"><use href="#i-search"/></svg>
+          <span>Voir tous les résultats pour « foudre »</span>
+        </li>
+      </ul>
+    </div>
+  </section>
+  <div class="hm-under" inert>
+  <section class="hm-section" aria-labelledby="hm-arr-title" data-testid="arrivals">
+    <div class="hm-head"><h2 class="hm-h2" id="hm-arr-title">Derniers arrivages</h2><p class="hm-sub">Ajoutés au stock aujourd'hui et hier</p></div>
+    <ul class="sf-grid hm-grid" aria-label="Derniers arrivages">
+      <li class="sf-tile" data-testid="arrival-tile">
+        <a class="sf-tile-media" href="#" tabindex="-1" aria-hidden="true"><img class="se-card-img" src="assets/sheoldred-dmu-107.jpg" alt="" width="488" height="680" loading="lazy"></a>
+        <div class="sf-tile-body">
+          <h3 class="sf-tile-name"><a href="#">Sheoldred, the Apocalypse</a></h3>
+          <p class="hm-attrs"><span class="se-cond se-cond--nm"><span aria-hidden="true">NM</span><span class="se-visually-hidden">Near Mint</span></span><span class="se-lang">EN</span><span class="se-finish se-finish--foil">Foil</span></p>
+          <p class="sf-tile-type" title="Créature légendaire : phyrexian et horreur">Créature légendaire : phyrexian et horreur</p>
+          <p class="sf-tile-set" title="Dominaria United">Dominaria United</p>
+          <p class="sf-tile-price"><span>Arrivé aujourd'hui</span> <strong class="se-num">78,00 €</strong></p>
+          <p class="sf-stock sf-stock--low">Plus que 1</p>
+        </div>
+      </li>
+      <li class="sf-tile" data-testid="arrival-tile">
+        <a class="sf-tile-media" href="#" tabindex="-1" aria-hidden="true"><img class="se-card-img" src="assets/lightning-bolt-2x2-117.jpg" alt="" width="488" height="680" loading="lazy"></a>
+        <div class="sf-tile-body">
+          <h3 class="sf-tile-name"><a href="#">Lightning Bolt</a></h3>
+          <p class="hm-attrs"><span class="se-cond se-cond--nm"><span aria-hidden="true">NM</span><span class="se-visually-hidden">Near Mint</span></span><span class="se-lang">FR</span><span class="se-finish">Normal</span></p>
+          <p class="sf-tile-type" title="Éphémère">Éphémère</p>
+          <p class="sf-tile-set" title="Double Masters 2022">Double Masters 2022</p>
+          <p class="sf-tile-price"><span>Arrivé aujourd'hui</span> <strong class="se-num">2,50 €</strong></p>
+          <p class="sf-stock sf-stock--in">En stock · 8</p>
+        </div>
+      </li>
+      <li class="sf-tile" data-testid="arrival-tile">
+        <a class="sf-tile-media" href="#" tabindex="-1" aria-hidden="true"><img class="se-card-img" src="assets/ragavan-mh2-315.jpg" alt="" width="488" height="680" loading="lazy"></a>
+        <div class="sf-tile-body">
+          <h3 class="sf-tile-name"><a href="#">Ragavan, Nimble Pilferer</a></h3>
+          <p class="hm-attrs"><span class="se-cond se-cond--nm"><span aria-hidden="true">NM</span><span class="se-visually-hidden">Near Mint</span></span><span class="se-lang">EN</span><span class="se-finish se-finish--foil">Foil</span></p>
+          <p class="sf-tile-type" title="Créature légendaire : singe et pirate">Créature légendaire : singe et pirate</p>
+          <p class="sf-tile-set" title="Modern Horizons 2">Modern Horizons 2</p>
+          <p class="sf-tile-price"><span>Arrivé aujourd'hui</span> <strong class="se-num">64,00 €</strong></p>
+          <p class="sf-stock sf-stock--low">Plus que 1</p>
+        </div>
+      </li>
+      <li class="sf-tile" data-testid="arrival-tile">
+        <a class="sf-tile-media" href="#" tabindex="-1" aria-hidden="true"><img class="se-card-img" src="assets/the-one-ring-ltr-246.jpg" alt="" width="488" height="680" loading="lazy"></a>
+        <div class="sf-tile-body">
+          <h3 class="sf-tile-name"><a href="#">The One Ring</a></h3>
+          <p class="hm-attrs"><span class="se-cond se-cond--nm"><span aria-hidden="true">NM</span><span class="se-visually-hidden">Near Mint</span></span><span class="se-lang">EN</span><span class="se-finish">Normal</span></p>
+          <p class="sf-tile-type" title="Artefact légendaire">Artefact légendaire</p>
+          <p class="sf-tile-set" title="Tales of Middle-earth">Tales of Middle-earth</p>
+          <p class="sf-tile-price"><span>Arrivé aujourd'hui</span> <strong class="se-num">62,90 €</strong></p>
+          <p class="sf-stock sf-stock--in">En stock · 2</p>
+        </div>
+      </li>
+      <li class="sf-tile" data-testid="arrival-tile">
+        <a class="sf-tile-media" href="#" tabindex="-1" aria-hidden="true"><img class="se-card-img" src="assets/fable-neo-141.jpg" alt="" width="488" height="680" loading="lazy"></a>
+        <div class="sf-tile-body">
+          <h3 class="sf-tile-name"><a href="#">Fable of the Mirror-Breaker // Reflection of Kiki-Jiki</a></h3>
+          <p class="hm-attrs"><span class="se-cond se-cond--ex"><span aria-hidden="true">EX</span><span class="se-visually-hidden">Excellent</span></span><span class="se-lang">EN</span><span class="se-finish">Normal</span></p>
+          <p class="sf-tile-type" title="Enchantement : épopée">Enchantement : épopée</p>
+          <p class="sf-tile-set" title="Kamigawa: Neon Dynasty">Kamigawa: Neon Dynasty</p>
+          <p class="sf-tile-price"><span>Arrivé aujourd'hui</span> <strong class="se-num">7,90 €</strong></p>
+          <p class="sf-stock sf-stock--in">En stock · 4</p>
+        </div>
+      </li>
+      <li class="sf-tile" data-testid="arrival-tile">
+        <a class="sf-tile-media" href="#" tabindex="-1" aria-hidden="true"><img class="se-card-img" src="assets/orcish-bowmasters-ltr-103.jpg" alt="" width="488" height="680" loading="lazy"></a>
+        <div class="sf-tile-body">
+          <h3 class="sf-tile-name"><a href="#">Orcish Bowmasters</a></h3>
+          <p class="hm-attrs"><span class="se-cond se-cond--nm"><span aria-hidden="true">NM</span><span class="se-visually-hidden">Near Mint</span></span><span class="se-lang">FR</span><span class="se-finish se-finish--foil">Foil</span></p>
+          <p class="sf-tile-type" title="Créature : orque et archer">Créature : orque et archer</p>
+          <p class="sf-tile-set" title="Tales of Middle-earth">Tales of Middle-earth</p>
+          <p class="sf-tile-price"><span>Arrivé aujourd'hui</span> <strong class="se-num">34,00 €</strong></p>
+          <p class="sf-stock sf-stock--low">Plus que 1</p>
+        </div>
+      </li>
+      <li class="sf-tile" data-testid="arrival-tile">
+        <a class="sf-tile-media" href="#" tabindex="-1" aria-hidden="true"><img class="se-card-img" src="assets/counterspell-mh2-267.jpg" alt="" width="488" height="680" loading="lazy"></a>
+        <div class="sf-tile-body">
+          <h3 class="sf-tile-name"><a href="#">Counterspell</a></h3>
+          <p class="hm-attrs"><span class="se-cond se-cond--nm"><span aria-hidden="true">NM</span><span class="se-visually-hidden">Near Mint</span></span><span class="se-lang">EN</span><span class="se-finish">Normal</span></p>
+          <p class="sf-tile-type" title="Éphémère">Éphémère</p>
+          <p class="sf-tile-set" title="Modern Horizons 2">Modern Horizons 2</p>
+          <p class="sf-tile-price"><span>Arrivé hier</span> <strong class="se-num">1,90 €</strong></p>
+          <p class="sf-stock sf-stock--in">En stock · 12</p>
+        </div>
+      </li>
+      <li class="sf-tile" data-testid="arrival-tile">
+        <a class="sf-tile-media" href="#" tabindex="-1" aria-hidden="true"><img class="se-card-img" src="assets/solitude-mh2-32.jpg" alt="" width="488" height="680" loading="lazy"></a>
+        <div class="sf-tile-body">
+          <h3 class="sf-tile-name"><a href="#">Solitude</a></h3>
+          <p class="hm-attrs"><span class="se-cond se-cond--lp"><span aria-hidden="true">LP</span><span class="se-visually-hidden">Light Played</span></span><span class="se-lang">EN</span><span class="se-finish">Normal</span></p>
+          <p class="sf-tile-type" title="Créature : élémental et incarnation">Créature : élémental et incarnation</p>
+          <p class="sf-tile-set" title="Modern Horizons 2">Modern Horizons 2</p>
+          <p class="sf-tile-price"><span>Arrivé hier</span> <strong class="se-num">27,50 €</strong></p>
+          <p class="sf-stock sf-stock--in">En stock · 3</p>
+        </div>
+      </li>
+      <li class="sf-tile" data-testid="arrival-tile">
+        <a class="sf-tile-media" href="#" tabindex="-1" aria-hidden="true"><img class="se-card-img" src="assets/ledger-shredder-snc-46.jpg" alt="" width="488" height="680" loading="lazy"></a>
+        <div class="sf-tile-body">
+          <h3 class="sf-tile-name"><a href="#">Ledger Shredder</a></h3>
+          <p class="hm-attrs"><span class="se-cond se-cond--nm"><span aria-hidden="true">NM</span><span class="se-visually-hidden">Near Mint</span></span><span class="se-lang">EN</span><span class="se-finish se-finish--foil">Foil</span></p>
+          <p class="sf-tile-type" title="Créature : oiseau">Créature : oiseau</p>
+          <p class="sf-tile-set" title="Streets of New Capenna">Streets of New Capenna</p>
+          <p class="sf-tile-price"><span>Arrivé hier</span> <strong class="se-num">6,50 €</strong></p>
+          <p class="sf-stock sf-stock--in">En stock · 5</p>
+        </div>
+      </li>
+      <li class="sf-tile" data-testid="arrival-tile">
+        <a class="sf-tile-media" href="#" tabindex="-1" aria-hidden="true"><img class="se-card-img" src="assets/atraxa-one-196.jpg" alt="" width="488" height="680" loading="lazy"></a>
+        <div class="sf-tile-body">
+          <h3 class="sf-tile-name"><a href="#">Atraxa, Grand Unifier</a></h3>
+          <p class="hm-attrs"><span class="se-cond se-cond--nm"><span aria-hidden="true">NM</span><span class="se-visually-hidden">Near Mint</span></span><span class="se-lang">EN</span><span class="se-finish se-finish--etched">Etched</span></p>
+          <p class="sf-tile-type" title="Créature légendaire : phyrexian et ange">Créature légendaire : phyrexian et ange</p>
+          <p class="sf-tile-set" title="Phyrexia: All Will Be One">Phyrexia: All Will Be One</p>
+          <p class="sf-tile-price"><span>Arrivé hier</span> <strong class="se-num">38,00 €</strong></p>
+          <p class="sf-stock sf-stock--low">Plus que 1</p>
+        </div>
+      </li>
+      <li class="sf-tile" data-testid="arrival-tile">
+        <a class="sf-tile-media" href="#" tabindex="-1" aria-hidden="true"><img class="se-card-img" src="assets/thoughtseize-2xm-107.jpg" alt="" width="488" height="680" loading="lazy"></a>
+        <div class="sf-tile-body">
+          <h3 class="sf-tile-name"><a href="#">Thoughtseize</a></h3>
+          <p class="hm-attrs"><span class="se-cond se-cond--ex"><span aria-hidden="true">EX</span><span class="se-visually-hidden">Excellent</span></span><span class="se-lang">EN</span><span class="se-finish">Normal</span></p>
+          <p class="sf-tile-type" title="Rituel">Rituel</p>
+          <p class="sf-tile-set" title="Double Masters">Double Masters</p>
+          <p class="sf-tile-price"><span>Arrivé hier</span> <strong class="se-num">9,90 €</strong></p>
+          <p class="sf-stock sf-stock--in">En stock · 6</p>
+        </div>
+      </li>
+      <li class="sf-tile" data-testid="arrival-tile">
+        <a class="sf-tile-media" href="#" tabindex="-1" aria-hidden="true"><img class="se-card-img" src="assets/urzas-saga-mh2-259.jpg" alt="" width="488" height="680" loading="lazy"></a>
+        <div class="sf-tile-body">
+          <h3 class="sf-tile-name"><a href="#">Urza's Saga</a></h3>
+          <p class="hm-attrs"><span class="se-cond se-cond--nm"><span aria-hidden="true">NM</span><span class="se-visually-hidden">Near Mint</span></span><span class="se-lang">EN</span><span class="se-finish">Normal</span></p>
+          <p class="sf-tile-type" title="Terrain-enchantement : Épopée d’Urza">Terrain-enchantement : Épopée d’Urza</p>
+          <p class="sf-tile-set" title="Modern Horizons 2">Modern Horizons 2</p>
+          <p class="sf-tile-price"><span>Arrivé hier</span> <strong class="se-num">18,50 €</strong></p>
+          <p class="sf-stock sf-stock--in">En stock · 2</p>
+        </div>
+      </li>
+    </ul>
+    <div class="hm-more"><a class="sf-btn" href="#" data-testid="view-all-arrivals">Voir tous les arrivages<svg class="se-icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></a></div>
+  </section>
+  <section class="hm-section" aria-labelledby="hm-spot-title" data-testid="spotlight">
+    <div class="hm-head"><h2 class="hm-h2" id="hm-spot-title">En vitrine</h2><p class="hm-sub">Les cartes que la boutique choisit de mettre en avant</p></div>
+    <ul class="hm-spot-list">
+      <li>
+        <a class="hm-pick hm-pick--lead" href="#" data-testid="spotlight-card">
+          <span class="hm-pick-media"><img class="se-card-img" src="assets/juzam-djinn-arn-29.jpg" alt="" width="488" height="680" loading="lazy"></span>
+          <span class="hm-pick-body">
+            <span class="hm-kicker">Pièce ancienne</span>
+            <h3 class="hm-pick-name">Juzám Djinn</h3>
+            <p class="hm-attrs"><span class="se-cond se-cond--lp"><span aria-hidden="true">LP</span><span class="se-visually-hidden">Light Played</span></span><span class="se-lang">EN</span><span class="se-finish">Normal</span></p>
+            <p class="hm-pick-set" title="Arabian Nights">Arabian Nights · 1993</p>
+            <p class="hm-pick-note">Tirage Arabian Nights. L’une des plus anciennes pièces du rayon.</p>
+            <strong class="hm-pick-price se-num">890,00 €</strong>
+          </span>
+        </a>
+      </li>
+      <li>
+        <a class="hm-pick" href="#" data-testid="spotlight-card">
+          <span class="hm-pick-media"><img class="se-card-img" src="assets/badlands-3ed-282.jpg" alt="" width="488" height="680" loading="lazy"></span>
+          <span class="hm-pick-body">
+            <span class="hm-kicker">Bi-land</span>
+            <h3 class="hm-pick-name">Badlands</h3>
+            <p class="hm-attrs"><span class="se-cond se-cond--nm"><span aria-hidden="true">NM</span><span class="se-visually-hidden">Near Mint</span></span><span class="se-lang">EN</span><span class="se-finish">Normal</span></p>
+            <p class="hm-pick-set" title="Revised Edition">Revised Edition · 1994</p>
+            <p class="hm-pick-note">Un des dix bi-lands originaux.</p>
+            <strong class="hm-pick-price se-num">540,00 €</strong>
+          </span>
+        </a>
+      </li>
+      <li>
+        <a class="hm-pick" href="#" data-testid="spotlight-card">
+          <span class="hm-pick-media"><img class="se-card-img" src="assets/underground-sea-3ed-290.jpg" alt="" width="488" height="680" loading="lazy"></span>
+          <span class="hm-pick-body">
+            <span class="hm-kicker">Bi-land</span>
+            <h3 class="hm-pick-name">Underground Sea</h3>
+            <p class="hm-attrs"><span class="se-cond se-cond--ex"><span aria-hidden="true">EX</span><span class="se-visually-hidden">Excellent</span></span><span class="se-lang">EN</span><span class="se-finish">Normal</span></p>
+            <p class="hm-pick-set" title="Revised Edition">Revised Edition · 1994</p>
+            <p class="hm-pick-note">Le bi-land le plus demandé du rayon.</p>
+            <strong class="hm-pick-price se-num">1 180,00 €</strong>
+          </span>
+        </a>
+      </li>
+      <li>
+        <a class="hm-pick" href="#" data-testid="spotlight-card">
+          <span class="hm-pick-media"><img class="se-card-img" src="assets/mana-crypt-2xm-270.jpg" alt="" width="488" height="680" loading="lazy"></span>
+          <span class="hm-pick-body">
+            <span class="hm-kicker hm-kicker--move">Tirage limité</span>
+            <h3 class="hm-pick-name">Mana Crypt</h3>
+            <p class="hm-attrs"><span class="se-cond se-cond--nm"><span aria-hidden="true">NM</span><span class="se-visually-hidden">Near Mint</span></span><span class="se-lang">EN</span><span class="se-finish">Normal</span></p>
+            <p class="hm-pick-set" title="Double Masters">Double Masters</p>
+            <p class="hm-pick-note">Réimpression rare d’un classique des années 90.</p>
+            <strong class="hm-pick-price se-num">36,00 €</strong>
+          </span>
+        </a>
+      </li>
+    </ul>
+  </section>
+  <section class="hm-panel hm-info" aria-labelledby="hm-how-title" data-testid="how-it-works">
+    <h2 class="hm-h2" id="hm-how-title">Click &amp; Collect</h2>
+    <ol class="hm-steps">
+      <li><b>Réservez en ligne</b><span>Ajoutez vos cartes au panier et confirmez : les exemplaires sont mis de côté pour vous.</span></li>
+      <li><b>Nous préparons votre commande</b><span>Vous êtes prévenu dès qu'elle est prête à retirer.</span></li>
+      <li><b>Payez et retirez en boutique</b><span>Le paiement se fait sur place : il n'y a pas de paiement en ligne.</span></li>
+    </ol>
+  </section>
+  </div>
+</main>
+<footer class="sf-footer">
+  <div class="sf-footer-inner">
+    <section aria-labelledby="sf-f-addr">
+      <h2 id="sf-f-addr">Adresse</h2>
+      <address>TNT<br>14 rue des Lombards<br>69002 Lyon</address>
+      <a class="sf-footer-link" href="#"><svg class="se-icon" aria-hidden="true"><use href="#i-pin"/></svg>Itinéraire</a>
+    </section>
+    <section aria-labelledby="sf-f-hours">
+      <h2 id="sf-f-hours">Horaires</h2>
+      <dl>
+        <dt>Mardi – vendredi</dt><dd>11 h – 19 h</dd>
+        <dt>Samedi</dt><dd>10 h – 19 h</dd>
+        <dt>Dimanche, lundi</dt><dd>Fermé</dd>
+      </dl>
+    </section>
+    <section aria-labelledby="sf-f-contact">
+      <h2 id="sf-f-contact">Contact</h2>
+      <p>04 78 00 00 00</p>
+      <a class="sf-footer-link" href="#"><svg class="se-icon" aria-hidden="true"><use href="#i-mail"/></svg>boutique@tnt-market.example</a>
+    </section>
+    <section aria-labelledby="sf-f-guide">
+      <h2 id="sf-f-guide">Guide des états</h2>
+      <div class="sf-conds" aria-hidden="true"><span class="se-cond se-cond--mt">MT</span><span class="se-cond se-cond--nm">NM</span><span class="se-cond se-cond--ex">EX</span><span class="se-cond se-cond--gd">GD</span><span class="se-cond se-cond--lp">LP</span><span class="se-cond se-cond--pl">PL</span><span class="se-cond se-cond--po">PO</span></div>
+      <a class="sf-footer-link" href="#">Comprendre les états des cartes</a>
+      <div class="sf-lang" role="radiogroup" aria-label="Langue du site" data-testid="language-switch"><button type="button" role="radio" aria-checked="true">FR</button><button type="button" role="radio" aria-checked="false">EN</button></div>
+    </section>
+  </div>
+</footer>
+</body>
+</html>

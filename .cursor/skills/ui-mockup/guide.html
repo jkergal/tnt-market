@@ -1,0 +1,433 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UI mockup and prototype skills</title>
+<meta name="description" content="How to use the ui-mockup, ui-prototype and ui-prototype-style-sync skills.">
+<style>
+
+  /* Documentation theme. Light only, by design. */
+  :root {
+    --color-bg: #f7f3ef;
+    --color-bg-deep: #f1e9e2;
+    --color-surface: #fff;
+    --color-ink: #17130f;
+    --color-ink-2: #55483f;
+    --color-muted: #70645e;
+    --color-on-ink: #fff;
+    --color-rule: #e4dad1;
+    --color-beige: #f1e4db;
+    --color-sand: #e3c8b6;
+    --color-data-base: #53433b;
+    --color-ok: oklch(0.52 0.08 150);
+    --color-ok-tint: oklch(0.96 0.03 150);
+    --house-strong: oklch(0.52 0.09 30);
+    --house-tint: oklch(0.965 0.018 30);
+    --font-sans: "Archivo", "Helvetica Neue", Helvetica, sans-serif;
+    --font-serif: "Cardo", "Times New Roman", serif;
+    --radius-sm: 3px;
+    --tracking-caps: 0.14em;
+    --shadow-float: 0 2px 8px rgb(23 19 15 / 0.06);
+
+    /* Page aliases */
+    --bg: var(--color-bg); --surface: var(--color-surface); --surface-2: var(--color-bg-deep);
+    --text: var(--color-ink); --muted: var(--color-muted); --border: var(--color-rule);
+    --accent: var(--color-data-base); --accent-soft: var(--color-beige);
+    --mockup: var(--color-data-base); --mockup-soft: var(--color-beige);
+    --proto: var(--house-strong); --proto-soft: var(--house-tint);
+    --sync: var(--color-ok); --sync-soft: var(--color-ok-tint);
+    --ok: var(--color-ok); --warn: #b08a5f;
+    --code-bg: var(--color-ink); --code-text: #f7f3ef;
+    --radius: var(--radius-sm);
+    --font: var(--font-sans);
+    --mono: ui-monospace, "SF Mono", Menlo, monospace;
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; scroll-padding-top: 24px; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.65 var(--font); }
+  a { color: var(--accent); }
+  code { font-family: var(--mono); font-size: .88em; background: var(--surface-2); padding: .15em .45em; border-radius: 3px; }
+  pre { background: var(--code-bg); color: var(--code-text); padding: 16px 18px; border-radius: 4px; overflow-x: auto; font: 14px/1.6 var(--mono); margin: 12px 0; }
+  pre code { background: none; padding: 0; font-size: inherit; }
+  .c { color: #b3a79e; }
+
+  .layout { display: grid; grid-template-columns: 250px minmax(0, 1fr); max-width: 1180px; margin: 0 auto; }
+  nav.side { position: sticky; top: 0; align-self: start; height: 100vh; padding: 32px 20px; border-right: 1px solid var(--border); overflow-y: auto; }
+  nav.side .brand { font-weight: 700; font-size: 17px; margin-bottom: 4px; }
+  nav.side .brand span { color: var(--accent); }
+  nav.side small { color: var(--muted); display: block; margin-bottom: 24px; }
+  nav.side a { display: block; padding: 7px 12px; margin: 2px 0; border-radius: 8px; color: var(--muted); text-decoration: none; font-size: 14.5px; }
+  nav.side a:hover { background: var(--surface-2); color: var(--text); }
+  nav.side a.active { background: var(--color-beige); color: var(--text); font-weight: 600; box-shadow: inset 3px 0 0 var(--color-ink); }
+
+  main { padding: 48px 48px 96px; min-width: 0; }
+  section { margin-bottom: 72px; }
+  h1, h2, h3, nav.side .brand { font-family: var(--font-serif); font-weight: 400; }
+  h1 { font-size: clamp(2rem, 4.5vw, 2.75rem); line-height: 1.15; margin: 0 0 16px; letter-spacing: -.01em; }
+  h2 { font-size: 1.9rem; margin: 0 0 8px; letter-spacing: -.01em; }
+  h3 { font-size: 1.25rem; margin: 28px 0 6px; }
+  .lead { font-size: 1.15rem; color: var(--muted); max-width: 62ch; }
+  .eyebrow { text-transform: uppercase; letter-spacing: var(--tracking-caps); font-size: 11px; font-weight: 600; color: var(--muted); margin-bottom: 10px; }
+  p, li { max-width: 72ch; }
+
+  .hero { padding: 8px 0 8px; }
+  .pills { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+  .pill { display: inline-block; padding: 4px 12px; border-radius: 9999px; font-size: 13px; font-weight: 600; border: 1px solid var(--border); background: var(--surface); }
+  .pill.m { background: var(--mockup-soft); color: var(--mockup); border-color: transparent; }
+  .pill.p { background: var(--proto-soft); color: var(--proto); border-color: transparent; }
+  .pill.s { background: var(--sync-soft); color: var(--sync); border-color: transparent; }
+
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; margin: 24px 0; }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; border-top: 4px solid var(--accent); }
+  .card.m { border-top-color: var(--mockup); } .card.p { border-top-color: var(--proto); } .card.s { border-top-color: var(--sync); }
+  .card h3 { margin-top: 0; }
+  .card p { margin: 6px 0; color: var(--muted); font-size: 15px; }
+  .card code.cmd { display: block; margin-top: 12px; padding: 8px 10px; }
+
+  .flow { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 0; margin: 28px 0; counter-reset: step; }
+  .step { position: relative; background: var(--surface); border: 1px solid var(--border); padding: 18px 16px 16px; border-radius: var(--radius); margin: 6px; counter-increment: step; }
+  .step::before { content: counter(step); position: absolute; top: -12px; left: 14px; width: 26px; height: 26px; line-height: 26px; text-align: center; border-radius: 50%; background: var(--text); color: var(--bg); font-weight: 700; font-size: 13px; }
+  .step b { display: block; margin-bottom: 4px; }
+  .step span { color: var(--muted); font-size: 14px; }
+  .step.m { background: var(--mockup-soft); } .step.p { background: var(--proto-soft); } .step.s { background: var(--sync-soft); }
+
+  .callout { border-left: 4px solid var(--accent); background: var(--accent-soft); padding: 14px 18px; border-radius: 0; margin: 20px 0; max-width: 78ch; }
+  .callout.warn { border-color: var(--warn); }
+  .callout.ok { border-color: var(--ok); }
+  .callout strong:first-child { display: block; margin-bottom: 2px; }
+
+  table { border-collapse: collapse; width: 100%; max-width: 860px; margin: 16px 0; font-size: 15px; background: var(--surface); border-radius: 4px; overflow: hidden; }
+  th, td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  th { background: var(--surface-2); font-size: 11px; text-transform: uppercase; letter-spacing: var(--tracking-caps); color: var(--muted); }
+  .scroll { overflow-x: auto; }
+
+  .tree { font: 14px/1.7 var(--mono); background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px 22px; overflow-x: auto; white-space: pre; }
+  .tree em { color: var(--muted); font-style: normal; }
+
+  details { background: var(--surface); border: 1px solid var(--border); border-radius: 4px; padding: 12px 16px; margin: 8px 0; max-width: 78ch; }
+  summary { cursor: pointer; font-weight: 600; }
+  details p { margin: 8px 0 0; color: var(--muted); }
+
+  .two { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+  ul.tight { padding-left: 20px; } ul.tight li { margin: 4px 0; }
+  footer { color: var(--muted); font-size: 14px; border-top: 1px solid var(--border); padding-top: 20px; }
+
+  @media (max-width: 860px) {
+    .layout { display: block; }
+    nav.side { position: static; height: auto; border-right: 0; border-bottom: 1px solid var(--border); padding: 20px 16px; }
+    nav.side a { display: inline-block; }
+    main { padding: 32px 16px 64px; }
+  }
+</style>
+</head>
+<body>
+<div class="layout">
+
+<nav class="side" aria-label="Table of contents">
+  <div class="brand"><span>ui</span> skills</div>
+  <small>User guide</small>
+  <a href="#intro">Overview</a>
+  <a href="#install">Where the skills live</a>
+  <a href="#workflow">Typical workflow</a>
+  <a href="#mockup">/ui-mockup</a>
+  <a href="#consolidate">Consolidating a mockup</a>
+  <a href="#prototype">/ui-prototype</a>
+  <a href="#sync">/ui-prototype-style-sync</a>
+  <a href="#files">Where are my files?</a>
+  <a href="#rules">Rules to know</a>
+  <a href="#faq">FAQ</a>
+</nav>
+
+<main>
+
+<section id="intro" class="hero">
+  <div class="eyebrow">Cursor skills</div>
+  <h1>Explore an interface in minutes, not sprints.</h1>
+  <p class="lead">Three skills produce disposable HTML mockups and clickable prototypes, with no build step and no dependencies, before writing a single line of production code.</p>
+  <div class="pills">
+    <span class="pill m">ui-mockup: freeze a screen</span>
+    <span class="pill p">ui-prototype: bring it to life</span>
+    <span class="pill s">ui-prototype-style-sync: catch up the style</span>
+  </div>
+
+  <div class="cards">
+    <div class="card m">
+      <h3>Mockup</h3>
+      <p>A static HTML+CSS file that freezes <em>one precise state</em> of a page. Ideal for debating layout, hierarchy, colors and copy.</p>
+      <code class="cmd">/ui-mockup</code>
+    </div>
+    <div class="card p">
+      <h3>Prototype</h3>
+      <p>A clickable HTML/CSS/JS flow across several screens: transitions, forms, loading, errors. Validates how the interaction <em>feels</em>.</p>
+      <code class="cmd">/ui-prototype</code>
+    </div>
+    <div class="card s">
+      <h3>Style sync</h3>
+      <p>Compares the prototype with its source mockup and pulls over style changes, without touching the JS or the data.</p>
+      <code class="cmd">/ui-prototype-style-sync</code>
+    </div>
+  </div>
+
+  <div class="callout">
+    <strong>Everything is disposable by design.</strong>
+    These artifacts sit outside the spec-driven gates: no story required, no formal review, and this code is never promoted as-is to production. Once a decision is made, downstream spec or design skills consume the consolidated output.
+  </div>
+</section>
+
+<section id="install">
+  <div class="eyebrow">Getting started</div>
+  <h2>Where the skills live</h2>
+  <p>The skills are in this repository, under <code>.cursor/skills/</code>:</p>
+  <ul class="tight">
+    <li><code>.cursor/skills/ui-mockup/</code></li>
+    <li><code>.cursor/skills/ui-prototype/</code></li>
+    <li><code>.cursor/skills/ui-prototype-style-sync/</code></li>
+  </ul>
+  <p>Invoke them by hand with the slash commands on this page. Nothing is installed from a marketplace, and nothing extra is added to the project dependencies. A browser is enough to open the results. The <code>specs/mockup/</code> and <code>specs/prototype/</code> folders are created on first use.</p>
+  <div class="callout warn">
+    <strong>Manual invocation only</strong>
+    The three skills never trigger on their own from a phrase like "make me a mockup". Type the slash command explicitly.
+  </div>
+</section>
+
+<section id="workflow">
+  <div class="eyebrow">Overview</div>
+  <h2>Typical workflow</h2>
+  <p>The three skills chain together. You can stop at any step: a mockup alone is often enough.</p>
+  <div class="flow">
+    <div class="step m"><b>Mockup</b><span>One or more visual directions in <code>v1/</code>, <code>v2/</code>…</span></div>
+    <div class="step m"><b>Consolidation</b><span>Pick the winner. Screenshot, tokens and components are extracted.</span></div>
+    <div class="step p"><b>Prototype</b><span>The clickable flow, built from the consolidated mockup.</span></div>
+    <div class="step s"><b>Style sync</b><span>If the mockup evolves afterwards, bring the prototype up to date.</span></div>
+    <div class="step"><b>Downstream skills</b><span>Validated decisions are consumed by later spec or design work.</span></div>
+  </div>
+</section>
+
+<section id="mockup">
+  <div class="eyebrow" style="color:var(--mockup)">Skill 1</div>
+  <h2>/ui-mockup</h2>
+  <p class="lead">Freezes one state of a screen into a self-contained HTML file, for fast visual iteration. Visible copy in the mockup is French; the generated README is English.</p>
+
+  <h3>How to call it</h3>
+<pre><code><span class="c"># From an existing app page (reuses its real classnames and tokens)</span>
+/ui-mockup app/checkout/page.tsx, step 2 with the order summary open
+
+<span class="c"># From an existing mockup, to evolve it</span>
+/ui-mockup specs/mockup/tnt/checkout/v1/step-2.html, propose another direction
+
+<span class="c"># From a plain description (nothing exists yet)</span>
+/ui-mockup login page with SSO and a "forgot password" link</code></pre>
+
+  <h3>What happens</h3>
+  <p>The skill automatically detects which case you are in, then asks a few questions at most (state to freeze, design system base, folder name). When a real source exists, it reads it and copies tokens and classnames verbatim instead of inventing a palette.</p>
+
+  <h3>No design system provided</h3>
+  <p>When the request names no source page, no existing mockup, and no design system, tokens file, brand, or palette, the skill benchmarks instead of inventing a generic look:</p>
+  <ol>
+    <li>It infers the app and product type (for example a trading-card marketplace, a back-office, or a dashboard) and asks once if that is ambiguous.</li>
+    <li>With web search, it studies 3 to 5 reference products of the same type and notes palette, typography, density, radii, shadows, product-image treatment, and component style.</li>
+    <li>It derives a small coherent token set in the inline style: primitives <code>--tnt-primitive-*</code>, semantics <code>--tnt-*</code> (components use semantics only), a maximum radius equivalent to <code>rounded-lg</code>, WCAG contrast, and Google Fonts.</li>
+    <li>The README records <code>design system: benchmarked</code>, with source URLs and what was kept or set aside.</li>
+  </ol>
+  <p>When a design system is already in force, a later visual direction benchmarks UI and UX ideas only. When the mockup itself was benchmarked, a new direction may re-benchmark the visual style too.</p>
+
+  <h3>Responsive level</h3>
+  <p>When you create a <em>new</em> mockup, the skill asks how responsive it should be:</p>
+  <ul class="tight">
+    <li><strong>Desktop only</strong>: a single desktop layout; on a mobile-sized screen the page shows a "not available on mobile" notice.</li>
+    <li><strong>Desktop + mobile (minimal)</strong>: designed desktop first, then adapted with real effort to a single-column mobile layout and a presentable tablet layout.</li>
+    <li><strong>Mobile first + desktop</strong>: designed from the small screen up with best-practice CSS (fluid flex/grid layouts, accessibility and touch rules), then enhanced for tablet and desktop.</li>
+  </ul>
+  <p>Breakpoints follow the project's Tailwind config (custom values if any, otherwise Tailwind's defaults) when there is one.</p>
+  <p>The answer is recorded in the mockup's README (<code>responsive:</code> line). When you later edit an existing mockup, the skill does not ask again: it applies each change to every screen size where it is relevant. Resize your browser window to see each layout.</p>
+
+  <div class="two">
+    <div class="card m">
+      <h3>Iterating on an existing mockup</h3>
+      <p>The skill always asks: <strong>continue the current version</strong> (edit in place) or <strong>start a new version</strong> (<code>v2/</code>) to compare side by side.</p>
+      <p>If you continue, you also choose <em>quick fix</em> (no README update) or <em>normal</em>.</p>
+    </div>
+    <div class="card m">
+      <h3>When it finishes</h3>
+      <p>The generated file is <strong>opened automatically</strong> with <code>Start-Process</code>. With a new version, the previous one opens too, for comparison.</p>
+<pre><code>Start-Process specs/mockup/tnt/checkout/v1/default.html</code></pre>
+      <p>Nothing is committed automatically.</p>
+    </div>
+  </div>
+
+  <div class="callout">
+    <strong>Several versions pending?</strong>
+    If <code>v1/</code> and <code>v2/</code> coexist without a consolidation, the skill asks you to decide first before continuing. The READMEs of these folders carry a "PENDING DECISION" marker.
+  </div>
+</section>
+
+<section id="consolidate">
+  <div class="eyebrow" style="color:var(--mockup)">Skill 1, continued</div>
+  <h2>Consolidating a mockup</h2>
+  <p class="lead">The moment a visual direction becomes "the one". Every mockup is eventually consolidated, not only those that were compared.</p>
+<pre><code>/ui-mockup consolidate checkout v2
+/ui-mockup consolidate checkout        <span class="c"># if only one version exists, or the skill asks which one</span></code></pre>
+
+  <div class="flow">
+    <div class="step m"><b>Copy</b><span>The winning version becomes <code>consolidated/</code>, stamped with <code>consolidated_on</code>.</span></div>
+    <div class="step m"><b>Safe cleanup</b><span>Before deleting the <code>v*/</code> folders, the skill checks they are in git. Otherwise it offers to commit them, keep them, or delete anyway.</span></div>
+    <div class="step m"><b>Screenshot</b><span>A full-page PNG via <code>pnpm dlx playwright</code> (downloaded on demand, nothing is added to your project).</span></div>
+    <div class="step m"><b>Extraction</b><span>Design system tokens and components, as proposals.</span></div>
+  </div>
+
+  <h3>What <code>consolidated/</code> contains</h3>
+  <div class="scroll"><table>
+    <tr><th>File</th><th>Role</th></tr>
+    <tr><td><code>&lt;variant&gt;.html</code></td><td>The selected mockup.</td></tr>
+    <tr><td><code>&lt;variant&gt;.png</code></td><td>Full-page screenshot of the mockup. A <code>.mobile.png</code> is added when the mockup is not desktop-only.</td></tr>
+    <tr><td><code>design-tokens.md</code> / <code>.json</code></td><td>Colors, typography, spacing, radii, shadows, breakpoints, proposed as <code>--tnt-*</code> tokens (primitives <code>--tnt-primitive-*</code>). The JSON is the same extraction in structured form. Section 0 compares them with <code>src/app/globals.css</code> and <code>src/design-system/</code>.</td></tr>
+    <tr><td><code>design-components.md</code></td><td>Anatomy, variants and states of each component family.</td></tr>
+    <tr><td><code>README.md</code></td><td>Decision history, what is faked, consolidation date. Written in English.</td></tr>
+  </table></div>
+
+  <div class="callout ok">
+    <strong>These are proposals.</strong>
+    The skill never edits your real token files or component library. If a design system already exists, the extraction marks each item as <em>reuse</em> or <em>new</em>. Downstream spec or design skills consume the consolidated output.
+  </div>
+  <div class="callout warn">
+    <strong>Reopening a consolidated mockup</strong>
+    <code>consolidated/</code> is never edited by hand. The skill starts a new <code>v1/</code> copied from <code>consolidated/</code>; you edit it, then consolidate again.
+  </div>
+</section>
+
+<section id="prototype">
+  <div class="eyebrow" style="color:var(--proto)">Skill 2</div>
+  <h2>/ui-prototype</h2>
+  <p class="lead">Turns one or more mockups into a clickable flow, to validate what it <em>feels</em> like to use the interface. Visible copy is French; the README is English.</p>
+
+  <h3>How to call it</h3>
+<pre><code>/ui-prototype checkout: cart, delivery, payment, confirmation
+/ui-prototype file upload: idle, dragging, uploading, success, error</code></pre>
+
+  <h3>Where it gets its information</h3>
+  <div class="cards">
+    <div class="card p"><h3>A consolidated mockup</h3><p>Source of <strong>style</strong>: the CSS is lifted as-is from <code>specs/mockup/&lt;shop&gt;/&lt;page&gt;/consolidated/</code>.</p></div>
+    <div class="card p"><h3>A real POC or page</h3><p>Source of <strong>behavior</strong>: data shapes, validation rules, real field names.</p></div>
+    <div class="card p"><h3>Your instructions alone</h3><p>If nothing exists, the skill relies on your description and says so in the README.</p></div>
+  </div>
+
+  <h3>The questions asked (4 at most)</h3>
+  <ul class="tight">
+    <li><strong>Flow name</strong>: becomes the <code>specs/prototype/&lt;name&gt;/</code> folder.</li>
+    <li><strong>States / screens</strong>: the one unskippable question, since it defines what will be interactive.</li>
+    <li><strong>Sources to use</strong>: if several mockups or POCs could match.</li>
+    <li><strong>Interaction depth</strong>: what must be real (drag and drop, validation) and what can be faked (an upload that always succeeds after 1.5 s).</li>
+  </ul>
+  <p>The responsive level is inherited from the source mockup, so it is not asked again (it is only asked when there is no mockup to inherit from). Every state is checked at desktop and mobile width.</p>
+
+  <h3>What you get</h3>
+  <div class="tree">specs/prototype/checkout/
+├── index.html    <em># Start-Process this file</em>
+├── data.js       <em># realistic fake data + persistence</em>
+├── app.js        <em># one view per state, transitions</em>
+├── assets/
+└── README.md     <em># what is real, what is faked, where the style comes from</em></div>
+
+  <div class="callout">
+    <strong>Starting over inside the prototype</strong>
+    Add <code>?reset</code> to the URL, or click the visible reset button in the page, to clear the saved state between review sessions.
+  </div>
+  <p>Anything faked (a fake upload success, a timed loader) is flagged by a code comment and named in the README: the prototype never passes off fake behavior as real.</p>
+<pre><code>Start-Process specs/prototype/checkout/index.html</code></pre>
+</section>
+
+<section id="sync">
+  <div class="eyebrow" style="color:var(--sync)">Skill 3</div>
+  <h2>/ui-prototype-style-sync</h2>
+  <p class="lead">The prototype copies the mockup's style only once, when it is created. If the mockup evolves afterwards, this skill brings the two back in line.</p>
+<pre><code>/ui-prototype-style-sync checkout</code></pre>
+
+  <div class="flow">
+    <div class="step s"><b>Pairing</b><span>Reads the prototype's README to find its source mockup.</span></div>
+    <div class="step s"><b>Style diff</b><span>Changed tokens, changed shared rules, new rules the prototype needs.</span></div>
+    <div class="step s"><b>Confirmation</b><span>Nothing is applied without your approval: everything, a selection, or cancel.</span></div>
+    <div class="step s"><b>Apply</b><span>Minimal patch to the <code>&lt;style&gt;</code> block, README updated, prototype reopened with <code>Start-Process</code>.</span></div>
+  </div>
+
+  <div class="callout ok">
+    <strong>Strict scope</strong>
+    Only style changes, and only in the mockup-to-prototype direction. <code>app.js</code>, <code>data.js</code> and the markup are never touched, nor is the mockup.
+  </div>
+  <p>Media queries and breakpoints count as style, so responsive changes are synced too. If the mockup became responsive after the prototype was built, the markup and behavior for the new sizes are not touched: the skill tells you to iterate with <code>/ui-prototype</code>.</p>
+  <p>There is no automatic sync: run it when you suspect drift, or before a review session. If the prototype has no source mockup, the skill stops.</p>
+</section>
+
+<section id="files">
+  <div class="eyebrow">Reference</div>
+  <h2>Where are my files?</h2>
+  <p>Everything is written under <code>specs/</code> at the root of <em>your</em> project, never in the application code. Skills and this guide live under <code>.cursor/skills/</code>.</p>
+  <div class="tree">specs/
+├── mockup/
+│   └── tnt/                   <em># one folder per shop (tnt, ludotrotter, …)</em>
+│       └── checkout/
+│           ├── v1/ v2/ …      <em># directions being iterated on (temporary)</em>
+│           └── consolidated/  <em># the selected direction: single source of truth</em>
+│               ├── default.html
+│               ├── default.png
+│               ├── design-tokens.md / .json
+│               ├── design-components.md
+│               └── README.md
+└── prototype/
+    └── checkout/
+        ├── index.html · data.js · app.js · assets/
+        └── README.md</div>
+</section>
+
+<section id="rules">
+  <div class="eyebrow">Good to know</div>
+  <h2>Rules to know</h2>
+  <div class="cards">
+    <div class="card"><h3>No automatic commits</h3><p>The skills never commit on their own. They may suggest a message, for example <code>style(mockup): adopt flat-dark direction for checkout</code>.</p></div>
+    <div class="card"><h3>Never application code</h3><p>Neither <code>app/</code> nor <code>src/</code> is modified. Everything stays in <code>specs/</code>.</p></div>
+    <div class="card"><h3>No invented palette</h3><p>When a real page or design system exists, its tokens and classnames are copied as-is. With neither, the skill benchmarks reference products and records <code>design system: benchmarked</code>.</p></div>
+    <div class="card"><h3>Realistic data, French copy</h3><p>No lorem ipsum: real text reveals the real layout problems. Text a user reads is French. READMEs stay in English.</p></div>
+  </div>
+  <p>Token prefix: proposals use <code>--tnt-primitive-*</code> for primitives and <code>--tnt-*</code> for semantics. Components use semantic tokens only.</p>
+  <p>Files are opened with <code>Start-Process</code> in Windows PowerShell. Throw-away Playwright screenshots go under <code>.scratch/</code>. Consolidation screenshots are captured with <code>pnpm dlx playwright</code>, without adding a dependency.</p>
+</section>
+
+<section id="faq">
+  <div class="eyebrow">Frequently asked questions</div>
+  <h2>FAQ</h2>
+  <details><summary>Mockup or prototype: which one should I pick?</summary><p>Mockup when the question is "what does it look like?" for a given state. Prototype when the question is "is it pleasant to use?" across several steps. The prototype builds on a consolidated mockup, so you will usually start there.</p></details>
+  <details><summary>Can I use the prototype without a mockup?</summary><p>Yes. Style is then read from the real page, or failing that invented from your instructions (with a note in the README). In that case, <code>ui-prototype-style-sync</code> has nothing to sync against.</p></details>
+  <details><summary>The screenshot fails, what happens?</summary><p>Consolidation carries on. The skill tells you and writes "screenshot not generated — Playwright unavailable" in the README. You need <code>pnpm</code> and network access the first time, so <code>pnpm dlx playwright</code> can download Chromium.</p></details>
+  <details><summary>Can I promote a prototype's code to production?</summary><p>No. Validated decisions are consumed by downstream spec or design skills, not by copying this code into the app.</p></details>
+  <details><summary>How do I share a mockup with someone?</summary><p>They are self-contained HTML files: commit the <code>specs/mockup/&lt;shop&gt;/&lt;page&gt;/consolidated/</code> folder and the other person opens it in a browser with <code>Start-Process</code>.</p></details>
+</section>
+
+<footer>Skills <code>ui-mockup</code>, <code>ui-prototype</code> and <code>ui-prototype-style-sync</code>.</footer>
+
+</main>
+</div>
+
+<script>
+  (function () {
+    var links = document.querySelectorAll('nav.side a[href^="#"]');
+    var map = {};
+    links.forEach(function (a) { map[a.getAttribute("href").slice(1)] = a; });
+    var sections = Array.prototype.slice.call(document.querySelectorAll("main section[id]"));
+    function update() {
+      var current = sections[0];
+      sections.forEach(function (sec) {
+        if (sec.getBoundingClientRect().top <= window.innerHeight * 0.3) current = sec;
+      });
+      if (window.innerHeight + window.scrollY >= document.body.scrollHeight - 4) current = sections[sections.length - 1];
+      links.forEach(function (a) { a.classList.remove("active"); a.removeAttribute("aria-current"); });
+      var a = map[current.id];
+      if (a) { a.classList.add("active"); a.setAttribute("aria-current", "true"); }
+    }
+    window.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update);
+    update();
+  })();
+</script>
+</body>
+</html>

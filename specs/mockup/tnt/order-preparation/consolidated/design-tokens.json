@@ -1,0 +1,131 @@
+{
+  "page": "order-preparation",
+  "sourceVariant": "specs/mockup/tnt/order-preparation/consolidated/partially-picked.html",
+  "consolidatedOn": "2026-12-09",
+  "status": "proposal",
+  "existingDesignSystemFound": false,
+  "anchors": [
+    "specs/mockup/tnt/stock-entry/consolidated/design-tokens.json"
+  ],
+  "color": [
+    { "value": "#0e0c0c", "roleObserved": "Page background", "proposedPrimitive": "--tnt-primitive-neutral-950", "proposedSemantic": "--tnt-color-bg-base", "matchesExisting": "anchor" },
+    { "value": "#161312", "roleObserved": "Panels, toast, zoom close", "proposedPrimitive": "--tnt-primitive-neutral-900", "proposedSemantic": "--tnt-color-bg-elevated", "matchesExisting": "anchor" },
+    { "value": "#1d1918", "roleObserved": "Line hover, open legend toggle", "proposedPrimitive": "--tnt-primitive-neutral-850", "proposedSemantic": "--tnt-color-bg-raised", "matchesExisting": "anchor" },
+    { "value": "#241f1e", "roleObserved": "Ghost, select, missing, zoom button", "proposedPrimitive": "--tnt-primitive-neutral-800", "proposedSemantic": "--tnt-color-bg-control", "matchesExisting": "anchor" },
+    { "value": "#0a0808", "roleObserved": "Checkbox well, meter track, mobile search", "proposedPrimitive": "--tnt-primitive-neutral-1000", "proposedSemantic": "--tnt-color-bg-sunken", "matchesExisting": "anchor" },
+    { "value": "#2b2523", "roleObserved": "Line and detail dividers, thumbnail ring", "proposedPrimitive": "--tnt-primitive-neutral-750", "proposedSemantic": "--tnt-color-border-subtle", "matchesExisting": "anchor" },
+    { "value": "#3a3230", "roleObserved": "Legend border, zoom image ring", "proposedPrimitive": "--tnt-primitive-neutral-700", "proposedSemantic": "--tnt-color-border-default", "matchesExisting": "anchor" },
+    { "value": "#54494a", "roleObserved": "Key-cap border", "proposedPrimitive": "--tnt-primitive-neutral-600", "proposedSemantic": "--tnt-color-border-kbd", "matchesExisting": "anchor" },
+    { "value": "#7d706c", "roleObserved": "Control borders, checkbox", "proposedPrimitive": "--tnt-primitive-neutral-500", "proposedSemantic": "--tnt-color-border-control", "matchesExisting": "anchor" },
+    { "value": "#a39591", "roleObserved": "Muted meta, done quantity", "proposedPrimitive": "--tnt-primitive-neutral-400", "proposedSemantic": "--tnt-color-text-muted", "matchesExisting": "anchor" },
+    { "value": "#cfc4be", "roleObserved": "Secondary text, flat trend", "proposedPrimitive": "--tnt-primitive-neutral-300", "proposedSemantic": "--tnt-color-text-secondary", "matchesExisting": "anchor" },
+    { "value": "#f4eee7", "roleObserved": "Primary text, primary button label", "proposedPrimitive": "--tnt-primitive-neutral-50", "proposedSemantic": "--tnt-color-text-primary", "matchesExisting": "anchor" },
+    { "value": "#a3182f", "roleObserved": "Mark ready, checked box", "proposedPrimitive": "--tnt-primitive-garnet-700", "proposedSemantic": "--tnt-color-accent", "matchesExisting": "anchor" },
+    { "value": "#b51f38", "roleObserved": "Primary hover", "proposedPrimitive": "--tnt-primitive-garnet-600", "proposedSemantic": "--tnt-color-accent-hover", "matchesExisting": "anchor" },
+    { "value": "#e0566a", "roleObserved": "Primary edge, avatar border, checked box border", "proposedPrimitive": "--tnt-primitive-garnet-400", "proposedSemantic": "--tnt-color-accent-edge", "matchesExisting": "anchor" },
+    { "value": "#f27a8e", "roleObserved": "Current nav underline, status dot", "proposedPrimitive": "--tnt-primitive-garnet-300", "proposedSemantic": "--tnt-color-accent-text", "matchesExisting": "anchor" },
+    { "value": "#f4dcdd", "roleObserved": "Accent foreground muted, declared and unused here", "proposedPrimitive": "--tnt-primitive-garnet-100", "proposedSemantic": "--tnt-color-accent-foreground-muted", "matchesExisting": "anchor" },
+    { "value": "#2a0f14", "roleObserved": "Status chip and avatar fill", "proposedPrimitive": "--tnt-primitive-garnet-950", "proposedSemantic": "--tnt-color-accent-subtle", "matchesExisting": "anchor" },
+    { "value": "#6ccb8f", "roleObserved": "Success banner, meter, Hausse", "proposedPrimitive": "--tnt-primitive-jade-300", "proposedSemantic": "--tnt-color-status-success", "matchesExisting": "anchor" },
+    { "value": "#e9b949", "roleObserved": "Unverified e-mail, toast marker, Baisse", "proposedPrimitive": "--tnt-primitive-amber-300", "proposedSemantic": "--tnt-color-status-warning", "matchesExisting": "anchor" },
+    { "value": "#ff9a72", "roleObserved": "Cancel, Forte baisse", "proposedPrimitive": "--tnt-primitive-coral-300", "proposedSemantic": "--tnt-color-status-danger", "matchesExisting": "anchor" },
+    { "value": "#9fdc5a", "roleObserved": "NM condition dot", "proposedPrimitive": "--tnt-primitive-green-300", "proposedSemantic": "--tnt-color-condition-nm", "matchesExisting": "anchor" },
+    { "value": "#4fc4cf #b7cf5a #e3c552 #efa24e #f2895e #d65a45", "roleObserved": "Other condition steps, declared and not frozen on a line", "proposedPrimitive": "--tnt-primitive-teal-300 through --tnt-primitive-brick-400", "proposedSemantic": "--tnt-color-condition-*", "matchesExisting": "anchor" },
+    { "value": "#8ee7f5 #c3b4ff #f1dc9a", "roleObserved": "Foil badge gradient", "proposedPrimitive": "--tnt-primitive-foil-*", "proposedSemantic": "--tnt-color-foil-1/2/3", "matchesExisting": "anchor" },
+    { "value": "#d9d3cc", "roleObserved": "Etched finish, declared", "proposedPrimitive": "--tnt-primitive-etched-silver", "proposedSemantic": "--tnt-color-etched", "matchesExisting": "anchor" },
+    { "value": "#c81e3c #be1c38", "roleObserved": "Stage glow, copied and unused on this screen", "proposedPrimitive": "--tnt-primitive-garnet-glow / -glow-deep", "proposedSemantic": "--tnt-glow-*", "matchesExisting": "anchor" },
+    { "value": "#ffffff", "roleObserved": "Print sheet background", "proposedPrimitive": "--tnt-primitive-paper-0", "proposedSemantic": "--tnt-color-print-paper", "matchesExisting": null },
+    { "value": "#14110f", "roleObserved": "Print text, foil box on paper", "proposedPrimitive": "--tnt-primitive-ink-900", "proposedSemantic": "--tnt-color-print-ink", "matchesExisting": null },
+    { "value": "#45403c", "roleObserved": "Print meta, dashed Manq. box", "proposedPrimitive": "--tnt-primitive-ink-700", "proposedSemantic": "--tnt-color-print-muted", "matchesExisting": null },
+    { "value": "#a8a19b", "roleObserved": "Print row rule", "proposedPrimitive": "--tnt-primitive-ink-400", "proposedSemantic": "--tnt-color-print-rule", "matchesExisting": null },
+    { "value": "#3ee08f", "roleObserved": "Forte hausse chip", "proposedPrimitive": "--tnt-primitive-emerald-300", "proposedSemantic": "--tnt-color-trend-strong-up", "matchesExisting": null },
+    { "value": "color-mix sunken 86%", "roleObserved": "Card-zoom overlay", "proposedPrimitive": null, "proposedSemantic": "--tnt-color-scrim", "matchesExisting": null }
+  ],
+  "typography": {
+    "families": [
+      { "family": "IBM Plex Sans", "usedFor": "Body, badges, buttons, select, meta, trend, print body", "weights": [400, 500, 600, 700] },
+      { "family": "Bricolage Grotesque", "usedFor": "Page title, order number, line names, quantities, totals, print names and number", "weights": [600, 700] }
+    ],
+    "scale": [
+      { "role": "page-title", "fontSizePx": 24, "lineHeightPx": "1.1", "weight": 600, "letterSpacingPx": "-0.01em", "proposedToken": "--tnt-font-title-page-*" },
+      { "role": "order-number-screen", "fontSizePx": 24, "lineHeightPx": "1.1", "weight": 600, "letterSpacingPx": "0.08em", "proposedToken": "--tnt-font-order-number-*" },
+      { "role": "print-order-number", "fontSizePx": "clamp(28px, 9vw, 40px)", "lineHeightPx": "1", "weight": 700, "letterSpacingPx": "0.08em", "proposedToken": "--tnt-font-print-number-*" },
+      { "role": "line-name", "fontSizePx": 16, "lineHeightPx": "1.25", "weight": 600, "letterSpacingPx": 0, "proposedToken": "--tnt-font-title-card-*" },
+      { "role": "quantity", "fontSizePx": 22, "lineHeightPx": "1.1", "weight": 600, "letterSpacingPx": 0, "proposedToken": "--tnt-font-qty-*" },
+      { "role": "order-total", "fontSizePx": 18, "lineHeightPx": "inherited", "weight": 600, "letterSpacingPx": 0, "proposedToken": "--tnt-font-price-total-*" },
+      { "role": "body", "fontSizePx": 14, "lineHeightPx": "1.45", "weight": 400, "letterSpacingPx": 0, "proposedToken": "--tnt-font-body-*" },
+      { "role": "primary-button", "fontSizePx": 16, "lineHeightPx": "1", "weight": 600, "letterSpacingPx": 0, "proposedToken": "--tnt-font-button-*" },
+      { "role": "trend-chip", "fontSizePx": 11, "lineHeightPx": "1", "weight": 600, "letterSpacingPx": "0.015em", "proposedToken": "--tnt-font-badge-*" },
+      { "role": "print-body", "fontSizePx": 12, "lineHeightPx": "1.3", "weight": 400, "letterSpacingPx": "0.07em on headers", "proposedToken": "--tnt-font-print-*" },
+      { "role": "print-line-name", "fontSizePx": 13, "lineHeightPx": "1.2", "weight": 600, "letterSpacingPx": 0, "proposedToken": "--tnt-font-print-name-*" }
+    ]
+  },
+  "spacing": [
+    { "valuePx": "4 to 32", "whereObserved": "Anchor scale --tnt-spacing-1 to -8, no -7", "proposedPrimitive": "anchor" },
+    { "valuePx": 1, "whereObserved": "Hairline borders, nav underline, thumbnail ring", "proposedPrimitive": "border, not a space token" },
+    { "valuePx": 1.5, "whereObserved": "Print meta rules, print check boxes", "proposedPrimitive": "keep with the print sheet" },
+    { "valuePx": 2, "whereObserved": "Top-bar rule, checkbox border, success marker", "proposedPrimitive": "--tnt-line-marker-width" },
+    { "valuePx": 2, "whereObserved": "Banner icon offset, print row gap (0.125rem)", "proposedPrimitive": "--tnt-primitive-space-0-5" },
+    { "valuePx": 3, "whereObserved": "Hint gap, trend-link gap, print line padding (0.1875rem)", "proposedPrimitive": "keep with the component" },
+    { "valuePx": 5, "whereObserved": "Gap inside a pick line text stack (0.3125rem)", "proposedPrimitive": "keep with op-info" },
+    { "valuePx": 6, "whereObserved": "Status chip gap, meter height, trend chip padding (0.375rem)", "proposedPrimitive": "--tnt-primitive-space-1-5" },
+    { "valuePx": 14, "whereObserved": "Desktop nav link padding (0.875rem)", "proposedPrimitive": "keep with the top bar" },
+    { "valuePx": 44, "whereObserved": "Check column and its hit area (2.75rem)", "proposedPrimitive": "Tier 3, with the pick line" },
+    { "valuePx": "72 / 88", "whereObserved": "Details label column, mobile / from 768px", "proposedPrimitive": "keep with op-dl" },
+    { "valuePx": 84, "whereObserved": "Toast offset above the sticky bar (5.25rem)", "proposedPrimitive": "keep with the toast" },
+    { "valuePx": "112 / 120", "whereObserved": "Legend level column (7rem / 7.5rem)", "proposedPrimitive": "keep with the legend" }
+  ],
+  "radiusBorderShadow": [
+    { "type": "radius", "value": "3px / 5px / 8px", "whereObserved": "Badges and status / controls and buttons / panels, legend, toast, sheet on screen", "proposedToken": "anchor --tnt-radius-sm / -md / -lg" },
+    { "type": "radius", "value": "50%", "whereObserved": "Avatar, status dot, condition dot", "proposedToken": "--tnt-radius-full" },
+    { "type": "radius", "value": "4.75% / 3.4%", "whereObserved": "Card thumbnails and the zoomed card", "proposedToken": "--tnt-radius-card-image" },
+    { "type": "border", "value": "1px subtle / default / control", "whereObserved": "Dividers, legend, controls", "proposedToken": "anchor" },
+    { "type": "border", "value": "2px accent", "whereObserved": "Top bar", "proposedToken": "--tnt-topbar-rule" },
+    { "type": "border", "value": "2px control, accent when checked", "whereObserved": "Pick checkbox", "proposedToken": "Tier 3 on op-box" },
+    { "type": "border", "value": "1px status mix at 45% or 75%", "whereObserved": "Trend chips", "proposedToken": "--op-trend-edge" },
+    { "type": "border", "value": "1px dashed warning at 70%", "whereObserved": "Unverified e-mail", "proposedToken": "anchor pending-chip recipe" },
+    { "type": "shadow", "value": "0 -0.5rem 1.5rem var(--tnt-color-bg-base)", "whereObserved": "Sticky action bar", "proposedToken": "--tnt-bar-shadow" },
+    { "type": "shadow", "value": "inset 0 1px 0 5% text", "whereObserved": "Panels, desktop action card", "proposedToken": "anchor --tnt-panel-edge" },
+    { "type": "shadow", "value": "0 1.25rem 2rem -1rem sunken", "whereObserved": "Legend, toast, zoomed card", "proposedToken": "anchor --tnt-card-hero-shadow" },
+    { "type": "shadow", "value": "0 0 0 1px subtle or default", "whereObserved": "Thumbnail ring, zoomed card", "proposedToken": "alias of the 1px border" },
+    { "type": "shadow", "value": "focus double ring", "whereObserved": ":focus-visible, checked-line focus", "proposedToken": "anchor --tnt-focus-ring" }
+  ],
+  "screenTokens": [
+    { "name": "--tnt-size-order-aside", "value": "22rem", "role": "Desktop right column", "proposedToken": "--tnt-size-order-aside" },
+    { "name": "--tnt-size-pick-box", "value": "1.5rem", "role": "Checkbox glyph", "proposedToken": "--tnt-size-pick-box" },
+    { "name": "--tnt-size-pick-thumb", "value": "3rem", "role": "Line thumbnail", "proposedToken": "--tnt-size-pick-thumb" },
+    { "name": "--tnt-size-print-number", "value": "clamp(1.75rem, 9vw, 2.5rem) on print.html; clamp(4.5rem, 22vw, 9rem) on the screen variants", "role": "Printed order number", "proposedToken": "--tnt-size-print-number" },
+    { "name": "--tnt-bar-shadow", "value": "0 -0.5rem 1.5rem var(--tnt-color-bg-base)", "role": "Sticky action bar", "proposedToken": "--tnt-shadow-bar" },
+    { "name": "--tnt-size-trend-legend", "value": "26rem", "role": "Legend panel max width", "proposedToken": "--tnt-size-trend-legend" },
+    { "name": "--tnt-color-scrim", "value": "color-mix(in srgb, var(--tnt-color-bg-sunken) 86%, transparent)", "role": "Card-zoom overlay", "proposedToken": "--tnt-color-scrim" },
+    { "name": "--tnt-size-zoom-card", "value": "min(88vw, 30rem, calc((100dvh - 9rem) * 63 / 88))", "role": "Zoomed card width", "proposedToken": "--tnt-size-zoom-card" },
+    { "name": "--tnt-primitive-emerald-300", "value": "#3ee08f", "role": "Strong rise", "proposedToken": "--tnt-primitive-emerald-300" },
+    { "name": "--tnt-color-print-paper", "value": "#ffffff", "role": "Print sheet background", "proposedToken": "--tnt-color-print-paper" },
+    { "name": "--tnt-color-print-ink", "value": "#14110f", "role": "Print text", "proposedToken": "--tnt-color-print-ink" },
+    { "name": "--tnt-color-print-muted", "value": "#45403c", "role": "Print meta", "proposedToken": "--tnt-color-print-muted" },
+    { "name": "--tnt-color-print-rule", "value": "#a8a19b", "role": "Print row rule", "proposedToken": "--tnt-color-print-rule" }
+  ],
+  "responsive": {
+    "level": "desktop+mobile",
+    "breakpoints": [
+      { "condition": "(max-width: 89.99rem)", "proposedToken": "anchor top bar", "whatChanges": "Role label hidden" },
+      { "condition": "(max-width: 84.99rem)", "proposedToken": "anchor top bar", "whatChanges": "Tool labels and user name hidden" },
+      { "condition": "(max-width: 79.99rem)", "proposedToken": "--tnt-breakpoint-xl", "whatChanges": "Palette collapses to an icon, key caps in the bar hidden" },
+      { "condition": "(max-width: 63.99rem)", "proposedToken": "--tnt-breakpoint-lg", "whatChanges": "Main padding shrinks, brand tag hidden, nav links tighter" },
+      { "condition": "(min-width: 64rem)", "proposedToken": "--tnt-breakpoint-lg", "whatChanges": "Two columns, action block becomes a panel, toast docks bottom-left" },
+      { "condition": "(min-width: 64rem) and (min-height: 50rem)", "proposedToken": null, "whatChanges": "Aside sticks; below that height the page scrolls" },
+      { "condition": "(min-width: 48rem)", "proposedToken": "--tnt-breakpoint-md", "whatChanges": "Pick line is one row; print sheet is at least one A4 tall" },
+      { "condition": "(max-width: 47.99rem)", "proposedToken": "--tnt-breakpoint-md", "whatChanges": "Mobile header, missing button on a second row, sticky bar, legend spans the list" },
+      { "condition": "(min-width: 40rem)", "proposedToken": "--tnt-breakpoint-print", "whatChanges": "Print badges sit on the name row; below 40rem they wrap and the column header hides" },
+      { "condition": "print", "proposedToken": null, "whatChanges": "Top bar, toolbar and skip link hidden; page and sheet lose the dark frame" },
+      { "condition": "(prefers-reduced-motion: reduce)", "proposedToken": null, "whatChanges": "Transitions and animations removed" }
+    ]
+  },
+  "openQuestions": [
+    "--tnt-size-print-number differs between print.html and the five screen variants. The sheet uses the smaller clamp.",
+    "At 320px the Marquer comme manquante button overflows the pick list. The responsive level was checked from 390px.",
+    "Trend thresholds are a proposal for the shop. Tendance indisponible is specified and not frozen.",
+    "Glow, picker, session and entry-size tokens are copied from the anchor and unused on this screen.",
+    "Sticky bar and toast are taken out of flow, so a full-page screenshot shows them over the page."
+  ]
+}

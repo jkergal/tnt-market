@@ -2,7 +2,7 @@
 
 Global product view. Spec Kit has no cross-feature view, so this file lists the large MVP features in delivery order (target 8 to 12). Each entry becomes one `/speckit-specify` cycle.
 
-Source: `product/CONTEXT.md`. Feature numbers follow the delivery order and become the spec prefix (`001-...`).
+Feature numbers follow the delivery order and become the spec prefix (`001-...`).
 
 ## Ordering rules
 
@@ -18,7 +18,7 @@ Source: `product/CONTEXT.md`. Feature numbers follow the delivery order and beco
 
 - Goal: a local, always up-to-date catalogue of Magic cards and printings (Scryfall, localized names fr/de/it/es) with the Cardmarket price guide, refreshed nightly.
 - Depends on: nothing.
-- Notes: generic product model (`game` field). Rebuilds the search table. Input: `tech/card-data-sync.md`, `tech/technical-requirements.md`.
+- Notes: generic product model (`game` field). Rebuilds the search table. Free and official data sources only, no scraping: Scryfall bulk data for the catalogue, the public Cardmarket price guide for prices. Join key: Scryfall `cardmarket_id` = Cardmarket `idProduct`. Sources, job design and decisions already taken: follow-up `2026-12-01-NOKEY-card-data-sync-implementation.md`.
 - Open before specify:
   - `all_cards` vs MTGJSON `foreignData` for localized names (to settle in `/speckit-clarify`);
   - job scheduler (cron container, queue worker).
@@ -27,42 +27,47 @@ Source: `product/CONTEXT.md`. Feature numbers follow the delivery order and beco
 
 - Goal: tokens (`tokens.css`, `theme.css`), base Radix + CVA components, storefront and back-office densities, deferred design-system tests.
 - Depends on: nothing (can run in parallel with 001).
-- Notes: must exist before any feature with UI. Input: `tech/design-system-archi.md`, `.standards/ui/design-system.md`, follow-up `2026-12-02-NOKEY-design-system-deferred-tests.md`. ADRs for the architecture are written here.
+- Notes: must exist before any feature with UI. Input: `.standards/ui/design-system.md`, design system guidelines supplied by the product owner at specify time, follow-up `2026-12-02-NOKEY-design-system-deferred-tests.md`. ADRs for the architecture are written here. The spec includes the interactive components required by `.project/ux.md` (combobox, command palette, keyboard-navigable editable table, selection grid, stepper, drawer) and the FR / EN language switch.
 - Open before specify: none.
 
 ### 003. Accounts and authentication
 
-- Goal: Better Auth with customer, staff and admin roles, one central server-side guard, mandatory 2FA for staff, protected `/admin`.
+- Goal: Better Auth with customer, staff and admin roles, one central server-side guard, protected `/admin`. No 2FA and no login rate limiting in the MVP (constitution IV).
 - Depends on: 002 (login and account screens).
-- Notes: customer account mandatory to reserve. Customer sign-up method (email and password, social logins) to settle in clarify.
+- Notes: customer account mandatory to reserve; customers sign in with email and password only (decision D19 of `.project/ux.md`). Roles: `customer` (storefront), `staff` (back-office) and `admin` (back-office plus business rule configuration such as pricing rules); staff and admin accounts are created by a server command. Transactional emails (email verification, password reset) are sent through an injected interface. Also delivers the back-office frame (top bar, "Raccourcis" panel) that the `/admin` screens plug into.
 - Open before specify: none blocking.
 
 ### 004. Search
 
 - Goal: instant storefront search on PostgreSQL only: autocomplete, partial multi-field matching, filters, sorting, URL-reflected state, `searchCards` module.
 - Depends on: 001, 002.
-- Notes: top priority of the storefront. Stock status and in-stock-first ordering are added in 006. Performance targets in `tech/technical-requirements.md` (autocomplete p95 < 50 ms), benchmarked on the real catalogue during plan.
-- Open before specify: none.
+- Notes: top priority of the storefront. Delivers the home page with its central search bar (009 adds the arrivals preview). Stock status and in-stock-first ordering are added in 006. Performance targets: autocomplete p95 < 50 ms on the server and < 150 ms perceived (keystroke to suggestions); filtered results p95 < 200 ms on the server. Benchmarked on the real catalogue during plan.
+- Open before specify: where a chosen suggestion leads before the card page of feature 008 exists.
 
 ### 005. Pricing rules
 
-- Goal: sale price computed from the Cardmarket `trend` with configurable rules (coefficient, floor, discounts by condition and language, manual override per stock line).
-- Depends on: 001, 003 (staff-only configuration).
-- Open before specify: exact rule precedence and rounding (clarify).
+- Goal: sale price computed from the Cardmarket `trend` with configurable rules (coefficient, floor, discounts by condition and language).
+- Depends on: 001, 003 (configuration reserved to the `admin` role).
+- Notes: each saved version of the rules keeps its author and date. The manual price per stock line belongs to 006.
+- Open before specify:
+  - exact rule precedence and rounding (clarify);
+  - sale price of a printing with no Cardmarket reference price.
 
 ### 006. Stock management and audit log
 
-- Goal: stock lines (printing, condition, language, finish, quantity, price, date added), search and bulk edits, audit log of stock and price changes; stock status wired into search and autocomplete.
+- Goal: stock lines (printing, condition, language, finish, quantity, price, date added), manual price per stock line, search and bulk edits, audit log limited to changes of stock lines (quantity, attributes, removal) and of their price; stock status wired into search and autocomplete.
 - Depends on: 001, 003, 004, 005.
-- Notes: available quantity = stock minus copies held by pending orders.
+- Notes: available quantity = stock minus copies held by pending orders. Delivers the back-office command palette (`.project/ux.md` 4.4); every later back-office feature adds its own entries.
 - Open before specify: migration of the existing stock from the current website (ask the shop; non-blocking for 001 to 005).
 
 ### 007. Stock entry
 
-- Goal: the fastest possible keyboard-first entry of cards into stock, visual, with two modes: mixed batch and new set mode.
+- Goal: the fastest possible entry of cards into stock, visual, mouse-first with keyboard accelerators, with two modes: mixed batch and new set mode.
 - Depends on: 004, 006.
 - Notes: sticky values, running session view, optimistic updates, undo instead of confirmation. Parked: CSV import from scanning apps, camera recognition.
-- Open before specify: the shop's real entry workflow (volumes, sorting order, hardware). Starting from the hypotheses documented in `CONTEXT.md` and `tech/technical-requirements.md`; the UX phase (`docs/ux.md`) and a quick HTML/CSS/JS prototype come first.
+- Open before specify:
+  - the shop's real entry workflow (volumes, sorting order, hardware). Starting from the assumptions of `.project/ux.md` (section 10.1): bursty sessions of hundreds to thousands of cards, one desktop computer with a single reasonably sized screen, keyboard and mouse, no scanner; the UX phase and a quick HTML/CSS/JS prototype come first;
+  - sale price of a card with no Cardmarket reference price (frequent in new set mode, same question as 005).
 
 ### 008. Card page and printings
 
@@ -75,6 +80,7 @@ Source: `product/CONTEXT.md`. Feature numbers follow the delivery order and beco
 
 - Goal: newest-first list of what was added to stock, full history with cursor pagination, filters, home page preview.
 - Depends on: 006, 004.
+- Notes: an add undone during the entry session disappears from the arrivals.
 - Open before specify: none.
 
 ### 010. Cart and reservation
@@ -82,7 +88,7 @@ Source: `product/CONTEXT.md`. Feature numbers follow the delivery order and beco
 - Goal: a signed-in customer fills a cart and validates it; an order with a short number is created and the copies are held.
 - Depends on: 003, 006, 008.
 - Notes: no online payment, no delivery; pickup and payment in the shop. The server recomputes prices and totals.
-- Open before specify (defaults proposed, to confirm in clarify): order number format (short), customer cancellation, notifications by simple email (confirmation, ready for pickup).
+- Open before specify (defaults proposed, to confirm in clarify): order number format (short), customer cancellation (default: only the shop cancels, decision D15 of `.project/ux.md`), notifications by simple email (confirmation, ready for pickup), what happens when a price changed between the cart and the confirmation.
 
 ### 011. Order preparation
 
@@ -99,4 +105,4 @@ Source: `product/CONTEXT.md`. Feature numbers follow the delivery order and beco
 
 ## Later (out of the MVP)
 
-- Buylist, other games, sync with the shop's Cardmarket seller account, online payment, wishlist, stock alerts, deck list import, E2E tests as their own feature.
+- Buylist, other games, sync with the shop's Cardmarket seller account, online payment, wishlist, stock alerts, paste a list / deck list import (see `.project/ux.md` 9.2), E2E tests as their own feature, marketplace with several sellers, hosting and deployment.

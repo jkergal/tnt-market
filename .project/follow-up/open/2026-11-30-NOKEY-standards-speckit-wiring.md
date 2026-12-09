@@ -24,11 +24,11 @@ Done:
 - [x] **Spec Kit hook.** `.specify/extensions.yml` registers `hooks.after_implement` (`optional: false`), which runs the `standards-check` skill (`.cursor/skills/standards-check/SKILL.md`).
 - [x] **Lint rules.** ESLint design system rules aligned with `design-system-archi.md`, plus `outline-none` and `createPortal` rules; `jsx-a11y` and `@next/next/no-img-element` were already enabled.
 - [x] **Review.** `.cursor/BUGBOT.md` gives the standards to the Bugbot-style review.
+- [x] **Testing standard**: `.standards/testing/test-strategy.md`, registered in `.standards/index.yml`, referenced by principle V of the constitution v2.1.0, loaded on test files by `.cursor/rules/testing.mdc` and given to the review by `.cursor/BUGBOT.md` (follow-up `2026-12-01-NOKEY-testing-standard.md`, now done).
 
 Still open:
 
 - [ ] **Deferred design system tests**: tracked in `2026-12-02-NOKEY-design-system-deferred-tests.md` (token tests, registry test, per-component tests, `vitest-axe`, WCAG contrast).
-- [ ] **Testing standard**: add `.standards/testing/` once the harness lots 1 and 2 are done (see `2026-12-01-NOKEY-testing-standard.md`), with its entry in `.standards/index.yml`.
 - [ ] **First real run**: during the first feature, confirm that `/speckit-plan` fills `Applicable standards` from the override template and that `/speckit-implement` runs the `standards-check` hook. Fix the wording of the templates or the skill if it does not.
 - [ ] **Bugbot activation**: confirm that the Bugbot-style review actually reads `.cursor/BUGBOT.md` (enable it in the review tool settings if needed).
 
