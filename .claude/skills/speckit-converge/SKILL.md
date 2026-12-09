@@ -6,6 +6,8 @@ metadata:
   author: "github-spec-kit"
   source: "templates/commands/converge.md"
   version: "1.4.5"
+user-invocable: true
+disable-model-invocation: false
 ---
 
 
