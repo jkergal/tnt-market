@@ -20,13 +20,13 @@ argument-hint: "<page/route/mockup path, a description of the state to freeze, o
 
 Before anything else on every invocation (before asking questions or touching files), show the user a link to the guide, as a **markdown link written directly in your reply — not inside a code block**, otherwise terminals will not make it clickable:
 
-> 📖 **How to use this skill:** [Open the guide](file://<REPO_ROOT>/.cursor/skills/ui-mockup/guide.html#mockup)
+> 📖 **How to use this skill:** [Open the guide](file://<REPO_ROOT>/.claude/skills/ui-mockup/guide.html#mockup)
 
 Rules:
-- `<REPO_ROOT>` is the absolute path of the git repository root. Build a `file:///` URL (three slashes). On Windows it looks like `file:///C:/Users/.../.cursor/skills/ui-mockup/guide.html#mockup`. Percent-encode spaces as `%20` (e.g. `Application Support` → `Application%20Support`); a raw space breaks the link. Keep the anchor `#mockup`.
-- On the line right after, repeat the plain path in backticks as a fallback: `<REPO_ROOT>/.cursor/skills/ui-mockup/guide.html`.
+- `<REPO_ROOT>` is the absolute path of the git repository root. Build a `file:///` URL (three slashes). On Windows it looks like `file:///C:/Users/.../.claude/skills/ui-mockup/guide.html#mockup`. Percent-encode spaces as `%20` (e.g. `Application Support` → `Application%20Support`); a raw space breaks the link. Keep the anchor `#mockup`.
+- On the line right after, repeat the plain path in backticks as a fallback: `<REPO_ROOT>/.claude/skills/ui-mockup/guide.html`.
 - Show it once per invocation, then continue normally.
-- Template paths below are relative to the repository root: `.cursor/skills/ui-mockup/templates/…`.
+- Template paths below are relative to the repository root: `.claude/skills/ui-mockup/templates/…`.
 
 ---
 
@@ -50,7 +50,7 @@ routing through app state, and without touching real app code.
 - **No design system provided:** when the user gives no design-system instruction or input (no source page, no mockup to iterate on, no named design system/tokens file/brand/palette in the request), benchmark reference products and derive `--tnt-*` tokens — see "No design system provided — benchmark" below. Any explicit user instruction or input always wins.
 - **Visible copy is French.** Labels, buttons, headings, empty states, notices, and any other text a user would read are French (the app's i18n values). Generated `README.md` files stay in English.
 - **Responsive level is a scoping decision, not an afterthought**: one of `desktop-only`, `desktop+mobile`, `mobile-first` (see Step 1.5), recorded in the README as a `responsive:` line. Responsiveness is done in pure CSS (media queries) inside the same single HTML file — never via JS, never as separate per-device files.
-- **Showcase page**: whenever a version folder (`v*/` or `consolidated/`) holds **two or more** variant HTML files, it also holds an `index.html` showcase generated from `.cursor/skills/ui-mockup/templates/showcase.html` — see "Showcase page" below. `index.html` is tooling, not a variant: never treat it as a mockup to edit, list it as a variant, or screenshot it.
+- **Showcase page**: whenever a version folder (`v*/` or `consolidated/`) holds **two or more** variant HTML files, it also holds an `index.html` showcase generated from `.claude/skills/ui-mockup/templates/showcase.html` — see "Showcase page" below. `index.html` is tooling, not a variant: never treat it as a mockup to edit, list it as a variant, or screenshot it.
 - Never route this through the spec-driven gates — no story required, no formal review. Disposable by design.
 - Never commit automatically.
 
@@ -236,7 +236,7 @@ A browsable `index.html` that lets the user flip through every variant of a fold
 - flash-free switching through two stacked iframes; URL hash deep-linking (`index.html#<variant-slug>`); an "open in new tab" link.
 
 **How to generate or refresh it**:
-1. Copy `.cursor/skills/ui-mockup/templates/showcase.html` to `<version-folder>/index.html` (only when absent; otherwise just update the list below).
+1. Copy `.claude/skills/ui-mockup/templates/showcase.html` to `<version-folder>/index.html` (only when absent; otherwise just update the list below).
 2. Replace both `SHOWCASE_TITLE` occurrences with `<Page name> · <version-folder>` (e.g. `Saisie de stock · v1`).
 3. Fill the `screens` array in the inline script: one `{ file: '<variant-slug>.html', label: '<French state name>' }` per variant HTML in the folder (everything except `index.html`), in a sensible reading order (default/happy path first, then edge states). Take the label from the variant's `<title>` without the page/shop suffix.
 4. Touch nothing else in the template. If a feature must change, change `templates/showcase.html` itself and note it, so all showcases stay consistent.
@@ -291,9 +291,9 @@ Every `<page-name>` mockup lives under version folders — `v1/`, `v2/`, `v3/`, 
 
 **What gets generated**, all next to the consolidated HTML under `specs/mockup/<shop>/<page-name>/consolidated/`:
 
-- `design-tokens.md` — colors, typography, spacing, radius/border/shadow, and **breakpoints** (every `@media` condition used, with what changes at each), each as a proposed `--tnt-primitive-*` / `--tnt-*` candidate (or the project's own token prefix). Copy the skeleton from `.cursor/skills/ui-mockup/templates/design-tokens.md` and fill every section from the actual `<style>` block — never invent values not present in the mockup.
-- `design-tokens.json` — the same extraction in structured form, shaped per `.cursor/skills/ui-mockup/templates/design-tokens.schema.json`, for future semi-automated ingestion into the project's token files. Keep it in exact sync with `design-tokens.md` — same rows, same proposed names.
-- `design-components.md` — per-component-family anatomy, variants, states, implied Tier 3 tokens, **responsive behavior per component** (what each family does at each breakpoint), and class-composition notes. Copy the skeleton from `.cursor/skills/ui-mockup/templates/design-components.md`.
+- `design-tokens.md` — colors, typography, spacing, radius/border/shadow, and **breakpoints** (every `@media` condition used, with what changes at each), each as a proposed `--tnt-primitive-*` / `--tnt-*` candidate (or the project's own token prefix). Copy the skeleton from `.claude/skills/ui-mockup/templates/design-tokens.md` and fill every section from the actual `<style>` block — never invent values not present in the mockup.
+- `design-tokens.json` — the same extraction in structured form, shaped per `.claude/skills/ui-mockup/templates/design-tokens.schema.json`, for future semi-automated ingestion into the project's token files. Keep it in exact sync with `design-tokens.md` — same rows, same proposed names.
+- `design-components.md` — per-component-family anatomy, variants, states, implied Tier 3 tokens, **responsive behavior per component** (what each family does at each breakpoint), and class-composition notes. Copy the skeleton from `.claude/skills/ui-mockup/templates/design-components.md`.
 
 **Before filling either doc, check for an existing design system in this repo**: compare with `src/app/globals.css` (and a future `tokens.css` if one exists) and `src/design-system/`. If either exists, Section 0 of both docs must diff the mockup's values/components against what's already there — mark each as *reuse* (already covered, same or renamed) or *new* (propose adding). If neither exists yet, say so explicitly in Section 0 rather than leaving it blank ("No design system implemented in this repo yet — every token/component below is new.").
 

@@ -19,13 +19,13 @@ argument-hint: "<flow name, or a description of the states/transitions to protot
 
 Before anything else on every invocation (before asking questions or touching files), show the user a link to the guide, as a **markdown link written directly in your reply — not inside a code block**, otherwise terminals will not make it clickable:
 
-> 📖 **How to use this skill:** [Open the guide](file://<REPO_ROOT>/.cursor/skills/ui-mockup/guide.html#prototype)
+> 📖 **How to use this skill:** [Open the guide](file://<REPO_ROOT>/.claude/skills/ui-mockup/guide.html#prototype)
 
 Rules:
-- `<REPO_ROOT>` is the absolute path of the git repository root. Build a `file:///` URL (three slashes). On Windows it looks like `file:///C:/Users/.../.cursor/skills/ui-mockup/guide.html#prototype`. Percent-encode spaces as `%20` (e.g. `Application Support` → `Application%20Support`); a raw space breaks the link. Keep the anchor `#prototype`.
-- On the line right after, repeat the plain path in backticks as a fallback: `<REPO_ROOT>/.cursor/skills/ui-mockup/guide.html`.
+- `<REPO_ROOT>` is the absolute path of the git repository root. Build a `file:///` URL (three slashes). On Windows it looks like `file:///C:/Users/.../.claude/skills/ui-mockup/guide.html#prototype`. Percent-encode spaces as `%20` (e.g. `Application Support` → `Application%20Support`); a raw space breaks the link. Keep the anchor `#prototype`.
+- On the line right after, repeat the plain path in backticks as a fallback: `<REPO_ROOT>/.claude/skills/ui-mockup/guide.html`.
 - Show it once per invocation, then continue normally.
-- Template paths below are relative to the repository root: `.cursor/skills/ui-prototype/templates/…`.
+- Template paths below are relative to the repository root: `.claude/skills/ui-prototype/templates/…`.
 
 ---
 
@@ -118,7 +118,7 @@ specs/prototype/<flow-name>/
   README.md
 ```
 
-Copy the three templates from `.cursor/skills/ui-prototype/templates/` (`index.html`, `data.js`,
+Copy the three templates from `.claude/skills/ui-prototype/templates/` (`index.html`, `data.js`,
 `app.js`), replacing the `{{PROTOTYPE_TITLE}}` and `{{FLOW_SLUG}}` placeholders — loader/persistence/reset plumbing
 provided as-is, reused rather than reinvented:
 

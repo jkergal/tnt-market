@@ -19,11 +19,11 @@ argument-hint: "<flow name, or mockup name>"
 
 Before anything else on every invocation (before asking questions or touching files), show the user a link to the guide, as a **markdown link written directly in your reply — not inside a code block**, otherwise terminals will not make it clickable:
 
-> 📖 **How to use this skill:** [Open the guide](file://<REPO_ROOT>/.cursor/skills/ui-mockup/guide.html#sync)
+> 📖 **How to use this skill:** [Open the guide](file://<REPO_ROOT>/.claude/skills/ui-mockup/guide.html#sync)
 
 Rules:
-- `<REPO_ROOT>` is the absolute path of the git repository root. Build a `file:///` URL (three slashes). On Windows it looks like `file:///C:/Users/.../.cursor/skills/ui-mockup/guide.html#sync`. Percent-encode spaces as `%20` (e.g. `Application Support` → `Application%20Support`); a raw space breaks the link. Keep the anchor `#sync`.
-- On the line right after, repeat the plain path in backticks as a fallback: `<REPO_ROOT>/.cursor/skills/ui-mockup/guide.html`.
+- `<REPO_ROOT>` is the absolute path of the git repository root. Build a `file:///` URL (three slashes). On Windows it looks like `file:///C:/Users/.../.claude/skills/ui-mockup/guide.html#sync`. Percent-encode spaces as `%20` (e.g. `Application Support` → `Application%20Support`); a raw space breaks the link. Keep the anchor `#sync`.
+- On the line right after, repeat the plain path in backticks as a fallback: `<REPO_ROOT>/.claude/skills/ui-mockup/guide.html`.
 - Show it once per invocation, then continue normally.
 
 ---

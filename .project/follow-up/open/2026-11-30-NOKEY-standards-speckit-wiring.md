@@ -21,7 +21,7 @@ Done:
 - [x] **Plan template.** `.specify/templates/overrides/plan-template.md` adds the `Applicable standards` section.
 - [x] **Tasks template.** `.specify/templates/overrides/tasks-template.md`: UI tasks cite the standard, and a final standards conformance task closes every feature.
 - [x] **Cursor rule.** `.cursor/rules/ui-design-system.mdc`, scoped by globs to UI files.
-- [x] **Spec Kit hook.** `.specify/extensions.yml` registers `hooks.after_implement` (`optional: false`), which runs the `standards-check` skill (`.cursor/skills/standards-check/SKILL.md`).
+- [x] **Spec Kit hook.** `.specify/extensions.yml` registers `hooks.after_implement` (`optional: false`), which runs the `standards-check` skill (`.claude/skills/standards-check/SKILL.md`).
 - [x] **Lint rules.** ESLint design system rules aligned with `design-system-archi.md`, plus `outline-none` and `createPortal` rules; `jsx-a11y` and `@next/next/no-img-element` were already enabled.
 - [x] **Review.** `.cursor/BUGBOT.md` gives the standards to the Bugbot-style review.
 - [x] **Testing standard**: `.standards/testing/test-strategy.md`, registered in `.standards/index.yml`, referenced by principle V of the constitution v2.1.0, loaded on test files by `.cursor/rules/testing.mdc` and given to the review by `.cursor/BUGBOT.md` (follow-up `2026-12-01-NOKEY-testing-standard.md`, now done).
