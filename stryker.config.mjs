@@ -12,7 +12,7 @@ const config = {
   jsonReporter: { fileName: 'reports/mutation/mutation.json' },
   tempDirName: '.stryker-tmp',
   coverageAnalysis: 'perTest',
-  // Manual ratchet: raise `break` by hand at the end of a feature, never lower it (see workflow.mdc).
+  // Manual ratchet: raise `break` by hand at the end of a feature, never lower it (see the Workflow section of AGENTS.md).
   // First measured score: 65.22 (src/core only), so the floor sits just below.
   thresholds: { high: 90, low: 80, break: 60 },
 };

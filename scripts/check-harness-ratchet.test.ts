@@ -52,6 +52,7 @@ describe('findLoweredThresholds', () => {
 
     expect(message).toContain('coverage.branches went from 80 to 70');
     expect(message).toContain('How to fix');
+    expect(message).toContain('see the Workflow section of AGENTS.md');
   });
 
   it('reports a lowered Stryker break', () => {

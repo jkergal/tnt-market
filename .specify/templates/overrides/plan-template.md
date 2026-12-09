@@ -73,7 +73,7 @@ specs/[###-feature]/
 <!--
   ACTION REQUIRED: Keep only the folders this feature touches and expand them with
   real paths (for example src/features/catalog/components). Placement rules:
-  .cursor/rules/architecture.mdc. The delivered plan must not include this comment.
+  .standards/architecture/code-placement.md. The delivered plan must not include this comment.
 -->
 
 ```text

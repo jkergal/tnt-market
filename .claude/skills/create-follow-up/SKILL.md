@@ -9,7 +9,7 @@ Creates one markdown file in `.project/follow-up/open/` describing deferred work
 
 ## Activation
 
-The context text is a free-form description of what is deferred and why. It may be written in French; the file is always written in English (see `.cursor/rules/language.mdc`).
+The context text is a free-form description of what is deferred and why. It may be written in French; the file is always written in English (see the Language section of `AGENTS.md`).
 
 If no context is given, use `AskQuestion` or ask in chat: what should the follow-up track (what is deferred, why, what needs to be done)? Wait for the answer.
 
