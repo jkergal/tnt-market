@@ -267,7 +267,6 @@ ol, ul { padding: 0; list-style: none; }
 .se-panel-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--tnt-spacing-2); padding: var(--tnt-spacing-3) var(--tnt-spacing-4) var(--tnt-spacing-2); }
 .se-panel-title { font-size: var(--tnt-type-base); font-weight: 600; letter-spacing: var(--tnt-tracking-label); color: var(--tnt-color-text-primary); }
 .se-hint { display: inline-flex; align-items: center; gap: 0.1875rem; font-size: var(--tnt-type-xs); color: var(--tnt-color-text-muted); }
-.se-hint-text { margin-left: var(--tnt-spacing-1); }
 .se-control-label { display: flex; align-items: center; gap: var(--tnt-spacing-2); font-size: var(--tnt-type-xs); font-weight: 500; letter-spacing: var(--tnt-tracking-label); color: var(--tnt-color-text-secondary); }
 .se-control-label .se-icon { width: 0.75rem; height: 0.75rem; color: var(--tnt-color-text-muted); }
 .se-control-label .se-kbd { margin-left: auto; }
@@ -346,6 +345,10 @@ ol, ul { padding: 0; list-style: none; }
   --tnt-size-pick-thumb: 3rem;
   --tnt-size-print-number: clamp(4.5rem, 22vw, 9rem);
   --tnt-bar-shadow: 0 -0.5rem 1.5rem var(--tnt-color-bg-base);
+  --tnt-primitive-emerald-300: #3ee08f;
+  --tnt-color-trend-strong-up: var(--tnt-primitive-emerald-300);
+  --tnt-color-trend-strong-down: var(--tnt-color-status-danger);
+  --tnt-size-trend-legend: 26rem;
 }
 
 /* ===== Page header ===== */
@@ -374,7 +377,8 @@ a.se-ghost-btn, a.se-btn-secondary { color: inherit; text-decoration: none; }
 .op-aside { display: contents; }
 
 /* ===== Pick list ===== */
-.op-pick { overflow: hidden; }
+.op-pick { position: relative; }
+.op-pick > section:last-of-type .op-line:last-child { border-radius: 0 0 var(--tnt-radius-lg) var(--tnt-radius-lg); }
 .op-pick-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--tnt-spacing-2) var(--tnt-spacing-4); padding: var(--tnt-spacing-3) var(--tnt-spacing-3) var(--tnt-spacing-3) var(--tnt-spacing-4); border-bottom: 1px solid var(--tnt-color-border-subtle); }
 .op-pick-title { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--tnt-spacing-3); }
 .op-pick-title .se-hint { gap: var(--tnt-spacing-1); }
@@ -398,7 +402,7 @@ a.se-ghost-btn, a.se-btn-secondary { color: inherit; text-decoration: none; }
 .op-line:hover { background: var(--tnt-color-bg-raised); }
 .op-line:has(input:focus-visible) { box-shadow: var(--tnt-focus-ring-inset); }
 .op-check { grid-area: check; display: flex; align-items: center; justify-content: center; width: 2.75rem; height: 2.75rem; cursor: pointer; }
-/* The label stretches over the whole line, so a click anywhere (except the "Manquante" button) checks it */
+/* The label stretches over the whole line, so a click anywhere (except the "Marquer comme manquante" button) checks it */
 .op-check::before { content: ""; position: absolute; inset: 0; }
 .op-check input { position: absolute; width: 1px; height: 1px; opacity: 0; margin: 0; }
 .op-box {
@@ -415,7 +419,6 @@ a.se-ghost-btn, a.se-btn-secondary { color: inherit; text-decoration: none; }
 .op-name { font-family: var(--tnt-font-display); font-optical-sizing: auto; font-size: var(--tnt-type-md); font-weight: 600; line-height: 1.25; overflow-wrap: anywhere; text-wrap: balance; }
 .op-attrs { display: flex; flex-wrap: wrap; align-items: center; gap: var(--tnt-spacing-1); }
 .op-qty { grid-area: qty; align-self: start; min-width: 2.5rem; text-align: right; font-family: var(--tnt-font-display); font-size: var(--tnt-type-xl); font-weight: 600; line-height: 1.1; white-space: nowrap; }
-.op-qty--multi { color: var(--tnt-color-accent-text); }
 .op-missing {
   grid-area: miss; position: relative; z-index: 1; justify-self: start; display: inline-flex; align-items: center; justify-content: center; gap: var(--tnt-spacing-2);
   height: var(--tnt-control-height-lg); padding: 0 var(--tnt-spacing-3); border: 1px solid var(--tnt-color-border-control); border-radius: var(--tnt-radius-md);
@@ -428,6 +431,94 @@ a.se-ghost-btn, a.se-btn-secondary { color: inherit; text-decoration: none; }
 .op-line--done .op-name { color: var(--tnt-color-text-secondary); font-weight: 500; }
 .op-line--done .op-qty { color: var(--tnt-color-text-muted); }
 .op-line--done .op-ref b { color: var(--tnt-color-text-secondary); }
+
+/* ===== Cardmarket price trend over 7 days: five levels, each with its own colour, icon and word ===== */
+.op-trend {
+  --op-trend-color: var(--tnt-color-trend-flat); --op-trend-tint: 10%; --op-trend-edge: 45%;
+  display: flex; flex-wrap: wrap; align-items: center; gap: var(--tnt-spacing-1) var(--tnt-spacing-2); font-size: var(--tnt-type-xs); color: var(--tnt-color-text-secondary);
+}
+.op-trend--strong-up { --op-trend-color: var(--tnt-color-trend-strong-up); --op-trend-tint: 20%; --op-trend-edge: 75%; }
+.op-trend--up { --op-trend-color: var(--tnt-color-trend-up); }
+.op-trend--flat { --op-trend-color: var(--tnt-color-trend-flat); }
+.op-trend--down { --op-trend-color: var(--tnt-color-trend-down); }
+.op-trend--strong-down { --op-trend-color: var(--tnt-color-trend-strong-down); --op-trend-tint: 20%; --op-trend-edge: 75%; }
+.op-trend-level {
+  display: inline-flex; align-items: center; gap: 0.25rem; height: 1.25rem; padding: 0 0.375rem 0 0.25rem; line-height: 1; white-space: nowrap;
+  border: 1px solid color-mix(in srgb, var(--op-trend-color) var(--op-trend-edge), transparent); border-radius: var(--tnt-radius-sm);
+  background: color-mix(in srgb, var(--op-trend-color) var(--op-trend-tint), var(--tnt-color-bg-elevated));
+  color: var(--op-trend-color); font-size: var(--tnt-type-2xs); font-weight: 600; letter-spacing: var(--tnt-tracking-label);
+}
+.op-trend-level .se-icon { width: 0.875rem; height: 0.875rem; stroke-width: 2.25; }
+.op-trend-delta b { color: var(--op-trend-color); font-weight: 600; }
+.op-trend--flat .op-trend-delta b { color: var(--tnt-color-text-primary); }
+/* Sits above the label stretched over the line, so following the link never checks the line */
+.op-trend-link {
+  position: relative; z-index: 1; display: inline-flex; align-items: center; gap: 0.1875rem; border-radius: var(--tnt-radius-sm);
+  color: var(--tnt-color-text-secondary); font-weight: 500; white-space: nowrap;
+  text-decoration: underline; text-decoration-color: var(--tnt-color-border-control); text-underline-offset: 0.2em;
+}
+.op-trend-link:hover { color: var(--tnt-color-text-primary); text-decoration-color: currentColor; }
+.op-trend-link .se-icon { width: 0.75rem; height: 0.75rem; }
+
+/* Legend: native disclosure in the pick list toolbar, the panel floats over the list */
+.op-legend { position: relative; }
+.op-legend > summary { list-style: none; }
+.op-legend > summary::-webkit-details-marker { display: none; }
+.op-legend[open] > summary { background: var(--tnt-color-bg-raised); border-color: var(--tnt-color-text-secondary); }
+.op-legend-pop {
+  position: absolute; z-index: 7; right: 0; top: calc(100% + var(--tnt-spacing-2)); width: min(var(--tnt-size-trend-legend), calc(100vw - 2rem));
+  display: grid; gap: var(--tnt-spacing-3); padding: var(--tnt-spacing-4);
+  background: var(--tnt-color-bg-raised); border: 1px solid var(--tnt-color-border-default); border-radius: var(--tnt-radius-lg);
+  box-shadow: var(--tnt-card-hero-shadow), var(--tnt-panel-edge);
+}
+.op-legend-title { font-size: var(--tnt-type-base); font-weight: 600; letter-spacing: var(--tnt-tracking-label); }
+.op-legend-intro { font-size: var(--tnt-type-sm); color: var(--tnt-color-text-secondary); }
+.op-legend-list { display: grid; gap: var(--tnt-spacing-2); }
+.op-legend-list .op-trend { display: grid; grid-template-columns: 7.5rem minmax(0, 1fr); gap: var(--tnt-spacing-3); }
+.op-legend-list .op-trend-level { justify-self: start; }
+.op-legend-rule { font-size: var(--tnt-type-sm); color: var(--tnt-color-text-primary); }
+@media (max-width: 47.99rem) {
+  .op-trend-link { padding: 0.75rem 0.25rem; margin: -0.75rem -0.25rem; }
+  /* The panel spans the pick list (its containing block), right under the toggle */
+  .op-legend { position: static; }
+  .op-legend-pop { left: var(--tnt-spacing-2); right: var(--tnt-spacing-2); top: auto; width: auto; margin-top: var(--tnt-spacing-2); }
+  .op-legend-list .op-trend { grid-template-columns: 7rem minmax(0, 1fr); }
+}
+
+/* ===== Card zoom: CSS-only overlay (:target). Closes with the cross, a click outside the card, or Escape ===== */
+:root {
+  --tnt-color-scrim: color-mix(in srgb, var(--tnt-color-bg-sunken) 86%, transparent);
+  --tnt-size-zoom-card: min(88vw, 30rem, calc((100dvh - 9rem) * 63 / 88));
+}
+.op-namerow { display: flex; align-items: flex-start; gap: var(--tnt-spacing-2); min-width: 0; }
+.op-namerow .op-name { flex: 0 1 auto; min-width: 0; }
+/* Sits above the label stretched over the line, so opening the zoom never checks the line */
+.op-zoom-btn {
+  position: relative; z-index: 1; flex: none; display: inline-flex; align-items: center; justify-content: center;
+  width: var(--tnt-control-height-md); height: var(--tnt-control-height-md); margin-block: -0.5rem;
+  border: 1px solid var(--tnt-color-border-control); border-radius: var(--tnt-radius-md); background: var(--tnt-color-bg-control);
+  color: var(--tnt-color-text-secondary); text-decoration: none;
+}
+.op-zoom-btn:hover { background: var(--tnt-color-bg-raised); border-color: var(--tnt-color-text-secondary); color: var(--tnt-color-text-primary); }
+.op-zoom-btn .se-icon { width: 1.125rem; height: 1.125rem; }
+.op-zoom { display: none; position: fixed; inset: 0; z-index: 60; align-items: center; justify-content: center; padding: var(--tnt-spacing-4); overscroll-behavior: contain; }
+.op-zoom:target, .op-zoom--open { display: flex; }
+body:has(.op-zoom:target) { overflow: hidden; }
+.op-zoom-backdrop { position: absolute; inset: 0; background: var(--tnt-color-scrim); cursor: zoom-out; }
+.op-zoom-card { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: var(--tnt-spacing-3); margin: 0; }
+.op-zoom-card .se-card-img { width: var(--tnt-size-zoom-card); box-shadow: var(--tnt-card-hero-shadow), 0 0 0 1px var(--tnt-color-border-default); }
+.op-zoom-card figcaption { max-width: var(--tnt-size-zoom-card); text-align: center; font-size: var(--tnt-type-sm); color: var(--tnt-color-text-secondary); text-wrap: balance; }
+.op-zoom-close {
+  position: absolute; z-index: 2; top: var(--tnt-spacing-4); right: var(--tnt-spacing-4); display: inline-flex; align-items: center; justify-content: center;
+  width: var(--tnt-control-height-lg); height: var(--tnt-control-height-lg); border: 1px solid var(--tnt-color-border-control); border-radius: var(--tnt-radius-md);
+  background: var(--tnt-color-bg-elevated); color: var(--tnt-color-text-primary); text-decoration: none;
+}
+.op-zoom-close:hover { background: var(--tnt-color-bg-raised); border-color: var(--tnt-color-text-secondary); }
+.op-zoom-close .se-icon { width: 1.25rem; height: 1.25rem; }
+@media (max-width: 47.99rem) {
+  .op-zoom-btn { width: var(--tnt-control-height-lg); height: var(--tnt-control-height-lg); margin-block: -0.75rem; }
+  .op-zoom-close { top: var(--tnt-spacing-2); right: var(--tnt-spacing-2); }
+}
 
 /* ===== Progress and status action: a side panel on desktop, a sticky bar below 1024px ===== */
 .op-actions {
@@ -543,9 +634,16 @@ a.se-ghost-btn, a.se-btn-secondary { color: inherit; text-decoration: none; }
   <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></symbol>
   <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></symbol>
   <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3 2 21h20L12 3z"/><path d="M12 10v5M12 18h.01"/></symbol>
+  <symbol id="i-zoom" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5M11 8v6M8 11h6"/></symbol>
   <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
   <symbol id="i-back" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></symbol>
   <symbol id="i-print" viewBox="0 0 24 24"><path d="M7 9V4h10v5"/><rect x="5" y="14" width="14" height="7" rx="1"/><path d="M5 17H4a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-1"/></symbol>
+  <symbol id="i-trend-strong-up" viewBox="0 0 24 24"><path d="m7 12 5-5 5 5M7 18l5-5 5 5"/></symbol>
+  <symbol id="i-trend-up" viewBox="0 0 24 24"><path d="M7 17 17 7M9 7h8v8"/></symbol>
+  <symbol id="i-trend-flat" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-trend-down" viewBox="0 0 24 24"><path d="M7 7l10 10M17 9v8H9"/></symbol>
+  <symbol id="i-trend-strong-down" viewBox="0 0 24 24"><path d="m7 6 5 5 5-5M7 12l5 5 5-5"/></symbol>
+  <symbol id="i-external" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></symbol>
 </svg>
 <a class="se-skip" href="#se-main">Aller au contenu</a>
 <header class="se-topbar">
@@ -579,10 +677,25 @@ a.se-ghost-btn, a.se-btn-secondary { color: inherit; text-decoration: none; }
   <div class="op-body">
   <section class="se-panel op-pick" aria-labelledby="op-pick-title" data-testid="pick-list">
     <div class="op-pick-head">
-      <div class="op-pick-title"><h2 class="se-panel-title" id="op-pick-title">Liste de picking</h2><span class="se-hint">2 lignes · 3 cartes</span><span class="se-hint se-hint-text"><kbd class="se-kbd">Espace</kbd> coche la ligne</span></div>
+      <div class="op-pick-title"><h2 class="se-panel-title" id="op-pick-title">Liste de picking</h2><span class="se-hint">2 lignes · 3 cartes</span></div>
       <div class="op-tools">
         <label class="op-sort">Trier par <select class="op-select" data-testid="pick-sort"><option selected>Set puis numéro</option><option>Nom</option><option>État</option></select></label>
         <a class="se-ghost-btn" href="print.html" data-testid="print-order"><svg class="se-icon" aria-hidden="true"><use href="#i-print"/></svg>Imprimer</a>
+        <details class="op-legend" data-testid="trend-legend">
+          <summary class="se-ghost-btn" data-testid="trend-legend-toggle"><svg class="se-icon" aria-hidden="true"><use href="#i-trend-up"/></svg>Tendances</summary>
+          <div class="op-legend-pop">
+            <p class="op-legend-title">Tendance Cardmarket sur 7 jours</p>
+            <p class="op-legend-intro">Le prix de tendance Cardmarket du jour est comparé à celui d’il y a 7 jours, pour la même version (le foil a son propre prix). Les deux seuils doivent être atteints.</p>
+            <ul class="op-legend-list">
+              <li class="op-trend op-trend--strong-up"><span class="op-trend-level"><svg class="se-icon" aria-hidden="true"><use href="#i-trend-strong-up"/></svg>Forte hausse</span><span class="op-legend-rule">+20 % ou plus, et +3 € ou plus</span></li>
+              <li class="op-trend op-trend--up"><span class="op-trend-level"><svg class="se-icon" aria-hidden="true"><use href="#i-trend-up"/></svg>Hausse</span><span class="op-legend-rule">+5 % ou plus, et +0,50 € ou plus</span></li>
+              <li class="op-trend op-trend--flat"><span class="op-trend-level"><svg class="se-icon" aria-hidden="true"><use href="#i-trend-flat"/></svg>Stable</span><span class="op-legend-rule">Tous les autres cas</span></li>
+              <li class="op-trend op-trend--down"><span class="op-trend-level"><svg class="se-icon" aria-hidden="true"><use href="#i-trend-down"/></svg>Baisse</span><span class="op-legend-rule">−5 % ou moins, et −0,50 € ou moins</span></li>
+              <li class="op-trend op-trend--strong-down"><span class="op-trend-level"><svg class="se-icon" aria-hidden="true"><use href="#i-trend-strong-down"/></svg>Forte baisse</span><span class="op-legend-rule">−20 % ou moins, et −3 € ou moins</span></li>
+            </ul>
+            <p class="op-note">Exemple : une carte qui passe de 0,40 € à 0,60 € gagne 50 %, mais seulement 0,20 € : elle reste stable. Sans 7 jours d’historique, la ligne indique « Tendance indisponible ». Prix relevés une fois par jour.</p>
+          </div>
+        </details>
       </div>
     </div>
   <section aria-labelledby="op-todo-title" data-testid="pick-group-todo">
@@ -593,11 +706,17 @@ a.se-ghost-btn, a.se-btn-secondary { color: inherit; text-decoration: none; }
       <img class="se-card-img op-thumb" src="assets/fable-neo-141.jpg" alt="" width="488" height="680" loading="lazy">
       <div class="op-info">
         <p class="op-ref"><span class="se-setcode">NEO</span><b class="se-num">#141</b></p>
-        <p class="op-name">Fable of the Mirror-Breaker // Reflection of Kiki-Jiki</p>
+        <div class="op-namerow"><p class="op-name">Fable of the Mirror-Breaker // Reflection of Kiki-Jiki</p><a class="op-zoom-btn" href="#zoom-fable-neo-141" data-testid="card-zoom-open" aria-label="Agrandir l’image : Fable of the Mirror-Breaker // Reflection of Kiki-Jiki" title="Agrandir l’image"><svg class="se-icon" aria-hidden="true"><use href="#i-zoom"/></svg></a></div>
         <div class="op-attrs"><span class="se-cond se-cond--nm">NM<span class="se-visually-hidden"> (Near Mint)</span></span><span class="se-lang">FR</span><span class="se-finish">Normal</span></div>
+        <p class="op-trend op-trend--down" data-testid="price-trend" data-trend="down"><span class="op-trend-level"><svg class="se-icon" aria-hidden="true"><use href="#i-trend-down"/></svg>Baisse</span><span class="op-trend-delta"><b class="se-num">−1,10 €</b> (−6 %) les 7&nbsp;derniers&nbsp;jours</span><a class="op-trend-link" href="https://www.cardmarket.com/fr/Magic/Products/Singles/Kamigawa-Neon-Dynasty/Fable-of-the-Mirror-Breaker-Reflection-of-Kiki-Jiki?language=2" target="_blank" rel="noopener noreferrer" data-testid="price-trend-link" aria-label="Voir la tendance de Fable of the Mirror-Breaker sur Cardmarket (nouvel onglet)">Cardmarket<svg class="se-icon" aria-hidden="true"><use href="#i-external"/></svg></a></p>
       </div>
-      <p class="op-qty op-qty--multi"><span class="se-visually-hidden">Quantité </span>×<b class="se-num">2</b></p>
-      <button class="op-missing" type="button" data-testid="pick-missing" aria-label="Marquer manquante : Fable of the Mirror-Breaker // Reflection of Kiki-Jiki, NEO #141"><svg class="se-icon" aria-hidden="true"><use href="#i-alert"/></svg><span>Manquante</span></button>
+      <p class="op-qty"><span class="se-visually-hidden">Quantité </span>×<b class="se-num">2</b></p>
+      <button class="op-missing" type="button" data-testid="pick-missing" aria-label="Marquer comme manquante : Fable of the Mirror-Breaker // Reflection of Kiki-Jiki, NEO #141"><svg class="se-icon" aria-hidden="true"><use href="#i-alert"/></svg><span>Marquer comme manquante</span></button>
+    <div class="op-zoom" id="zoom-fable-neo-141" role="dialog" aria-modal="true" aria-label="Image de la carte : Fable of the Mirror-Breaker // Reflection of Kiki-Jiki" data-testid="card-zoom">
+      <a class="op-zoom-backdrop" href="#!" aria-label="Fermer l’agrandissement" data-testid="card-zoom-backdrop" tabindex="-1"></a>
+      <figure class="op-zoom-card"><img class="se-card-img" src="assets/fable-neo-141.jpg" alt="Fable of the Mirror-Breaker // Reflection of Kiki-Jiki, NEO #141" width="488" height="680"><figcaption>Fable of the Mirror-Breaker // Reflection of Kiki-Jiki, NEO #141</figcaption></figure>
+      <a class="op-zoom-close" href="#!" data-testid="card-zoom-close" aria-label="Fermer l’agrandissement" title="Fermer"><svg class="se-icon" aria-hidden="true"><use href="#i-x"/></svg></a>
+    </div>
     </li>
     </ul>
   </section>
@@ -609,10 +728,16 @@ a.se-ghost-btn, a.se-btn-secondary { color: inherit; text-decoration: none; }
       <img class="se-card-img op-thumb" src="assets/sheoldred-dmu-107.jpg" alt="" width="488" height="680" loading="lazy">
       <div class="op-info">
         <p class="op-ref"><span class="se-setcode">DMU</span><b class="se-num">#107</b></p>
-        <p class="op-name">Sheoldred, the Apocalypse</p>
+        <div class="op-namerow"><p class="op-name">Sheoldred, the Apocalypse</p><a class="op-zoom-btn" href="#zoom-sheoldred-dmu-107" data-testid="card-zoom-open" aria-label="Agrandir l’image : Sheoldred, the Apocalypse" title="Agrandir l’image"><svg class="se-icon" aria-hidden="true"><use href="#i-zoom"/></svg></a></div>
         <div class="op-attrs"><span class="se-cond se-cond--nm">NM<span class="se-visually-hidden"> (Near Mint)</span></span><span class="se-lang">EN</span><span class="se-finish">Normal</span></div>
+        <p class="op-trend op-trend--flat" data-testid="price-trend" data-trend="flat"><span class="op-trend-level"><svg class="se-icon" aria-hidden="true"><use href="#i-trend-flat"/></svg>Stable</span><span class="op-trend-delta"><b class="se-num">+0,70 €</b> (+1 %) les 7&nbsp;derniers&nbsp;jours</span><a class="op-trend-link" href="https://www.cardmarket.com/fr/Magic/Products/Singles/Dominaria-United/Sheoldred-the-Apocalypse?language=1" target="_blank" rel="noopener noreferrer" data-testid="price-trend-link" aria-label="Voir la tendance de Sheoldred, the Apocalypse sur Cardmarket (nouvel onglet)">Cardmarket<svg class="se-icon" aria-hidden="true"><use href="#i-external"/></svg></a></p>
       </div>
       <p class="op-qty"><span class="se-visually-hidden">Quantité </span>×<b class="se-num">1</b></p>
+    <div class="op-zoom" id="zoom-sheoldred-dmu-107" role="dialog" aria-modal="true" aria-label="Image de la carte : Sheoldred, the Apocalypse" data-testid="card-zoom">
+      <a class="op-zoom-backdrop" href="#!" aria-label="Fermer l’agrandissement" data-testid="card-zoom-backdrop" tabindex="-1"></a>
+      <figure class="op-zoom-card"><img class="se-card-img" src="assets/sheoldred-dmu-107.jpg" alt="Sheoldred, the Apocalypse, DMU #107" width="488" height="680"><figcaption>Sheoldred, the Apocalypse, DMU #107</figcaption></figure>
+      <a class="op-zoom-close" href="#!" data-testid="card-zoom-close" aria-label="Fermer l’agrandissement" title="Fermer"><svg class="se-icon" aria-hidden="true"><use href="#i-x"/></svg></a>
+    </div>
     </li>
     </ul>
   </section>
@@ -625,7 +750,7 @@ a.se-ghost-btn, a.se-btn-secondary { color: inherit; text-decoration: none; }
         <div class="op-meter" role="progressbar" aria-label="Lignes préparées" aria-valuemin="0" aria-valuemax="2" aria-valuenow="1" style="--op-done: 50.00%"><span></span></div>
       </div>
       <p class="op-hint">Cochez la ligne restante, puis marquez la commande prête à retirer.</p>
-      <button class="se-btn-secondary op-ready" type="button" data-testid="mark-ready"><span>Marquer prête à retirer</span><svg class="se-icon" aria-hidden="true"><use href="#i-check"/></svg></button>
+      <button class="se-btn-primary op-ready" type="button" data-testid="mark-ready"><span>Marquer prête à retirer</span><svg class="se-icon" aria-hidden="true"><use href="#i-check"/></svg></button>
     </section>
     <section class="se-panel" aria-labelledby="op-details-title" data-testid="order-details">
       <div class="se-panel-head"><h2 class="se-panel-title" id="op-details-title">Commande et client</h2></div>
@@ -652,5 +777,9 @@ a.se-ghost-btn, a.se-btn-secondary { color: inherit; text-decoration: none; }
     <button class="op-toast-undo" type="button" data-testid="toast-undo"><svg class="se-icon" aria-hidden="true"><use href="#i-undo"/></svg>Annuler<kbd class="se-kbd">Ctrl Z</kbd></button>
   </div>
 </main>
+<script>
+  // Cosmetic only: Escape closes the zoom (the cross and the backdrop already work without script)
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && location.hash.indexOf('#zoom-') === 0) location.hash = '!'; });
+</script>
 </body>
 </html>
