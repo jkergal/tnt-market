@@ -1,0 +1,11 @@
+# Generated from `.agentignore.yml` by `pnpm agents:sync`. Do not edit.
+# Cursor does not read these files.
+data/raw/
+data/bulk/
+*.bulk.json
+**/default-cards*.json
+**/all-cards*.json
+**/price_guide*.json
+**/products_singles*.json
+.env
+.env.local

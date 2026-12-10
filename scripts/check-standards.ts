@@ -14,7 +14,8 @@ const BACKTICKED = /`([^`\n]+)`/g;
 const MODE_TAG = /\[(?:lint|test|check|review)\]/g;
 const MODE_AT_END = /\[(?:lint|test|check|review)\]`?\s*$/;
 
-const indexSchema = z.object({
+/** Shape of `.standards/index.yml`, shared with `check-agent-config.ts`. */
+export const indexSchema = z.object({
   version: z.string(),
   standards: z.array(
     z.object({

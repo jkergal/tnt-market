@@ -1,0 +1,14 @@
+# Single source for the files agents must not read (deny) or search (search_only).
+# Run `pnpm agents:sync` after editing; `pnpm check:agents` fails on drift.
+deny:
+  - data/raw/
+  - data/bulk/
+  - '*.bulk.json'
+  - '**/default-cards*.json'
+  - '**/all-cards*.json'
+  - '**/price_guide*.json'
+  - '**/products_singles*.json'
+  - .env
+  - .env.local
+search_only:
+  - .scratch/

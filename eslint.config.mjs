@@ -27,6 +27,7 @@ export const lintIgnores = [
   '.scratch/**',
   '.specify/**',
   '.cursor/**',
+  '.claude/**',
   '.project/**',
   'specs/**',
   '**/next-env.d.ts',

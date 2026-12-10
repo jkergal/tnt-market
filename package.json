@@ -31,7 +31,9 @@
     "check:shared": "tsx scripts/check-shared.ts",
     "check:standards": "tsx scripts/check-standards.ts",
     "check:ratchet": "tsx scripts/check-harness-ratchet.ts",
-    "check": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm knip && pnpm depcruise && pnpm check:shared && pnpm jscpd && pnpm check:traceability && pnpm check:standards && pnpm check:ratchet && pnpm test:unit",
+    "check:agents": "tsx scripts/check-agent-config.ts",
+    "agents:sync": "tsx scripts/check-agent-config.ts --write",
+    "check": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm knip && pnpm depcruise && pnpm check:shared && pnpm jscpd && pnpm check:traceability && pnpm check:standards && pnpm check:agents && pnpm check:ratchet && pnpm test:unit",
     "check:full": "pnpm check && pnpm test:integration && pnpm build",
     "test": "vitest run",
     "test:unit": "vitest run --project unit",
@@ -50,15 +52,6 @@
     "db:worktree:reset": "bash scripts/db-worktree-init.sh --reset",
     "db:worktree:drop": "bash scripts/db-worktree-drop.sh",
     "db:worktree:list": "bash scripts/db-worktree-list.sh"
-  },
-  "lint-staged": {
-    "*.{ts,tsx,js,mjs}": [
-      "pnpm lint:staged",
-      "prettier --write"
-    ],
-    "*.{json,md,yml,yaml,css}": [
-      "prettier --write"
-    ]
   },
   "dependencies": {
     "@hookform/resolvers": "^7.0.9",

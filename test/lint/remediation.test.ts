@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatMessages, REMEDIATION } from '../../.cursor/hooks/remediation.mjs';
+import { formatMessages, REMEDIATION } from '../../.claude/hooks/remediation.mjs';
 
 describe('formatMessages', () => {
   it('appends the remediation hint of a known rule', () => {

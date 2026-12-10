@@ -14,7 +14,7 @@ const HARNESS_FILES = [
   /^eslint\.config(\.[\w-]+)?\.mjs$/,
   /^\.dependency-cruiser\.cjs$/,
   /^\.jscpd\.json$/,
-  /^\.cursor\/hooks(\.json|\/)/,
+  /^\.claude\/(settings\.json|hooks\/)/,
   /^\.github\/workflows\//,
   /^\.husky\//,
   /^scripts\/check-[\w-]+\.ts$/,
@@ -48,7 +48,7 @@ export function readThresholds(vitestSource: string, strykerSource: string): Thr
 }
 
 const fixHint =
-  'How to fix: restore the previous value. Thresholds are never lowered (see workflow.mdc): test the code instead.';
+  'How to fix: restore the previous value. Thresholds are never lowered (see the Workflow section of AGENTS.md): test the code instead.';
 
 /** Lists every threshold that is lower than on the base branch. */
 export function findLoweredThresholds(base: Thresholds, current: Thresholds): string[] {

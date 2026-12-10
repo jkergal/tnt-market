@@ -52,6 +52,7 @@ describe('findLoweredThresholds', () => {
 
     expect(message).toContain('coverage.branches went from 80 to 70');
     expect(message).toContain('How to fix');
+    expect(message).toContain('see the Workflow section of AGENTS.md');
   });
 
   it('reports a lowered Stryker break', () => {
@@ -93,8 +94,8 @@ describe('findUnlabeledHarnessChanges', () => {
     'knip.jsonc',
     'eslint.config.staged.mjs',
     '.dependency-cruiser.cjs',
-    '.cursor/hooks/full-check.mjs',
-    '.cursor/hooks.json',
+    '.claude/hooks/full-check.mjs',
+    '.claude/settings.json',
     '.github/workflows/ci.yml',
     '.husky/pre-push',
     'scripts/check-standards.ts',
@@ -116,6 +117,15 @@ describe('findUnlabeledHarnessChanges', () => {
   it('does not require the label for .standards/ changes', () => {
     expect(
       findUnlabeledHarnessChanges(['.standards/index.yml', '.standards/ui/design-system.md'], []),
+    ).toEqual([]);
+  });
+
+  it('does not require the label for skills or personal settings', () => {
+    expect(
+      findUnlabeledHarnessChanges(
+        ['.claude/skills/create-pr/SKILL.md', '.claude/settings.local.json'],
+        [],
+      ),
     ).toEqual([]);
   });
 

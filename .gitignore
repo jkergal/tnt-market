@@ -37,3 +37,6 @@ test-results/
 .vitest/
 .tmp/
 .stryker-tmp/
+
+# Personal Claude Code settings
+.claude/settings.local.json

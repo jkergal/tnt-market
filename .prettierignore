@@ -12,7 +12,7 @@ next-env.d.ts
 # Not formatted by this tooling
 .scratch/
 .specify/
-.cursor/skills/
+.claude/skills/
 .cursor/plans/
 specs/
 .project/

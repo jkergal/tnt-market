@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { reviewShellCommand } from '../../.cursor/hooks/shell-policy.mjs';
+import { reviewShellCommand } from '../../.claude/hooks/shell-policy.mjs';
 
 describe('reviewShellCommand', () => {
   it.each([
