@@ -5,12 +5,13 @@ description: >
   prototype(s) built from it — the consolidated mockup is the style source
   of truth, but ui-prototype only pulls its CSS once, at scaffold time.
   When the mockup gets further iterated on (new v1/ → consolidation) after
-  a prototype already exists, the prototype's inline <style> silently goes
-  stale. Reports the diff first, applies only after confirmation. Manual
+  a prototype already exists, the prototype's CSS silently goes stale.
+  Handles both ui-prototype modes (flow prototypes and multi-page site
+  prototypes). Reports the diff first, applies only after confirmation. Manual
   invocation only — invoke via /ui-prototype-style-sync, never triggered
   automatically from natural-language phrasing.
 disable-model-invocation: true
-argument-hint: "<flow name, or mockup name>"
+argument-hint: "<flow name, site <shop> [page], or mockup name>"
 ---
 
 # UI Prototype Style Sync — catch up a prototype's CSS with its mockup
@@ -42,7 +43,7 @@ catch-up step, not a continuous sync (there is no watcher; run it when you
 suspect drift or before a review session).
 
 **What does not change:**
-- Never touch `app.js`, `data.js`, or any markup/interaction logic in the prototype — style only (the `<style>` block, token values, shared classname rules).
+- Never touch `app.js`, `data.js`, `page.js`, `shared/*.js`, or any markup/interaction logic in the prototype — style only (`<style>` blocks, CSS files, token values, shared classname rules). In a site prototype, the frame markup inside `shared/frame.js` counts as markup: out of scope.
 - Never touch the mockup — this is one-directional, mockup → prototype, matching `ui-prototype`'s own "style comes from the mockup" rule.
 - Never apply a change without first showing the diff and getting explicit confirmation.
 - Never commit automatically.
@@ -55,6 +56,26 @@ suspect drift or before a review session).
 Identify the target prototype from the request (e.g. "sync the checkout prototype's style", "check if the upload prototype's style is stale"). If ambiguous or unspecified, list every folder under `specs/prototype/*/` (Glob) and ask which one via `AskQuestion`.
 
 If the request instead names a mockup ("did the checkout mockup change since the prototype was built?"), resolve the same way, just from the other direction — find the prototype(s) whose README names that mockup as their style source (see Step 1). Use Grep under `specs/prototype/` when the pairing is not obvious.
+
+A folder `specs/prototype/<shop>/` that contains `shared/` is a **site prototype**: follow the "Site prototypes" section below on top of Steps 1–6.
+
+---
+
+## Site prototypes (ui-prototype site mode)
+
+A site spreads its style over several files, each paired with one mockup. Read the site `README.md` (tables **Pages** and **Frames**) to build the pairings, then run Steps 2–5 once per pairing, one at a time:
+
+| Prototype file | Paired with |
+|---|---|
+| `shared/frames/<frame>.css` | the mockup the README's Frames table names for that frame |
+| `<page-path>/index.html` `<style>` block | the page's source mockup (Pages table) |
+| `shared/base.css` tokens | every frame's mockup: a token stays in `base.css` only while its value is identical in all of them |
+
+- Scope: when the request names a page, sync that page's `<style>` and its frame's CSS only; when it names the site, every pairing; when it names a mockup, every file paired with it (it may be both a frame source and a page source).
+- Step 2 bucket 4 ("new mockup rules not yet in the prototype") looks at the classnames used in the page's markup (`page.js`) or in the frame's markup (`shared/frame.js`), and adds a missing rule to the file that owns it: frame rules to the frame CSS, page rules to the page `<style>`. Never put a frame rule in a page.
+- A token whose value now differs between frame mockups moves out of `base.css` into each frame file: report it as such in Step 3.
+- Step 4: update the site README instead of a per-flow README — a dated sync line per synced pairing, the `responsive:` column of the Pages table if a mockup's level changed, and `consolidated_on:`.
+- Step 5: serve the site (`pnpm dlx serve specs/prototype/<shop> -l 4173`) instead of `Start-Process`, and check every page using a synced frame CSS, not just the page named in the request.
 
 ---
 
