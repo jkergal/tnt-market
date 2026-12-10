@@ -41,6 +41,17 @@ The job has two independent steps, each skipped when its source has not changed:
   - recompute the sale prices of stock lines that follow the pricing rules (manual prices are kept).
 - **Monitoring:** the back-office shows the date of the last successful catalogue and price import, and an alert when prices are older than 36 hours.
 
+## Price snapshots (added after the UI mockups, 2026-12-10)
+
+The consolidated mockups use the daily price history for a 7-day price trend. Rules decided with the product owner:
+
+- **One snapshot = one row per day and per Cardmarket product** (= one printing) with its Normal and Foil trend prices (`trend`, `trend_foil`). Logical key: printing × finish × date.
+- **No language and no condition:** the price guide does not distinguish them, so the trend is the same for every language (the Cardmarket link of the UI filters the language).
+- **Retention:** at least 8 days (J−7 to J0) to compute a 7-day trend; the real retention is decided in the plan of feature 001.
+- **Consumers:** stock entry ("Évolution du prix", feature 007), order preparation (trend per pick line, 011), back-office dashboard (ranking and sparklines, 012). Calculation rules: `.project/ux.md` 4.12. The UI never calls Cardmarket: it only reads the stored snapshots.
+- **Start-up:** until 8 snapshots exist, the UI shows "Tendance indisponible" (the dashboard shows "Tendances disponibles dans N jours"). Option: prefill with the MTGJSON price history (MTGJSON is already the fallback source above).
+- **To check:** how Cardmarket exposes etched printings (separate product or not), which decides whether etched gets its own snapshots.
+
 ## What remains to be done
 
 Create `src/jobs/card-data-sync.ts`, run with `tsx` through `pnpm sync:cards`, with the options `--only catalogue|prices` and `--force`.

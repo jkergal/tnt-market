@@ -1,0 +1,1057 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chiffre d’affaires du jour · Tableau de bord · TNT</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ===== Frame: copied from tnt/stock-management/consolidated/table.html (itself from tnt/stock-entry/consolidated) ===== */
+/* ===== Tier 1: primitives (only referenced by semantic tokens below) ===== */
+:root {
+  color-scheme: dark;
+  --tnt-primitive-neutral-1000: #0a0808;
+  --tnt-primitive-neutral-950: #0e0c0c;
+  --tnt-primitive-neutral-900: #161312;
+  --tnt-primitive-neutral-850: #1d1918;
+  --tnt-primitive-neutral-800: #241f1e;
+  --tnt-primitive-neutral-750: #2b2523;
+  --tnt-primitive-neutral-700: #3a3230;
+  --tnt-primitive-neutral-600: #54494a;
+  --tnt-primitive-neutral-500: #7d706c;
+  --tnt-primitive-neutral-400: #a39591;
+  --tnt-primitive-neutral-300: #cfc4be;
+  --tnt-primitive-neutral-50: #f4eee7;
+  --tnt-primitive-garnet-950: #2a0f14;
+  --tnt-primitive-garnet-700: #a3182f;
+  --tnt-primitive-garnet-600: #b51f38;
+  --tnt-primitive-garnet-400: #e0566a;
+  --tnt-primitive-garnet-300: #f27a8e;
+  --tnt-primitive-garnet-100: #f4dcdd;
+  --tnt-primitive-garnet-glow: #c81e3c;
+  --tnt-primitive-garnet-glow-deep: #be1c38;
+  --tnt-primitive-coral-300: #ff9a72;
+  --tnt-primitive-amber-300: #e9b949;
+  --tnt-primitive-jade-300: #6ccb8f;
+  --tnt-primitive-green-300: #9fdc5a;
+  --tnt-primitive-teal-300: #4fc4cf;
+  --tnt-primitive-lime-300: #b7cf5a;
+  --tnt-primitive-yellow-300: #e3c552;
+  --tnt-primitive-orange-300: #efa24e;
+  --tnt-primitive-tangerine-300: #f2895e;
+  --tnt-primitive-brick-400: #d65a45;
+  --tnt-primitive-foil-cyan: #8ee7f5;
+  --tnt-primitive-foil-lavender: #c3b4ff;
+  --tnt-primitive-foil-gold: #f1dc9a;
+  --tnt-primitive-etched-silver: #d9d3cc;
+
+  /* ===== Tier 2: semantic ===== */
+  --tnt-color-bg-base: var(--tnt-primitive-neutral-950);
+  --tnt-color-bg-elevated: var(--tnt-primitive-neutral-900);
+  --tnt-color-bg-raised: var(--tnt-primitive-neutral-850);
+  --tnt-color-bg-sunken: var(--tnt-primitive-neutral-1000);
+  --tnt-color-bg-control: var(--tnt-primitive-neutral-800);
+  --tnt-color-text-primary: var(--tnt-primitive-neutral-50);
+  --tnt-color-text-secondary: var(--tnt-primitive-neutral-300);
+  --tnt-color-text-muted: var(--tnt-primitive-neutral-400);
+  --tnt-color-border-subtle: var(--tnt-primitive-neutral-750);
+  --tnt-color-border-default: var(--tnt-primitive-neutral-700);
+  --tnt-color-border-kbd: var(--tnt-primitive-neutral-600);
+  --tnt-color-border-control: var(--tnt-primitive-neutral-500);
+  --tnt-color-border-focus: var(--tnt-primitive-neutral-50);
+  --tnt-color-accent: var(--tnt-primitive-garnet-700);
+  --tnt-color-accent-hover: var(--tnt-primitive-garnet-600);
+  --tnt-color-accent-edge: var(--tnt-primitive-garnet-400);
+  --tnt-color-accent-text: var(--tnt-primitive-garnet-300);
+  --tnt-color-accent-subtle: var(--tnt-primitive-garnet-950);
+  --tnt-color-accent-foreground: var(--tnt-primitive-neutral-50);
+  --tnt-color-accent-foreground-muted: var(--tnt-primitive-garnet-100);
+  --tnt-color-text-on-foil: var(--tnt-primitive-neutral-950);
+  --tnt-color-text-on-foil-muted: var(--tnt-primitive-neutral-800);
+  --tnt-color-status-success: var(--tnt-primitive-jade-300);
+  --tnt-color-status-danger: var(--tnt-primitive-coral-300);
+  --tnt-color-status-warning: var(--tnt-primitive-amber-300);
+  --tnt-color-trend-up: var(--tnt-color-status-success);
+  --tnt-color-trend-down: var(--tnt-color-status-warning);
+  --tnt-color-trend-flat: var(--tnt-color-text-secondary);
+  --tnt-color-condition-mt: var(--tnt-primitive-teal-300);
+  --tnt-color-condition-nm: var(--tnt-primitive-green-300);
+  --tnt-color-condition-ex: var(--tnt-primitive-lime-300);
+  --tnt-color-condition-gd: var(--tnt-primitive-yellow-300);
+  --tnt-color-condition-lp: var(--tnt-primitive-orange-300);
+  --tnt-color-condition-pl: var(--tnt-primitive-tangerine-300);
+  --tnt-color-condition-po: var(--tnt-primitive-brick-400);
+  --tnt-color-foil-1: var(--tnt-primitive-foil-cyan);
+  --tnt-color-foil-2: var(--tnt-primitive-foil-lavender);
+  --tnt-color-foil-3: var(--tnt-primitive-foil-gold);
+  --tnt-color-etched: var(--tnt-primitive-etched-silver);
+  --tnt-color-card-frame: var(--tnt-primitive-neutral-1000);
+
+  --tnt-font-sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --tnt-font-display: "Bricolage Grotesque", "IBM Plex Sans", system-ui, sans-serif;
+  --tnt-type-2xs: 0.6875rem;
+  --tnt-type-xs: 0.75rem;
+  --tnt-type-sm: 0.8125rem;
+  --tnt-type-base: 0.875rem;
+  --tnt-type-md: 1rem;
+  --tnt-type-lg: 1.125rem;
+  --tnt-type-xl: 1.375rem;
+  --tnt-type-2xl: 1.5rem;
+  --tnt-type-entry: 1.25rem;
+  --tnt-tracking-caps: 0.07em;
+  --tnt-tracking-label: 0.015em;
+  --tnt-spacing-1: 0.25rem;
+  --tnt-spacing-2: 0.5rem;
+  --tnt-spacing-3: 0.75rem;
+  --tnt-spacing-4: 1rem;
+  --tnt-spacing-5: 1.25rem;
+  --tnt-spacing-6: 1.5rem;
+  --tnt-spacing-8: 2rem;
+  --tnt-radius-sm: 0.1875rem;
+  --tnt-radius-md: 0.3125rem;
+  --tnt-radius-lg: 0.5rem;
+  --tnt-duration-fast: 120ms;
+
+  /* ===== Tier 3: component ===== */
+  --tnt-card-ratio: 63 / 88;
+  --tnt-control-height-sm: 1.75rem;
+  --tnt-control-height-md: 2.25rem;
+  --tnt-control-height-lg: 2.75rem;
+  --tnt-control-height-xl: 3rem;
+  --tnt-topbar-height: 3.5rem;
+  --tnt-topbar-rule: var(--tnt-color-accent);
+  --tnt-size-search: 3.5rem;
+  --tnt-size-lock-set: 16.75rem;
+  --tnt-size-picker: 25.25rem;
+  --tnt-size-tile-action: 1.75rem;
+  --tnt-size-cta: 4rem;
+  --tnt-size-multi: 3rem;
+  --tnt-session-width: 22.5rem;
+  --tnt-line-thumb-width: 3rem;
+  --tnt-panel-bg: var(--tnt-color-bg-elevated);
+  --tnt-panel-border: var(--tnt-color-border-subtle);
+  --tnt-panel-edge: inset 0 1px 0 color-mix(in srgb, var(--tnt-color-text-primary) 5%, transparent);
+  --tnt-surface-inset-card: color-mix(in srgb, var(--tnt-color-bg-sunken) 50%, transparent);
+  --tnt-line-success-tint: color-mix(in srgb, var(--tnt-color-status-success) 13%, var(--tnt-color-bg-elevated));
+  --tnt-glow-card-selected: 0 0 70px 6px color-mix(in srgb, var(--tnt-primitive-garnet-glow) 55%, transparent);
+  --tnt-glow-stage: radial-gradient(70% 48% at 30% 34%, color-mix(in srgb, var(--tnt-primitive-garnet-glow-deep) 46%, transparent), color-mix(in srgb, var(--tnt-color-accent) 16%, transparent) 55%, transparent 78%);
+  --tnt-button-primary-bg: var(--tnt-color-accent);
+  --tnt-button-primary-bg-hover: var(--tnt-color-accent-hover);
+  --tnt-button-primary-fg: var(--tnt-color-accent-foreground);
+  --tnt-button-primary-edge: inset 0 0 0 1px var(--tnt-color-accent-edge);
+  --tnt-foil-border: linear-gradient(110deg, var(--tnt-color-foil-1), var(--tnt-color-foil-2), var(--tnt-color-foil-3));
+  --tnt-foil-fill: linear-gradient(110deg, var(--tnt-color-foil-1), var(--tnt-color-foil-2), var(--tnt-color-foil-3));
+  --tnt-foil-surface: linear-gradient(110deg, color-mix(in srgb, var(--tnt-color-foil-1) 12%, var(--tnt-color-bg-control)), color-mix(in srgb, var(--tnt-color-foil-2) 12%, var(--tnt-color-bg-control)) 55%, color-mix(in srgb, var(--tnt-color-foil-3) 12%, var(--tnt-color-bg-control)));
+  --tnt-foil-surface-hover: linear-gradient(110deg, color-mix(in srgb, var(--tnt-color-foil-1) 20%, var(--tnt-color-bg-raised)), color-mix(in srgb, var(--tnt-color-foil-2) 20%, var(--tnt-color-bg-raised)) 55%, color-mix(in srgb, var(--tnt-color-foil-3) 20%, var(--tnt-color-bg-raised)));
+  --tnt-card-hero-shadow: 0 1.25rem 2rem -1rem var(--tnt-color-bg-sunken);
+  --tnt-focus-ring: 0 0 0 2px var(--tnt-color-bg-base), 0 0 0 4px var(--tnt-color-border-focus);
+  --tnt-focus-ring-inset: inset 0 0 0 2px var(--tnt-color-bg-base), inset 0 0 0 4px var(--tnt-color-border-focus);
+  --tnt-line-marker-width: 2px;
+  /* Fluid desktop columns (>= 80rem): picker and card column shrink on 1280-1440 wide screens */
+  --se-picker-col: clamp(19rem, 28vw, var(--tnt-size-picker));
+  --se-card-col: clamp(12rem, 16.67vw, 15rem);
+  --se-stage-gap: clamp(1rem, 1.67vw, var(--tnt-spacing-6));
+}
+
+/* ===== Base ===== */
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--tnt-color-bg-base); color: var(--tnt-color-text-primary);
+  font-family: var(--tnt-font-sans); font-size: var(--tnt-type-base); line-height: 1.45;
+  -webkit-font-smoothing: antialiased; font-variant-numeric: tabular-nums lining-nums;
+}
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+button:disabled { cursor: not-allowed; }
+:focus-visible { outline: none; box-shadow: var(--tnt-focus-ring); }
+h1, h2, h3, p, ol, ul, dl { margin: 0; }
+ol, ul { padding: 0; list-style: none; }
+.se-visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; margin: -1px; }
+.se-skip {
+  position: absolute; left: var(--tnt-spacing-2); top: -3rem; z-index: 30; padding: var(--tnt-spacing-2) var(--tnt-spacing-3);
+  background: var(--tnt-button-primary-bg); color: var(--tnt-button-primary-fg); box-shadow: var(--tnt-button-primary-edge);
+  border-radius: var(--tnt-radius-md); font-weight: 600; text-decoration: none;
+}
+.se-skip:focus-visible { top: var(--tnt-spacing-2); box-shadow: var(--tnt-button-primary-edge), var(--tnt-focus-ring); }
+.se-icon { width: 1rem; height: 1rem; flex: none; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+.se-num { font-variant-numeric: tabular-nums lining-nums; white-space: nowrap; }
+.se-muted { color: var(--tnt-color-text-muted); font-weight: 400; }
+.se-sep { color: var(--tnt-color-text-muted); }
+.se-disp { font-family: var(--tnt-font-display); font-optical-sizing: auto; }
+
+/* ===== Atoms: badges and key caps share one box model ===== */
+.se-setcode, .se-cond, .se-lang, .se-finish, .se-kbd {
+  box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center;
+  height: 1.25rem; padding: 0 0.25rem; line-height: 1; letter-spacing: 0;
+  border-radius: var(--tnt-radius-sm); font-size: var(--tnt-type-2xs); font-weight: 400; white-space: nowrap;
+}
+.se-kbd {
+  min-width: 1.25rem; border: 1px solid var(--tnt-color-border-kbd); box-shadow: inset 0 -1px 0 var(--tnt-color-border-kbd);
+  background: var(--tnt-color-bg-control); color: var(--tnt-color-text-secondary); font-family: var(--tnt-font-sans); font-variant-numeric: tabular-nums;
+}
+.se-kbd--mini { height: 1rem; min-width: 1rem; font-size: calc(var(--tnt-type-2xs) - 0.0625rem); }
+.se-kbd--label { height: 1.125rem; font-size: calc(var(--tnt-type-2xs) - 0.0625rem); }
+.se-setcode { min-width: 2.25rem; border: 1px solid var(--tnt-color-border-default); color: var(--tnt-color-text-primary); letter-spacing: var(--tnt-tracking-caps); font-variant-numeric: tabular-nums lining-nums; }
+.se-cond {
+  --se-cond-color: var(--tnt-color-condition-nm);
+  gap: 0.25rem; border: 1px solid color-mix(in srgb, var(--se-cond-color) 45%, transparent);
+  background: color-mix(in srgb, var(--se-cond-color) 10%, var(--tnt-color-bg-elevated)); color: var(--tnt-color-text-primary); letter-spacing: var(--tnt-tracking-caps);
+}
+.se-cond::before, .se-chip[class*="se-cond--"]::before { content: ""; width: 0.375rem; height: 0.375rem; border-radius: 50%; background: var(--se-cond-color); flex: none; }
+.se-cond--mt { --se-cond-color: var(--tnt-color-condition-mt); }
+.se-cond--nm { --se-cond-color: var(--tnt-color-condition-nm); }
+.se-cond--ex { --se-cond-color: var(--tnt-color-condition-ex); }
+.se-cond--gd { --se-cond-color: var(--tnt-color-condition-gd); }
+.se-cond--lp { --se-cond-color: var(--tnt-color-condition-lp); }
+.se-cond--pl { --se-cond-color: var(--tnt-color-condition-pl); }
+.se-cond--po { --se-cond-color: var(--tnt-color-condition-po); }
+.se-lang { border: 1px solid var(--tnt-color-border-subtle); background: var(--tnt-color-bg-control); color: var(--tnt-color-text-secondary); letter-spacing: var(--tnt-tracking-caps); }
+.se-finish { border: 1px solid var(--tnt-color-border-default); color: var(--tnt-color-text-secondary); letter-spacing: 0.02em; }
+.se-finish--foil { color: var(--tnt-color-text-primary); border-color: transparent; background: linear-gradient(var(--tnt-color-bg-raised), var(--tnt-color-bg-raised)) padding-box, var(--tnt-foil-border) border-box; }
+.se-finish--etched { color: var(--tnt-color-text-primary); border-style: dashed; border-color: var(--tnt-color-etched); }
+.se-count {
+  display: inline-flex; align-items: center; justify-content: center; min-width: 1.25rem; height: 1.25rem; padding: 0 0.25rem;
+  border-radius: var(--tnt-radius-sm); border: 1px solid var(--tnt-color-border-default); background: var(--tnt-color-bg-control);
+  color: var(--tnt-color-text-primary); font-size: var(--tnt-type-2xs); font-variant-numeric: tabular-nums;
+}
+.se-pending-chip {
+  box-sizing: border-box; display: inline-flex; align-items: center; height: 1.25rem; padding: 0 0.25rem; line-height: 1; white-space: nowrap;
+  border: 1px dashed color-mix(in srgb, var(--tnt-color-status-warning) 70%, transparent); border-radius: var(--tnt-radius-sm);
+  color: var(--tnt-color-status-warning); font-size: var(--tnt-type-2xs);
+}
+
+/* ===== Card image (63:88) ===== */
+.se-card-img { display: block; width: 100%; height: auto; aspect-ratio: var(--tnt-card-ratio); border-radius: 4.75% / 3.4%; background: var(--tnt-color-card-frame); object-fit: cover; }
+
+/* ===== Back-office top bar ===== */
+.se-topbar {
+  position: relative; z-index: 6; flex: none; display: flex; align-items: center; gap: var(--tnt-spacing-8);
+  height: var(--tnt-topbar-height); padding-inline: var(--tnt-spacing-6);
+  background: var(--tnt-color-bg-base); border-top: 2px solid var(--tnt-topbar-rule); border-bottom: 1px solid var(--tnt-color-border-subtle);
+}
+.se-brand { display: inline-flex; align-items: center; gap: var(--tnt-spacing-2); color: var(--tnt-color-text-primary); text-decoration: none; white-space: nowrap; font-family: var(--tnt-font-display); font-size: var(--tnt-type-lg); font-weight: 600; letter-spacing: -0.005em; font-optical-sizing: auto; }
+.se-brand-logo { display: block; height: 1.85rem; width: auto; flex: none; }
+.se-brand-mark { color: var(--tnt-color-text-primary); }
+.se-brand-tag { font-family: var(--tnt-font-sans); font-size: var(--tnt-type-xs); font-weight: 400; color: var(--tnt-color-text-muted); }
+.se-menu-btn { display: none; align-items: center; justify-content: center; width: var(--tnt-control-height-lg); height: var(--tnt-control-height-lg); border: 1px solid var(--tnt-color-border-control); border-radius: var(--tnt-radius-md); background: none; }
+.se-nav { display: flex; align-items: stretch; height: 100%; gap: var(--tnt-spacing-1); }
+.se-nav-link { position: relative; display: inline-flex; align-items: center; gap: var(--tnt-spacing-2); padding-inline: 0.875rem; color: var(--tnt-color-text-secondary); text-decoration: none; font-weight: 500; white-space: nowrap; }
+.se-nav-link:hover { color: var(--tnt-color-text-primary); }
+.se-nav-link[aria-current="page"] { color: var(--tnt-color-text-primary); font-weight: 600; }
+.se-nav-link[aria-current="page"]::after { content: ""; position: absolute; left: 0.875rem; right: 0.875rem; bottom: -1px; height: 2px; background: var(--tnt-color-accent-text); }
+.se-nav-current { font-size: var(--tnt-type-xs); color: var(--tnt-color-text-muted); font-weight: 500; }
+.se-topbar-actions { margin-left: auto; display: flex; align-items: center; gap: var(--tnt-spacing-4); }
+.se-palette-btn {
+  display: inline-flex; align-items: center; gap: var(--tnt-spacing-2); width: 18.75rem; height: var(--tnt-control-height-md); padding: 0 var(--tnt-spacing-2) 0 var(--tnt-spacing-3);
+  border: 1px solid var(--tnt-color-border-default); border-radius: var(--tnt-radius-lg); background: var(--tnt-color-bg-elevated); color: var(--tnt-color-text-muted);
+}
+.se-palette-btn:hover { border-color: var(--tnt-color-border-control); color: var(--tnt-color-text-secondary); }
+.se-palette-label { margin-right: auto; }
+.se-tool-btn { display: inline-flex; align-items: center; gap: var(--tnt-spacing-2); height: var(--tnt-control-height-md); padding: 0 var(--tnt-spacing-2); border: 1px solid transparent; border-radius: var(--tnt-radius-md); background: none; color: var(--tnt-color-text-secondary); font-weight: 500; }
+.se-tool-btn:hover { background: var(--tnt-color-bg-raised); color: var(--tnt-color-text-primary); }
+.se-avatar { display: inline-flex; align-items: center; justify-content: center; width: 1.75rem; height: 1.75rem; border-radius: 50%; background: var(--tnt-color-accent-subtle); border: 1px solid var(--tnt-color-accent-edge); font-size: var(--tnt-type-2xs); font-weight: 700; color: var(--tnt-color-text-primary); }
+.se-role { font-size: var(--tnt-type-xs); font-weight: 400; color: var(--tnt-color-text-muted); }
+
+/* ===== Page shell ===== */
+.se-root { min-height: 100dvh; display: flex; flex-direction: column; }
+.se-main { flex: 1; min-width: 0; display: flex; flex-direction: column; padding: var(--tnt-spacing-2); gap: var(--tnt-spacing-2); }
+.se-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--tnt-spacing-3); }
+.se-left { display: flex; flex-direction: column; gap: var(--tnt-spacing-3); min-width: 0; }
+.se-work { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--tnt-spacing-3); min-width: 0; }
+.se-panel {
+  display: flex; flex-direction: column; min-width: 0; min-height: 0;
+  background: var(--tnt-panel-bg); border: 1px solid var(--tnt-panel-border); border-radius: var(--tnt-radius-lg); box-shadow: var(--tnt-panel-edge);
+}
+.se-panel-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--tnt-spacing-2); padding: var(--tnt-spacing-3) var(--tnt-spacing-4) var(--tnt-spacing-2); }
+.se-panel-title { font-size: var(--tnt-type-base); font-weight: 600; letter-spacing: var(--tnt-tracking-label); color: var(--tnt-color-text-primary); }
+.se-hint { display: inline-flex; align-items: center; gap: 0.1875rem; font-size: var(--tnt-type-xs); color: var(--tnt-color-text-muted); }
+.se-control-label { display: flex; align-items: center; gap: var(--tnt-spacing-2); font-size: var(--tnt-type-xs); font-weight: 500; letter-spacing: var(--tnt-tracking-label); color: var(--tnt-color-text-secondary); }
+.se-control-label .se-icon { width: 0.75rem; height: 0.75rem; color: var(--tnt-color-text-muted); }
+.se-control-label .se-kbd { margin-left: auto; }
+
+.se-resolve, .se-ghost-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--tnt-spacing-2); height: var(--tnt-control-height-md); padding: 0 0.875rem; line-height: 1;
+  border-radius: var(--tnt-radius-md); font-size: var(--tnt-type-sm); font-weight: 500; white-space: nowrap;
+}
+.se-resolve { border: 1px solid color-mix(in srgb, var(--tnt-color-status-warning) 60%, transparent); background: color-mix(in srgb, var(--tnt-color-status-warning) 8%, var(--tnt-panel-bg)); color: var(--tnt-color-status-warning); }
+.se-resolve .se-icon { width: 0.875rem; height: 0.875rem; }
+.se-ghost-btn { border: 1px solid var(--tnt-color-border-control); background: var(--tnt-color-bg-control); }
+.se-ghost-btn:hover { background: var(--tnt-color-bg-raised); }
+.se-btn-primary {
+  display: flex; align-items: center; justify-content: space-between; gap: var(--tnt-spacing-2); min-height: 3.5rem; padding: var(--tnt-spacing-2) var(--tnt-spacing-4);
+  border: 0; border-radius: var(--tnt-radius-md); background: var(--tnt-button-primary-bg); color: var(--tnt-button-primary-fg); box-shadow: var(--tnt-button-primary-edge);
+  font-size: var(--tnt-type-md); font-weight: 600; text-align: left; transition: transform var(--tnt-duration-fast) ease-out;
+}
+.se-btn-primary:hover { background: var(--tnt-button-primary-bg-hover); }
+.se-btn-primary:active { transform: scale(0.99); }
+.se-btn-primary:focus-visible { box-shadow: var(--tnt-button-primary-edge), var(--tnt-focus-ring); }
+.se-btn-primary .se-kbd { background: transparent; color: var(--tnt-button-primary-fg); border-color: color-mix(in srgb, var(--tnt-color-text-primary) 50%, transparent); box-shadow: inset 0 -1px 0 color-mix(in srgb, var(--tnt-color-text-primary) 50%, transparent); }
+.se-btn-secondary { display: flex; align-items: center; justify-content: space-between; gap: var(--tnt-spacing-2); min-height: var(--tnt-control-height-lg); padding: 0 var(--tnt-spacing-4); border: 1px solid var(--tnt-color-border-control); border-radius: var(--tnt-radius-md); background: var(--tnt-color-bg-control); font-weight: 500; text-align: left; }
+.se-btn-secondary:hover { background: var(--tnt-color-bg-raised); border-color: var(--tnt-color-text-secondary); }
+
+/* ===== Frame: top bar labels drop as the width shrinks, desktop spacing (from the anchor) ===== */
+.se-user-name, .se-role, .se-tool-label, .se-palette-label { white-space: nowrap; }
+.se-topbar { gap: clamp(var(--tnt-spacing-4), 2.2vw, var(--tnt-spacing-8)); }
+.se-palette-btn { width: clamp(15rem, 18vw, 18.75rem); }
+/* The label shrinks with an ellipsis, the shortcut never leaves the field */
+.se-palette-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.se-palette-btn > .se-icon, .se-palette-btn .se-kbd { flex: none; }
+@media (max-width: 89.99rem) { .se-role { display: none; } }
+@media (max-width: 84.99rem) { .se-tool-label, .se-user-name { display: none; } }
+@media (max-width: 79.99rem) {
+  .se-topbar { gap: var(--tnt-spacing-4); padding-inline: var(--tnt-spacing-4); }
+  .se-topbar-actions { gap: var(--tnt-spacing-2); }
+  .se-palette-btn { width: clamp(11rem, 19vw, 15rem); min-width: 0; } /* keeps its placeholder: the label truncates, never disappears */
+  .se-user-name, .se-tool-label, .se-role, .se-tool-btn .se-kbd { display: none; }
+}
+@media (min-width: 64rem) {
+  .se-main { padding: var(--tnt-spacing-4) var(--tnt-spacing-6) var(--tnt-spacing-6); gap: var(--tnt-spacing-3); }
+}
+@media (max-width: 63.99rem) {
+  .se-main { padding: var(--tnt-spacing-3); }
+  .se-brand-tag { display: none; }
+  .se-nav { gap: 0; }
+  .se-nav-link { padding-inline: var(--tnt-spacing-2); }
+  .se-nav-link[aria-current="page"]::after { left: var(--tnt-spacing-2); right: var(--tnt-spacing-2); }
+}
+@media (max-width: 47.99rem) {
+  .se-topbar { gap: var(--tnt-spacing-2); padding-inline: var(--tnt-spacing-2); height: 3.5rem; }
+  .se-menu-btn { display: inline-flex; }
+  .se-nav { display: none; }
+  .se-nav-current { display: none; }
+  .se-palette-btn, .se-tool-btn { height: var(--tnt-control-height-lg); min-width: var(--tnt-control-height-lg); justify-content: center; padding: 0 var(--tnt-spacing-2); }
+  .se-palette-btn .se-kbd, .se-help-btn { display: none; }
+  /* Header: [menu] [logo] [search field takes the rest] [avatar] */
+  .se-topbar-actions { flex: 1 1 auto; min-width: 0; margin-left: 0; gap: var(--tnt-spacing-2); }
+  .se-palette-btn { flex: 1 1 auto; justify-content: flex-start; gap: var(--tnt-spacing-2); padding: 0 var(--tnt-spacing-3); background: var(--tnt-color-bg-sunken); }
+  .se-palette-btn .se-palette-label { display: block; margin-right: 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; font-size: var(--tnt-type-sm); }
+  .se-tool-btn { flex: none; }
+  .se-main { padding: var(--tnt-spacing-2); gap: var(--tnt-spacing-2); }
+  .se-resolve, .se-ghost-btn { height: var(--tnt-control-height-lg); }
+}
+@media (min-width: 48rem) { .se-nav-current { display: none; } }
+
+/* ===== Segmented control: copied from tnt/stock-entry/consolidated/mixed-batch.html ===== */
+.se-segmented { flex: none; min-width: 0; display: flex; gap: 2px; padding: 2px; height: var(--tnt-size-multi); border: 1px solid var(--tnt-color-border-control); border-radius: var(--tnt-radius-md); background: var(--tnt-color-bg-sunken); }
+.se-segmented-btn { flex: none; display: inline-flex; align-items: center; justify-content: center; line-height: 1; padding: 0 0.5rem; font-size: var(--tnt-type-xs); border: 1px solid transparent; border-radius: var(--tnt-radius-sm); background: none; color: var(--tnt-color-text-secondary); font-weight: 500; white-space: nowrap; }
+.se-segmented-btn:hover { color: var(--tnt-color-text-primary); }
+.se-segmented-btn[aria-checked="true"] { background: var(--tnt-color-bg-raised); color: var(--tnt-color-text-primary); font-weight: 600; }
+.se-segmented-btn--foil[aria-checked="true"] { border-color: transparent; background: linear-gradient(var(--tnt-color-bg-raised), var(--tnt-color-bg-raised)) padding-box, var(--tnt-foil-border) border-box; }
+
+/* ===== Dashboard: tokens added for this screen (second :root block) ===== */
+:root {
+  /* Copied from tnt/order-preparation/consolidated (price trend) */
+  --tnt-primitive-emerald-300: #3ee08f;
+  --tnt-color-trend-strong-up: var(--tnt-primitive-emerald-300);
+  --tnt-color-trend-strong-down: var(--tnt-color-status-danger);
+  --tnt-size-trend-legend: 26rem;
+  /* New for the dashboard */
+  --tnt-color-chart-current: var(--tnt-color-accent-text);
+  --tnt-color-chart-previous: var(--tnt-color-text-muted);
+  --tnt-color-chart-grid: var(--tnt-color-border-subtle);
+  --tnt-size-sparkline: 6.5rem;
+  --tnt-size-chart: 12rem;
+  --tnt-size-mover-thumb: 2.5rem;
+  --tnt-skeleton-bg: var(--tnt-color-bg-raised);
+  --tnt-tooltip-shadow: 0 0.5rem 1.25rem color-mix(in srgb, var(--tnt-color-bg-sunken) 70%, transparent);
+}
+
+/* ===== Copied from tnt/order-preparation/consolidated/trend-legend.html ===== */
+/* ===== Cardmarket price trend over 7 days: five levels, each with its own colour, icon and word ===== */
+.op-trend {
+  --op-trend-color: var(--tnt-color-trend-flat); --op-trend-tint: 10%; --op-trend-edge: 45%;
+  display: flex; flex-wrap: wrap; align-items: center; gap: var(--tnt-spacing-1) var(--tnt-spacing-2); font-size: var(--tnt-type-xs); color: var(--tnt-color-text-secondary);
+}
+.op-trend--strong-up { --op-trend-color: var(--tnt-color-trend-strong-up); --op-trend-tint: 20%; --op-trend-edge: 75%; }
+.op-trend--up { --op-trend-color: var(--tnt-color-trend-up); }
+.op-trend--flat { --op-trend-color: var(--tnt-color-trend-flat); }
+.op-trend--down { --op-trend-color: var(--tnt-color-trend-down); }
+.op-trend--strong-down { --op-trend-color: var(--tnt-color-trend-strong-down); --op-trend-tint: 20%; --op-trend-edge: 75%; }
+.op-trend-level {
+  display: inline-flex; align-items: center; gap: 0.25rem; height: 1.25rem; padding: 0 0.375rem 0 0.25rem; line-height: 1; white-space: nowrap;
+  border: 1px solid color-mix(in srgb, var(--op-trend-color) var(--op-trend-edge), transparent); border-radius: var(--tnt-radius-sm);
+  background: color-mix(in srgb, var(--op-trend-color) var(--op-trend-tint), var(--tnt-color-bg-elevated));
+  color: var(--op-trend-color); font-size: var(--tnt-type-2xs); font-weight: 600; letter-spacing: var(--tnt-tracking-label);
+}
+.op-trend-level .se-icon { width: 0.875rem; height: 0.875rem; stroke-width: 2.25; }
+.op-trend-delta b { color: var(--op-trend-color); font-weight: 600; }
+.op-trend--flat .op-trend-delta b { color: var(--tnt-color-text-primary); }
+/* Sits above the label stretched over the line, so following the link never checks the line */
+.op-trend-link {
+  position: relative; z-index: 1; display: inline-flex; align-items: center; gap: 0.1875rem; border-radius: var(--tnt-radius-sm);
+  color: var(--tnt-color-text-secondary); font-weight: 500; white-space: nowrap;
+  text-decoration: underline; text-decoration-color: var(--tnt-color-border-control); text-underline-offset: 0.2em;
+}
+.op-trend-link:hover { color: var(--tnt-color-text-primary); text-decoration-color: currentColor; }
+.op-trend-link .se-icon { width: 0.75rem; height: 0.75rem; }
+
+/* Legend: native disclosure in the pick list toolbar, the panel floats over the list */
+.op-legend { position: relative; }
+.op-legend > summary { list-style: none; }
+.op-legend > summary::-webkit-details-marker { display: none; }
+.op-legend[open] > summary { background: var(--tnt-color-bg-raised); border-color: var(--tnt-color-text-secondary); }
+.op-legend-pop {
+  position: absolute; z-index: 7; right: 0; top: calc(100% + var(--tnt-spacing-2)); width: min(var(--tnt-size-trend-legend), calc(100vw - 2rem));
+  display: grid; gap: var(--tnt-spacing-3); padding: var(--tnt-spacing-4);
+  background: var(--tnt-color-bg-raised); border: 1px solid var(--tnt-color-border-default); border-radius: var(--tnt-radius-lg);
+  box-shadow: var(--tnt-card-hero-shadow), var(--tnt-panel-edge);
+}
+.op-legend-title { font-size: var(--tnt-type-base); font-weight: 600; letter-spacing: var(--tnt-tracking-label); }
+.op-legend-intro { font-size: var(--tnt-type-sm); color: var(--tnt-color-text-secondary); }
+.op-legend-list { display: grid; gap: var(--tnt-spacing-2); }
+.op-legend-list .op-trend { display: grid; grid-template-columns: 7.5rem minmax(0, 1fr); gap: var(--tnt-spacing-3); }
+.op-legend-list .op-trend-level { justify-self: start; }
+.op-legend-rule { font-size: var(--tnt-type-sm); color: var(--tnt-color-text-primary); }
+@media (max-width: 47.99rem) {
+  .op-trend-link { padding: 0.75rem 0.25rem; margin: -0.75rem -0.25rem; }
+  /* The panel spans the pick list (its containing block), right under the toggle */
+  .op-legend { position: static; }
+  .op-legend-pop { left: var(--tnt-spacing-2); right: var(--tnt-spacing-2); top: auto; width: auto; margin-top: var(--tnt-spacing-2); }
+  .op-legend-list .op-trend { grid-template-columns: 7rem minmax(0, 1fr); }
+}
+
+/* ===== Card zoom: CSS-only overlay (:target). Closes with the cross, a click outside the card, or Escape ===== */
+:root {
+  --tnt-color-scrim: color-mix(in srgb, var(--tnt-color-bg-sunken) 86%, transparent);
+  --tnt-size-zoom-card: min(88vw, 30rem, calc((100dvh - 9rem) * 63 / 88));
+}
+.op-namerow { display: flex; align-items: flex-start; gap: var(--tnt-spacing-2); min-width: 0; }
+.op-namerow .op-name { flex: 0 1 auto; min-width: 0; }
+/* Sits above the label stretched over the line, so opening the zoom never checks the line */
+.op-zoom-btn {
+  position: relative; z-index: 1; flex: none; display: inline-flex; align-items: center; justify-content: center;
+  width: var(--tnt-control-height-md); height: var(--tnt-control-height-md); margin-block: -0.5rem;
+  border: 1px solid var(--tnt-color-border-control); border-radius: var(--tnt-radius-md); background: var(--tnt-color-bg-control);
+  color: var(--tnt-color-text-secondary); text-decoration: none;
+}
+.op-zoom-btn:hover { background: var(--tnt-color-bg-raised); border-color: var(--tnt-color-text-secondary); color: var(--tnt-color-text-primary); }
+.op-zoom-btn .se-icon { width: 1.125rem; height: 1.125rem; }
+.op-zoom { display: none; position: fixed; inset: 0; z-index: 60; align-items: center; justify-content: center; padding: var(--tnt-spacing-4); overscroll-behavior: contain; }
+.op-zoom:target, .op-zoom--open { display: flex; }
+body:has(.op-zoom:target) { overflow: hidden; }
+.op-zoom-backdrop { position: absolute; inset: 0; background: var(--tnt-color-scrim); cursor: zoom-out; }
+.op-zoom-card { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: var(--tnt-spacing-3); margin: 0; }
+.op-zoom-card .se-card-img { width: var(--tnt-size-zoom-card); box-shadow: var(--tnt-card-hero-shadow), 0 0 0 1px var(--tnt-color-border-default); }
+.op-zoom-card figcaption { max-width: var(--tnt-size-zoom-card); text-align: center; font-size: var(--tnt-type-sm); color: var(--tnt-color-text-secondary); text-wrap: balance; }
+.op-zoom-close {
+  position: absolute; z-index: 2; top: var(--tnt-spacing-4); right: var(--tnt-spacing-4); display: inline-flex; align-items: center; justify-content: center;
+  width: var(--tnt-control-height-lg); height: var(--tnt-control-height-lg); border: 1px solid var(--tnt-color-border-control); border-radius: var(--tnt-radius-md);
+  background: var(--tnt-color-bg-elevated); color: var(--tnt-color-text-primary); text-decoration: none;
+}
+.op-zoom-close:hover { background: var(--tnt-color-bg-raised); border-color: var(--tnt-color-text-secondary); }
+.op-zoom-close .se-icon { width: 1.25rem; height: 1.25rem; }
+@media (max-width: 47.99rem) {
+  .op-zoom-btn { width: var(--tnt-control-height-lg); height: var(--tnt-control-height-lg); margin-block: -0.75rem; }
+  .op-zoom-close { top: var(--tnt-spacing-2); right: var(--tnt-spacing-2); }
+}
+
+.op-unverified {
+  display: flex; align-items: center; gap: 0.25rem; width: fit-content; margin-top: var(--tnt-spacing-1); height: 1.5rem; padding: 0 var(--tnt-spacing-2);
+  border: 1px dashed color-mix(in srgb, var(--tnt-color-status-warning) 70%, transparent); border-radius: var(--tnt-radius-sm);
+  color: var(--tnt-color-status-warning); font-size: var(--tnt-type-xs); font-weight: 600; white-space: nowrap;
+}
+.op-unverified .se-icon { width: 0.875rem; height: 0.875rem; }
+.op-danger { display: grid; gap: var(--tnt-spacing-2); padding: var(--tnt-spacing-3) var(--tnt-spacing-4) var(--tnt-spacing-4); border-top: 1px solid var(--tnt-color-border-subtle); }
+.op-cancel {
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--tnt-spacing-2); height: var(--tnt-control-height-lg); padding: 0 var(--tnt-spacing-3);
+  border: 1px solid color-mix(in srgb, var(--tnt-color-status-danger) 60%, transparent); border-radius: var(--tnt-radius-md); background: none;
+  color: var(--tnt-color-status-danger); font-size: var(--tnt-type-sm); font-weight: 600;
+}
+.op-cancel:hover { background: color-mix(in srgb, var(--tnt-color-status-danger) 12%, transparent); }
+.op-note { font-size: var(--tnt-type-xs); color: var(--tnt-color-text-muted); }
+
+/* ===== Page ===== */
+a.se-ghost-btn, a.se-btn-secondary { color: inherit; text-decoration: none; }
+.db-page { display: flex; flex-direction: column; gap: var(--tnt-spacing-4); width: 100%; max-width: 90rem; margin-inline: auto; min-width: 0; }
+.db-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--tnt-spacing-1) var(--tnt-spacing-4); }
+.db-title { font-family: var(--tnt-font-display); font-optical-sizing: auto; font-size: var(--tnt-type-2xl); font-weight: 600; line-height: 1.1; letter-spacing: -0.01em; }
+.db-sub { font-size: var(--tnt-type-sm); color: var(--tnt-color-text-secondary); }
+.db-sub b { font-weight: 600; color: var(--tnt-color-text-primary); }
+.db-h2 { font-family: var(--tnt-font-display); font-optical-sizing: auto; font-size: var(--tnt-type-lg); font-weight: 600; line-height: 1.2; letter-spacing: -0.005em; }
+.db-section-sub { font-size: var(--tnt-type-xs); color: var(--tnt-color-text-secondary); }
+.db-link { color: var(--tnt-color-text-primary); font-size: var(--tnt-type-sm); font-weight: 500; text-decoration: underline; text-decoration-color: var(--tnt-color-border-control); text-underline-offset: 0.2em; border-radius: var(--tnt-radius-sm); }
+.db-link:hover { text-decoration-color: currentColor; }
+.db-anchor { scroll-margin-top: var(--tnt-spacing-4); }
+
+/* ===== À faire: 4 actions with counters ===== */
+.db-todo-wrap { display: grid; gap: var(--tnt-spacing-2); }
+.db-todo { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--tnt-spacing-2); }
+.db-todo-item { --db-todo-color: var(--tnt-color-text-secondary); min-width: 0; }
+.db-todo-item--orders { --db-todo-color: var(--tnt-color-accent-text); }
+.db-todo-item--overdue { --db-todo-color: var(--tnt-color-status-warning); }
+.db-todo-item--trend { --db-todo-color: var(--tnt-color-trend-strong-up); }
+.db-todo-item--session { --db-todo-color: var(--tnt-color-text-secondary); }
+.db-todo-item--none { --db-todo-color: var(--tnt-color-text-muted); }
+.db-todo-link {
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--tnt-spacing-1) var(--tnt-spacing-3);
+  min-height: 2.75rem; height: 100%; padding: var(--tnt-spacing-2) var(--tnt-spacing-3);
+  background: var(--tnt-panel-bg); border: 1px solid var(--tnt-panel-border); border-radius: var(--tnt-radius-lg);
+  box-shadow: var(--tnt-panel-edge), inset var(--tnt-line-marker-width) 0 0 var(--db-todo-color);
+  color: var(--tnt-color-text-primary); text-decoration: none;
+}
+.db-todo-link:hover { background: var(--tnt-color-bg-raised); border-color: var(--tnt-color-border-default); }
+.db-todo-link:focus-visible { box-shadow: var(--tnt-panel-edge), inset var(--tnt-line-marker-width) 0 0 var(--db-todo-color), var(--tnt-focus-ring); }
+.db-todo-icon { color: var(--db-todo-color); width: 1.25rem; height: 1.25rem; }
+.db-todo-text { min-width: 0; font-size: var(--tnt-type-sm); line-height: 1.3; }
+.db-todo-count { font-family: var(--tnt-font-display); font-size: var(--tnt-type-lg); font-weight: 700; line-height: 1; }
+.db-todo-label { font-weight: 600; }
+.db-todo-meta { display: block; font-size: var(--tnt-type-xs); color: var(--tnt-color-text-secondary); }
+.db-todo-action { display: inline-flex; align-items: center; gap: var(--tnt-spacing-1); color: var(--tnt-color-text-secondary); font-size: var(--tnt-type-sm); font-weight: 500; white-space: nowrap; }
+.db-todo-action .se-icon { width: 0.875rem; height: 0.875rem; }
+.db-todo-link:hover .db-todo-action { color: var(--tnt-color-text-primary); }
+@media (max-width: 47.99rem) {
+  .db-todo-action-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; margin: -1px; }
+}
+@media (min-width: 48rem) {
+  .db-todo { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .db-todo-link { grid-template-columns: auto minmax(0, 1fr); align-items: start; padding: var(--tnt-spacing-3) var(--tnt-spacing-4); row-gap: var(--tnt-spacing-2); }
+  .db-todo-action { grid-column: 1 / -1; align-self: end; }
+}
+@media (min-width: 64rem) { .db-todo { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+
+/* ===== Segmented control used as a set of links between variants (anchor se-segmented) ===== */
+.db-seg { height: var(--tnt-control-height-md); }
+.db-seg .se-segmented-btn { gap: 0.375rem; padding: 0 var(--tnt-spacing-3); font-size: var(--tnt-type-sm); text-decoration: none; }
+.db-seg .se-segmented-btn[aria-current="true"] { background: var(--tnt-color-bg-raised); color: var(--tnt-color-text-primary); font-weight: 600; }
+.db-seg .se-count { height: 1.125rem; }
+/* Touch layouts: each segment keeps a 44px target (frame 2px padding + 1px border on each side) */
+@media (max-width: 47.99rem) { .db-seg { height: calc(2.75rem + 6px); } }
+
+/* ===== Section 3: biggest movers of the stock over 7 days ===== */
+.db-movers { position: relative; }
+.db-movers-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--tnt-spacing-2) var(--tnt-spacing-3); padding: var(--tnt-spacing-3) var(--tnt-spacing-4); }
+.db-movers-titles { display: grid; gap: 0.125rem; min-width: 0; }
+.db-movers-tools { display: flex; flex-wrap: wrap; align-items: center; gap: var(--tnt-spacing-2); }
+.db-mover-cols { display: none; }
+.db-movers-list { display: grid; }
+.db-mover {
+  --db-trend: var(--tnt-color-trend-flat);
+  display: grid; grid-template-columns: 1.25rem 3rem minmax(0, 1fr);
+  grid-template-areas: "rank thumb ident" "rank thumb trend" "spark spark spark" "stock stock stock" "acts acts acts";
+  align-items: start; gap: var(--tnt-spacing-2) var(--tnt-spacing-3); padding: var(--tnt-spacing-3) var(--tnt-spacing-4);
+  border-top: 1px solid var(--tnt-color-border-subtle);
+}
+.db-mover[data-trend="strong-up"] { --db-trend: var(--tnt-color-trend-strong-up); }
+.db-mover[data-trend="up"] { --db-trend: var(--tnt-color-trend-up); }
+.db-mover[data-trend="down"] { --db-trend: var(--tnt-color-trend-down); }
+.db-mover[data-trend="strong-down"] { --db-trend: var(--tnt-color-trend-strong-down); }
+.db-rank { grid-area: rank; padding-top: 0.125rem; font-family: var(--tnt-font-display); font-size: var(--tnt-type-sm); font-weight: 600; color: var(--tnt-color-text-muted); text-align: right; }
+.db-thumb { grid-area: thumb; position: relative; display: block; border-radius: 4.75% / 3.4%; color: var(--tnt-color-text-primary); }
+.db-thumb .se-card-img { width: 100%; }
+.db-thumb-zoom {
+  position: absolute; right: -0.25rem; bottom: -0.25rem; display: inline-flex; align-items: center; justify-content: center; width: 1.25rem; height: 1.25rem;
+  border: 1px solid var(--tnt-color-border-control); border-radius: var(--tnt-radius-sm); background: var(--tnt-color-bg-control); color: var(--tnt-color-text-secondary);
+}
+.db-thumb-zoom .se-icon { width: 0.75rem; height: 0.75rem; }
+.db-thumb:hover .db-thumb-zoom { color: var(--tnt-color-text-primary); border-color: var(--tnt-color-text-secondary); }
+.db-thumb--ph {
+  display: flex; align-items: center; justify-content: center; aspect-ratio: var(--tnt-card-ratio); padding: 0.125rem;
+  border: 1px dashed var(--tnt-color-border-control); background: var(--tnt-color-bg-sunken); color: var(--tnt-color-text-muted);
+  font-size: calc(var(--tnt-type-2xs) - 0.125rem); line-height: 1.1; text-align: center; letter-spacing: var(--tnt-tracking-caps);
+}
+.db-ident { grid-area: ident; display: grid; gap: var(--tnt-spacing-1); min-width: 0; }
+.db-name { font-weight: 600; line-height: 1.25; overflow-wrap: anywhere; }
+.db-attrs { display: flex; flex-wrap: wrap; align-items: center; gap: var(--tnt-spacing-1); }
+.db-attrs .se-num { font-size: var(--tnt-type-xs); font-weight: 600; margin-right: 0.125rem; }
+.db-trendcell { grid-area: trend; }
+.db-trendcell .op-trend-delta { white-space: nowrap; }
+.db-spark { grid-area: spark; display: flex; align-items: center; gap: var(--tnt-spacing-3); min-width: 0; }
+.db-sparkline { display: block; flex: none; width: var(--tnt-size-sparkline); height: 2rem; overflow: visible; }
+.db-sparkline path { fill: none; stroke: var(--db-trend); stroke-width: 1.5; stroke-linejoin: round; stroke-linecap: round; }
+.db-sparkline circle { fill: var(--db-trend); }
+.db-sparkline .db-spark-last { stroke: var(--tnt-color-bg-elevated); stroke-width: 1.5; }
+.db-spark-range { font-size: var(--tnt-type-xs); color: var(--tnt-color-text-secondary); white-space: nowrap; }
+.db-spark-range b { color: var(--tnt-color-text-primary); font-weight: 600; }
+.db-stock { grid-area: stock; display: flex; flex-wrap: wrap; align-items: center; gap: var(--tnt-spacing-1) var(--tnt-spacing-2); font-size: var(--tnt-type-xs); color: var(--tnt-color-text-secondary); }
+.db-stock-qty { color: var(--tnt-color-text-primary); font-weight: 600; }
+.db-reserved {
+  display: inline-flex; align-items: center; gap: 0.25rem; height: 1.25rem; padding: 0 0.375rem; border-radius: var(--tnt-radius-sm);
+  border: 1px solid color-mix(in srgb, var(--tnt-color-accent-text) 55%, transparent); background: var(--tnt-color-accent-subtle);
+  color: var(--tnt-color-text-primary); font-size: var(--tnt-type-2xs); font-weight: 600; white-space: nowrap;
+}
+.db-reserved b { letter-spacing: 0.06em; }
+.db-acts { grid-area: acts; display: flex; flex-wrap: wrap; align-items: center; gap: var(--tnt-spacing-2); }
+.db-act {
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--tnt-spacing-1); min-width: 2.75rem; height: 2.75rem; padding: 0 var(--tnt-spacing-2);
+  border: 1px solid var(--tnt-color-border-control); border-radius: var(--tnt-radius-md); background: var(--tnt-color-bg-control);
+  color: var(--tnt-color-text-secondary); font-size: var(--tnt-type-sm); font-weight: 500; white-space: nowrap; text-decoration: none;
+}
+.db-act:hover { background: var(--tnt-color-bg-raised); border-color: var(--tnt-color-text-secondary); color: var(--tnt-color-text-primary); }
+.db-act-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; margin: -1px; }
+.db-movers-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--tnt-spacing-2) var(--tnt-spacing-4); padding: var(--tnt-spacing-3) var(--tnt-spacing-4); border-top: 1px solid var(--tnt-color-border-subtle); }
+.db-movers-foot .se-ghost-btn { min-width: 9rem; }
+.db-empty { display: grid; gap: var(--tnt-spacing-2); justify-items: start; padding: var(--tnt-spacing-5) var(--tnt-spacing-4); border-top: 1px solid var(--tnt-color-border-subtle); }
+.db-empty-title { font-weight: 600; }
+.db-empty p { font-size: var(--tnt-type-sm); color: var(--tnt-color-text-secondary); max-width: 60ch; }
+.db-meter { width: min(100%, 16rem); height: 0.375rem; border-radius: var(--tnt-radius-sm); background: var(--tnt-color-bg-control); overflow: hidden; }
+.db-meter span { display: block; width: var(--db-done); height: 100%; background: var(--tnt-color-accent-text); }
+@media (max-width: 47.99rem) {
+  .db-movers-tools { width: 100%; }
+  .db-movers-tools .db-seg { flex: 1 1 auto; }
+  .db-movers-tools .db-seg .se-segmented-btn { flex: 1 1 0; }
+}
+@media (min-width: 48rem) {
+  .db-mover { grid-template-columns: 1.5rem var(--tnt-size-mover-thumb) minmax(0, 1.15fr) minmax(0, 1fr) auto; grid-template-areas: "rank thumb ident trend spark" "rank thumb ident stock acts"; align-items: center; }
+  .db-acts { justify-content: flex-end; flex-wrap: nowrap; }
+  .db-act { height: var(--tnt-control-height-md); min-width: var(--tnt-control-height-md); }
+  .db-spark { justify-content: flex-end; }
+  .db-spark { flex-direction: column; align-items: flex-end; gap: 0.125rem; }
+}
+@media (min-width: 64rem) {
+  .db-movers { --db-cols: 1.5rem var(--tnt-size-mover-thumb) minmax(0, 1fr) 9.5rem 7.5rem 7.5rem 7.5rem; }
+  .db-mover-cols {
+    display: grid; grid-template-columns: var(--db-cols); gap: var(--tnt-spacing-3); padding: var(--tnt-spacing-2) var(--tnt-spacing-4);
+    border-top: 1px solid var(--tnt-color-border-subtle); font-size: var(--tnt-type-2xs); font-weight: 500; letter-spacing: var(--tnt-tracking-caps); text-transform: uppercase; color: var(--tnt-color-text-muted);
+  }
+  .db-mover-cols span:last-child { text-align: right; }
+  .db-mover { grid-template-columns: var(--db-cols); grid-template-areas: "rank thumb ident trend spark stock acts"; padding-block: var(--tnt-spacing-2); }
+  .db-trendcell { flex-direction: column; align-items: flex-start; gap: 0.125rem; }
+  .db-stock { flex-direction: column; align-items: flex-start; gap: 0.125rem; }
+}
+@media (min-width: 80rem) {
+  .db-movers { --db-cols: 1.5rem var(--tnt-size-mover-thumb) minmax(0, 1fr) 10rem 8rem 8rem 20.5rem; }
+  .db-act-label { position: static; width: auto; height: auto; overflow: visible; clip: auto; margin: 0; }
+}
+
+/* ===== Revenue and overdue orders: side by side from 1024px (2fr / 1fr) ===== */
+.db-pair { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--tnt-spacing-4); align-items: start; }
+@media (min-width: 64rem) { .db-pair { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); } }
+.db-card-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--tnt-spacing-2) var(--tnt-spacing-3); padding: var(--tnt-spacing-3) var(--tnt-spacing-4); border-bottom: 1px solid var(--tnt-color-border-subtle); }
+.db-rev-body { display: grid; gap: var(--tnt-spacing-4); padding: var(--tnt-spacing-4); }
+.db-rev-main { display: grid; gap: var(--tnt-spacing-1); }
+.db-rev-label { font-size: var(--tnt-type-xs); font-weight: 500; letter-spacing: var(--tnt-tracking-label); color: var(--tnt-color-text-secondary); }
+.db-rev-amount { font-family: var(--tnt-font-display); font-optical-sizing: auto; font-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.25rem); font-weight: 600; line-height: 1.05; letter-spacing: -0.01em; }
+.db-compare { display: flex; flex-wrap: wrap; align-items: center; gap: var(--tnt-spacing-1) var(--tnt-spacing-2); font-size: var(--tnt-type-sm); color: var(--tnt-color-text-secondary); }
+.db-compare-chip {
+  display: inline-flex; align-items: center; gap: 0.25rem; height: 1.375rem; padding: 0 0.375rem 0 0.25rem; border-radius: var(--tnt-radius-sm);
+  border: 1px solid color-mix(in srgb, var(--tnt-color-trend-up) 55%, transparent); background: color-mix(in srgb, var(--tnt-color-trend-up) 10%, var(--tnt-color-bg-elevated));
+  color: var(--tnt-color-trend-up); font-size: var(--tnt-type-xs); font-weight: 700; white-space: nowrap;
+}
+.db-compare-chip .se-icon { width: 0.875rem; height: 0.875rem; stroke-width: 2.25; }
+.db-compare-chip--flat { border-color: var(--tnt-color-border-default); background: var(--tnt-color-bg-control); color: var(--tnt-color-text-secondary); }
+
+.db-chart { display: grid; gap: var(--tnt-spacing-2); margin: 0; min-width: 0; }
+.db-chart-plot { display: grid; grid-template-columns: 3.5rem minmax(0, 1fr); padding-top: var(--tnt-spacing-5); }
+.db-chart-y { position: relative; height: var(--tnt-size-chart); }
+.db-chart-y span { position: absolute; right: var(--tnt-spacing-2); top: var(--y); transform: translateY(-50%); font-size: var(--tnt-type-2xs); color: var(--tnt-color-text-muted); white-space: nowrap; }
+.db-chart-area { position: relative; height: var(--tnt-size-chart); }
+.db-chart-svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.db-chart-svg line, .db-chart-svg path { vector-effect: non-scaling-stroke; }
+.db-grid-line { stroke: var(--tnt-color-chart-grid); stroke-width: 1; }
+.db-line-prev { fill: none; stroke: var(--tnt-color-chart-previous); stroke-width: 1.5; stroke-dasharray: 5 4; }
+.db-line-cur { fill: none; stroke: var(--tnt-color-chart-current); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
+.db-now-line { stroke: var(--tnt-color-text-secondary); stroke-width: 1; stroke-dasharray: 2 3; }
+.db-now-label { position: absolute; top: calc(-1 * var(--tnt-spacing-5)); left: var(--x); transform: translateX(-50%); padding: 0 0.25rem; border-radius: var(--tnt-radius-sm); background: var(--tnt-color-bg-control); font-size: var(--tnt-type-2xs); font-weight: 600; color: var(--tnt-color-text-primary); white-space: nowrap; }
+.db-col { position: absolute; top: 0; bottom: 0; left: var(--x); width: var(--w); }
+.db-col:hover, .db-col.is-open { background: color-mix(in srgb, var(--tnt-color-text-primary) 5%, transparent); }
+.db-dot { position: absolute; left: var(--dx, 50%); top: var(--y); width: 0.5rem; height: 0.5rem; margin: -0.25rem 0 0 -0.25rem; border-radius: 50%; background: var(--tnt-color-chart-current); box-shadow: 0 0 0 2px var(--tnt-color-bg-elevated); }
+/* Dense axis (month, one column per day): only today's dot stays, the others show on hover */
+.db-chart--dense .db-dot { opacity: 0; }
+.db-chart--dense .db-col:hover .db-dot, .db-chart--dense .db-col.is-open .db-dot, .db-chart--dense .db-dot--now { opacity: 1; }
+.db-tip {
+  display: none; position: absolute; z-index: 3; left: 50%; bottom: calc(100% - var(--y) + 0.75rem); transform: translateX(-50%); width: max-content; max-width: 14rem;
+  padding: var(--tnt-spacing-2) var(--tnt-spacing-3); border: 1px solid var(--tnt-color-border-default); border-radius: var(--tnt-radius-md);
+  background: var(--tnt-color-bg-raised); box-shadow: var(--tnt-tooltip-shadow); font-size: var(--tnt-type-xs); line-height: 1.35; color: var(--tnt-color-text-secondary);
+}
+.db-tip b { color: var(--tnt-color-text-primary); font-weight: 600; }
+.db-tip-prev { display: block; margin-top: 0.125rem; color: var(--tnt-color-text-muted); }
+.db-col--start .db-tip { left: 0; transform: none; }
+.db-col--end .db-tip { left: auto; right: 0; transform: none; }
+.db-col:hover .db-tip, .db-col.is-open .db-tip { display: block; }
+.db-chart-x { position: relative; height: 1rem; margin-left: 3.5rem; }
+.db-chart-x span { position: absolute; top: 0; left: var(--x); transform: translateX(-50%); font-size: var(--tnt-type-2xs); color: var(--tnt-color-text-muted); white-space: nowrap; }
+.db-chart-x .db-x-today { color: var(--tnt-color-text-primary); font-weight: 600; }
+.db-chart-legend { display: flex; flex-wrap: wrap; gap: var(--tnt-spacing-1) var(--tnt-spacing-4); font-size: var(--tnt-type-xs); color: var(--tnt-color-text-secondary); }
+.db-chart-legend span { display: inline-flex; align-items: center; gap: var(--tnt-spacing-2); }
+.db-swatch { display: inline-block; width: 1.25rem; height: 0; border-top: 2.5px solid var(--tnt-color-chart-current); }
+.db-swatch--prev { border-top: 1.5px dashed var(--tnt-color-chart-previous); }
+.db-chart-empty { position: absolute; inset: 0; display: grid; place-items: center; padding: var(--tnt-spacing-4); text-align: center; font-size: var(--tnt-type-sm); color: var(--tnt-color-text-secondary); }
+.db-chart-empty p { max-width: 32ch; padding: var(--tnt-spacing-2) var(--tnt-spacing-3); border-radius: var(--tnt-radius-md); background: var(--tnt-color-bg-elevated); }
+@media (max-width: 47.99rem) { .db-x-minor { display: none; } .db-chart-plot { grid-template-columns: 3rem minmax(0, 1fr); } .db-chart-x { margin-left: 3rem; } }
+@media (min-width: 48rem) { :root { --tnt-size-chart: 14rem; } }
+
+.db-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr)); gap: var(--tnt-spacing-2); }
+.db-kpi { display: grid; align-content: start; gap: 0.125rem; min-width: 0; padding: var(--tnt-spacing-3); border: 1px solid var(--tnt-color-border-subtle); border-radius: var(--tnt-radius-lg); background: var(--tnt-surface-inset-card); }
+.db-kpi-label { font-size: var(--tnt-type-xs); font-weight: 500; letter-spacing: var(--tnt-tracking-label); color: var(--tnt-color-text-secondary); }
+.db-kpi-value { font-family: var(--tnt-font-display); font-size: var(--tnt-type-xl); font-weight: 600; line-height: 1.15; }
+.db-kpi-meta { font-size: var(--tnt-type-xs); color: var(--tnt-color-text-muted); }
+.db-kpi .db-link { justify-self: start; margin-top: var(--tnt-spacing-1); font-size: var(--tnt-type-xs); }
+
+/* ===== Section 5: orders to follow up ===== */
+.db-od-list { display: grid; }
+.db-od {
+  --db-od-color: var(--tnt-color-status-warning);
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "main total" "acts acts"; gap: var(--tnt-spacing-2) var(--tnt-spacing-3);
+  padding: var(--tnt-spacing-3) var(--tnt-spacing-4); border-top: 1px solid var(--tnt-color-border-subtle);
+  box-shadow: inset var(--tnt-line-marker-width) 0 0 var(--db-od-color);
+}
+.db-od:first-child { border-top: 0; }
+.db-od--skel { --db-od-color: transparent; }
+.db-od--cancel { --db-od-color: var(--tnt-color-status-danger); background: color-mix(in srgb, var(--tnt-color-status-danger) 6%, var(--tnt-color-bg-elevated)); }
+.db-od-main { grid-area: main; display: grid; gap: var(--tnt-spacing-1); min-width: 0; }
+.db-od-top { display: flex; flex-wrap: wrap; align-items: center; gap: var(--tnt-spacing-1) var(--tnt-spacing-2); }
+.db-od-number { font-family: var(--tnt-font-display); font-size: var(--tnt-type-md); font-weight: 600; letter-spacing: 0.08em; }
+.db-od-status {
+  display: inline-flex; align-items: center; gap: 0.25rem; height: 1.25rem; padding: 0 0.375rem 0 0.25rem; border-radius: var(--tnt-radius-sm);
+  border: 1px solid color-mix(in srgb, var(--db-od-color) 60%, transparent); background: color-mix(in srgb, var(--db-od-color) 12%, var(--tnt-color-bg-elevated));
+  color: var(--db-od-color); font-size: var(--tnt-type-2xs); font-weight: 700; white-space: nowrap;
+}
+.db-od-status .se-icon { width: 0.875rem; height: 0.875rem; stroke-width: 2.25; }
+.db-od-client { font-size: var(--tnt-type-sm); font-weight: 500; overflow-wrap: anywhere; }
+.db-od-client .op-unverified { display: inline-flex; margin: 0 0 0 var(--tnt-spacing-1); vertical-align: middle; height: 1.25rem; font-size: var(--tnt-type-2xs); }
+.db-od-meta { font-size: var(--tnt-type-xs); color: var(--tnt-color-text-secondary); }
+.db-od-meta b { color: var(--tnt-color-text-primary); font-weight: 600; }
+.db-od-total { grid-area: total; font-family: var(--tnt-font-display); font-size: var(--tnt-type-md); font-weight: 600; white-space: nowrap; }
+.db-od-acts { grid-area: acts; display: flex; flex-wrap: wrap; gap: var(--tnt-spacing-2); }
+.db-od-acts .se-ghost-btn, .db-od-acts .op-cancel { height: var(--tnt-control-height-md); padding: 0 var(--tnt-spacing-3); font-size: var(--tnt-type-sm); }
+.db-od-acts .se-icon { width: 0.875rem; height: 0.875rem; }
+.db-od-note { padding: var(--tnt-spacing-3) var(--tnt-spacing-4); border-top: 1px solid var(--tnt-color-border-subtle); font-size: var(--tnt-type-xs); color: var(--tnt-color-text-muted); }
+@media (max-width: 47.99rem) { .db-od-acts .se-ghost-btn, .db-od-acts .op-cancel { height: var(--tnt-control-height-lg); } }
+@media (min-width: 48rem) and (max-width: 63.99rem) {
+  .db-od { grid-template-columns: minmax(0, 1fr) auto auto; grid-template-areas: "main total acts"; align-items: center; }
+}
+
+/* ===== Section 6: one shortcut card per back-office section ===== */
+.db-shortcuts { display: grid; gap: var(--tnt-spacing-3); }
+.db-sc-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--tnt-spacing-3); }
+@media (min-width: 48rem) { .db-sc-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 64rem) { .db-sc-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.db-sc-head { display: flex; align-items: center; justify-content: space-between; gap: var(--tnt-spacing-2); padding: var(--tnt-spacing-3) var(--tnt-spacing-4) var(--tnt-spacing-2); }
+.db-sc-title { display: inline-flex; align-items: center; gap: var(--tnt-spacing-2); }
+.db-sc-title .se-icon { color: var(--tnt-color-text-muted); }
+.db-sc-body { display: grid; align-content: start; gap: var(--tnt-spacing-3); padding: 0 var(--tnt-spacing-4) var(--tnt-spacing-4); font-size: var(--tnt-type-sm); }
+.db-sc-text { color: var(--tnt-color-text-secondary); }
+.db-sc-text b { color: var(--tnt-color-text-primary); font-weight: 600; }
+.db-sc-actions { display: flex; flex-wrap: wrap; gap: var(--tnt-spacing-2); }
+.db-sc-actions .se-btn-secondary { min-height: var(--tnt-control-height-md); gap: var(--tnt-spacing-3); font-size: var(--tnt-type-sm); }
+.db-chips { display: flex; flex-wrap: wrap; gap: var(--tnt-spacing-2); }
+.db-chip { display: inline-flex; align-items: center; gap: var(--tnt-spacing-2); height: var(--tnt-control-height-md); padding: 0 var(--tnt-spacing-3); border: 1px solid var(--tnt-color-border-control); border-radius: var(--tnt-radius-md); background: var(--tnt-color-bg-control); color: var(--tnt-color-text-primary); font-size: var(--tnt-type-sm); font-weight: 500; text-decoration: none; white-space: nowrap; }
+.db-chip:hover { background: var(--tnt-color-bg-raised); border-color: var(--tnt-color-text-secondary); }
+.db-stats { display: grid; }
+.db-stat { display: flex; align-items: center; justify-content: space-between; gap: var(--tnt-spacing-3); min-height: var(--tnt-control-height-md); padding: 0 var(--tnt-spacing-2); margin-inline: calc(-1 * var(--tnt-spacing-2)); border-radius: var(--tnt-radius-md); color: var(--tnt-color-text-secondary); text-decoration: none; }
+.db-stat:hover { background: var(--tnt-color-bg-raised); color: var(--tnt-color-text-primary); }
+.db-stat b { font-family: var(--tnt-font-display); font-size: var(--tnt-type-md); font-weight: 600; color: var(--tnt-color-text-primary); }
+.db-log { display: grid; gap: var(--tnt-spacing-2); }
+.db-log li { display: grid; grid-template-columns: 3.25rem minmax(0, 1fr); gap: 0 var(--tnt-spacing-2); font-size: var(--tnt-type-xs); }
+.db-log time { color: var(--tnt-color-text-muted); }
+.db-log-who { font-weight: 600; color: var(--tnt-color-text-primary); }
+.db-log-what { grid-column: 2; color: var(--tnt-color-text-secondary); overflow-wrap: anywhere; }
+@media (max-width: 47.99rem) {
+  .db-chip, .db-stat, .db-sc-actions .se-btn-secondary { min-height: var(--tnt-control-height-lg); height: auto; }
+}
+
+/* ===== Top 20 modal ("Voir plus"): frozen open in trends-top20.html; closes with the cross, the backdrop, "Fermer" or Escape ===== */
+.db-modal { position: fixed; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center; padding: var(--tnt-spacing-6); overscroll-behavior: contain; }
+body:has(.db-modal) { overflow: hidden; }
+.db-modal-backdrop { position: absolute; inset: 0; background: var(--tnt-color-scrim); }
+.db-modal-dialog { position: relative; z-index: 1; display: flex; flex-direction: column; width: min(100%, 80rem); max-height: 100%; background: var(--tnt-panel-bg); border: 1px solid var(--tnt-color-border-default); border-radius: var(--tnt-radius-lg); box-shadow: var(--tnt-card-hero-shadow); }
+.db-modal-head { flex: none; display: flex; align-items: flex-start; justify-content: space-between; gap: var(--tnt-spacing-3); padding: var(--tnt-spacing-3) var(--tnt-spacing-4); border-bottom: 1px solid var(--tnt-color-border-subtle); }
+.db-modal-close { flex: none; display: inline-flex; align-items: center; justify-content: center; width: var(--tnt-control-height-lg); height: var(--tnt-control-height-lg); border: 1px solid var(--tnt-color-border-control); border-radius: var(--tnt-radius-md); background: var(--tnt-color-bg-control); color: var(--tnt-color-text-primary); text-decoration: none; }
+.db-modal-close:hover { background: var(--tnt-color-bg-raised); border-color: var(--tnt-color-text-secondary); }
+.db-modal-close .se-icon { width: 1.25rem; height: 1.25rem; }
+.db-modal-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+.db-modal-dialog .db-movers-foot { flex: none; }
+@media (max-width: 47.9375rem) {
+  .db-modal { padding: 0; }
+  .db-modal-dialog { width: 100%; height: 100dvh; max-height: none; border: 0; border-radius: 0; }
+  .db-modal-dialog .db-movers-foot { padding-bottom: calc(var(--tnt-spacing-3) + env(safe-area-inset-bottom)); }
+  .db-modal-dialog .db-movers-foot .se-ghost-btn { flex: 1 1 auto; min-height: var(--tnt-control-height-lg); }
+}
+
+/* ===== Loading skeletons (final footprint of each block) ===== */
+.db-skel { display: block; width: var(--w, 100%); height: var(--h, 0.75rem); border-radius: var(--tnt-radius-sm); background: var(--tnt-skeleton-bg); animation: db-pulse 1.4s ease-in-out infinite; }
+.db-skel--img { aspect-ratio: var(--tnt-card-ratio); height: auto; border-radius: 4.75% / 3.4%; }
+.db-skel--block { height: 100%; border-radius: var(--tnt-radius-md); }
+.db-skel-stack { display: grid; gap: var(--tnt-spacing-2); min-width: 0; }
+.db-todo-link--skel { pointer-events: none; }
+@keyframes db-pulse { 0%, 100% { opacity: 0.55; } 50% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .db-skel { animation: none; } }
+
+/* Legend: the panel hangs from the right edge of the movers panel, under the toggle, so it never leaves the page */
+@media (min-width: 48rem) {
+  .db-movers .op-legend { position: static; }
+  .db-movers .op-legend-pop { top: auto; right: var(--tnt-spacing-4); margin-top: var(--tnt-spacing-2); }
+}
+
+/* ===== Top bar: one more section ("Accueil"), the bar must still fit between 768 and 1023px ===== */
+@media (max-width: 79.99rem) { .se-brand-tag { display: none; } }
+@media (min-width: 48rem) and (max-width: 63.99rem) {
+  .se-brand-mark { display: none; }
+  .se-nav-link { padding-inline: 0.4375rem; }
+  .se-nav-link[aria-current="page"]::after { left: 0.4375rem; right: 0.4375rem; }
+  .se-palette-btn .se-kbd { display: none; }
+}
+/* From 768px the search field takes the free width between the nav and the tools (up to the anchor width), never shrinks to an icon */
+@media (min-width: 48rem) {
+  .se-topbar-actions { flex: 1 1 auto; min-width: 0; justify-content: flex-end; }
+  .se-palette-btn { flex: 1 1 auto; width: auto; min-width: 7rem; max-width: 18.75rem; }
+}
+
+</style>
+</head>
+<body class="se-root">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+  <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17h.01"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3 2 21h20L12 3z"/><path d="M12 10v5M12 18h.01"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-zoom" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5M11 8v6M8 11h6"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-receipt" viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2V3zM9 8h6M9 12h6"/></symbol>
+  <symbol id="i-stack" viewBox="0 0 24 24"><path d="M12 3 3 8l9 5 9-5-9-5zM3 13l9 5 9-5"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></symbol>
+  <symbol id="i-box" viewBox="0 0 24 24"><path d="M3 7l9-4 9 4v10l-9 4-9-4V7z"/><path d="M3 7l9 4 9-4M12 11v10"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-tag" viewBox="0 0 24 24"><path d="M3 12V4h8l10 10-8 8L3 12z"/><circle cx="7.5" cy="8.5" r="1"/></symbol>
+  <symbol id="i-history" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></symbol>
+  <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 3 5 14h6l-1 7 8-11h-6l1-7z"/></symbol>
+  <symbol id="i-trend-strong-up" viewBox="0 0 24 24"><path d="m7 12 5-5 5 5M7 18l5-5 5 5"/></symbol>
+  <symbol id="i-trend-up" viewBox="0 0 24 24"><path d="M7 17 17 7M9 7h8v8"/></symbol>
+  <symbol id="i-trend-flat" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-trend-down" viewBox="0 0 24 24"><path d="M7 7l10 10M17 9v8H9"/></symbol>
+  <symbol id="i-trend-strong-down" viewBox="0 0 24 24"><path d="m7 6 5 5 5-5M7 12l5 5 5-5"/></symbol>
+  <symbol id="i-external" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></symbol>
+</svg>
+<a class="se-skip" href="#se-main">Aller au contenu</a>
+<header class="se-topbar">
+  <button class="se-menu-btn" type="button" aria-expanded="false" aria-controls="se-nav" aria-label="Ouvrir le menu des sections"><svg class="se-icon" aria-hidden="true"><use href="#i-menu"/></svg></button>
+  <a class="se-brand" href="default.html" aria-label="TNT Back-office, accueil"><img class="se-brand-logo" src="assets/logo.png" alt="" width="1315" height="1197"><span class="se-brand-mark">TNT</span><span class="se-brand-tag">Back-office</span><span class="se-nav-current">· Accueil</span></a>
+  <nav id="se-nav" class="se-nav" aria-label="Sections du back-office">
+    <a class="se-nav-link" href="default.html" aria-current="page">Accueil</a>
+    <a class="se-nav-link" href="#">Saisie</a>
+    <a class="se-nav-link" href="../../stock-management/consolidated/table.html">Stock</a>
+    <a class="se-nav-link" href="#">Commandes <span class="se-count" aria-label="4 commandes à préparer" data-testid="orders-to-prepare-count">4</span></a>
+    <a class="se-nav-link" href="#">Règles de prix</a>
+    <a class="se-nav-link" href="../../stock-management/consolidated/journal.html">Journal</a>
+  </nav>
+  <div class="se-topbar-actions">
+    <button class="se-palette-btn" type="button" data-testid="command-palette-trigger" aria-label="Rechercher ou agir (Ctrl+K)">
+      <svg class="se-icon" aria-hidden="true"><use href="#i-search"/></svg><span class="se-palette-label">Rechercher ou agir…</span><kbd class="se-kbd">Ctrl K</kbd>
+    </button>
+    <button class="se-tool-btn se-help-btn" type="button" aria-label="Raccourcis clavier (?)"><svg class="se-icon" aria-hidden="true"><use href="#i-help"/></svg><span class="se-tool-label">Raccourcis</span><kbd class="se-kbd">?</kbd></button>
+    <button class="se-tool-btn" type="button" aria-label="Menu utilisateur : Léa Martin, admin"><span class="se-avatar" aria-hidden="true">LM</span><span class="se-user-name">Léa Martin</span><span class="se-role">Admin</span></button>
+  </div>
+</header>
+<main id="se-main" class="se-main">
+  <div class="db-page" data-testid="dashboard">
+    <div class="db-head"><h1 class="db-title">Bonjour, Léa</h1><p class="db-sub">Jeudi 10 décembre 2026 · Derniers prix enregistrés : <b>aujourd’hui à 06:00</b></p></div>
+
+    <section class="db-todo-wrap" aria-labelledby="db-todo-title">
+      <h2 class="db-h2" id="db-todo-title">À faire</h2>
+      <ul class="db-todo" data-testid="todo-strip">
+      <li class="db-todo-item db-todo-item--orders" data-testid="todo-item"><a class="db-todo-link" href="../../order-preparation/consolidated/partially-picked.html"><svg class="se-icon db-todo-icon" aria-hidden="true"><use href="#i-receipt"/></svg><span class="db-todo-text"><b class="db-todo-count se-num">4</b> <span class="db-todo-label">commandes à préparer</span><span class="db-todo-meta">la plus ancienne il y a 2 j</span></span><span class="db-todo-action"><span class="db-todo-action-label">Préparer la plus ancienne</span><svg class="se-icon" aria-hidden="true"><use href="#i-arrow"/></svg></span></a></li>
+      <li class="db-todo-item db-todo-item--overdue" data-testid="todo-item"><a class="db-todo-link" href="#relance"><svg class="se-icon db-todo-icon" aria-hidden="true"><use href="#i-clock"/></svg><span class="db-todo-text"><b class="db-todo-count se-num">3</b> <span class="db-todo-label">commandes à relancer</span><span class="db-todo-meta">dont 1 à annuler</span></span><span class="db-todo-action"><span class="db-todo-action-label">Voir les commandes</span><svg class="se-icon" aria-hidden="true"><use href="#i-arrow"/></svg></span></a></li>
+      <li class="db-todo-item db-todo-item--trend" data-testid="todo-item"><a class="db-todo-link" href="#hausses"><svg class="se-icon db-todo-icon" aria-hidden="true"><use href="#i-trend-strong-up"/></svg><span class="db-todo-text"><b class="db-todo-count se-num">5</b> <span class="db-todo-label">cartes en forte hausse dans votre stock</span><span class="db-todo-meta">sur les 7 derniers jours</span></span><span class="db-todo-action"><span class="db-todo-action-label">Voir les hausses</span><svg class="se-icon" aria-hidden="true"><use href="#i-arrow"/></svg></span></a></li>
+      <li class="db-todo-item db-todo-item--session" data-testid="todo-item"><a class="db-todo-link" href="#"><svg class="se-icon db-todo-icon" aria-hidden="true"><use href="#i-box"/></svg><span class="db-todo-text"><span class="db-todo-label">Session de saisie en cours</span><span class="db-todo-meta">23 cartes</span></span><span class="db-todo-action"><span class="db-todo-action-label">Reprendre</span><svg class="se-icon" aria-hidden="true"><use href="#i-arrow"/></svg></span></a></li>
+      </ul>
+    </section>
+
+    <section class="se-panel db-movers db-anchor" id="hausses" aria-labelledby="db-movers-title" data-testid="trend-movers">
+      <div class="db-movers-head">
+        <div class="db-movers-titles"><h2 class="db-h2" id="db-movers-title">Plus fortes hausses du stock · 7 jours</h2><p class="db-section-sub">20 hausses cette semaine · cartes en stock seulement, triées par hausse en euros</p></div>
+        <div class="db-movers-tools">
+        <nav class="se-segmented db-seg" aria-label="Sens de variation">
+          <a class="se-segmented-btn" href="default.html" aria-current="true" data-testid="trend-movers-tab"><svg class="se-icon" aria-hidden="true"><use href="#i-trend-up"/></svg>Hausses <span class="se-count">20</span></a>
+          <a class="se-segmented-btn" href="trends-falls.html" data-testid="trend-movers-tab"><svg class="se-icon" aria-hidden="true"><use href="#i-trend-down"/></svg>Baisses <span class="se-count">3</span></a>
+        </nav>
+        <details class="op-legend" data-testid="trend-legend">
+          <summary class="se-ghost-btn" data-testid="trend-legend-toggle"><svg class="se-icon" aria-hidden="true"><use href="#i-help"/></svg>Tendances</summary>
+          <div class="op-legend-pop">
+            <p class="op-legend-title">Tendance Cardmarket sur 7 jours</p>
+            <p class="op-legend-intro">Le prix de tendance Cardmarket du jour est comparé à celui d’il y a 7 jours, pour la même version (le foil a son propre prix). Les deux seuils doivent être atteints.</p>
+            <ul class="op-legend-list">
+              <li class="op-trend op-trend--strong-up"><span class="op-trend-level"><svg class="se-icon" aria-hidden="true"><use href="#i-trend-strong-up"/></svg>Forte hausse</span><span class="op-legend-rule">+20 % ou plus, et +3 € ou plus</span></li>
+              <li class="op-trend op-trend--up"><span class="op-trend-level"><svg class="se-icon" aria-hidden="true"><use href="#i-trend-up"/></svg>Hausse</span><span class="op-legend-rule">+5 % ou plus, et +0,50 € ou plus</span></li>
+              <li class="op-trend op-trend--flat"><span class="op-trend-level"><svg class="se-icon" aria-hidden="true"><use href="#i-trend-flat"/></svg>Stable</span><span class="op-legend-rule">Tous les autres cas</span></li>
+              <li class="op-trend op-trend--down"><span class="op-trend-level"><svg class="se-icon" aria-hidden="true"><use href="#i-trend-down"/></svg>Baisse</span><span class="op-legend-rule">−5 % ou moins, et −0,50 € ou moins</span></li>
+              <li class="op-trend op-trend--strong-down"><span class="op-trend-level"><svg class="se-icon" aria-hidden="true"><use href="#i-trend-strong-down"/></svg>Forte baisse</span><span class="op-legend-rule">−20 % ou moins, et −3 € ou moins</span></li>
+            </ul>
+            <p class="op-note">Exemple : une carte qui passe de 0,40 € à 0,60 € gagne 50 %, mais seulement 0,20 € : elle reste stable. Sans 7 jours d’historique, la carte n’apparaît pas dans le classement. Prix relevés une fois par jour.</p>
+          </div>
+        </details>
+        </div>
+      </div>
+      <div class="db-mover-cols" aria-hidden="true"><span>#</span><span></span><span>Carte</span><span>Tendance 7 j</span><span>Prix enregistrés</span><span>Stock</span><span>Actions</span></div>
+      <ol class="db-movers-list">
+      <li class="db-mover" data-testid="trend-mover" data-trend="strong-up">
+        <span class="db-rank">1</span>
+        <a class="db-thumb" href="#zoom-ragavan-mh2-138" data-testid="card-zoom-open" aria-label="Agrandir l’image : Ragavan, Nimble Pilferer" title="Agrandir l’image"><img class="se-card-img" src="assets/ragavan-mh2-138.jpg" alt="" width="488" height="680" loading="lazy"><span class="db-thumb-zoom"><svg class="se-icon" aria-hidden="true"><use href="#i-zoom"/></svg></span></a>
+        <div class="db-ident"><p class="db-name">Ragavan, Nimble Pilferer</p><p class="db-attrs"><span class="se-setcode">MH2</span><span class="se-num">#138</span><span class="se-lang">EN</span><span class="se-finish se-finish--foil">Foil</span></p></div>
+        <p class="op-trend op-trend--strong-up db-trendcell"><span class="op-trend-level"><svg class="se-icon" aria-hidden="true"><use href="#i-trend-strong-up"/></svg>Forte hausse</span><span class="op-trend-delta"><b class="se-num">+14,20 €</b> · +24 %</span></p>
+        <div class="db-spark"><svg class="db-sparkline" viewBox="0 0 104 32" role="img" aria-label="Prix enregistrés chaque jour du 3 au 10 décembre pour Ragavan, Nimble Pilferer : de 59,00 € à 73,20 €, minimum 59,00 €, maximum 73,20 €" data-testid="trend-mover-sparkline"><path d="M3.0 29.0C7.7 28.4 12.3 27.7 17.0 27.7C21.7 27.7 26.3 27.7 31.0 27.7C35.7 27.7 40.3 22.9 45.0 21.2C49.7 19.5 54.3 17.3 59.0 17.3C63.7 17.3 68.3 17.3 73.0 17.3C77.7 17.3 82.3 10.6 87.0 8.2C91.7 5.8 96.3 4.4 101.0 3.0"/><circle cx="3.0" cy="29.0" r="1.6"/><circle cx="17.0" cy="27.7" r="1.6"/><circle cx="31.0" cy="27.7" r="1.6"/><circle cx="45.0" cy="21.2" r="1.6"/><circle cx="59.0" cy="17.3" r="1.6"/><circle cx="73.0" cy="17.3" r="1.6"/><circle cx="87.0" cy="8.2" r="1.6"/><circle class="db-spark-last" cx="101.0" cy="3.0" r="2.6"/></svg><p class="db-spark-range"><span class="se-visually-hidden">Il y a 7 jours </span><span class="se-num">59,00 €</span> → <span class="se-visually-hidden">aujourd’hui </span><b class="se-num">73,20 €</b></p></div>
+        <p class="db-stock"><span class="db-stock-qty">3 en stock</span><span class="db-reserved" data-testid="trend-mover-reserved">1 réservé · <b>4F7K</b></span></p>
+        <div class="db-acts"><a class="db-act" href="../../order-preparation/consolidated/partially-picked.html" title="Voir la commande 4F7K" aria-label="Voir la commande 4F7K"><svg class="se-icon" aria-hidden="true"><use href="#i-receipt"/></svg><span class="db-act-label">Commande</span></a><a class="db-act" href="../../stock-management/consolidated/table.html" title="Voir les lignes de stock" aria-label="Voir les lignes de stock : Ragavan, Nimble Pilferer, MH2 #138, Foil"><svg class="se-icon" aria-hidden="true"><use href="#i-stack"/></svg><span class="db-act-label">Lignes</span></a><a class="db-act" href="https://www.cardmarket.com/fr/Magic/Products/Singles/Modern-Horizons-2/Ragavan-Nimble-Pilferer?language=1&amp;isFoil=Y" target="_blank" rel="noopener noreferrer" data-testid="price-trend-link" title="Ouvrir sur Cardmarket (nouvel onglet)" aria-label="Cardmarket : Ragavan, Nimble Pilferer, MH2 #138, Foil, EN (nouvel onglet)"><svg class="se-icon" aria-hidden="true"><use href="#i-external"/></svg><span class="db-act-label">Cardmarket</span></a></div>
+        <div class="op-zoom" id="zoom-ragavan-mh2-138" role="dialog" aria-modal="true" aria-label="Image de la carte : Ragavan, Nimble Pilferer" data-testid="card-zoom">
+          <a class="op-zoom-backdrop" href="#!" aria-label="Fermer l’agrandissement" tabindex="-1"></a>
+          <figure class="op-zoom-card"><img class="se-card-img" src="assets/ragavan-mh2-138.jpg" alt="Ragavan, Nimble Pilferer, MH2 #138" width="488" height="680" loading="lazy"><figcaption>Ragavan, Nimble Pilferer, MH2 #138</figcaption></figure>
+          <a class="op-zoom-close" href="#!" aria-label="Fermer l’agrandissement" title="Fermer"><svg class="se-icon" aria-hidden="true"><use href="#i-x"/></svg></a>
+        </div>
+      </li>
+      <li class="db-mover" data-testid="trend-mover" data-trend="strong-up">
+        <span class="db-rank">2</span>
+        <a class="db-thumb" href="#zoom-the-one-ring-ltr-246" data-testid="card-zoom-open" aria-label="Agrandir l’image : The One Ring" title="Agrandir l’image"><img class="se-card-img" src="assets/the-one-ring-ltr-246.jpg" alt="" width="488" height="680" loading="lazy"><span class="db-thumb-zoom"><svg class="se-icon" aria-hidden="true"><use href="#i-zoom"/></svg></span></a>
+        <div class="db-ident"><p class="db-name">The One Ring</p><p class="db-attrs"><span class="se-setcode">LTR</span><span class="se-num">#246</span><span class="se-lang">EN</span><span class="se-finish">Normal</span></p></div>
+        <p class="op-trend op-trend--strong-up db-trendcell"><span class="op-trend-level"><svg class="se-icon" aria-hidden="true"><use href="#i-trend-strong-up"/></svg>Forte hausse</span><span class="op-trend-delta"><b class="se-num">+13,50 €</b> · +28 %</span></p>
+        <div class="db-spark"><svg class="db-sparkline" viewBox="0 0 104 32" role="img" aria-label="Prix enregistrés chaque jour du 3 au 10 décembre pour The One Ring : de 48,00 € à 61,50 €, minimum 48,00 €, maximum 61,50 €" data-testid="trend-mover-sparkline"><path d="M3.0 29.0C7.7 29.0 12.3 29.0 17.0 29.0C21.7 29.0 26.3 23.8 31.0 23.8C35.7 23.8 40.3 23.8 45.0 23.8C49.7 23.8 54.3 16.9 59.0 14.7C63.7 12.5 68.3 10.8 73.0 10.8C77.7 10.8 82.3 10.8 87.0 10.8C91.7 10.8 96.3 6.9 101.0 3.0"/><circle cx="3.0" cy="29.0" r="1.6"/><circle cx="17.0" cy="29.0" r="1.6"/><circle cx="31.0" cy="23.8" r="1.6"/><circle cx="45.0" cy="23.8" r="1.6"/><circle cx="59.0" cy="14.7" r="1.6"/><circle cx="73.0" cy="10.8" r="1.6"/><circle cx="87.0" cy="10.8" r="1.6"/><circle class="db-spark-last" cx="101.0" cy="3.0" r="2.6"/></svg><p class="db-spark-range"><span class="se-visually-hidden">Il y a 7 jours </span><span class="se-num">48,00 €</span> → <span class="se-visually-hidden">aujourd’hui </span><b class="se-num">61,50 €</b></p></div>
+        <p class="db-stock"><span class="db-stock-qty">1 en stock</span></p>
+        <div class="db-acts"><a class="db-act" href="../../stock-management/consolidated/table.html" title="Voir les lignes de stock" aria-label="Voir les lignes de stock : The One Ring, LTR #246, Normal"><svg class="se-icon" aria-hidden="true"><use href="#i-stack"/></svg><span class="db-act-label">Lignes</span></a><a class="db-act" href="https://www.cardmarket.com/fr/Magic/Products/Singles/The-Lord-of-the-Rings-Tales-of-Middle-earth/The-One-Ring?language=1" target="_blank" rel="noopener noreferrer" data-testid="price-trend-link" title="Ouvrir sur Cardmarket (nouvel onglet)" aria-label="Cardmarket : The One Ring, LTR #246, Normal, EN (nouvel onglet)"><svg class="se-icon" aria-hidden="true"><use href="#i-external"/></svg><span class="db-act-label">Cardmarket</span></a></div>
+        <div class="op-zoom" id="zoom-the-one-ring-ltr-246" role="dialog" aria-modal="true" aria-label="Image de la carte : The One Ring" data-testid="card-zoom">
+          <a class="op-zoom-backdrop" href="#!" aria-label="Fermer l’agrandissement" tabindex="-1"></a>
+          <figure class="op-zoom-card"><img class="se-card-img" src="assets/the-one-ring-ltr-246.jpg" alt="The One Ring, LTR #246" width="488" height="680" loading="lazy"><figcaption>The One Ring, LTR #246</figcaption></figure>
+          <a class="op-zoom-close" href="#!" aria-label="Fermer l’agrandissement" title="Fermer"><svg class="se-icon" aria-hidden="true"><use href="#i-x"/></svg></a>
+        </div>
+      </li>
+      <li class="db-mover" data-testid="trend-mover" data-trend="strong-up">
+        <span class="db-rank">3</span>
+        <a class="db-thumb" href="#zoom-orcish-bowmasters-ltr-103" data-testid="card-zoom-open" aria-label="Agrandir l’image : Orcish Bowmasters" title="Agrandir l’image"><img class="se-card-img" src="assets/orcish-bowmasters-ltr-103.jpg" alt="" width="488" height="680" loading="lazy"><span class="db-thumb-zoom"><svg class="se-icon" aria-hidden="true"><use href="#i-zoom"/></svg></span></a>
+        <div class="db-ident"><p class="db-name">Orcish Bowmasters</p><p class="db-attrs"><span class="se-setcode">LTR</span><span class="se-num">#103</span><span class="se-lang">FR</span><span class="se-finish">Normal</span></p></div>
+        <p class="op-trend op-trend--strong-up db-trendcell"><span class="op-trend-level"><svg class="se-icon" aria-hidden="true"><use href="#i-trend-strong-up"/></svg>Forte hausse</span><span class="op-trend-delta"><b class="se-num">+8,70 €</b> · +27 %</span></p>
+        <div class="db-spark"><svg class="db-sparkline" viewBox="0 0 104 32" role="img" aria-label="Prix enregistrés chaque jour du 3 au 10 décembre pour Orcish Bowmasters : de 32,40 € à 41,10 €, minimum 32,40 €, maximum 41,10 €" data-testid="trend-mover-sparkline"><path d="M3.0 29.0C7.7 27.7 12.3 26.4 17.0 26.4C21.7 26.4 26.3 26.4 31.0 26.4C35.7 26.4 40.3 24.7 45.0 22.5C49.7 20.3 54.3 16.0 59.0 13.4C63.7 10.8 68.3 6.9 73.0 6.9C77.7 6.9 82.3 6.9 87.0 6.9C91.7 6.9 96.3 5.0 101.0 3.0"/><circle cx="3.0" cy="29.0" r="1.6"/><circle cx="17.0" cy="26.4" r="1.6"/><circle cx="31.0" cy="26.4" r="1.6"/><circle cx="45.0" cy="22.5" r="1.6"/><circle cx="59.0" cy="13.4" r="1.6"/><circle cx="73.0" cy="6.9" r="1.6"/><circle cx="87.0" cy="6.9" r="1.6"/><circle class="db-spark-last" cx="101.0" cy="3.0" r="2.6"/></svg><p class="db-spark-range"><span class="se-visually-hidden">Il y a 7 jours </span><span class="se-num">32,40 €</span> → <span class="se-visually-hidden">aujourd’hui </span><b class="se-num">41,10 €</b></p></div>
+        <p class="db-stock"><span class="db-stock-qty">4 en stock</span><span class="db-reserved" data-testid="trend-mover-reserved">1 réservé · <b>9C2M</b></span></p>
+        <div class="db-acts"><a class="db-act" href="#" title="Voir la commande 9C2M" aria-label="Voir la commande 9C2M"><svg class="se-icon" aria-hidden="true"><use href="#i-receipt"/></svg><span class="db-act-label">Commande</span></a><a class="db-act" href="../../stock-management/consolidated/table.html" title="Voir les lignes de stock" aria-label="Voir les lignes de stock : Orcish Bowmasters, LTR #103, Normal"><svg class="se-icon" aria-hidden="true"><use href="#i-stack"/></svg><span class="db-act-label">Lignes</span></a><a class="db-act" href="https://www.cardmarket.com/fr/Magic/Products/Singles/The-Lord-of-the-Rings-Tales-of-Middle-earth/Orcish-Bowmasters?language=2" target="_blank" rel="noopener noreferrer" data-testid="price-trend-link" title="Ouvrir sur Cardmarket (nouvel onglet)" aria-label="Cardmarket : Orcish Bowmasters, LTR #103, Normal, FR (nouvel onglet)"><svg class="se-icon" aria-hidden="true"><use href="#i-external"/></svg><span class="db-act-label">Cardmarket</span></a></div>
+        <div class="op-zoom" id="zoom-orcish-bowmasters-ltr-103" role="dialog" aria-modal="true" aria-label="Image de la carte : Orcish Bowmasters" data-testid="card-zoom">
+          <a class="op-zoom-backdrop" href="#!" aria-label="Fermer l’agrandissement" tabindex="-1"></a>
+          <figure class="op-zoom-card"><img class="se-card-img" src="assets/orcish-bowmasters-ltr-103.jpg" alt="Orcish Bowmasters, LTR #103" width="488" height="680" loading="lazy"><figcaption>Orcish Bowmasters, LTR #103</figcaption></figure>
+          <a class="op-zoom-close" href="#!" aria-label="Fermer l’agrandissement" title="Fermer"><svg class="se-icon" aria-hidden="true"><use href="#i-x"/></svg></a>
+        </div>
+      </li>
+      <li class="db-mover" data-testid="trend-mover" data-trend="strong-up">
+        <span class="db-rank">4</span>
+        <a class="db-thumb" href="#zoom-atraxa-one-196" data-testid="card-zoom-open" aria-label="Agrandir l’image : Atraxa, Grand Unifier" title="Agrandir l’image"><img class="se-card-img" src="assets/atraxa-one-196.jpg" alt="" width="488" height="680" loading="lazy"><span class="db-thumb-zoom"><svg class="se-icon" aria-hidden="true"><use href="#i-zoom"/></svg></span></a>
+        <div class="db-ident"><p class="db-name">Atraxa, Grand Unifier</p><p class="db-attrs"><span class="se-setcode">ONE</span><span class="se-num">#196</span><span class="se-lang">FR</span><span class="se-finish">Normal</span></p></div>
+        <p class="op-trend op-trend--strong-up db-trendcell"><span class="op-trend-level"><svg class="se-icon" aria-hidden="true"><use href="#i-trend-strong-up"/></svg>Forte hausse</span><span class="op-trend-delta"><b class="se-num">+5,30 €</b> · +25 %</span></p>
+        <div class="db-spark"><svg class="db-sparkline" viewBox="0 0 104 32" role="img" aria-label="Prix enregistrés chaque jour du 3 au 10 décembre pour Atraxa, Grand Unifier : de 21,00 € à 26,30 €, minimum 21,00 €, maximum 26,30 €" data-testid="trend-mover-sparkline"><path d="M3.0 29.0C7.7 27.7 12.3 26.4 17.0 25.1C21.7 23.8 26.3 21.2 31.0 21.2C35.7 21.2 40.3 21.2 45.0 21.2C49.7 21.2 54.3 16.0 59.0 16.0C63.7 16.0 68.3 16.0 73.0 16.0C77.7 16.0 82.3 11.7 87.0 9.5C91.7 7.3 96.3 5.2 101.0 3.0"/><circle cx="3.0" cy="29.0" r="1.6"/><circle cx="17.0" cy="25.1" r="1.6"/><circle cx="31.0" cy="21.2" r="1.6"/><circle cx="45.0" cy="21.2" r="1.6"/><circle cx="59.0" cy="16.0" r="1.6"/><circle cx="73.0" cy="16.0" r="1.6"/><circle cx="87.0" cy="9.5" r="1.6"/><circle class="db-spark-last" cx="101.0" cy="3.0" r="2.6"/></svg><p class="db-spark-range"><span class="se-visually-hidden">Il y a 7 jours </span><span class="se-num">21,00 €</span> → <span class="se-visually-hidden">aujourd’hui </span><b class="se-num">26,30 €</b></p></div>
+        <p class="db-stock"><span class="db-stock-qty">2 en stock</span></p>
+        <div class="db-acts"><a class="db-act" href="../../stock-management/consolidated/table.html" title="Voir les lignes de stock" aria-label="Voir les lignes de stock : Atraxa, Grand Unifier, ONE #196, Normal"><svg class="se-icon" aria-hidden="true"><use href="#i-stack"/></svg><span class="db-act-label">Lignes</span></a><a class="db-act" href="https://www.cardmarket.com/fr/Magic/Products/Singles/Phyrexia-All-Will-Be-One/Atraxa-Grand-Unifier?language=2" target="_blank" rel="noopener noreferrer" data-testid="price-trend-link" title="Ouvrir sur Cardmarket (nouvel onglet)" aria-label="Cardmarket : Atraxa, Grand Unifier, ONE #196, Normal, FR (nouvel onglet)"><svg class="se-icon" aria-hidden="true"><use href="#i-external"/></svg><span class="db-act-label">Cardmarket</span></a></div>
+        <div class="op-zoom" id="zoom-atraxa-one-196" role="dialog" aria-modal="true" aria-label="Image de la carte : Atraxa, Grand Unifier" data-testid="card-zoom">
+          <a class="op-zoom-backdrop" href="#!" aria-label="Fermer l’agrandissement" tabindex="-1"></a>
+          <figure class="op-zoom-card"><img class="se-card-img" src="assets/atraxa-one-196.jpg" alt="Atraxa, Grand Unifier, ONE #196" width="488" height="680" loading="lazy"><figcaption>Atraxa, Grand Unifier, ONE #196</figcaption></figure>
+          <a class="op-zoom-close" href="#!" aria-label="Fermer l’agrandissement" title="Fermer"><svg class="se-icon" aria-hidden="true"><use href="#i-x"/></svg></a>
+        </div>
+      </li>
+      <li class="db-mover" data-testid="trend-mover" data-trend="up">
+        <span class="db-rank">5</span>
+        <a class="db-thumb" href="#zoom-urzas-saga-mh2-259" data-testid="card-zoom-open" aria-label="Agrandir l’image : Urza's Saga" title="Agrandir l’image"><img class="se-card-img" src="assets/urzas-saga-mh2-259.jpg" alt="" width="488" height="680" loading="lazy"><span class="db-thumb-zoom"><svg class="se-icon" aria-hidden="true"><use href="#i-zoom"/></svg></span></a>
+        <div class="db-ident"><p class="db-name">Urza's Saga</p><p class="db-attrs"><span class="se-setcode">MH2</span><span class="se-num">#259</span><span class="se-lang">EN</span><span class="se-finish">Normal</span></p></div>
+        <p class="op-trend op-trend--up db-trendcell"><span class="op-trend-level"><svg class="se-icon" aria-hidden="true"><use href="#i-trend-up"/></svg>Hausse</span><span class="op-trend-delta"><b class="se-num">+4,40 €</b> · +11 %</span></p>
+        <div class="db-spark"><svg class="db-sparkline" viewBox="0 0 104 32" role="img" aria-label="Prix enregistrés chaque jour du 3 au 10 décembre pour Urza's Saga : de 38,50 € à 42,90 €, minimum 38,50 €, maximum 42,90 €" data-testid="trend-mover-sparkline"><path d="M3.0 29.0C7.7 25.8 12.3 22.5 17.0 22.5C21.7 22.5 26.3 22.5 31.0 22.5C35.7 22.5 40.3 18.6 45.0 18.6C49.7 18.6 54.3 18.6 59.0 18.6C63.7 18.6 68.3 13.0 73.0 10.8C77.7 8.6 82.3 6.9 87.0 5.6C91.7 4.3 96.3 3.7 101.0 3.0"/><circle cx="3.0" cy="29.0" r="1.6"/><circle cx="17.0" cy="22.5" r="1.6"/><circle cx="31.0" cy="22.5" r="1.6"/><circle cx="45.0" cy="18.6" r="1.6"/><circle cx="59.0" cy="18.6" r="1.6"/><circle cx="73.0" cy="10.8" r="1.6"/><circle cx="87.0" cy="5.6" r="1.6"/><circle class="db-spark-last" cx="101.0" cy="3.0" r="2.6"/></svg><p class="db-spark-range"><span class="se-visually-hidden">Il y a 7 jours </span><span class="se-num">38,50 €</span> → <span class="se-visually-hidden">aujourd’hui </span><b class="se-num">42,90 €</b></p></div>
+        <p class="db-stock"><span class="db-stock-qty">2 en stock</span></p>
+        <div class="db-acts"><a class="db-act" href="../../stock-management/consolidated/table.html" title="Voir les lignes de stock" aria-label="Voir les lignes de stock : Urza's Saga, MH2 #259, Normal"><svg class="se-icon" aria-hidden="true"><use href="#i-stack"/></svg><span class="db-act-label">Lignes</span></a><a class="db-act" href="https://www.cardmarket.com/fr/Magic/Products/Singles/Modern-Horizons-2/Urzas-Saga?language=1" target="_blank" rel="noopener noreferrer" data-testid="price-trend-link" title="Ouvrir sur Cardmarket (nouvel onglet)" aria-label="Cardmarket : Urza's Saga, MH2 #259, Normal, EN (nouvel onglet)"><svg class="se-icon" aria-hidden="true"><use href="#i-external"/></svg><span class="db-act-label">Cardmarket</span></a></div>
+        <div class="op-zoom" id="zoom-urzas-saga-mh2-259" role="dialog" aria-modal="true" aria-label="Image de la carte : Urza's Saga" data-testid="card-zoom">
+          <a class="op-zoom-backdrop" href="#!" aria-label="Fermer l’agrandissement" tabindex="-1"></a>
+          <figure class="op-zoom-card"><img class="se-card-img" src="assets/urzas-saga-mh2-259.jpg" alt="Urza's Saga, MH2 #259" width="488" height="680" loading="lazy"><figcaption>Urza's Saga, MH2 #259</figcaption></figure>
+          <a class="op-zoom-close" href="#!" aria-label="Fermer l’agrandissement" title="Fermer"><svg class="se-icon" aria-hidden="true"><use href="#i-x"/></svg></a>
+        </div>
+      </li>
+      </ol>
+      <div class="db-movers-foot"><p class="db-section-sub">5 hausses sur 20</p><a class="se-ghost-btn" href="trends-top20.html" aria-haspopup="dialog" data-testid="trend-movers-more">Voir le top 20</a></div>
+    </section>
+    <div class="db-pair">
+      <section class="se-panel" aria-labelledby="db-rev-title" data-testid="revenue-card">
+      <div class="db-card-head"><h2 class="db-h2" id="db-rev-title">Chiffre d’affaires</h2><nav class="se-segmented db-seg" aria-label="Période"><a class="se-segmented-btn" href="revenue-day.html" aria-current="true" data-testid="revenue-period-tab">Jour</a><a class="se-segmented-btn" href="default.html" data-testid="revenue-period-tab">Semaine</a><a class="se-segmented-btn" href="revenue-month.html" data-testid="revenue-period-tab">Mois</a></nav></div>
+        <div class="db-rev-body">
+          <div class="db-rev-main">
+            <p class="db-rev-label">Encaissé aujourd’hui <span class="se-muted">· commandes marquées retirées</span></p>
+            <p class="db-rev-amount se-num" data-testid="revenue-collected">206,00 €</p>
+            <p class="db-compare" data-testid="revenue-comparison"><span class="db-compare-chip"><svg class="se-icon" aria-hidden="true"><use href="#i-trend-up"/></svg>+84 %</span><span>par rapport au dernier jour ouvré, mardi 8 déc., à la même heure (112,00 €)</span></p>
+          </div>
+        <figure class="db-chart" data-testid="revenue-chart">
+          <div class="db-chart-plot" aria-hidden="true">
+            <div class="db-chart-y"><span style="--y:0.00%">250 €</span><span style="--y:20.00%">200 €</span><span style="--y:40.00%">150 €</span><span style="--y:60.00%">100 €</span><span style="--y:80.00%">50 €</span><span style="--y:100.00%">0 €</span></div>
+            <div class="db-chart-area"><svg class="db-chart-svg" viewBox="0 0 1000 100" preserveAspectRatio="none" focusable="false"><line class="db-grid-line" x1="0" x2="1000" y1="100.00" y2="100.00"/><line class="db-grid-line" x1="0" x2="1000" y1="80.00" y2="80.00"/><line class="db-grid-line" x1="0" x2="1000" y1="60.00" y2="60.00"/><line class="db-grid-line" x1="0" x2="1000" y1="40.00" y2="40.00"/><line class="db-grid-line" x1="0" x2="1000" y1="20.00" y2="20.00"/><line class="db-grid-line" x1="0" x2="1000" y1="0.00" y2="0.00"/><path class="db-line-prev" d="M0.0 100.0C37.0 100.0 74.1 100.0 111.1 100.0C148.1 100.0 185.2 100.0 222.2 100.0C259.3 100.0 296.3 100.0 333.3 100.0C370.4 100.0 407.4 55.2 444.4 55.2C481.5 55.2 518.5 55.2 555.6 55.2C592.6 55.2 629.6 55.2 666.7 55.2C703.7 55.2 740.7 55.2 777.8 55.2C814.8 55.2 851.9 26.4 888.9 26.4C925.9 26.4 963.0 26.4 1000.0 26.4"/><path class="db-line-cur" d="M0.0 100.0C37.0 100.0 74.1 100.0 111.1 100.0C148.1 100.0 185.2 80.8 222.2 80.8C259.3 80.8 296.3 80.8 333.3 80.8C370.4 80.8 407.4 62.5 444.4 52.0C481.5 41.5 518.5 29.5 555.6 17.6"/><line class="db-now-line" x1="555.6" x2="555.6" y1="0" y2="100"/></svg><span class="db-now-label" style="--x:55.5556%">Maintenant · 15 h</span><span class="db-col db-col--start" style="--x:0.0000%;--w:11.1111%;--y:100.00%"><span class="db-dot" style="--y:100.00%;--dx:100%"></span><span class="db-tip"><b>10 h – 11 h</b> · 0,00 € encaissés cumulés · 0 commande<span class="db-tip-prev">Mardi 8 déc. à la même heure : 0,00 € cumulés · 0 commande</span></span></span><span class="db-col db-col--start" style="--x:11.1111%;--w:11.1111%;--y:80.80%"><span class="db-dot" style="--y:80.80%;--dx:100%"></span><span class="db-tip"><b>11 h – 12 h</b> · 48,00 € encaissés cumulés · 1 commande<span class="db-tip-prev">Mardi 8 déc. à la même heure : 0,00 € cumulés · 0 commande</span></span></span><span class="db-col db-col--start" style="--x:22.2222%;--w:11.1111%;--y:80.80%"><span class="db-dot" style="--y:80.80%;--dx:100%"></span><span class="db-tip"><b>12 h – 13 h</b> · 48,00 € encaissés cumulés · 1 commande<span class="db-tip-prev">Mardi 8 déc. à la même heure : 0,00 € cumulés · 0 commande</span></span></span><span class="db-col is-open" style="--x:33.3333%;--w:11.1111%;--y:52.00%"><span class="db-dot" style="--y:52.00%;--dx:100%"></span><span class="db-tip"><b>13 h – 14 h</b> · 120,00 € encaissés cumulés · 2 commandes<span class="db-tip-prev">Mardi 8 déc. à la même heure : 112,00 € cumulés · 1 commande</span></span></span><span class="db-col" style="--x:44.4444%;--w:11.1111%;--y:17.60%"><span class="db-dot" style="--y:17.60%;--dx:100%"></span><span class="db-tip"><b>14 h – 15 h</b> · 206,00 € encaissés cumulés · 3 commandes<span class="db-tip-prev">Mardi 8 déc. à la même heure : 112,00 € cumulés · 1 commande</span></span></span><span class="db-col" style="--x:55.5556%;--w:11.1111%;--y:55.20%"><span class="db-tip"><b>15 h – 16 h</b> · à venir<span class="db-tip-prev">Mardi 8 déc. : 112,00 € cumulés · 1 commande</span></span></span><span class="db-col db-col--end" style="--x:66.6667%;--w:11.1111%;--y:55.20%"><span class="db-tip"><b>16 h – 17 h</b> · à venir<span class="db-tip-prev">Mardi 8 déc. : 112,00 € cumulés · 1 commande</span></span></span><span class="db-col db-col--end" style="--x:77.7778%;--w:11.1111%;--y:26.40%"><span class="db-tip"><b>17 h – 18 h</b> · à venir<span class="db-tip-prev">Mardi 8 déc. : 184,00 € cumulés · 2 commandes</span></span></span><span class="db-col db-col--end" style="--x:88.8889%;--w:11.1111%;--y:26.40%"><span class="db-tip"><b>18 h – 19 h</b> · à venir<span class="db-tip-prev">Mardi 8 déc. : 184,00 € cumulés · 2 commandes</span></span></span></div>
+          </div>
+          <div class="db-chart-x" aria-hidden="true"><span style="--x:0.0000%">10 h</span><span class="db-x-minor" style="--x:11.1111%">11 h</span><span style="--x:22.2222%">12 h</span><span class="db-x-minor" style="--x:33.3333%">13 h</span><span style="--x:44.4444%">14 h</span><span class="db-x-minor" style="--x:55.5556%">15 h</span><span style="--x:66.6667%">16 h</span><span class="db-x-minor" style="--x:77.7778%">17 h</span><span style="--x:88.8889%">18 h</span><span class="db-x-minor" style="--x:100.0000%">19 h</span></div>
+          <figcaption class="db-chart-legend"><span><i class="db-swatch" aria-hidden="true"></i>Aujourd’hui, jusqu’à 15 h</span><span><i class="db-swatch db-swatch--prev" aria-hidden="true"></i>Mardi 8 déc., dernier jour ouvré</span></figcaption><div class="se-visually-hidden"><table><caption>Encaissé cumulé par heure, aujourd’hui (jusqu’à 15 h) et mardi 8 décembre, dernier jour ouvré (mercredi fermé)</caption><thead><tr><th scope="col">Heure</th><th scope="col">Aujourd’hui</th><th scope="col">Commandes</th><th scope="col">Mardi 8 déc.</th><th scope="col">Commandes</th></tr></thead><tbody><tr><th scope="row">10 h – 11 h</th><td>0,00 €</td><td>0</td><td>0,00 €</td><td>0</td></tr><tr><th scope="row">11 h – 12 h</th><td>48,00 €</td><td>1</td><td>0,00 €</td><td>0</td></tr><tr><th scope="row">12 h – 13 h</th><td>48,00 €</td><td>1</td><td>0,00 €</td><td>0</td></tr><tr><th scope="row">13 h – 14 h</th><td>120,00 €</td><td>2</td><td>112,00 €</td><td>1</td></tr><tr><th scope="row">14 h – 15 h</th><td>206,00 €</td><td>3</td><td>112,00 €</td><td>1</td></tr><tr><th scope="row">15 h – 16 h</th><td>à venir</td><td>—</td><td>112,00 €</td><td>1</td></tr><tr><th scope="row">16 h – 17 h</th><td>à venir</td><td>—</td><td>112,00 €</td><td>1</td></tr><tr><th scope="row">17 h – 18 h</th><td>à venir</td><td>—</td><td>184,00 €</td><td>2</td></tr><tr><th scope="row">18 h – 19 h</th><td>à venir</td><td>—</td><td>184,00 €</td><td>2</td></tr></tbody></table></div>
+        </figure>
+          <div class="db-kpis"><div class="db-kpi" data-testid="revenue-reserved"><p class="db-kpi-label">Réservé sur la période</p><p class="db-kpi-value se-num">172,00 €</p><p class="db-kpi-meta">3 commandes · réservations du jour, moins les annulées</p></div><div class="db-kpi" data-testid="revenue-pending"><p class="db-kpi-label">En attente de retrait</p><p class="db-kpi-value se-num">812,50 €</p><p class="db-kpi-meta">11 commandes reçues ou prêtes, toutes dates</p><a class="db-link" href="#">Voir les commandes</a></div><div class="db-kpi" data-testid="revenue-average"><p class="db-kpi-label">Panier moyen encaissé</p><p class="db-kpi-value se-num">68,67 €</p><p class="db-kpi-meta">3 commandes retirées aujourd’hui</p></div></div>
+        </div>
+      </section>
+      <section class="se-panel db-anchor" id="relance" aria-labelledby="db-od-title" data-testid="overdue-orders">
+      <div class="db-card-head"><div class="db-movers-titles"><h2 class="db-h2" id="db-od-title">Commandes à relancer</h2><p class="db-section-sub">Prêtes à retirer depuis 7 jours ou plus · les plus anciennes d’abord</p></div></div>
+        <ul class="db-od-list">
+          <li class="db-od db-od--cancel" data-testid="overdue-order">
+            <div class="db-od-main">
+              <p class="db-od-top"><span class="db-od-number">8QZ2</span><span class="db-od-status"><svg class="se-icon" aria-hidden="true"><use href="#i-alert"/></svg>À annuler</span></p>
+              <p class="db-od-client">Julien Moreau</p>
+              <p class="db-od-meta">Prête depuis <b>16 j</b> · 5 cartes</p>
+            </div>
+            <p class="db-od-total se-num">92,00 €</p>
+            <div class="db-od-acts">
+              <button class="se-ghost-btn" type="button" data-testid="overdue-order-copy-email" aria-label="Copier l’email de Julien Moreau"><svg class="se-icon" aria-hidden="true"><use href="#i-copy"/></svg>Copier l’email</button>
+              <a class="se-ghost-btn" href="#" aria-label="Ouvrir la commande 8QZ2">Ouvrir la commande</a>
+              <button class="op-cancel" type="button" data-testid="cancel-order" aria-label="Annuler la commande 8QZ2">Annuler la commande</button>
+            </div>
+          </li>
+          <li class="db-od" data-testid="overdue-order">
+            <div class="db-od-main">
+              <p class="db-od-top"><span class="db-od-number">2MHC</span><span class="db-od-status"><svg class="se-icon" aria-hidden="true"><use href="#i-clock"/></svg>À relancer</span></p>
+              <p class="db-od-client">Sarah Benali</p>
+              <p class="db-od-meta">Prête depuis <b>9 j</b> · 2 cartes</p>
+            </div>
+            <p class="db-od-total se-num">38,50 €</p>
+            <div class="db-od-acts">
+              <button class="se-ghost-btn" type="button" data-testid="overdue-order-copy-email" aria-label="Copier l’email de Sarah Benali"><svg class="se-icon" aria-hidden="true"><use href="#i-copy"/></svg>Copier l’email</button>
+              <a class="se-ghost-btn" href="#" aria-label="Ouvrir la commande 2MHC">Ouvrir la commande</a>
+              <button class="op-cancel" type="button" data-testid="cancel-order" aria-label="Annuler la commande 2MHC">Annuler la commande</button>
+            </div>
+          </li>
+          <li class="db-od" data-testid="overdue-order">
+            <div class="db-od-main">
+              <p class="db-od-top"><span class="db-od-number">7TRA</span><span class="db-od-status"><svg class="se-icon" aria-hidden="true"><use href="#i-clock"/></svg>À relancer</span></p>
+              <p class="db-od-client">Thomas Girard<span class="op-unverified"><svg class="se-icon" aria-hidden="true"><use href="#i-alert"/></svg>Email non vérifié</span></p>
+              <p class="db-od-meta">Prête depuis <b>8 j</b> · 1 carte</p>
+            </div>
+            <p class="db-od-total se-num">24,00 €</p>
+            <div class="db-od-acts">
+              <button class="se-ghost-btn" type="button" data-testid="overdue-order-copy-email" aria-label="Copier l’email de Thomas Girard"><svg class="se-icon" aria-hidden="true"><use href="#i-copy"/></svg>Copier l’email</button>
+              <a class="se-ghost-btn" href="#" aria-label="Ouvrir la commande 7TRA">Ouvrir la commande</a>
+              <button class="op-cancel" type="button" data-testid="cancel-order" aria-label="Annuler la commande 7TRA">Annuler la commande</button>
+            </div>
+          </li>
+        </ul>
+        <p class="db-od-note">Relance manuelle : copiez l’email et écrivez au client. Annuler libère les cartes réservées, avec « Annuler » pendant 10 secondes.</p>
+      </section>
+    </div>
+
+    <section class="db-shortcuts" aria-labelledby="db-sc-title">
+      <h2 class="db-h2" id="db-sc-title">Accès rapides</h2>
+      <div class="db-sc-grid">
+        <section class="se-panel" aria-labelledby="db-sc-saisie" data-testid="section-shortcut">
+          <div class="db-sc-head"><h3 class="se-panel-title db-sc-title" id="db-sc-saisie"><svg class="se-icon" aria-hidden="true"><use href="#i-box"/></svg>Saisie</h3></div>
+          <div class="db-sc-body"><p class="db-sc-text">Session en cours depuis <b>14:10</b> · <b>23 cartes</b> ajoutées</p><div class="db-sc-actions"><a class="se-btn-secondary" href="#">Reprendre la session</a><a class="se-btn-secondary" href="#">Nouvelle saisie</a></div></div>
+        </section>
+        <section class="se-panel" aria-labelledby="db-sc-stock" data-testid="section-shortcut">
+          <div class="db-sc-head"><h3 class="se-panel-title db-sc-title" id="db-sc-stock"><svg class="se-icon" aria-hidden="true"><use href="#i-stack"/></svg>Stock</h3><a class="db-link" href="../../stock-management/consolidated/table.html">Ouvrir le stock</a></div>
+          <div class="db-sc-body"><p class="db-sc-text"><b>1 842</b> lignes · <b>6 317</b> cartes · <b>143</b> réservées</p><div class="db-chips" role="group" aria-label="Filtres prêts à l’emploi"><a class="db-chip" href="#">Prix manuels <span class="se-count">38</span></a><a class="db-chip" href="#">Réservées <span class="se-count">143</span></a><a class="db-chip" href="#">Ajoutées aujourd’hui <span class="se-count">23</span></a></div></div>
+        </section>
+        <section class="se-panel" aria-labelledby="db-sc-commandes" data-testid="section-shortcut">
+          <div class="db-sc-head"><h3 class="se-panel-title db-sc-title" id="db-sc-commandes"><svg class="se-icon" aria-hidden="true"><use href="#i-receipt"/></svg>Commandes</h3><a class="db-link" href="#">Toutes les commandes</a></div>
+          <div class="db-sc-body"><div class="db-stats"><a class="db-stat" href="#">Reçues <b class="se-num">4</b></a><a class="db-stat" href="#">Prêtes <b class="se-num">7</b></a><a class="db-stat" href="#">Retirées sur 7 jours <b class="se-num">11</b></a></div></div>
+        </section>
+        <section class="se-panel" aria-labelledby="db-sc-règles-de-prix" data-testid="section-shortcut">
+          <div class="db-sc-head"><h3 class="se-panel-title db-sc-title" id="db-sc-règles-de-prix"><svg class="se-icon" aria-hidden="true"><use href="#i-tag"/></svg>Règles de prix</h3><a class="db-link" href="#">Ouvrir les règles</a></div>
+          <div class="db-sc-body"><p class="db-sc-text">Dernière modification le <b>2 déc. 2026 à 17:20</b> par <b>Léa Martin</b></p><p class="db-sc-text">Réservé aux administrateurs.</p></div>
+        </section>
+        <section class="se-panel" aria-labelledby="db-sc-journal" data-testid="section-shortcut">
+          <div class="db-sc-head"><h3 class="se-panel-title db-sc-title" id="db-sc-journal"><svg class="se-icon" aria-hidden="true"><use href="#i-history"/></svg>Journal</h3><a class="db-link" href="../../stock-management/consolidated/journal.html">Voir le journal</a></div>
+          <div class="db-sc-body"><ol class="db-log" aria-label="5 dernières modifications"><li><time>14:52</time><span class="db-log-who">Hugo Petit</span><span class="db-log-what">Prix · Orcish Bowmasters LTR #103 · NM · FR · Normal · 38,90 € → 41,00 € (manuel)</span></li><li><time>14:31</time><span class="db-log-who">Léa Martin</span><span class="db-log-what">Quantité · Ragavan, Nimble Pilferer MH2 #138 · NM · EN · Foil · 2 → 3</span></li><li><time>14:12</time><span class="db-log-who">Hugo Petit</span><span class="db-log-what">Ajout · Lightning Bolt 2X2 #117 · NM · FR · Foil ×4</span></li><li><time>11:40</time><span class="db-log-who">Léa Martin</span><span class="db-log-what">Retrait · Counterspell MH2 #267 · EX · FR · Foil ×1</span></li><li><time>Hier</time><span class="db-log-who">Hugo Petit</span><span class="db-log-what">Annulation · prix de Fury MH2 #126 rétabli à 29,00 €</span></li></ol></div>
+        </section>
+        <section class="se-panel" aria-labelledby="db-sc-palette" data-testid="section-shortcut">
+          <div class="db-sc-head"><h3 class="se-panel-title db-sc-title" id="db-sc-palette"><svg class="se-icon" aria-hidden="true"><use href="#i-search"/></svg>Palette</h3></div>
+          <div class="db-sc-body"><p class="db-sc-text">Tapez un numéro de commande (<b>4F7K</b>), un nom de carte, un écran ou une action, depuis n’importe quelle page.</p><div class="db-sc-actions"><button class="se-btn-secondary" type="button">Rechercher ou agir… <kbd class="se-kbd">Ctrl K</kbd></button></div></div>
+        </section>
+      </div>
+    </section>
+  </div>
+</main>
+<script>
+  // Cosmetic only: Escape closes the card zoom (the cross and the backdrop already work without script)
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && location.hash.indexOf('#zoom-') === 0) location.hash = '!'; });
+</script>
+</body>
+</html>

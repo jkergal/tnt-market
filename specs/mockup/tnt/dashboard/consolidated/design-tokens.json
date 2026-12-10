@@ -1,0 +1,227 @@
+{
+  "page": "dashboard",
+  "sourceVariant": "specs/mockup/tnt/dashboard/consolidated/default.html",
+  "consolidatedOn": "2026-12-10",
+  "status": "proposal",
+  "existingDesignSystemFound": false,
+  "anchors": [
+    "specs/mockup/tnt/stock-entry/consolidated/design-tokens.json",
+    "specs/mockup/tnt/order-preparation/consolidated/design-tokens.json"
+  ],
+  "color": [
+    {
+      "value": "#f27a8e",
+      "roleObserved": "Current-period revenue curve and dots",
+      "proposedPrimitive": "--tnt-primitive-garnet-300",
+      "proposedSemantic": "--tnt-color-chart-current",
+      "matchesExisting": "anchor primitive, new semantic"
+    },
+    {
+      "value": "#a39591",
+      "roleObserved": "Previous-period dashed curve",
+      "proposedPrimitive": "--tnt-primitive-neutral-400",
+      "proposedSemantic": "--tnt-color-chart-previous",
+      "matchesExisting": "anchor primitive, new semantic"
+    },
+    {
+      "value": "#2b2523",
+      "roleObserved": "Chart grid lines",
+      "proposedPrimitive": "--tnt-primitive-neutral-750",
+      "proposedSemantic": "--tnt-color-chart-grid",
+      "matchesExisting": "anchor primitive, new semantic"
+    },
+    {
+      "value": "#3ee08f",
+      "roleObserved": "Strong rise chip, sparkline, À faire marker",
+      "proposedPrimitive": "--tnt-primitive-emerald-300",
+      "proposedSemantic": "--tnt-color-trend-strong-up",
+      "matchesExisting": "order-preparation"
+    },
+    {
+      "value": "#ff9a72",
+      "roleObserved": "Strong fall, À annuler, cancel button",
+      "proposedPrimitive": "--tnt-primitive-coral-300",
+      "proposedSemantic": "--tnt-color-trend-strong-down",
+      "matchesExisting": "order-preparation"
+    },
+    {
+      "value": "#e9b949",
+      "roleObserved": "À relancer, Email non vérifié, fall",
+      "proposedPrimitive": "--tnt-primitive-amber-300",
+      "proposedSemantic": "--tnt-color-status-warning",
+      "matchesExisting": "anchor"
+    },
+    {
+      "value": "#1d1918",
+      "roleObserved": "Skeleton fill",
+      "proposedPrimitive": "--tnt-primitive-neutral-850",
+      "proposedSemantic": "--tnt-skeleton-bg",
+      "matchesExisting": "anchor primitive, new component token"
+    }
+  ],
+  "typography": {
+    "families": [
+      {
+        "family": "IBM Plex Sans",
+        "usedFor": "Body, badges, buttons, meta, chart labels",
+        "weights": [
+          400,
+          500,
+          600,
+          700
+        ]
+      },
+      {
+        "family": "Bricolage Grotesque",
+        "usedFor": "Page and section titles, counters, amounts, order numbers, ranks",
+        "weights": [
+          600,
+          700
+        ]
+      }
+    ],
+    "scale": [
+      {
+        "role": "Collected amount",
+        "fontSizePx": "28 to 36 (clamp)",
+        "lineHeightPx": "1.05",
+        "weight": 600,
+        "letterSpacingPx": "-0.01em",
+        "proposedToken": "--tnt-type-figure (candidate)"
+      },
+      {
+        "role": "Section title (h2)",
+        "fontSizePx": 18,
+        "lineHeightPx": "1.2",
+        "weight": 600,
+        "letterSpacingPx": "-0.005em",
+        "proposedToken": "anchor --tnt-type-lg"
+      },
+      {
+        "role": "KPI value",
+        "fontSizePx": 22,
+        "lineHeightPx": "1.15",
+        "weight": 600,
+        "letterSpacingPx": 0,
+        "proposedToken": "anchor --tnt-type-xl"
+      },
+      {
+        "role": "Ranking header",
+        "fontSizePx": 11,
+        "lineHeightPx": "1.45",
+        "weight": 500,
+        "letterSpacingPx": "0.07em",
+        "proposedToken": "anchor --tnt-type-2xs + --tnt-tracking-caps"
+      }
+    ]
+  },
+  "spacing": [
+    {
+      "valuePx": "4 to 32",
+      "whereObserved": "Anchor scale --tnt-spacing-1 to -8",
+      "proposedPrimitive": "anchor"
+    }
+  ],
+  "radiusBorderShadow": [
+    {
+      "type": "radius",
+      "value": "3px / 5px / 8px",
+      "whereObserved": "Badges, skeleton lines / buttons, chips, tooltip / panels, KPI boxes, action cards",
+      "proposedToken": "anchor --tnt-radius-sm / -md / -lg"
+    },
+    {
+      "type": "border",
+      "value": "2px inset marker",
+      "whereObserved": "À faire items, orders to follow up",
+      "proposedToken": "anchor --tnt-line-marker-width"
+    },
+    {
+      "type": "shadow",
+      "value": "0 0.5rem 1.25rem color-mix(bg-sunken 70%)",
+      "whereObserved": "Chart tooltip",
+      "proposedToken": "--tnt-tooltip-shadow"
+    }
+  ],
+  "screenTokens": [
+    {
+      "name": "--tnt-size-sparkline",
+      "value": "6.5rem",
+      "role": "Ranking sparkline width (2rem tall)",
+      "proposedToken": "--tnt-size-sparkline"
+    },
+    {
+      "name": "--tnt-size-chart",
+      "value": "12rem; 14rem from 48rem",
+      "role": "Revenue chart height",
+      "proposedToken": "--tnt-size-chart"
+    },
+    {
+      "name": "--tnt-size-mover-thumb",
+      "value": "2.5rem",
+      "role": "Ranking thumbnail from 48rem (3rem below)",
+      "proposedToken": "--tnt-size-mover-thumb"
+    },
+    {
+      "name": "--tnt-size-trend-legend",
+      "value": "26rem",
+      "role": "Legend panel",
+      "proposedToken": "order-preparation"
+    },
+    {
+      "name": "--tnt-size-zoom-card",
+      "value": "min(88vw, 30rem, calc((100dvh - 9rem) * 63 / 88))",
+      "role": "Card zoom",
+      "proposedToken": "order-preparation"
+    },
+    {
+      "name": "--tnt-color-scrim",
+      "value": "color-mix(bg-sunken 86%)",
+      "role": "Card zoom veil",
+      "proposedToken": "order-preparation"
+    }
+  ],
+  "responsive": {
+    "level": "desktop+mobile",
+    "breakpoints": [
+      {
+        "condition": "base (< 48rem)",
+        "proposedToken": "--tnt-breakpoint-md (below)",
+        "whatChanges": "One column, stacked ranking blocks, 44px targets, chart 12rem, half the hour labels"
+      },
+      {
+        "condition": "(min-width: 48rem)",
+        "proposedToken": "--tnt-breakpoint-md",
+        "whatChanges": "À faire 2x2, ranking in two zones, chart 14rem, legend from the panel edge"
+      },
+      {
+        "condition": "(min-width: 48rem) and (max-width: 63.99rem)",
+        "proposedToken": "top bar",
+        "whatChanges": "TNT word hidden, tighter nav, palette as icon button"
+      },
+      {
+        "condition": "(max-width: 79.99rem)",
+        "proposedToken": "top bar",
+        "whatChanges": "Back-office tag hidden"
+      },
+      {
+        "condition": "(min-width: 64rem)",
+        "proposedToken": "--tnt-breakpoint-lg",
+        "whatChanges": "À faire in 4, dense ranking table, revenue 2fr / follow-up 1fr, shortcuts in 3"
+      },
+      {
+        "condition": "(min-width: 80rem)",
+        "proposedToken": "--tnt-breakpoint-xl",
+        "whatChanges": "Ranking action labels shown"
+      },
+      {
+        "condition": "(prefers-reduced-motion: reduce)",
+        "proposedToken": "",
+        "whatChanges": "Skeleton pulse off"
+      }
+    ]
+  },
+  "openQuestions": [
+    "--tnt-type-figure: keep the clamp for the collected amount as a token, or use --tnt-type-2xl?",
+    "Chart colours: alias of accent-text and text-muted, or dedicated data-viz palette once more charts exist?"
+  ]
+}
