@@ -294,14 +294,17 @@ ol, ul { padding: 0; list-style: none; }
 /* ===== Frame: top bar labels drop as the width shrinks, desktop spacing (from the anchor) ===== */
 .se-user-name, .se-role, .se-tool-label, .se-palette-label { white-space: nowrap; }
 .se-topbar { gap: clamp(var(--tnt-spacing-4), 2.2vw, var(--tnt-spacing-8)); }
-.se-palette-btn { width: clamp(12.5rem, 16vw, 18.75rem); }
+.se-palette-btn { width: clamp(15rem, 18vw, 18.75rem); }
+/* The label shrinks with an ellipsis, the shortcut never leaves the field */
+.se-palette-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.se-palette-btn > .se-icon, .se-palette-btn .se-kbd { flex: none; }
 @media (max-width: 89.99rem) { .se-role { display: none; } }
 @media (max-width: 84.99rem) { .se-tool-label, .se-user-name { display: none; } }
 @media (max-width: 79.99rem) {
   .se-topbar { gap: var(--tnt-spacing-4); padding-inline: var(--tnt-spacing-4); }
   .se-topbar-actions { gap: var(--tnt-spacing-2); }
-  .se-palette-btn { width: auto; min-width: 0; }
-  .se-palette-label, .se-user-name, .se-tool-label, .se-role, .se-tool-btn .se-kbd { display: none; }
+  .se-palette-btn { width: clamp(11rem, 19vw, 15rem); min-width: 0; } /* keeps its placeholder: the label truncates, never disappears */
+  .se-user-name, .se-tool-label, .se-role, .se-tool-btn .se-kbd { display: none; }
 }
 @media (min-width: 64rem) {
   .se-main { padding: var(--tnt-spacing-4) var(--tnt-spacing-6) var(--tnt-spacing-6); gap: var(--tnt-spacing-3); }
@@ -389,6 +392,67 @@ a.se-ghost-btn { color: inherit; text-decoration: none; }
 .sm-linkbtn { display: inline-flex; align-items: center; min-height: var(--tnt-control-height-lg); padding: 0 var(--tnt-spacing-2); border: 0; border-radius: var(--tnt-radius-md); background: none; color: var(--tnt-color-text-primary); font-size: var(--tnt-type-sm); font-weight: 500; text-decoration: underline; text-decoration-color: var(--tnt-color-border-control); text-underline-offset: 0.2em; }
 .sm-linkbtn:hover { background: var(--tnt-color-bg-raised); text-decoration-color: currentColor; }
 
+/* ===== Select chevron: same inset on the right as the text on the left =====
+   Native chevrons sit closer to the right edge than the text sits to the left. The arrow is drawn
+   instead, inset by the control's own left padding. Stroke = --tnt-color-text-secondary (neutral-300),
+   written as a value because a data URI cannot read custom properties. */
+select.sm-select, .sm-qf-select {
+  appearance: none; -webkit-appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23cfc4be' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-size: 0.75rem 0.5rem;
+}
+select.sm-select { padding-right: calc(var(--tnt-spacing-2) * 2 + 0.75rem); background-position: right var(--tnt-spacing-2) center; }
+
+/* ===== Search bar: main filters inline, every filter in an overlay panel =====
+   One row: search, the four main filters (set, état, langue, finition), the "Filtres" button.
+   The main filters drop out one by one as the panel gets narrower (container queries, so the
+   side panel opening narrows the bar too). The overlay panel always lists every filter. */
+.sm-filters--bar { position: relative; z-index: 20; container: sm-filters / inline-size; }
+.sm-bar { position: relative; display: flex; align-items: center; gap: var(--tnt-spacing-2); }
+.sm-bar-search { flex: 1 1 14rem; min-width: 0; }
+.sm-quick { flex: none; display: flex; align-items: center; gap: var(--tnt-spacing-2); }
+.sm-qf { display: inline-flex; align-items: center; height: var(--tnt-control-height-lg); padding-left: var(--tnt-spacing-3); border: 1px solid var(--tnt-color-border-control); border-radius: var(--tnt-radius-md); background: var(--tnt-color-bg-control); cursor: pointer; }
+.sm-qf:hover { background: var(--tnt-color-bg-raised); }
+.sm-qf:focus-within { box-shadow: var(--tnt-focus-ring); }
+.sm-qf-label { font-size: var(--tnt-type-xs); font-weight: 500; letter-spacing: var(--tnt-tracking-label); color: var(--tnt-color-text-secondary); white-space: nowrap; }
+.sm-qf-select {
+  height: 100%; max-width: 8rem; padding: 0 calc(var(--tnt-spacing-3) + 0.75rem + var(--tnt-spacing-2)) 0 var(--tnt-spacing-2); border: 0; border-radius: 0 var(--tnt-radius-md) var(--tnt-radius-md) 0;
+  background-color: transparent; background-position: right var(--tnt-spacing-3) center; color: var(--tnt-color-text-primary); font-size: var(--tnt-type-sm); font-weight: 500; cursor: pointer; outline: none;
+}
+.sm-qf--active { border-color: var(--tnt-color-accent-text); box-shadow: inset 0 0 0 1px var(--tnt-color-accent-text); }
+.sm-qf--active:focus-within { box-shadow: inset 0 0 0 1px var(--tnt-color-accent-text), var(--tnt-focus-ring); }
+.sm-more-btn { flex: none; display: inline-flex; align-items: center; gap: var(--tnt-spacing-2); height: var(--tnt-control-height-lg); padding: 0 var(--tnt-spacing-3); border: 1px solid var(--tnt-color-border-control); border-radius: var(--tnt-radius-md); background: var(--tnt-color-bg-control); color: var(--tnt-color-text-primary); font-size: var(--tnt-type-sm); font-weight: 500; }
+.sm-more-btn:hover, .sm-more-btn[aria-expanded="true"] { background: var(--tnt-color-bg-raised); border-color: var(--tnt-color-text-secondary); }
+.sm-more-count { display: inline-flex; align-items: center; justify-content: center; min-width: 1.25rem; height: 1.25rem; padding: 0 0.3125rem; border-radius: var(--tnt-radius-sm); background: var(--tnt-button-primary-bg); color: var(--tnt-button-primary-fg); font-size: var(--tnt-type-xs); font-weight: 600; }
+@container sm-filters (max-width: 72rem) { .sm-qf--finish { display: none; } }
+@container sm-filters (max-width: 62rem) { .sm-qf--lang { display: none; } }
+@container sm-filters (max-width: 52rem) { .sm-qf--cond { display: none; } }
+@container sm-filters (max-width: 42rem) { .sm-quick { display: none; } }
+
+.sm-fpanel {
+  display: none; flex-direction: column; position: absolute; z-index: 30; top: calc(100% + var(--tnt-spacing-2)); right: 0; width: min(42rem, 100%); max-height: min(34rem, calc(100dvh - 12rem));
+  border: 1px solid var(--tnt-color-border-control); border-radius: var(--tnt-radius-lg); background: var(--tnt-color-bg-elevated); overflow: hidden;
+  box-shadow: var(--tnt-panel-edge), 0 0.25rem 0.75rem color-mix(in srgb, var(--tnt-color-bg-sunken) 60%, transparent), 0 1.5rem 3rem -0.75rem var(--tnt-color-bg-sunken);
+}
+.sm-fpanel.is-open { display: flex; }
+.sm-fpanel-head { flex: none; display: flex; align-items: center; justify-content: space-between; gap: var(--tnt-spacing-3); padding: var(--tnt-spacing-2) var(--tnt-spacing-2) var(--tnt-spacing-2) var(--tnt-spacing-4); border-bottom: 1px solid var(--tnt-color-border-subtle); }
+.sm-fpanel-title { font-size: var(--tnt-type-base); font-weight: 600; }
+.sm-fpanel-title span { margin-left: var(--tnt-spacing-2); font-size: var(--tnt-type-xs); font-weight: 400; color: var(--tnt-color-text-secondary); }
+.sm-fpanel-close { display: inline-flex; align-items: center; justify-content: center; width: var(--tnt-control-height-md); height: var(--tnt-control-height-md); border: 0; border-radius: var(--tnt-radius-md); background: none; color: var(--tnt-color-text-secondary); }
+.sm-fpanel-close:hover { background: var(--tnt-color-bg-raised); color: var(--tnt-color-text-primary); }
+.sm-fpanel-body { flex: 1 1 auto; min-height: 0; overflow: auto; overscroll-behavior: contain; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 11.5rem), 1fr)); align-content: start; gap: var(--tnt-spacing-3) var(--tnt-spacing-4); padding: var(--tnt-spacing-4); }
+.sm-fpanel-foot { flex: none; display: flex; align-items: center; justify-content: space-between; gap: var(--tnt-spacing-3); padding: var(--tnt-spacing-3) var(--tnt-spacing-4); border-top: 1px solid var(--tnt-color-border-subtle); }
+.sm-fpanel-foot .se-btn-primary { min-height: 0; height: var(--tnt-control-height-md); justify-content: center; font-size: var(--tnt-type-sm); }
+@media (max-width: 47.99rem) {
+  /* Phones: the panel is a bottom sheet over a scrim (the spread shadow) */
+  .sm-fpanel {
+    position: fixed; z-index: 45; top: auto; left: 0; right: 0; bottom: 0; width: 100%; max-height: 88dvh; padding-bottom: env(safe-area-inset-bottom);
+    border-width: 1px 0 0; border-radius: var(--tnt-radius-lg) var(--tnt-radius-lg) 0 0; box-shadow: 0 0 0 100vmax var(--tnt-color-scrim);
+  }
+  .sm-fpanel-close { width: var(--tnt-control-height-lg); height: var(--tnt-control-height-lg); }
+  .sm-fpanel-foot .se-btn-primary { flex: 1 1 auto; height: var(--tnt-control-height-lg); }
+}
+
 /* ===== Listing panel ===== */
 .sm-listing { min-width: 0; }
 .sm-listing-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--tnt-spacing-1) var(--tnt-spacing-4); padding: var(--tnt-spacing-3) var(--tnt-spacing-4); border-bottom: 1px solid var(--tnt-color-border-subtle); }
@@ -472,13 +536,12 @@ th[aria-sort] .sm-sort .se-icon { color: var(--tnt-color-accent-text); }
 .sm-cellbtn:hover .se-icon, .sm-cellbtn:focus-visible .se-icon { opacity: 1; }
 .sm-source { font-size: var(--tnt-type-xs); color: var(--tnt-color-text-muted); }
 .sm-source--manual { color: var(--tnt-color-accent-text); font-weight: 500; }
-.sm-held { color: var(--tnt-color-text-muted); margin-left: 0.125rem; }
+.sm-held { color: var(--tnt-color-text-muted); margin-right: 0.125rem; }
 .sm-date { white-space: nowrap; color: var(--tnt-color-text-secondary); }
 .sm-iconbtn { display: inline-flex; align-items: center; justify-content: center; width: 2rem; height: 2rem; border: 1px solid transparent; border-radius: var(--tnt-radius-md); background: none; color: var(--tnt-color-text-secondary); }
 .sm-iconbtn:hover { background: var(--tnt-color-bg-control); border-color: var(--tnt-color-border-control); color: var(--tnt-color-text-primary); }
 .sm-iconbtn .se-icon { width: 1.125rem; height: 1.125rem; }
-.sm-cell--editing { box-shadow: inset 0 0 0 1px var(--tnt-color-accent-text); min-width: 11rem; }
-.sm-edit { display: flex; flex-direction: column; gap: 0.25rem; }
+.sm-edit { display: flex; flex-direction: column; }
 .sm-edit-row { display: flex; align-items: center; gap: 0.25rem; }
 .sm-edit-input { flex: 1 1 auto; min-width: 0; width: 5rem; height: var(--tnt-control-height-md); padding: 0 var(--tnt-spacing-2); border: 1px solid var(--tnt-color-accent-text); border-radius: var(--tnt-radius-md); background: var(--tnt-color-bg-sunken); text-align: right; font-size: var(--tnt-type-sm); font-weight: 600; color: var(--tnt-color-text-primary); }
 .sm-edit-input:focus-visible { box-shadow: var(--tnt-focus-ring); }
@@ -631,6 +694,103 @@ th[aria-sort] .sm-sort .se-icon { color: var(--tnt-color-accent-text); }
   .sm-pal-foot .se-kbd { display: none; }
 }
 
+/* ===== Price popup: tints and shadows, no coloured borders ===== */
+/* The popover floats over the row: the cell keeps its value and its size, the row height never changes */
+.sm-cell--editing { position: relative; }
+.sm-cell--editing .sm-edit { position: absolute; z-index: 3; top: 50%; right: 0; transform: translateY(-50%); width: max-content; }
+.sm-cell--editing .sm-edit-input { width: 6.5rem; }
+.sm-edit {
+  gap: 0.375rem; padding: var(--tnt-spacing-2) var(--tnt-spacing-3) var(--tnt-spacing-2); border-radius: var(--tnt-radius-lg);
+  background: color-mix(in srgb, var(--tnt-color-text-primary) 7%, var(--tnt-color-bg-elevated));
+  box-shadow: var(--tnt-panel-edge), 0 0.125rem 0.25rem color-mix(in srgb, var(--tnt-color-bg-sunken) 60%, transparent), 0 0.875rem 1.75rem -0.5rem color-mix(in srgb, var(--tnt-color-bg-sunken) 95%, transparent);
+}
+.sm-edit-input { border-color: transparent; background: var(--tnt-color-bg-sunken); box-shadow: inset 0 1px 3px color-mix(in srgb, var(--tnt-color-bg-sunken) 90%, transparent); }
+.sm-edit-btn { border-color: transparent; background: color-mix(in srgb, var(--tnt-color-text-primary) 10%, transparent); box-shadow: 0 1px 2px color-mix(in srgb, var(--tnt-color-bg-sunken) 70%, transparent); }
+.sm-edit-btn:hover { background: color-mix(in srgb, var(--tnt-color-text-primary) 16%, transparent); }
+.sm-edit-btn--ok { background: var(--tnt-button-primary-bg); border-color: transparent; }
+.sm-edit-btn--ok:hover { background: var(--tnt-button-primary-bg-hover); }
+
+/* ===== Set column breathing room, card name as the way into the stock sheet ===== */
+.sm-table .sm-col-set { padding-left: var(--tnt-spacing-4); }
+.sm-row { cursor: pointer; }
+.sm-namebtn { display: inline-flex; align-items: center; gap: 0.375rem; min-width: 0; min-height: 2rem; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.sm-namebtn .se-icon { width: 0.875rem; height: 0.875rem; flex: none; color: var(--tnt-color-text-muted); }
+.sm-row:hover .sm-name, .sm-namebtn:focus-visible .sm-name, .sm-row--active .sm-name { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
+.sm-row:hover .sm-namebtn .se-icon, .sm-namebtn:focus-visible .se-icon, .sm-row--active .sm-namebtn .se-icon { color: var(--tnt-color-text-primary); }
+.sm-namebtn:focus-visible { outline: none; box-shadow: var(--tnt-focus-ring); border-radius: var(--tnt-radius-sm); }
+
+/* ===== Stock sheet: same slot as the line history (column from 1024px, drawer below) ===== */
+.sm-sheet-body { display: flex; flex-direction: column; gap: var(--tnt-spacing-4); padding: var(--tnt-spacing-4); }
+.sm-sheet-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); gap: var(--tnt-spacing-3); }
+.sm-version { display: flex; flex-wrap: wrap; align-items: center; gap: var(--tnt-spacing-2) var(--tnt-spacing-3); min-height: var(--tnt-control-height-lg); }
+.sm-version-name { flex: 1 1 auto; min-width: 0; font-size: var(--tnt-type-sm); color: var(--tnt-color-text-secondary); }
+.sm-was { margin-left: 0.375rem; font-weight: 400; color: var(--tnt-color-accent-text); letter-spacing: 0; }
+.sm-stepper { display: inline-grid; grid-template-columns: var(--tnt-control-height-lg) 4.5rem var(--tnt-control-height-lg); align-items: stretch; width: max-content; max-width: 100%; }
+.sm-stepper button { display: inline-flex; align-items: center; justify-content: center; height: var(--tnt-control-height-lg); border: 1px solid var(--tnt-color-border-control); background: var(--tnt-color-bg-control); color: var(--tnt-color-text-primary); }
+.sm-stepper button:hover { background: var(--tnt-color-bg-raised); }
+.sm-stepper button:first-child { border-radius: var(--tnt-radius-md) 0 0 var(--tnt-radius-md); }
+.sm-stepper button:last-child { border-radius: 0 var(--tnt-radius-md) var(--tnt-radius-md) 0; }
+.sm-stepper .sm-input { border-radius: 0; text-align: center; font-weight: 600; border-inline: 0; }
+.sm-price-row { display: flex; align-items: center; gap: var(--tnt-spacing-2); }
+.sm-price-row .sm-input { max-width: 8rem; text-align: right; font-weight: 600; }
+.sm-hint { font-size: var(--tnt-type-xs); color: var(--tnt-color-text-secondary); }
+.sm-hint b { color: var(--tnt-color-text-primary); font-weight: 600; }
+.sm-sheet-danger { display: flex; flex-direction: column; align-items: flex-start; gap: var(--tnt-spacing-2); padding: var(--tnt-spacing-3); border-radius: var(--tnt-radius-lg); background: color-mix(in srgb, var(--tnt-color-status-danger) 8%, var(--tnt-color-bg-elevated)); box-shadow: var(--tnt-panel-edge); }
+.sm-sheet-danger h3 { font-size: var(--tnt-type-sm); font-weight: 600; }
+.sm-sheet-foot { position: sticky; bottom: 0; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; gap: var(--tnt-spacing-2) var(--tnt-spacing-3); margin-top: auto; padding: var(--tnt-spacing-3) var(--tnt-spacing-4); background: var(--tnt-color-bg-elevated); border-top: 1px solid var(--tnt-color-border-subtle); box-shadow: 0 -0.75rem 1rem -0.5rem color-mix(in srgb, var(--tnt-color-bg-sunken) 80%, transparent); }
+.sm-sheet-status { flex: 1 1 100%; font-size: var(--tnt-type-xs); color: var(--tnt-color-text-secondary); }
+.sm-sheet-foot .se-btn-primary, .sm-sheet-foot .se-ghost-btn { height: var(--tnt-control-height-lg); }
+.sm-sheet-foot .se-btn-primary { flex: 1 1 auto; }
+.sm-sheet-links { display: flex; flex-wrap: wrap; gap: var(--tnt-spacing-2); }
+@media (min-width: 48rem) {
+  .sm-sheet-foot .se-btn-primary, .sm-sheet-foot .se-ghost-btn, .sm-stepper button, .sm-version .se-ghost-btn { height: var(--tnt-control-height-md); }
+  .sm-stepper { grid-template-columns: var(--tnt-control-height-md) 4.5rem var(--tnt-control-height-md); }
+  .sm-sheet-status { flex: 1 1 auto; }
+}
+@media (max-width: 47.99rem) {
+  .sm-namebtn { min-height: var(--tnt-control-height-lg); }
+  .sm-version .se-ghost-btn { height: var(--tnt-control-height-lg); }
+}
+
+/* ===== Scroll model: app shell from 768px wide and 576px tall =====
+   The page itself never scrolls. Top bar, title and filters keep their height; the listing panel takes
+   the rest, and only its table area scrolls (sticky header, pager always visible). The side panel
+   (history or stock sheet) fills the same height and scrolls on its own, head and footer pinned.
+   One scroll region under the pointer at a time, so no scroll chaining and no "stuck" wheel. */
+@media (min-width: 48rem) and (min-height: 36rem) {
+  .se-root { height: 100dvh; min-height: 0; overflow: hidden; }
+  /* Safety valve only: scrolls if a very short window cannot fit the filters plus the minimum listing */
+  .se-main { min-height: 0; overflow-y: auto; }
+  .sm-page { flex: 1 1 auto; min-height: 0; }
+  .sm-head, .sm-filters { flex: none; }
+  .sm-body, .sm-main { flex: 1 1 auto; min-height: 0; }
+  .sm-listing { flex: 1 1 auto; min-height: 14rem; overflow: hidden; }
+  .sm-listing-head, .sm-selbar, .sm-pager { flex: none; }
+  .sm-selbar { position: static; }
+  .sm-scroll { flex: 1 1 auto; min-height: 0; max-height: none; }
+}
+@media (min-width: 64rem) and (min-height: 36rem) {
+  .sm-body--history { grid-template-rows: minmax(0, 1fr); align-items: stretch; }
+  .sm-history, .sm-history.is-open { position: static; top: auto; max-height: none; min-height: 0; }
+}
+
+/* ===== Phones and short windows: the page scrolls, the table never scrolls vertically =====
+   The table keeps its own horizontal scroll (sticky check box and card columns) but grows to its full
+   height, so a vertical swipe always moves the page and never gets caught by an inner box. */
+@media (max-width: 47.99rem), (max-height: 35.99rem) {
+  .sm-scroll { max-height: none; min-height: 0; overflow-y: visible; overscroll-behavior: auto; overscroll-behavior-x: contain; }
+}
+
+/* ===== Side panel: one scroll box, head and footer pinned ===== */
+.sm-history-head { position: sticky; top: 0; z-index: 3; background: var(--tnt-panel-bg); }
+.sm-history-foot { position: sticky; bottom: 0; z-index: 2; margin-top: auto; background: var(--tnt-panel-bg); }
+
+/* ===== Stock sheet footer: Annuler and Enregistrer share one height ===== */
+.sm-sheet-foot .se-btn-primary, .sm-sheet-foot .se-ghost-btn {
+  height: var(--tnt-control-height-lg); min-height: 0; padding: 0 var(--tnt-spacing-4); line-height: 1; font-size: var(--tnt-type-sm);
+}
+.sm-sheet-foot .se-btn-primary { justify-content: center; font-weight: 600; }
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
 }
@@ -649,6 +809,7 @@ th[aria-sort] .sm-sort .se-icon { color: var(--tnt-color-accent-text); }
   <symbol id="i-pencil" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="m13.5 6.5 4 4"/></symbol>
   <symbol id="i-history" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></symbol>
   <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></symbol>
+  <symbol id="i-filter" viewBox="0 0 24 24"><path d="M4 5h16l-6 7.5V19l-4 2v-8.5L4 5z"/></symbol>
   <symbol id="i-sort" viewBox="0 0 24 24"><path d="m8 9 4-4 4 4M8 15l4 4 4-4"/></symbol>
   <symbol id="i-sort-desc" viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></symbol>
   <symbol id="i-tag" viewBox="0 0 24 24"><path d="M3 12V4h8l10 10-8 8L3 12z"/><circle cx="7.5" cy="8.5" r="1"/></symbol>
@@ -685,23 +846,33 @@ th[aria-sort] .sm-sort .se-icon { color: var(--tnt-color-accent-text); }
     <div class="sm-head"><h1 class="sm-title">Stock</h1><p class="sm-sub">1 842 lignes · 6 317 cartes · dont 143 réservées</p></div>
     <div class="sm-body">
 <div class="sm-main">
-<section class="se-panel sm-filters" aria-label="Recherche et filtres" data-testid="stock-filters">
-    <div class="sm-search-row">
-      <div class="sm-search">
-        <label class="sm-label" for="sm-q">Rechercher dans le stock</label>
+<section class="se-panel sm-filters sm-filters--bar" aria-label="Recherche et filtres" data-testid="stock-filters">
+    <div class="sm-bar">
+      <div class="sm-bar-search">
+        <label class="se-visually-hidden" for="sm-q">Rechercher dans le stock</label>
         <div class="sm-search-box"><svg class="se-icon" aria-hidden="true"><use href="#i-search"/></svg><input class="sm-search-input" id="sm-q" type="search" autocomplete="off" placeholder="Nom de carte, set, type… (ex. MH3 123)" data-testid="stock-search"></div>
       </div>
-      <button class="sm-filter-toggle" type="button" aria-expanded="false" aria-controls="sm-filter-grid" data-testid="filters-toggle"><svg class="se-icon" aria-hidden="true"><use href="#i-sliders"/></svg>Filtres (2)</button>
-    </div>
-    <div class="sm-filter-grid" id="sm-filter-grid">
-      <div class="sm-field"><label class="sm-label" for="f-set">Set</label><select class="sm-select" id="f-set" data-testid="filter-set"><option selected>Tous les sets</option><option>MH2 · Modern Horizons 2</option><option>MH3 · Modern Horizons 3</option><option>LTR · Lord of the Rings</option><option>DMU · Dominaria United</option><option>NEO · Kamigawa: Neon Dynasty</option><option>ONE · Phyrexia: All Will Be One</option><option>2X2 · Double Masters 2022</option><option>2XM · Double Masters</option><option>SNC · Streets of New Capenna</option></select></div>
-      <div class="sm-field"><label class="sm-label" for="f-cond">État</label><select class="sm-select sm-select--active" id="f-cond" data-testid="filter-condition"><option>Tous</option><option selected>NM, EX</option><option>NM</option><option>EX</option><option>LP et moins</option></select></div>
-      <div class="sm-field"><label class="sm-label" for="f-lang">Langue</label><select class="sm-select" id="f-lang" data-testid="filter-language"><option selected>Toutes</option><option>FR</option><option>EN</option><option>DE</option><option>IT</option><option>ES</option><option>JA</option></select></div>
-      <div class="sm-field"><label class="sm-label" for="f-fin">Finition</label><select class="sm-select" id="f-fin" data-testid="filter-finish"><option selected>Toutes</option><option>Normal</option><option>Foil</option><option>Etched</option></select></div>
-      <fieldset class="sm-field"><legend class="sm-label">Prix (€)</legend><div class="sm-range"><input class="sm-input" type="text" inputmode="decimal" placeholder="Min" aria-label="Prix minimum, en euros" data-testid="filter-price-min"><input class="sm-input" type="text" inputmode="decimal" placeholder="Max" aria-label="Prix maximum, en euros" data-testid="filter-price-max"></div></fieldset>
-      <div class="sm-field"><label class="sm-label" for="f-qty">Quantité</label><select class="sm-select" id="f-qty" data-testid="filter-quantity"><option selected>Toutes</option><option>Disponibles (1 ou plus)</option><option>Toutes réservées</option><option>Dernier exemplaire</option></select></div>
-      <div class="sm-field"><label class="sm-label" for="f-date">Ajoutée</label><select class="sm-select sm-select--active" id="f-date" data-testid="filter-date-added"><option>Toutes les dates</option><option>Aujourd’hui</option><option selected>7 derniers jours</option><option>30 derniers jours</option><option>Période…</option></select></div>
-      <div class="sm-field"><label class="sm-label" for="f-man">Prix manuel</label><select class="sm-select" id="f-man" data-testid="filter-manual-price"><option selected>Tous</option><option>Oui (manuel)</option><option>Non (règle)</option></select></div>
+      <div class="sm-quick" role="group" aria-label="Filtres principaux">
+        <label class="sm-qf sm-qf--set"><span class="sm-qf-label">Set</span><select class="sm-qf-select" data-testid="quick-filter-set"><option selected>Tous</option><option>MH2</option><option>MH3</option><option>LTR</option><option>DMU</option><option>NEO</option><option>ONE</option><option>2X2</option><option>2XM</option><option>SNC</option></select></label>
+        <label class="sm-qf sm-qf--cond sm-qf--active"><span class="sm-qf-label">État</span><select class="sm-qf-select" data-testid="quick-filter-condition"><option>Tous</option><option selected>NM, EX</option><option>NM</option><option>EX</option><option>LP et moins</option></select></label>
+        <label class="sm-qf sm-qf--lang"><span class="sm-qf-label">Langue</span><select class="sm-qf-select" data-testid="quick-filter-language"><option selected>Toutes</option><option>FR</option><option>EN</option><option>DE</option><option>IT</option><option>ES</option><option>JA</option></select></label>
+        <label class="sm-qf sm-qf--finish"><span class="sm-qf-label">Finition</span><select class="sm-qf-select" data-testid="quick-filter-finish"><option selected>Toutes</option><option>Normal</option><option>Foil</option><option>Etched</option></select></label>
+      </div>
+      <button class="sm-more-btn" type="button" aria-expanded="false" aria-controls="sm-fpanel" aria-haspopup="dialog" data-testid="filters-panel-toggle"><svg class="se-icon" aria-hidden="true"><use href="#i-filter"/></svg>Filtres<span class="sm-more-count" aria-hidden="true">2</span><span class="se-visually-hidden"> (2 actifs)</span></button>
+      <div class="sm-fpanel" id="sm-fpanel" role="dialog" aria-labelledby="sm-fpanel-title" data-testid="filters-panel">
+        <div class="sm-fpanel-head"><h2 class="sm-fpanel-title" id="sm-fpanel-title">Tous les filtres<span>2 actifs</span></h2><button class="sm-fpanel-close" type="button" aria-label="Fermer les filtres" data-close-filters><svg class="se-icon" aria-hidden="true"><use href="#i-x"/></svg></button></div>
+        <div class="sm-fpanel-body">
+          <div class="sm-field"><label class="sm-label" for="f-set">Set</label><select class="sm-select" id="f-set" data-testid="filter-set"><option selected>Tous les sets</option><option>MH2 · Modern Horizons 2</option><option>MH3 · Modern Horizons 3</option><option>LTR · Lord of the Rings</option><option>DMU · Dominaria United</option><option>NEO · Kamigawa: Neon Dynasty</option><option>ONE · Phyrexia: All Will Be One</option><option>2X2 · Double Masters 2022</option><option>2XM · Double Masters</option><option>SNC · Streets of New Capenna</option></select></div>
+          <div class="sm-field"><label class="sm-label" for="f-cond">État</label><select class="sm-select sm-select--active" id="f-cond" data-testid="filter-condition"><option>Tous</option><option selected>NM, EX</option><option>NM</option><option>EX</option><option>LP et moins</option></select></div>
+          <div class="sm-field"><label class="sm-label" for="f-lang">Langue</label><select class="sm-select" id="f-lang" data-testid="filter-language"><option selected>Toutes</option><option>FR</option><option>EN</option><option>DE</option><option>IT</option><option>ES</option><option>JA</option></select></div>
+          <div class="sm-field"><label class="sm-label" for="f-fin">Finition</label><select class="sm-select" id="f-fin" data-testid="filter-finish"><option selected>Toutes</option><option>Normal</option><option>Foil</option><option>Etched</option></select></div>
+          <fieldset class="sm-field"><legend class="sm-label">Prix (€)</legend><div class="sm-range"><input class="sm-input" type="text" inputmode="decimal" placeholder="Min" aria-label="Prix minimum, en euros" data-testid="filter-price-min"><input class="sm-input" type="text" inputmode="decimal" placeholder="Max" aria-label="Prix maximum, en euros" data-testid="filter-price-max"></div></fieldset>
+          <div class="sm-field"><label class="sm-label" for="f-qty">Quantité</label><select class="sm-select" id="f-qty" data-testid="filter-quantity"><option selected>Toutes</option><option>Disponibles (1 ou plus)</option><option>Toutes réservées</option><option>Dernier exemplaire</option></select></div>
+          <div class="sm-field"><label class="sm-label" for="f-date">Ajoutée</label><select class="sm-select sm-select--active" id="f-date" data-testid="filter-date-added"><option>Toutes les dates</option><option>Aujourd’hui</option><option selected>7 derniers jours</option><option>30 derniers jours</option><option>Période…</option></select></div>
+          <div class="sm-field"><label class="sm-label" for="f-man">Prix manuel</label><select class="sm-select" id="f-man" data-testid="filter-manual-price"><option selected>Tous</option><option>Oui (manuel)</option><option>Non (règle)</option></select></div>
+        </div>
+        <div class="sm-fpanel-foot"><button class="sm-linkbtn" type="button">Tout effacer</button><button class="se-btn-primary" type="button" data-close-filters>Afficher les 184 résultats</button></div>
+      </div>
     </div>
     <div class="sm-chips" data-testid="active-filters" aria-label="Filtres actifs">
       <span class="sm-chip">État : NM, EX<button type="button" aria-label="Retirer le filtre : État NM, EX"><svg class="se-icon" aria-hidden="true"><use href="#i-x"/></svg></button></span>
@@ -711,18 +882,18 @@ th[aria-sort] .sm-sort .se-icon { color: var(--tnt-color-accent-text); }
   </section>
 <section class="se-panel sm-listing" aria-labelledby="sm-list-title" data-testid="stock-table">
     <h2 class="se-visually-hidden" id="sm-list-title">Lignes de stock</h2>
-    <div class="sm-listing-head"><p class="sm-result-count" role="status"><b class="se-num">184</b> résultats</p><p class="sm-keys-hint"><kbd class="se-kbd">↑</kbd><kbd class="se-kbd">↓</kbd>naviguer<kbd class="se-kbd">Entrée</kbd>modifier<kbd class="se-kbd">Espace</kbd>sélectionner</p></div>
+    <div class="sm-listing-head"><p class="sm-result-count" role="status"><b class="se-num">184</b> résultats</p><p class="sm-keys-hint"><kbd class="se-kbd">↑</kbd><kbd class="se-kbd">↓</kbd>naviguer<kbd class="se-kbd">Entrée</kbd>ouvrir la fiche<kbd class="se-kbd">Espace</kbd>sélectionner</p></div>
     <div class="sm-scroll" tabindex="0" role="region" aria-label="Tableau des lignes de stock, défilement horizontal et vertical">
       <table class="sm-table">
         <caption class="se-visually-hidden">Lignes de stock, de la plus récemment ajoutée à la plus ancienne</caption>
         <thead><tr>
   <th class="sm-col-check" scope="col"><label class="sm-check"><input type="checkbox" data-testid="select-all-visible"><span class="sm-box" aria-hidden="true"><svg class="se-icon sm-tick"><use href="#i-check"/></svg><svg class="se-icon sm-dash"><use href="#i-minus"/></svg></span><span class="se-visually-hidden">Sélectionner les 25 lignes de la page</span></label></th>
   <th class="sm-col-card" scope="col"><button class="sm-sort" type="button" data-testid="sort-name"><span class="sm-sort-text">Carte</span><svg class="se-icon" aria-hidden="true"><use href="#i-sort"/></svg></button></th>
-  <th scope="col"><button class="sm-sort" type="button" data-testid="sort-set"><span class="sm-sort-text">Set et numéro</span><svg class="se-icon" aria-hidden="true"><use href="#i-sort"/></svg></button></th>
+  <th class="sm-col-set" scope="col"><button class="sm-sort" type="button" data-testid="sort-set"><span class="sm-sort-text">Set et numéro</span><svg class="se-icon" aria-hidden="true"><use href="#i-sort"/></svg></button></th>
   <th scope="col"><button class="sm-sort" type="button" data-testid="sort-condition"><span class="sm-sort-text">État</span><svg class="se-icon" aria-hidden="true"><use href="#i-sort"/></svg></button></th>
   <th scope="col"><button class="sm-sort" type="button" data-testid="sort-language"><span class="sm-sort-text">Langue</span><svg class="se-icon" aria-hidden="true"><use href="#i-sort"/></svg></button></th>
   <th scope="col"><button class="sm-sort" type="button" data-testid="sort-finish"><span class="sm-sort-text">Finition</span><svg class="se-icon" aria-hidden="true"><use href="#i-sort"/></svg></button></th>
-  <th class="sm-num" scope="col"><button class="sm-sort" type="button" data-testid="sort-quantity"><span class="sm-sort-text">Quantité<span class="sm-sub-head">dispo. / réservée</span></span><svg class="se-icon" aria-hidden="true"><use href="#i-sort"/></svg></button></th>
+  <th class="sm-num" scope="col"><button class="sm-sort" type="button" data-testid="sort-quantity"><span class="sm-sort-text">Quantité<span class="sm-sub-head">réservée / dispo.</span></span><svg class="se-icon" aria-hidden="true"><use href="#i-sort"/></svg></button></th>
   <th class="sm-num" scope="col"><button class="sm-sort" type="button" data-testid="sort-price"><span class="sm-sort-text">Prix</span><svg class="se-icon" aria-hidden="true"><use href="#i-sort"/></svg></button></th>
   <th scope="col" aria-sort="descending"><button class="sm-sort" type="button" data-testid="sort-date"><span class="sm-sort-text">Ajoutée le</span><svg class="se-icon" aria-hidden="true"><use href="#i-sort-desc"/></svg></button></th>
   <th scope="col"><span class="se-visually-hidden">Historique</span></th>
@@ -730,37 +901,37 @@ th[aria-sort] .sm-sort .se-icon { color: var(--tnt-color-accent-text); }
         <tbody>
 <tr class="sm-row" data-testid="stock-row">
   <td class="sm-col-check"><label class="sm-check"><input type="checkbox" data-testid="row-select"><span class="sm-box" aria-hidden="true"><svg class="se-icon sm-tick"><use href="#i-check"/></svg><svg class="se-icon sm-dash"><use href="#i-minus"/></svg></span><span class="se-visually-hidden">Sélectionner : Sheoldred, the Apocalypse, DMU #107, NM, EN, Foil</span></label></td>
-  <th class="sm-col-card" scope="row"><div class="sm-card"><img class="se-card-img sm-thumb" src="assets/sheoldred-dmu-107.jpg" alt="" width="488" height="680" loading="lazy"><span class="sm-name">Sheoldred, the Apocalypse</span></div></th>
-  <td><span class="sm-ref"><span class="se-setcode">DMU</span><b class="se-num">#107</b></span></td>
+  <th class="sm-col-card" scope="row"><div class="sm-card"><img class="se-card-img sm-thumb" src="assets/sheoldred-dmu-107.jpg" alt="" width="488" height="680" loading="lazy"><button class="sm-namebtn" type="button" data-open="sheet" aria-controls="sm-sheet" aria-label="Ouvrir la fiche stock : Sheoldred, the Apocalypse"><span class="sm-name">Sheoldred, the Apocalypse</span><svg class="se-icon" aria-hidden="true"><use href="#i-pencil"/></svg></button></div></th>
+  <td class="sm-col-set"><span class="sm-ref"><span class="se-setcode">DMU</span><b class="se-num">#107</b></span></td>
   <td><span class="se-cond se-cond--nm">NM<span class="se-visually-hidden"> (Near Mint)</span></span></td>
   <td><span class="se-lang">EN</span></td>
   <td><span class="se-finish se-finish--foil">Foil</span></td>
-  <td class="sm-num" data-testid="quantity-cell"><button class="sm-cellbtn" type="button" aria-label="Modifier la quantité disponible : Sheoldred, the Apocalypse, DMU #107, 2"><b class="se-num">2</b><svg class="se-icon" aria-hidden="true"><use href="#i-pencil"/></svg></button><span class="sm-held se-num" aria-hidden="true">/ 0</span><span class="se-visually-hidden"> disponibles, 0 réservée</span></td>
+  <td class="sm-num" data-testid="quantity-cell"><span class="sm-held se-num" aria-hidden="true">0 /</span><button class="sm-cellbtn" type="button" aria-label="Modifier la quantité disponible : Sheoldred, the Apocalypse, DMU #107, 2"><b class="se-num">2</b><svg class="se-icon" aria-hidden="true"><use href="#i-pencil"/></svg></button><span class="se-visually-hidden"> réservée, disponibles</span></td>
   <td class="sm-num" data-testid="price-cell"><button class="sm-cellbtn" type="button" aria-label="Modifier le prix : Sheoldred, the Apocalypse, DMU #107, 40,00 €, prix de la règle"><b class="se-num">40,00 €</b><span class="sm-source">(règle)</span><svg class="se-icon" aria-hidden="true"><use href="#i-pencil"/></svg></button></td>
   <td class="sm-date">9 déc.</td>
   <td><button class="sm-iconbtn" type="button" data-testid="line-history-open" data-open="history" aria-controls="sm-history" aria-label="Historique : Sheoldred, the Apocalypse, DMU #107, NM, EN, Foil"><svg class="se-icon" aria-hidden="true"><use href="#i-history"/></svg></button></td>
 </tr>
 <tr class="sm-row" data-testid="stock-row">
   <td class="sm-col-check"><label class="sm-check"><input type="checkbox" data-testid="row-select"><span class="sm-box" aria-hidden="true"><svg class="se-icon sm-tick"><use href="#i-check"/></svg><svg class="se-icon sm-dash"><use href="#i-minus"/></svg></span><span class="se-visually-hidden">Sélectionner : Ragavan, Nimble Pilferer, MH2 #138, NM, FR, Foil</span></label></td>
-  <th class="sm-col-card" scope="row"><div class="sm-card"><img class="se-card-img sm-thumb" src="assets/ragavan-mh2-138.jpg" alt="" width="488" height="680" loading="lazy"><span class="sm-name">Ragavan, Nimble Pilferer</span></div></th>
-  <td><span class="sm-ref"><span class="se-setcode">MH2</span><b class="se-num">#138</b></span></td>
+  <th class="sm-col-card" scope="row"><div class="sm-card"><img class="se-card-img sm-thumb" src="assets/ragavan-mh2-138.jpg" alt="" width="488" height="680" loading="lazy"><button class="sm-namebtn" type="button" data-open="sheet" aria-controls="sm-sheet" aria-label="Ouvrir la fiche stock : Ragavan, Nimble Pilferer"><span class="sm-name">Ragavan, Nimble Pilferer</span><svg class="se-icon" aria-hidden="true"><use href="#i-pencil"/></svg></button></div></th>
+  <td class="sm-col-set"><span class="sm-ref"><span class="se-setcode">MH2</span><b class="se-num">#138</b></span></td>
   <td><span class="se-cond se-cond--nm">NM<span class="se-visually-hidden"> (Near Mint)</span></span></td>
   <td><span class="se-lang">FR</span></td>
   <td><span class="se-finish se-finish--foil">Foil</span></td>
-  <td class="sm-num" data-testid="quantity-cell"><button class="sm-cellbtn" type="button" aria-label="Modifier la quantité disponible : Ragavan, Nimble Pilferer, MH2 #138, 3"><b class="se-num">3</b><svg class="se-icon" aria-hidden="true"><use href="#i-pencil"/></svg></button><span class="sm-held se-num" aria-hidden="true">/ 1</span><span class="se-visually-hidden"> disponibles, 1 réservée</span></td>
+  <td class="sm-num" data-testid="quantity-cell"><span class="sm-held se-num" aria-hidden="true">1 /</span><button class="sm-cellbtn" type="button" aria-label="Modifier la quantité disponible : Ragavan, Nimble Pilferer, MH2 #138, 3"><b class="se-num">3</b><svg class="se-icon" aria-hidden="true"><use href="#i-pencil"/></svg></button><span class="se-visually-hidden"> réservée, disponibles</span></td>
   <td class="sm-num" data-testid="price-cell"><button class="sm-cellbtn" type="button" aria-label="Modifier le prix : Ragavan, Nimble Pilferer, MH2 #138, 112,00 €, prix manuel"><b class="se-num">112,00 €</b><span class="sm-source sm-source--manual">(manuel)</span><svg class="se-icon" aria-hidden="true"><use href="#i-pencil"/></svg></button></td>
   <td class="sm-date">9 déc.</td>
   <td><button class="sm-iconbtn" type="button" data-testid="line-history-open" data-open="history" aria-controls="sm-history" aria-label="Historique : Ragavan, Nimble Pilferer, MH2 #138, NM, FR, Foil"><svg class="se-icon" aria-hidden="true"><use href="#i-history"/></svg></button></td>
 </tr>
 <tr class="sm-row sm-row--editing" data-testid="stock-row">
   <td class="sm-col-check"><label class="sm-check"><input type="checkbox" data-testid="row-select"><span class="sm-box" aria-hidden="true"><svg class="se-icon sm-tick"><use href="#i-check"/></svg><svg class="se-icon sm-dash"><use href="#i-minus"/></svg></span><span class="se-visually-hidden">Sélectionner : Orcish Bowmasters, LTR #103, NM, FR, Normal</span></label></td>
-  <th class="sm-col-card" scope="row"><div class="sm-card"><img class="se-card-img sm-thumb" src="assets/orcish-bowmasters-ltr-103.jpg" alt="" width="488" height="680" loading="lazy"><span class="sm-name">Orcish Bowmasters</span></div></th>
-  <td><span class="sm-ref"><span class="se-setcode">LTR</span><b class="se-num">#103</b></span></td>
+  <th class="sm-col-card" scope="row"><div class="sm-card"><img class="se-card-img sm-thumb" src="assets/orcish-bowmasters-ltr-103.jpg" alt="" width="488" height="680" loading="lazy"><button class="sm-namebtn" type="button" data-open="sheet" aria-controls="sm-sheet" aria-label="Ouvrir la fiche stock : Orcish Bowmasters"><span class="sm-name">Orcish Bowmasters</span><svg class="se-icon" aria-hidden="true"><use href="#i-pencil"/></svg></button></div></th>
+  <td class="sm-col-set"><span class="sm-ref"><span class="se-setcode">LTR</span><b class="se-num">#103</b></span></td>
   <td><span class="se-cond se-cond--nm">NM<span class="se-visually-hidden"> (Near Mint)</span></span></td>
   <td><span class="se-lang">FR</span></td>
   <td><span class="se-finish">Normal</span></td>
-  <td class="sm-num" data-testid="quantity-cell"><button class="sm-cellbtn" type="button" aria-label="Modifier la quantité disponible : Orcish Bowmasters, LTR #103, 6"><b class="se-num">6</b><svg class="se-icon" aria-hidden="true"><use href="#i-pencil"/></svg></button><span class="sm-held se-num" aria-hidden="true">/ 2</span><span class="se-visually-hidden"> disponibles, 2 réservées</span></td>
-  <td class="sm-num sm-cell--editing" data-testid="price-cell"><div class="sm-edit" role="group" aria-label="Modifier le prix : Orcish Bowmasters, LTR #103">
+  <td class="sm-num" data-testid="quantity-cell"><span class="sm-held se-num" aria-hidden="true">2 /</span><button class="sm-cellbtn" type="button" aria-label="Modifier la quantité disponible : Orcish Bowmasters, LTR #103, 6"><b class="se-num">6</b><svg class="se-icon" aria-hidden="true"><use href="#i-pencil"/></svg></button><span class="se-visually-hidden"> réservées, disponibles</span></td>
+  <td class="sm-num sm-cell--editing" data-testid="price-cell"><button class="sm-cellbtn" type="button" tabindex="-1" aria-hidden="true"><b class="se-num">14,90 €</b><span class="sm-source">(règle)</span><svg class="se-icon" aria-hidden="true"><use href="#i-pencil"/></svg></button><div class="sm-edit" role="group" aria-label="Modifier le prix : Orcish Bowmasters, LTR #103">
       <div class="sm-edit-row"><label class="se-visually-hidden" for="price-edit">Nouveau prix en euros</label><input class="sm-edit-input se-num" id="price-edit" type="text" inputmode="decimal" autocomplete="off" value="13,90" data-testid="price-input"><span class="sm-euro" aria-hidden="true">€</span>
         <button class="sm-edit-btn sm-edit-btn--ok" type="button" aria-label="Valider le prix" data-testid="price-confirm"><svg class="se-icon" aria-hidden="true"><use href="#i-check"/></svg></button>
         <button class="sm-edit-btn" type="button" aria-label="Annuler la modification" data-testid="price-cancel"><svg class="se-icon" aria-hidden="true"><use href="#i-x"/></svg></button></div>
@@ -770,264 +941,264 @@ th[aria-sort] .sm-sort .se-icon { color: var(--tnt-color-accent-text); }
 </tr>
 <tr class="sm-row" data-testid="stock-row">
   <td class="sm-col-check"><label class="sm-check"><input type="checkbox" data-testid="row-select"><span class="sm-box" aria-hidden="true"><svg class="se-icon sm-tick"><use href="#i-check"/></svg><svg class="se-icon sm-dash"><use href="#i-minus"/></svg></span><span class="se-visually-hidden">Sélectionner : Lightning Bolt, 2X2 #117, NM, EN, Foil</span></label></td>
-  <th class="sm-col-card" scope="row"><div class="sm-card"><img class="se-card-img sm-thumb" src="assets/lightning-bolt-2x2-117.jpg" alt="" width="488" height="680" loading="lazy"><span class="sm-name">Lightning Bolt</span></div></th>
-  <td><span class="sm-ref"><span class="se-setcode">2X2</span><b class="se-num">#117</b></span></td>
+  <th class="sm-col-card" scope="row"><div class="sm-card"><img class="se-card-img sm-thumb" src="assets/lightning-bolt-2x2-117.jpg" alt="" width="488" height="680" loading="lazy"><button class="sm-namebtn" type="button" data-open="sheet" aria-controls="sm-sheet" aria-label="Ouvrir la fiche stock : Lightning Bolt"><span class="sm-name">Lightning Bolt</span><svg class="se-icon" aria-hidden="true"><use href="#i-pencil"/></svg></button></div></th>
+  <td class="sm-col-set"><span class="sm-ref"><span class="se-setcode">2X2</span><b class="se-num">#117</b></span></td>
   <td><span class="se-cond se-cond--nm">NM<span class="se-visually-hidden"> (Near Mint)</span></span></td>
   <td><span class="se-lang">EN</span></td>
   <td><span class="se-finish se-finish--foil">Foil</span></td>
-  <td class="sm-num" data-testid="quantity-cell"><button class="sm-cellbtn" type="button" aria-label="Modifier la quantité disponible : Lightning Bolt, 2X2 #117, 4"><b class="se-num">4</b><svg class="se-icon" aria-hidden="true"><use href="#i-pencil"/></svg></button><span class="sm-held se-num" aria-hidden="true">/ 0</span><span class="se-visually-hidden"> disponibles, 0 réservée</span></td>
+  <td class="sm-num" data-testid="quantity-cell"><span class="sm-held se-num" aria-hidden="true">0 /</span><button class="sm-cellbtn" type="button" aria-label="Modifier la quantité disponible : Lightning Bolt, 2X2 #117, 4"><b class="se-num">4</b><svg class="se-icon" aria-hidden="true"><use href="#i-pencil"/></svg></button><span class="se-visually-hidden"> réservée, disponibles</span></td>
   <td class="sm-num" data-testid="price-cell"><button class="sm-cellbtn" type="button" aria-label="Modifier le prix : Lightning Bolt, 2X2 #117, 8,00 €, prix de la règle"><b class="se-num">8,00 €</b><span class="sm-source">(règle)</span><svg class="se-icon" aria-hidden="true"><use href="#i-pencil"/></svg></button></td>
   <td class="sm-date">9 déc.</td>
   <td><button class="sm-iconbtn" type="button" data-testid="line-history-open" data-open="history" aria-controls="sm-history" aria-label="Historique : Lightning Bolt, 2X2 #117, NM, EN, Foil"><svg class="se-icon" aria-hidden="true"><use href="#i-history"/></svg></button></td>
 </tr>
 <tr class="sm-row" data-testid="stock-row">
   <td class="sm-col-check"><label class="sm-check"><input type="checkbox" data-testid="row-select"><span class="sm-box" aria-hidden="true"><svg class="se-icon sm-tick"><use href="#i-check"/></svg><svg class="se-icon sm-dash"><use href="#i-minus"/></svg></span><span class="se-visually-hidden">Sélectionner : The One Ring, LTR #246, NM, EN, Normal</span></label></td>
-  <th class="sm-col-card" scope="row"><div class="sm-card"><img class="se-card-img sm-thumb" src="assets/the-one-ring-ltr-246.jpg" alt="" width="488" height="680" loading="lazy"><span class="sm-name">The One Ring</span></div></th>
-  <td><span class="sm-ref"><span class="se-setcode">LTR</span><b class="se-num">#246</b></span></td>
+  <th class="sm-col-card" scope="row"><div class="sm-card"><img class="se-card-img sm-thumb" src="assets/the-one-ring-ltr-246.jpg" alt="" width="488" height="680" loading="lazy"><button class="sm-namebtn" type="button" data-open="sheet" aria-controls="sm-sheet" aria-label="Ouvrir la fiche stock : The One Ring"><span class="sm-name">The One Ring</span><svg class="se-icon" aria-hidden="true"><use href="#i-pencil"/></svg></button></div></th>
+  <td class="sm-col-set"><span class="sm-ref"><span class="se-setcode">LTR</span><b class="se-num">#246</b></span></td>
   <td><span class="se-cond se-cond--nm">NM<span class="se-visually-hidden"> (Near Mint)</span></span></td>
   <td><span class="se-lang">EN</span></td>
   <td><span class="se-finish">Normal</span></td>
-  <td class="sm-num" data-testid="quantity-cell"><button class="sm-cellbtn" type="button" aria-label="Modifier la quantité disponible : The One Ring, LTR #246, 1"><b class="se-num">1</b><svg class="se-icon" aria-hidden="true"><use href="#i-pencil"/></svg></button><span class="sm-held se-num" aria-hidden="true">/ 1</span><span class="se-visually-hidden"> disponibles, 1 réservée</span></td>
+  <td class="sm-num" data-testid="quantity-cell"><span class="sm-held se-num" aria-hidden="true">1 /</span><button class="sm-cellbtn" type="button" aria-label="Modifier la quantité disponible : The One Ring, LTR #246, 1"><b class="se-num">1</b><svg class="se-icon" aria-hidden="true"><use href="#i-pencil"/></svg></button><span class="se-visually-hidden"> réservée, disponibles</span></td>
   <td class="sm-num" data-testid="price-cell"><button class="sm-cellbtn" type="button" aria-label="Modifier le prix : The One Ring, LTR #246, 64,00 €, prix manuel"><b class="se-num">64,00 €</b><span class="sm-source sm-source--manual">(manuel)</span><svg class="se-icon" aria-hidden="true"><use href="#i-pencil"/></svg></button></td>
   <td class="sm-date">9 déc.</td>
   <td><button class="sm-iconbtn" type="button" data-testid="line-history-open" data-open="history" aria-controls="sm-history" aria-label="Historique : The One Ring, LTR #246, NM, EN, Normal"><svg class="se-icon" aria-hidden="true"><use href="#i-history"/></svg></button></td>
 </tr>
 <tr class="sm-row" data-testid="stock-row">
   <td class="sm-col-check"><label class="sm-check"><input type="checkbox" data-testid="row-select"><span class="sm-box" aria-hidden="true"><svg class="se-icon sm-tick"><use href="#i-check"/></svg><svg class="se-icon sm-dash"><use href="#i-minus"/></svg></span><span class="se-visually-hidden">Sélectionner : Counterspell, MH2 #267, NM, EN, Normal</span></label></td>
-  <th class="sm-col-card" scope="row"><div class="sm-card"><img class="se-card-img sm-thumb" src="assets/counterspell-mh2-267.jpg" alt="" width="488" height="680" loading="lazy"><span class="sm-name">Counterspell</span></div></th>
-  <td><span class="sm-ref"><span class="se-setcode">MH2</span><b class="se-num">#267</b></span></td>
+  <th class="sm-col-card" scope="row"><div class="sm-card"><img class="se-card-img sm-thumb" src="assets/counterspell-mh2-267.jpg" alt="" width="488" height="680" loading="lazy"><button class="sm-namebtn" type="button" data-open="sheet" aria-controls="sm-sheet" aria-label="Ouvrir la fiche stock : Counterspell"><span class="sm-name">Counterspell</span><svg class="se-icon" aria-hidden="true"><use href="#i-pencil"/></svg></button></div></th>
+  <td class="sm-col-set"><span class="sm-ref"><span class="se-setcode">MH2</span><b class="se-num">#267</b></span></td>
   <td><span class="se-cond se-cond--nm">NM<span class="se-visually-hidden"> (Near Mint)</span></span></td>
   <td><span class="se-lang">EN</span></td>
   <td><span class="se-finish">Normal</span></td>
-  <td class="sm-num" data-testid="quantity-cell"><button class="sm-cellbtn" type="button" aria-label="Modifier la quantité disponible : Counterspell, MH2 #267, 12"><b class="se-num">12</b><svg class="se-icon" aria-hidden="true"><use href="#i-pencil"/></svg></button><span class="sm-held se-num" aria-hidden="true">/ 0</span><span class="se-visually-hidden"> disponibles, 0 réservée</span></td>
+  <td class="sm-num" data-testid="quantity-cell"><span class="sm-held se-num" aria-hidden="true">0 /</span><button class="sm-cellbtn" type="button" aria-label="Modifier la quantité disponible : Counterspell, MH2 #267, 12"><b class="se-num">12</b><svg class="se-icon" aria-hidden="true"><use href="#i-pencil"/></svg></button><span class="se-visually-hidden"> réservée, disponibles</span></td>
   <td class="sm-num" data-testid="price-cell"><button class="sm-cellbtn" type="button" aria-label="Modifier le prix : Counterspell, MH2 #267, 1,80 €, prix de la règle"><b class="se-num">1,80 €</b><span class="sm-source">(règle)</span><svg class="se-icon" aria-hidden="true"><use href="#i-pencil"/></svg></button></td>
   <td class="sm-date">8 déc.</td>
   <td><button class="sm-iconbtn" type="button" data-testid="line-history-open" data-open="history" aria-controls="sm-history" aria-label="Historique : Counterspell, MH2 #267, NM, EN, Normal"><svg class="se-icon" aria-hidden="true"><use href="#i-history"/></svg></button></td>
 </tr>
 <tr class="sm-row" data-testid="stock-row">
   <td class="sm-col-check"><label class="sm-check"><input type="checkbox" data-testid="row-select"><span class="sm-box" aria-hidden="true"><svg class="se-icon sm-tick"><use href="#i-check"/></svg><svg class="se-icon sm-dash"><use href="#i-minus"/></svg></span><span class="se-visually-hidden">Sélectionner : Fable of the Mirror-Breaker // Reflection of Kiki-Jiki, NEO #141, NM, FR, Normal</span></label></td>
-  <th class="sm-col-card" scope="row"><div class="sm-card"><img class="se-card-img sm-thumb" src="assets/fable-neo-141.jpg" alt="" width="488" height="680" loading="lazy"><span class="sm-name">Fable of the Mirror-Breaker // Reflection of Kiki-Jiki</span></div></th>
-  <td><span class="sm-ref"><span class="se-setcode">NEO</span><b class="se-num">#141</b></span></td>
+  <th class="sm-col-card" scope="row"><div class="sm-card"><img class="se-card-img sm-thumb" src="assets/fable-neo-141.jpg" alt="" width="488" height="680" loading="lazy"><button class="sm-namebtn" type="button" data-open="sheet" aria-controls="sm-sheet" aria-label="Ouvrir la fiche stock : Fable of the Mirror-Breaker // Reflection of Kiki-Jiki"><span class="sm-name">Fable of the Mirror-Breaker // Reflection of Kiki-Jiki</span><svg class="se-icon" aria-hidden="true"><use href="#i-pencil"/></svg></button></div></th>
+  <td class="sm-col-set"><span class="sm-ref"><span class="se-setcode">NEO</span><b class="se-num">#141</b></span></td>
   <td><span class="se-cond se-cond--nm">NM<span class="se-visually-hidden"> (Near Mint)</span></span></td>
   <td><span class="se-lang">FR</span></td>
   <td><span class="se-finish">Normal</span></td>
-  <td class="sm-num" data-testid="quantity-cell"><button class="sm-cellbtn" type="button" aria-label="Modifier la quantité disponible : Fable of the Mirror-Breaker // Reflection of Kiki-Jiki, NEO #141, 5"><b class="se-num">5</b><svg class="se-icon" aria-hidden="true"><use href="#i-pencil"/></svg></button><span class="sm-held se-num" aria-hidden="true">/ 2</span><span class="se-visually-hidden"> disponibles, 2 réservées</span></td>
+  <td class="sm-num" data-testid="quantity-cell"><span class="sm-held se-num" aria-hidden="true">2 /</span><button class="sm-cellbtn" type="button" aria-label="Modifier la quantité disponible : Fable of the Mirror-Breaker // Reflection of Kiki-Jiki, NEO #141, 5"><b class="se-num">5</b><svg class="se-icon" aria-hidden="true"><use href="#i-pencil"/></svg></button><span class="se-visually-hidden"> réservées, disponibles</span></td>
   <td class="sm-num" data-testid="price-cell"><button class="sm-cellbtn" type="button" aria-label="Modifier le prix : Fable of the Mirror-Breaker // Reflection of Kiki-Jiki, NEO #141, 16,50 €, prix de la règle"><b class="se-num">16,50 €</b><span class="sm-source">(règle)</span><svg class="se-icon" aria-hidden="true"><use href="#i-pencil"/></svg></button></td>
   <td class="sm-date">8 déc.</td>
   <td><button class="sm-iconbtn" type="button" data-testid="line-history-open" data-open="history" aria-controls="sm-history" aria-label="Historique : Fable of the Mirror-Breaker // Reflection of Kiki-Jiki, NEO #141, NM, FR, Normal"><svg class="se-icon" aria-hidden="true"><use href="#i-history"/></svg></button></td>
 </tr>
 <tr class="sm-row" data-testid="stock-row">
   <td class="sm-col-check"><label class="sm-check"><input type="checkbox" data-testid="row-select"><span class="sm-box" aria-hidden="true"><svg class="se-icon sm-tick"><use href="#i-check"/></svg><svg class="se-icon sm-dash"><use href="#i-minus"/></svg></span><span class="se-visually-hidden">Sélectionner : Thoughtseize, 2XM #107, EX, EN, Normal</span></label></td>
-  <th class="sm-col-card" scope="row"><div class="sm-card"><img class="se-card-img sm-thumb" src="assets/thoughtseize-2xm-107.jpg" alt="" width="488" height="680" loading="lazy"><span class="sm-name">Thoughtseize</span></div></th>
-  <td><span class="sm-ref"><span class="se-setcode">2XM</span><b class="se-num">#107</b></span></td>
+  <th class="sm-col-card" scope="row"><div class="sm-card"><img class="se-card-img sm-thumb" src="assets/thoughtseize-2xm-107.jpg" alt="" width="488" height="680" loading="lazy"><button class="sm-namebtn" type="button" data-open="sheet" aria-controls="sm-sheet" aria-label="Ouvrir la fiche stock : Thoughtseize"><span class="sm-name">Thoughtseize</span><svg class="se-icon" aria-hidden="true"><use href="#i-pencil"/></svg></button></div></th>
+  <td class="sm-col-set"><span class="sm-ref"><span class="se-setcode">2XM</span><b class="se-num">#107</b></span></td>
   <td><span class="se-cond se-cond--ex">EX<span class="se-visually-hidden"> (Excellent)</span></span></td>
   <td><span class="se-lang">EN</span></td>
   <td><span class="se-finish">Normal</span></td>
-  <td class="sm-num" data-testid="quantity-cell"><button class="sm-cellbtn" type="button" aria-label="Modifier la quantité disponible : Thoughtseize, 2XM #107, 3"><b class="se-num">3</b><svg class="se-icon" aria-hidden="true"><use href="#i-pencil"/></svg></button><span class="sm-held se-num" aria-hidden="true">/ 0</span><span class="se-visually-hidden"> disponibles, 0 réservée</span></td>
+  <td class="sm-num" data-testid="quantity-cell"><span class="sm-held se-num" aria-hidden="true">0 /</span><button class="sm-cellbtn" type="button" aria-label="Modifier la quantité disponible : Thoughtseize, 2XM #107, 3"><b class="se-num">3</b><svg class="se-icon" aria-hidden="true"><use href="#i-pencil"/></svg></button><span class="se-visually-hidden"> réservée, disponibles</span></td>
   <td class="sm-num" data-testid="price-cell"><button class="sm-cellbtn" type="button" aria-label="Modifier le prix : Thoughtseize, 2XM #107, 9,90 €, prix de la règle"><b class="se-num">9,90 €</b><span class="sm-source">(règle)</span><svg class="se-icon" aria-hidden="true"><use href="#i-pencil"/></svg></button></td>
   <td class="sm-date">8 déc.</td>
   <td><button class="sm-iconbtn" type="button" data-testid="line-history-open" data-open="history" aria-controls="sm-history" aria-label="Historique : Thoughtseize, 2XM #107, EX, EN, Normal"><svg class="se-icon" aria-hidden="true"><use href="#i-history"/></svg></button></td>
 </tr>
 <tr class="sm-row" data-testid="stock-row">
   <td class="sm-col-check"><label class="sm-check"><input type="checkbox" data-testid="row-select"><span class="sm-box" aria-hidden="true"><svg class="se-icon sm-tick"><use href="#i-check"/></svg><svg class="se-icon sm-dash"><use href="#i-minus"/></svg></span><span class="se-visually-hidden">Sélectionner : Solitude, MH2 #32, NM, FR, Foil</span></label></td>
-  <th class="sm-col-card" scope="row"><div class="sm-card"><img class="se-card-img sm-thumb" src="assets/solitude-mh2-32.jpg" alt="" width="488" height="680" loading="lazy"><span class="sm-name">Solitude</span></div></th>
-  <td><span class="sm-ref"><span class="se-setcode">MH2</span><b class="se-num">#32</b></span></td>
+  <th class="sm-col-card" scope="row"><div class="sm-card"><img class="se-card-img sm-thumb" src="assets/solitude-mh2-32.jpg" alt="" width="488" height="680" loading="lazy"><button class="sm-namebtn" type="button" data-open="sheet" aria-controls="sm-sheet" aria-label="Ouvrir la fiche stock : Solitude"><span class="sm-name">Solitude</span><svg class="se-icon" aria-hidden="true"><use href="#i-pencil"/></svg></button></div></th>
+  <td class="sm-col-set"><span class="sm-ref"><span class="se-setcode">MH2</span><b class="se-num">#32</b></span></td>
   <td><span class="se-cond se-cond--nm">NM<span class="se-visually-hidden"> (Near Mint)</span></span></td>
   <td><span class="se-lang">FR</span></td>
   <td><span class="se-finish se-finish--foil">Foil</span></td>
-  <td class="sm-num" data-testid="quantity-cell"><button class="sm-cellbtn" type="button" aria-label="Modifier la quantité disponible : Solitude, MH2 #32, 2"><b class="se-num">2</b><svg class="se-icon" aria-hidden="true"><use href="#i-pencil"/></svg></button><span class="sm-held se-num" aria-hidden="true">/ 0</span><span class="se-visually-hidden"> disponibles, 0 réservée</span></td>
+  <td class="sm-num" data-testid="quantity-cell"><span class="sm-held se-num" aria-hidden="true">0 /</span><button class="sm-cellbtn" type="button" aria-label="Modifier la quantité disponible : Solitude, MH2 #32, 2"><b class="se-num">2</b><svg class="se-icon" aria-hidden="true"><use href="#i-pencil"/></svg></button><span class="se-visually-hidden"> réservée, disponibles</span></td>
   <td class="sm-num" data-testid="price-cell"><button class="sm-cellbtn" type="button" aria-label="Modifier le prix : Solitude, MH2 #32, 34,00 €, prix de la règle"><b class="se-num">34,00 €</b><span class="sm-source">(règle)</span><svg class="se-icon" aria-hidden="true"><use href="#i-pencil"/></svg></button></td>
   <td class="sm-date">8 déc.</td>
   <td><button class="sm-iconbtn" type="button" data-testid="line-history-open" data-open="history" aria-controls="sm-history" aria-label="Historique : Solitude, MH2 #32, NM, FR, Foil"><svg class="se-icon" aria-hidden="true"><use href="#i-history"/></svg></button></td>
 </tr>
 <tr class="sm-row" data-testid="stock-row">
   <td class="sm-col-check"><label class="sm-check"><input type="checkbox" data-testid="row-select"><span class="sm-box" aria-hidden="true"><svg class="se-icon sm-tick"><use href="#i-check"/></svg><svg class="se-icon sm-dash"><use href="#i-minus"/></svg></span><span class="se-visually-hidden">Sélectionner : Atraxa, Grand Unifier, ONE #196, NM, EN, Foil</span></label></td>
-  <th class="sm-col-card" scope="row"><div class="sm-card"><img class="se-card-img sm-thumb" src="assets/atraxa-one-196.jpg" alt="" width="488" height="680" loading="lazy"><span class="sm-name">Atraxa, Grand Unifier</span></div></th>
-  <td><span class="sm-ref"><span class="se-setcode">ONE</span><b class="se-num">#196</b></span></td>
+  <th class="sm-col-card" scope="row"><div class="sm-card"><img class="se-card-img sm-thumb" src="assets/atraxa-one-196.jpg" alt="" width="488" height="680" loading="lazy"><button class="sm-namebtn" type="button" data-open="sheet" aria-controls="sm-sheet" aria-label="Ouvrir la fiche stock : Atraxa, Grand Unifier"><span class="sm-name">Atraxa, Grand Unifier</span><svg class="se-icon" aria-hidden="true"><use href="#i-pencil"/></svg></button></div></th>
+  <td class="sm-col-set"><span class="sm-ref"><span class="se-setcode">ONE</span><b class="se-num">#196</b></span></td>
   <td><span class="se-cond se-cond--nm">NM<span class="se-visually-hidden"> (Near Mint)</span></span></td>
   <td><span class="se-lang">EN</span></td>
   <td><span class="se-finish se-finish--foil">Foil</span></td>
-  <td class="sm-num" data-testid="quantity-cell"><button class="sm-cellbtn" type="button" aria-label="Modifier la quantité disponible : Atraxa, Grand Unifier, ONE #196, 1"><b class="se-num">1</b><svg class="se-icon" aria-hidden="true"><use href="#i-pencil"/></svg></button><span class="sm-held se-num" aria-hidden="true">/ 0</span><span class="se-visually-hidden"> disponibles, 0 réservée</span></td>
+  <td class="sm-num" data-testid="quantity-cell"><span class="sm-held se-num" aria-hidden="true">0 /</span><button class="sm-cellbtn" type="button" aria-label="Modifier la quantité disponible : Atraxa, Grand Unifier, ONE #196, 1"><b class="se-num">1</b><svg class="se-icon" aria-hidden="true"><use href="#i-pencil"/></svg></button><span class="se-visually-hidden"> réservée, disponibles</span></td>
   <td class="sm-num" data-testid="price-cell"><button class="sm-cellbtn" type="button" aria-label="Modifier le prix : Atraxa, Grand Unifier, ONE #196, 29,90 €, prix manuel"><b class="se-num">29,90 €</b><span class="sm-source sm-source--manual">(manuel)</span><svg class="se-icon" aria-hidden="true"><use href="#i-pencil"/></svg></button></td>
   <td class="sm-date">8 déc.</td>
   <td><button class="sm-iconbtn" type="button" data-testid="line-history-open" data-open="history" aria-controls="sm-history" aria-label="Historique : Atraxa, Grand Unifier, ONE #196, NM, EN, Foil"><svg class="se-icon" aria-hidden="true"><use href="#i-history"/></svg></button></td>
 </tr>
 <tr class="sm-row" data-testid="stock-row">
   <td class="sm-col-check"><label class="sm-check"><input type="checkbox" data-testid="row-select"><span class="sm-box" aria-hidden="true"><svg class="se-icon sm-tick"><use href="#i-check"/></svg><svg class="se-icon sm-dash"><use href="#i-minus"/></svg></span><span class="se-visually-hidden">Sélectionner : Fury, MH2 #126, EX, EN, Normal</span></label></td>
-  <th class="sm-col-card" scope="row"><div class="sm-card"><img class="se-card-img sm-thumb" src="assets/fury-mh2-126.jpg" alt="" width="488" height="680" loading="lazy"><span class="sm-name">Fury</span></div></th>
-  <td><span class="sm-ref"><span class="se-setcode">MH2</span><b class="se-num">#126</b></span></td>
+  <th class="sm-col-card" scope="row"><div class="sm-card"><img class="se-card-img sm-thumb" src="assets/fury-mh2-126.jpg" alt="" width="488" height="680" loading="lazy"><button class="sm-namebtn" type="button" data-open="sheet" aria-controls="sm-sheet" aria-label="Ouvrir la fiche stock : Fury"><span class="sm-name">Fury</span><svg class="se-icon" aria-hidden="true"><use href="#i-pencil"/></svg></button></div></th>
+  <td class="sm-col-set"><span class="sm-ref"><span class="se-setcode">MH2</span><b class="se-num">#126</b></span></td>
   <td><span class="se-cond se-cond--ex">EX<span class="se-visually-hidden"> (Excellent)</span></span></td>
   <td><span class="se-lang">EN</span></td>
   <td><span class="se-finish">Normal</span></td>
-  <td class="sm-num" data-testid="quantity-cell"><button class="sm-cellbtn" type="button" aria-label="Modifier la quantité disponible : Fury, MH2 #126, 4"><b class="se-num">4</b><svg class="se-icon" aria-hidden="true"><use href="#i-pencil"/></svg></button><span class="sm-held se-num" aria-hidden="true">/ 1</span><span class="se-visually-hidden"> disponibles, 1 réservée</span></td>
+  <td class="sm-num" data-testid="quantity-cell"><span class="sm-held se-num" aria-hidden="true">1 /</span><button class="sm-cellbtn" type="button" aria-label="Modifier la quantité disponible : Fury, MH2 #126, 4"><b class="se-num">4</b><svg class="se-icon" aria-hidden="true"><use href="#i-pencil"/></svg></button><span class="se-visually-hidden"> réservée, disponibles</span></td>
   <td class="sm-num" data-testid="price-cell"><button class="sm-cellbtn" type="button" aria-label="Modifier le prix : Fury, MH2 #126, 12,50 €, prix de la règle"><b class="se-num">12,50 €</b><span class="sm-source">(règle)</span><svg class="se-icon" aria-hidden="true"><use href="#i-pencil"/></svg></button></td>
   <td class="sm-date">7 déc.</td>
   <td><button class="sm-iconbtn" type="button" data-testid="line-history-open" data-open="history" aria-controls="sm-history" aria-label="Historique : Fury, MH2 #126, EX, EN, Normal"><svg class="se-icon" aria-hidden="true"><use href="#i-history"/></svg></button></td>
 </tr>
 <tr class="sm-row" data-testid="stock-row">
   <td class="sm-col-check"><label class="sm-check"><input type="checkbox" data-testid="row-select"><span class="sm-box" aria-hidden="true"><svg class="se-icon sm-tick"><use href="#i-check"/></svg><svg class="se-icon sm-dash"><use href="#i-minus"/></svg></span><span class="se-visually-hidden">Sélectionner : Ledger Shredder, SNC #46, NM, FR, Normal</span></label></td>
-  <th class="sm-col-card" scope="row"><div class="sm-card"><img class="se-card-img sm-thumb" src="assets/ledger-shredder-snc-46.jpg" alt="" width="488" height="680" loading="lazy"><span class="sm-name">Ledger Shredder</span></div></th>
-  <td><span class="sm-ref"><span class="se-setcode">SNC</span><b class="se-num">#46</b></span></td>
+  <th class="sm-col-card" scope="row"><div class="sm-card"><img class="se-card-img sm-thumb" src="assets/ledger-shredder-snc-46.jpg" alt="" width="488" height="680" loading="lazy"><button class="sm-namebtn" type="button" data-open="sheet" aria-controls="sm-sheet" aria-label="Ouvrir la fiche stock : Ledger Shredder"><span class="sm-name">Ledger Shredder</span><svg class="se-icon" aria-hidden="true"><use href="#i-pencil"/></svg></button></div></th>
+  <td class="sm-col-set"><span class="sm-ref"><span class="se-setcode">SNC</span><b class="se-num">#46</b></span></td>
   <td><span class="se-cond se-cond--nm">NM<span class="se-visually-hidden"> (Near Mint)</span></span></td>
   <td><span class="se-lang">FR</span></td>
   <td><span class="se-finish">Normal</span></td>
-  <td class="sm-num" data-testid="quantity-cell"><button class="sm-cellbtn" type="button" aria-label="Modifier la quantité disponible : Ledger Shredder, SNC #46, 8"><b class="se-num">8</b><svg class="se-icon" aria-hidden="true"><use href="#i-pencil"/></svg></button><span class="sm-held se-num" aria-hidden="true">/ 0</span><span class="se-visually-hidden"> disponibles, 0 réservée</span></td>
+  <td class="sm-num" data-testid="quantity-cell"><span class="sm-held se-num" aria-hidden="true">0 /</span><button class="sm-cellbtn" type="button" aria-label="Modifier la quantité disponible : Ledger Shredder, SNC #46, 8"><b class="se-num">8</b><svg class="se-icon" aria-hidden="true"><use href="#i-pencil"/></svg></button><span class="se-visually-hidden"> réservée, disponibles</span></td>
   <td class="sm-num" data-testid="price-cell"><button class="sm-cellbtn" type="button" aria-label="Modifier le prix : Ledger Shredder, SNC #46, 4,20 €, prix de la règle"><b class="se-num">4,20 €</b><span class="sm-source">(règle)</span><svg class="se-icon" aria-hidden="true"><use href="#i-pencil"/></svg></button></td>
   <td class="sm-date">7 déc.</td>
   <td><button class="sm-iconbtn" type="button" data-testid="line-history-open" data-open="history" aria-controls="sm-history" aria-label="Historique : Ledger Shredder, SNC #46, NM, FR, Normal"><svg class="se-icon" aria-hidden="true"><use href="#i-history"/></svg></button></td>
 </tr>
 <tr class="sm-row" data-testid="stock-row">
   <td class="sm-col-check"><label class="sm-check"><input type="checkbox" data-testid="row-select"><span class="sm-box" aria-hidden="true"><svg class="se-icon sm-tick"><use href="#i-check"/></svg><svg class="se-icon sm-dash"><use href="#i-minus"/></svg></span><span class="se-visually-hidden">Sélectionner : Urza’s Saga, MH2 #259, NM, EN, Etched</span></label></td>
-  <th class="sm-col-card" scope="row"><div class="sm-card"><img class="se-card-img sm-thumb" src="assets/urzas-saga-mh2-259.jpg" alt="" width="488" height="680" loading="lazy"><span class="sm-name">Urza’s Saga</span></div></th>
-  <td><span class="sm-ref"><span class="se-setcode">MH2</span><b class="se-num">#259</b></span></td>
+  <th class="sm-col-card" scope="row"><div class="sm-card"><img class="se-card-img sm-thumb" src="assets/urzas-saga-mh2-259.jpg" alt="" width="488" height="680" loading="lazy"><button class="sm-namebtn" type="button" data-open="sheet" aria-controls="sm-sheet" aria-label="Ouvrir la fiche stock : Urza’s Saga"><span class="sm-name">Urza’s Saga</span><svg class="se-icon" aria-hidden="true"><use href="#i-pencil"/></svg></button></div></th>
+  <td class="sm-col-set"><span class="sm-ref"><span class="se-setcode">MH2</span><b class="se-num">#259</b></span></td>
   <td><span class="se-cond se-cond--nm">NM<span class="se-visually-hidden"> (Near Mint)</span></span></td>
   <td><span class="se-lang">EN</span></td>
   <td><span class="se-finish se-finish--etched">Etched</span></td>
-  <td class="sm-num" data-testid="quantity-cell"><button class="sm-cellbtn" type="button" aria-label="Modifier la quantité disponible : Urza’s Saga, MH2 #259, 5"><b class="se-num">5</b><svg class="se-icon" aria-hidden="true"><use href="#i-pencil"/></svg></button><span class="sm-held se-num" aria-hidden="true">/ 0</span><span class="se-visually-hidden"> disponibles, 0 réservée</span></td>
+  <td class="sm-num" data-testid="quantity-cell"><span class="sm-held se-num" aria-hidden="true">0 /</span><button class="sm-cellbtn" type="button" aria-label="Modifier la quantité disponible : Urza’s Saga, MH2 #259, 5"><b class="se-num">5</b><svg class="se-icon" aria-hidden="true"><use href="#i-pencil"/></svg></button><span class="se-visually-hidden"> réservée, disponibles</span></td>
   <td class="sm-num" data-testid="price-cell"><button class="sm-cellbtn" type="button" aria-label="Modifier le prix : Urza’s Saga, MH2 #259, 36,00 €, prix de la règle"><b class="se-num">36,00 €</b><span class="sm-source">(règle)</span><svg class="se-icon" aria-hidden="true"><use href="#i-pencil"/></svg></button></td>
   <td class="sm-date">7 déc.</td>
   <td><button class="sm-iconbtn" type="button" data-testid="line-history-open" data-open="history" aria-controls="sm-history" aria-label="Historique : Urza’s Saga, MH2 #259, NM, EN, Etched"><svg class="se-icon" aria-hidden="true"><use href="#i-history"/></svg></button></td>
 </tr>
 <tr class="sm-row" data-testid="stock-row">
   <td class="sm-col-check"><label class="sm-check"><input type="checkbox" data-testid="row-select"><span class="sm-box" aria-hidden="true"><svg class="se-icon sm-tick"><use href="#i-check"/></svg><svg class="se-icon sm-dash"><use href="#i-minus"/></svg></span><span class="se-visually-hidden">Sélectionner : Ragavan, Nimble Pilferer, MH2 #315, NM, EN, Normal</span></label></td>
-  <th class="sm-col-card" scope="row"><div class="sm-card"><img class="se-card-img sm-thumb" src="assets/ragavan-mh2-315.jpg" alt="" width="488" height="680" loading="lazy"><span class="sm-name">Ragavan, Nimble Pilferer</span></div></th>
-  <td><span class="sm-ref"><span class="se-setcode">MH2</span><b class="se-num">#315</b></span></td>
+  <th class="sm-col-card" scope="row"><div class="sm-card"><img class="se-card-img sm-thumb" src="assets/ragavan-mh2-315.jpg" alt="" width="488" height="680" loading="lazy"><button class="sm-namebtn" type="button" data-open="sheet" aria-controls="sm-sheet" aria-label="Ouvrir la fiche stock : Ragavan, Nimble Pilferer"><span class="sm-name">Ragavan, Nimble Pilferer</span><svg class="se-icon" aria-hidden="true"><use href="#i-pencil"/></svg></button></div></th>
+  <td class="sm-col-set"><span class="sm-ref"><span class="se-setcode">MH2</span><b class="se-num">#315</b></span></td>
   <td><span class="se-cond se-cond--nm">NM<span class="se-visually-hidden"> (Near Mint)</span></span></td>
   <td><span class="se-lang">EN</span></td>
   <td><span class="se-finish">Normal</span></td>
-  <td class="sm-num" data-testid="quantity-cell"><button class="sm-cellbtn" type="button" aria-label="Modifier la quantité disponible : Ragavan, Nimble Pilferer, MH2 #315, 2"><b class="se-num">2</b><svg class="se-icon" aria-hidden="true"><use href="#i-pencil"/></svg></button><span class="sm-held se-num" aria-hidden="true">/ 0</span><span class="se-visually-hidden"> disponibles, 0 réservée</span></td>
+  <td class="sm-num" data-testid="quantity-cell"><span class="sm-held se-num" aria-hidden="true">0 /</span><button class="sm-cellbtn" type="button" aria-label="Modifier la quantité disponible : Ragavan, Nimble Pilferer, MH2 #315, 2"><b class="se-num">2</b><svg class="se-icon" aria-hidden="true"><use href="#i-pencil"/></svg></button><span class="se-visually-hidden"> réservée, disponibles</span></td>
   <td class="sm-num" data-testid="price-cell"><button class="sm-cellbtn" type="button" aria-label="Modifier le prix : Ragavan, Nimble Pilferer, MH2 #315, 58,00 €, prix manuel"><b class="se-num">58,00 €</b><span class="sm-source sm-source--manual">(manuel)</span><svg class="se-icon" aria-hidden="true"><use href="#i-pencil"/></svg></button></td>
   <td class="sm-date">7 déc.</td>
   <td><button class="sm-iconbtn" type="button" data-testid="line-history-open" data-open="history" aria-controls="sm-history" aria-label="Historique : Ragavan, Nimble Pilferer, MH2 #315, NM, EN, Normal"><svg class="se-icon" aria-hidden="true"><use href="#i-history"/></svg></button></td>
 </tr>
 <tr class="sm-row" data-testid="stock-row">
   <td class="sm-col-check"><label class="sm-check"><input type="checkbox" data-testid="row-select"><span class="sm-box" aria-hidden="true"><svg class="se-icon sm-tick"><use href="#i-check"/></svg><svg class="se-icon sm-dash"><use href="#i-minus"/></svg></span><span class="se-visually-hidden">Sélectionner : Ragavan, Nimble Pilferer, H2R #11, EX, FR, Normal</span></label></td>
-  <th class="sm-col-card" scope="row"><div class="sm-card"><img class="se-card-img sm-thumb" src="assets/ragavan-h2r-11.jpg" alt="" width="488" height="680" loading="lazy"><span class="sm-name">Ragavan, Nimble Pilferer</span></div></th>
-  <td><span class="sm-ref"><span class="se-setcode">H2R</span><b class="se-num">#11</b></span></td>
+  <th class="sm-col-card" scope="row"><div class="sm-card"><img class="se-card-img sm-thumb" src="assets/ragavan-h2r-11.jpg" alt="" width="488" height="680" loading="lazy"><button class="sm-namebtn" type="button" data-open="sheet" aria-controls="sm-sheet" aria-label="Ouvrir la fiche stock : Ragavan, Nimble Pilferer"><span class="sm-name">Ragavan, Nimble Pilferer</span><svg class="se-icon" aria-hidden="true"><use href="#i-pencil"/></svg></button></div></th>
+  <td class="sm-col-set"><span class="sm-ref"><span class="se-setcode">H2R</span><b class="se-num">#11</b></span></td>
   <td><span class="se-cond se-cond--ex">EX<span class="se-visually-hidden"> (Excellent)</span></span></td>
   <td><span class="se-lang">FR</span></td>
   <td><span class="se-finish">Normal</span></td>
-  <td class="sm-num" data-testid="quantity-cell"><button class="sm-cellbtn" type="button" aria-label="Modifier la quantité disponible : Ragavan, Nimble Pilferer, H2R #11, 2"><b class="se-num">2</b><svg class="se-icon" aria-hidden="true"><use href="#i-pencil"/></svg></button><span class="sm-held se-num" aria-hidden="true">/ 0</span><span class="se-visually-hidden"> disponibles, 0 réservée</span></td>
+  <td class="sm-num" data-testid="quantity-cell"><span class="sm-held se-num" aria-hidden="true">0 /</span><button class="sm-cellbtn" type="button" aria-label="Modifier la quantité disponible : Ragavan, Nimble Pilferer, H2R #11, 2"><b class="se-num">2</b><svg class="se-icon" aria-hidden="true"><use href="#i-pencil"/></svg></button><span class="se-visually-hidden"> réservée, disponibles</span></td>
   <td class="sm-num" data-testid="price-cell"><button class="sm-cellbtn" type="button" aria-label="Modifier le prix : Ragavan, Nimble Pilferer, H2R #11, 22,00 €, prix de la règle"><b class="se-num">22,00 €</b><span class="sm-source">(règle)</span><svg class="se-icon" aria-hidden="true"><use href="#i-pencil"/></svg></button></td>
   <td class="sm-date">6 déc.</td>
   <td><button class="sm-iconbtn" type="button" data-testid="line-history-open" data-open="history" aria-controls="sm-history" aria-label="Historique : Ragavan, Nimble Pilferer, H2R #11, EX, FR, Normal"><svg class="se-icon" aria-hidden="true"><use href="#i-history"/></svg></button></td>
 </tr>
 <tr class="sm-row" data-testid="stock-row">
   <td class="sm-col-check"><label class="sm-check"><input type="checkbox" data-testid="row-select"><span class="sm-box" aria-hidden="true"><svg class="se-icon sm-tick"><use href="#i-check"/></svg><svg class="se-icon sm-dash"><use href="#i-minus"/></svg></span><span class="se-visually-hidden">Sélectionner : Dragon’s Rage Channeler, MH2 #130, NM, FR, Normal</span></label></td>
-  <th class="sm-col-card" scope="row"><div class="sm-card"><span class="sm-ph" aria-hidden="true" title="Illustration à venir : Dragon’s Rage Channeler">DRC</span><span class="sm-name">Dragon’s Rage Channeler</span></div></th>
-  <td><span class="sm-ref"><span class="se-setcode">MH2</span><b class="se-num">#130</b></span></td>
+  <th class="sm-col-card" scope="row"><div class="sm-card"><span class="sm-ph" aria-hidden="true" title="Illustration à venir : Dragon’s Rage Channeler">DRC</span><button class="sm-namebtn" type="button" data-open="sheet" aria-controls="sm-sheet" aria-label="Ouvrir la fiche stock : Dragon’s Rage Channeler"><span class="sm-name">Dragon’s Rage Channeler</span><svg class="se-icon" aria-hidden="true"><use href="#i-pencil"/></svg></button></div></th>
+  <td class="sm-col-set"><span class="sm-ref"><span class="se-setcode">MH2</span><b class="se-num">#130</b></span></td>
   <td><span class="se-cond se-cond--nm">NM<span class="se-visually-hidden"> (Near Mint)</span></span></td>
   <td><span class="se-lang">FR</span></td>
   <td><span class="se-finish">Normal</span></td>
-  <td class="sm-num" data-testid="quantity-cell"><button class="sm-cellbtn" type="button" aria-label="Modifier la quantité disponible : Dragon’s Rage Channeler, MH2 #130, 14"><b class="se-num">14</b><svg class="se-icon" aria-hidden="true"><use href="#i-pencil"/></svg></button><span class="sm-held se-num" aria-hidden="true">/ 3</span><span class="se-visually-hidden"> disponibles, 3 réservées</span></td>
+  <td class="sm-num" data-testid="quantity-cell"><span class="sm-held se-num" aria-hidden="true">3 /</span><button class="sm-cellbtn" type="button" aria-label="Modifier la quantité disponible : Dragon’s Rage Channeler, MH2 #130, 14"><b class="se-num">14</b><svg class="se-icon" aria-hidden="true"><use href="#i-pencil"/></svg></button><span class="se-visually-hidden"> réservées, disponibles</span></td>
   <td class="sm-num" data-testid="price-cell"><button class="sm-cellbtn" type="button" aria-label="Modifier le prix : Dragon’s Rage Channeler, MH2 #130, 1,90 €, prix de la règle"><b class="se-num">1,90 €</b><span class="sm-source">(règle)</span><svg class="se-icon" aria-hidden="true"><use href="#i-pencil"/></svg></button></td>
   <td class="sm-date">6 déc.</td>
   <td><button class="sm-iconbtn" type="button" data-testid="line-history-open" data-open="history" aria-controls="sm-history" aria-label="Historique : Dragon’s Rage Channeler, MH2 #130, NM, FR, Normal"><svg class="se-icon" aria-hidden="true"><use href="#i-history"/></svg></button></td>
 </tr>
 <tr class="sm-row" data-testid="stock-row">
   <td class="sm-col-check"><label class="sm-check"><input type="checkbox" data-testid="row-select"><span class="sm-box" aria-hidden="true"><svg class="se-icon sm-tick"><use href="#i-check"/></svg><svg class="se-icon sm-dash"><use href="#i-minus"/></svg></span><span class="se-visually-hidden">Sélectionner : Grief, MH2 #88, NM, EN, Foil</span></label></td>
-  <th class="sm-col-card" scope="row"><div class="sm-card"><span class="sm-ph" aria-hidden="true" title="Illustration à venir : Grief">GRF</span><span class="sm-name">Grief</span></div></th>
-  <td><span class="sm-ref"><span class="se-setcode">MH2</span><b class="se-num">#88</b></span></td>
+  <th class="sm-col-card" scope="row"><div class="sm-card"><span class="sm-ph" aria-hidden="true" title="Illustration à venir : Grief">GRF</span><button class="sm-namebtn" type="button" data-open="sheet" aria-controls="sm-sheet" aria-label="Ouvrir la fiche stock : Grief"><span class="sm-name">Grief</span><svg class="se-icon" aria-hidden="true"><use href="#i-pencil"/></svg></button></div></th>
+  <td class="sm-col-set"><span class="sm-ref"><span class="se-setcode">MH2</span><b class="se-num">#88</b></span></td>
   <td><span class="se-cond se-cond--nm">NM<span class="se-visually-hidden"> (Near Mint)</span></span></td>
   <td><span class="se-lang">EN</span></td>
   <td><span class="se-finish se-finish--foil">Foil</span></td>
-  <td class="sm-num" data-testid="quantity-cell"><button class="sm-cellbtn" type="button" aria-label="Modifier la quantité disponible : Grief, MH2 #88, 3"><b class="se-num">3</b><svg class="se-icon" aria-hidden="true"><use href="#i-pencil"/></svg></button><span class="sm-held se-num" aria-hidden="true">/ 0</span><span class="se-visually-hidden"> disponibles, 0 réservée</span></td>
+  <td class="sm-num" data-testid="quantity-cell"><span class="sm-held se-num" aria-hidden="true">0 /</span><button class="sm-cellbtn" type="button" aria-label="Modifier la quantité disponible : Grief, MH2 #88, 3"><b class="se-num">3</b><svg class="se-icon" aria-hidden="true"><use href="#i-pencil"/></svg></button><span class="se-visually-hidden"> réservée, disponibles</span></td>
   <td class="sm-num" data-testid="price-cell"><button class="sm-cellbtn" type="button" aria-label="Modifier le prix : Grief, MH2 #88, 18,50 €, prix de la règle"><b class="se-num">18,50 €</b><span class="sm-source">(règle)</span><svg class="se-icon" aria-hidden="true"><use href="#i-pencil"/></svg></button></td>
   <td class="sm-date">6 déc.</td>
   <td><button class="sm-iconbtn" type="button" data-testid="line-history-open" data-open="history" aria-controls="sm-history" aria-label="Historique : Grief, MH2 #88, NM, EN, Foil"><svg class="se-icon" aria-hidden="true"><use href="#i-history"/></svg></button></td>
 </tr>
 <tr class="sm-row" data-testid="stock-row">
   <td class="sm-col-check"><label class="sm-check"><input type="checkbox" data-testid="row-select"><span class="sm-box" aria-hidden="true"><svg class="se-icon sm-tick"><use href="#i-check"/></svg><svg class="se-icon sm-dash"><use href="#i-minus"/></svg></span><span class="se-visually-hidden">Sélectionner : Endurance, MH2 #171, NM, EN, Normal</span></label></td>
-  <th class="sm-col-card" scope="row"><div class="sm-card"><span class="sm-ph" aria-hidden="true" title="Illustration à venir : Endurance">END</span><span class="sm-name">Endurance</span></div></th>
-  <td><span class="sm-ref"><span class="se-setcode">MH2</span><b class="se-num">#171</b></span></td>
+  <th class="sm-col-card" scope="row"><div class="sm-card"><span class="sm-ph" aria-hidden="true" title="Illustration à venir : Endurance">END</span><button class="sm-namebtn" type="button" data-open="sheet" aria-controls="sm-sheet" aria-label="Ouvrir la fiche stock : Endurance"><span class="sm-name">Endurance</span><svg class="se-icon" aria-hidden="true"><use href="#i-pencil"/></svg></button></div></th>
+  <td class="sm-col-set"><span class="sm-ref"><span class="se-setcode">MH2</span><b class="se-num">#171</b></span></td>
   <td><span class="se-cond se-cond--nm">NM<span class="se-visually-hidden"> (Near Mint)</span></span></td>
   <td><span class="se-lang">EN</span></td>
   <td><span class="se-finish">Normal</span></td>
-  <td class="sm-num" data-testid="quantity-cell"><button class="sm-cellbtn" type="button" aria-label="Modifier la quantité disponible : Endurance, MH2 #171, 7"><b class="se-num">7</b><svg class="se-icon" aria-hidden="true"><use href="#i-pencil"/></svg></button><span class="sm-held se-num" aria-hidden="true">/ 1</span><span class="se-visually-hidden"> disponibles, 1 réservée</span></td>
+  <td class="sm-num" data-testid="quantity-cell"><span class="sm-held se-num" aria-hidden="true">1 /</span><button class="sm-cellbtn" type="button" aria-label="Modifier la quantité disponible : Endurance, MH2 #171, 7"><b class="se-num">7</b><svg class="se-icon" aria-hidden="true"><use href="#i-pencil"/></svg></button><span class="se-visually-hidden"> réservée, disponibles</span></td>
   <td class="sm-num" data-testid="price-cell"><button class="sm-cellbtn" type="button" aria-label="Modifier le prix : Endurance, MH2 #171, 5,90 €, prix de la règle"><b class="se-num">5,90 €</b><span class="sm-source">(règle)</span><svg class="se-icon" aria-hidden="true"><use href="#i-pencil"/></svg></button></td>
   <td class="sm-date">5 déc.</td>
   <td><button class="sm-iconbtn" type="button" data-testid="line-history-open" data-open="history" aria-controls="sm-history" aria-label="Historique : Endurance, MH2 #171, NM, EN, Normal"><svg class="se-icon" aria-hidden="true"><use href="#i-history"/></svg></button></td>
 </tr>
 <tr class="sm-row" data-testid="stock-row">
   <td class="sm-col-check"><label class="sm-check"><input type="checkbox" data-testid="row-select"><span class="sm-box" aria-hidden="true"><svg class="se-icon sm-tick"><use href="#i-check"/></svg><svg class="se-icon sm-dash"><use href="#i-minus"/></svg></span><span class="se-visually-hidden">Sélectionner : Sheoldred, the Apocalypse, DMU #107, NM, EN, Normal</span></label></td>
-  <th class="sm-col-card" scope="row"><div class="sm-card"><img class="se-card-img sm-thumb" src="assets/sheoldred-dmu-107.jpg" alt="" width="488" height="680" loading="lazy"><span class="sm-name">Sheoldred, the Apocalypse</span></div></th>
-  <td><span class="sm-ref"><span class="se-setcode">DMU</span><b class="se-num">#107</b></span></td>
+  <th class="sm-col-card" scope="row"><div class="sm-card"><img class="se-card-img sm-thumb" src="assets/sheoldred-dmu-107.jpg" alt="" width="488" height="680" loading="lazy"><button class="sm-namebtn" type="button" data-open="sheet" aria-controls="sm-sheet" aria-label="Ouvrir la fiche stock : Sheoldred, the Apocalypse"><span class="sm-name">Sheoldred, the Apocalypse</span><svg class="se-icon" aria-hidden="true"><use href="#i-pencil"/></svg></button></div></th>
+  <td class="sm-col-set"><span class="sm-ref"><span class="se-setcode">DMU</span><b class="se-num">#107</b></span></td>
   <td><span class="se-cond se-cond--nm">NM<span class="se-visually-hidden"> (Near Mint)</span></span></td>
   <td><span class="se-lang">EN</span></td>
   <td><span class="se-finish">Normal</span></td>
-  <td class="sm-num" data-testid="quantity-cell"><button class="sm-cellbtn" type="button" aria-label="Modifier la quantité disponible : Sheoldred, the Apocalypse, DMU #107, 6"><b class="se-num">6</b><svg class="se-icon" aria-hidden="true"><use href="#i-pencil"/></svg></button><span class="sm-held se-num" aria-hidden="true">/ 1</span><span class="se-visually-hidden"> disponibles, 1 réservée</span></td>
+  <td class="sm-num" data-testid="quantity-cell"><span class="sm-held se-num" aria-hidden="true">1 /</span><button class="sm-cellbtn" type="button" aria-label="Modifier la quantité disponible : Sheoldred, the Apocalypse, DMU #107, 6"><b class="se-num">6</b><svg class="se-icon" aria-hidden="true"><use href="#i-pencil"/></svg></button><span class="se-visually-hidden"> réservée, disponibles</span></td>
   <td class="sm-num" data-testid="price-cell"><button class="sm-cellbtn" type="button" aria-label="Modifier le prix : Sheoldred, the Apocalypse, DMU #107, 21,00 €, prix de la règle"><b class="se-num">21,00 €</b><span class="sm-source">(règle)</span><svg class="se-icon" aria-hidden="true"><use href="#i-pencil"/></svg></button></td>
   <td class="sm-date">5 déc.</td>
   <td><button class="sm-iconbtn" type="button" data-testid="line-history-open" data-open="history" aria-controls="sm-history" aria-label="Historique : Sheoldred, the Apocalypse, DMU #107, NM, EN, Normal"><svg class="se-icon" aria-hidden="true"><use href="#i-history"/></svg></button></td>
 </tr>
 <tr class="sm-row" data-testid="stock-row">
   <td class="sm-col-check"><label class="sm-check"><input type="checkbox" data-testid="row-select"><span class="sm-box" aria-hidden="true"><svg class="se-icon sm-tick"><use href="#i-check"/></svg><svg class="se-icon sm-dash"><use href="#i-minus"/></svg></span><span class="se-visually-hidden">Sélectionner : Counterspell, MH2 #267, EX, FR, Foil</span></label></td>
-  <th class="sm-col-card" scope="row"><div class="sm-card"><img class="se-card-img sm-thumb" src="assets/counterspell-mh2-267.jpg" alt="" width="488" height="680" loading="lazy"><span class="sm-name">Counterspell</span></div></th>
-  <td><span class="sm-ref"><span class="se-setcode">MH2</span><b class="se-num">#267</b></span></td>
+  <th class="sm-col-card" scope="row"><div class="sm-card"><img class="se-card-img sm-thumb" src="assets/counterspell-mh2-267.jpg" alt="" width="488" height="680" loading="lazy"><button class="sm-namebtn" type="button" data-open="sheet" aria-controls="sm-sheet" aria-label="Ouvrir la fiche stock : Counterspell"><span class="sm-name">Counterspell</span><svg class="se-icon" aria-hidden="true"><use href="#i-pencil"/></svg></button></div></th>
+  <td class="sm-col-set"><span class="sm-ref"><span class="se-setcode">MH2</span><b class="se-num">#267</b></span></td>
   <td><span class="se-cond se-cond--ex">EX<span class="se-visually-hidden"> (Excellent)</span></span></td>
   <td><span class="se-lang">FR</span></td>
   <td><span class="se-finish se-finish--foil">Foil</span></td>
-  <td class="sm-num" data-testid="quantity-cell"><button class="sm-cellbtn" type="button" aria-label="Modifier la quantité disponible : Counterspell, MH2 #267, 0"><b class="se-num">0</b><svg class="se-icon" aria-hidden="true"><use href="#i-pencil"/></svg></button><span class="sm-held se-num" aria-hidden="true">/ 1</span><span class="se-visually-hidden"> disponibles, 1 réservée</span></td>
+  <td class="sm-num" data-testid="quantity-cell"><span class="sm-held se-num" aria-hidden="true">1 /</span><button class="sm-cellbtn" type="button" aria-label="Modifier la quantité disponible : Counterspell, MH2 #267, 0"><b class="se-num">0</b><svg class="se-icon" aria-hidden="true"><use href="#i-pencil"/></svg></button><span class="se-visually-hidden"> réservée, disponibles</span></td>
   <td class="sm-num" data-testid="price-cell"><button class="sm-cellbtn" type="button" aria-label="Modifier le prix : Counterspell, MH2 #267, 3,40 €, prix de la règle"><b class="se-num">3,40 €</b><span class="sm-source">(règle)</span><svg class="se-icon" aria-hidden="true"><use href="#i-pencil"/></svg></button></td>
   <td class="sm-date">5 déc.</td>
   <td><button class="sm-iconbtn" type="button" data-testid="line-history-open" data-open="history" aria-controls="sm-history" aria-label="Historique : Counterspell, MH2 #267, EX, FR, Foil"><svg class="se-icon" aria-hidden="true"><use href="#i-history"/></svg></button></td>
 </tr>
 <tr class="sm-row" data-testid="stock-row">
   <td class="sm-col-check"><label class="sm-check"><input type="checkbox" data-testid="row-select"><span class="sm-box" aria-hidden="true"><svg class="se-icon sm-tick"><use href="#i-check"/></svg><svg class="se-icon sm-dash"><use href="#i-minus"/></svg></span><span class="se-visually-hidden">Sélectionner : Lightning Bolt, 2X2 #117, NM, FR, Normal</span></label></td>
-  <th class="sm-col-card" scope="row"><div class="sm-card"><img class="se-card-img sm-thumb" src="assets/lightning-bolt-2x2-117.jpg" alt="" width="488" height="680" loading="lazy"><span class="sm-name">Lightning Bolt</span></div></th>
-  <td><span class="sm-ref"><span class="se-setcode">2X2</span><b class="se-num">#117</b></span></td>
+  <th class="sm-col-card" scope="row"><div class="sm-card"><img class="se-card-img sm-thumb" src="assets/lightning-bolt-2x2-117.jpg" alt="" width="488" height="680" loading="lazy"><button class="sm-namebtn" type="button" data-open="sheet" aria-controls="sm-sheet" aria-label="Ouvrir la fiche stock : Lightning Bolt"><span class="sm-name">Lightning Bolt</span><svg class="se-icon" aria-hidden="true"><use href="#i-pencil"/></svg></button></div></th>
+  <td class="sm-col-set"><span class="sm-ref"><span class="se-setcode">2X2</span><b class="se-num">#117</b></span></td>
   <td><span class="se-cond se-cond--nm">NM<span class="se-visually-hidden"> (Near Mint)</span></span></td>
   <td><span class="se-lang">FR</span></td>
   <td><span class="se-finish">Normal</span></td>
-  <td class="sm-num" data-testid="quantity-cell"><button class="sm-cellbtn" type="button" aria-label="Modifier la quantité disponible : Lightning Bolt, 2X2 #117, 9"><b class="se-num">9</b><svg class="se-icon" aria-hidden="true"><use href="#i-pencil"/></svg></button><span class="sm-held se-num" aria-hidden="true">/ 0</span><span class="se-visually-hidden"> disponibles, 0 réservée</span></td>
+  <td class="sm-num" data-testid="quantity-cell"><span class="sm-held se-num" aria-hidden="true">0 /</span><button class="sm-cellbtn" type="button" aria-label="Modifier la quantité disponible : Lightning Bolt, 2X2 #117, 9"><b class="se-num">9</b><svg class="se-icon" aria-hidden="true"><use href="#i-pencil"/></svg></button><span class="se-visually-hidden"> réservée, disponibles</span></td>
   <td class="sm-num" data-testid="price-cell"><button class="sm-cellbtn" type="button" aria-label="Modifier le prix : Lightning Bolt, 2X2 #117, 1,50 €, prix de la règle"><b class="se-num">1,50 €</b><span class="sm-source">(règle)</span><svg class="se-icon" aria-hidden="true"><use href="#i-pencil"/></svg></button></td>
   <td class="sm-date">4 déc.</td>
   <td><button class="sm-iconbtn" type="button" data-testid="line-history-open" data-open="history" aria-controls="sm-history" aria-label="Historique : Lightning Bolt, 2X2 #117, NM, FR, Normal"><svg class="se-icon" aria-hidden="true"><use href="#i-history"/></svg></button></td>
 </tr>
 <tr class="sm-row" data-testid="stock-row">
   <td class="sm-col-check"><label class="sm-check"><input type="checkbox" data-testid="row-select"><span class="sm-box" aria-hidden="true"><svg class="se-icon sm-tick"><use href="#i-check"/></svg><svg class="se-icon sm-dash"><use href="#i-minus"/></svg></span><span class="se-visually-hidden">Sélectionner : Orcish Bowmasters, LTR #103, EX, EN, Foil</span></label></td>
-  <th class="sm-col-card" scope="row"><div class="sm-card"><img class="se-card-img sm-thumb" src="assets/orcish-bowmasters-ltr-103.jpg" alt="" width="488" height="680" loading="lazy"><span class="sm-name">Orcish Bowmasters</span></div></th>
-  <td><span class="sm-ref"><span class="se-setcode">LTR</span><b class="se-num">#103</b></span></td>
+  <th class="sm-col-card" scope="row"><div class="sm-card"><img class="se-card-img sm-thumb" src="assets/orcish-bowmasters-ltr-103.jpg" alt="" width="488" height="680" loading="lazy"><button class="sm-namebtn" type="button" data-open="sheet" aria-controls="sm-sheet" aria-label="Ouvrir la fiche stock : Orcish Bowmasters"><span class="sm-name">Orcish Bowmasters</span><svg class="se-icon" aria-hidden="true"><use href="#i-pencil"/></svg></button></div></th>
+  <td class="sm-col-set"><span class="sm-ref"><span class="se-setcode">LTR</span><b class="se-num">#103</b></span></td>
   <td><span class="se-cond se-cond--ex">EX<span class="se-visually-hidden"> (Excellent)</span></span></td>
   <td><span class="se-lang">EN</span></td>
   <td><span class="se-finish se-finish--foil">Foil</span></td>
-  <td class="sm-num" data-testid="quantity-cell"><button class="sm-cellbtn" type="button" aria-label="Modifier la quantité disponible : Orcish Bowmasters, LTR #103, 1"><b class="se-num">1</b><svg class="se-icon" aria-hidden="true"><use href="#i-pencil"/></svg></button><span class="sm-held se-num" aria-hidden="true">/ 0</span><span class="se-visually-hidden"> disponibles, 0 réservée</span></td>
+  <td class="sm-num" data-testid="quantity-cell"><span class="sm-held se-num" aria-hidden="true">0 /</span><button class="sm-cellbtn" type="button" aria-label="Modifier la quantité disponible : Orcish Bowmasters, LTR #103, 1"><b class="se-num">1</b><svg class="se-icon" aria-hidden="true"><use href="#i-pencil"/></svg></button><span class="se-visually-hidden"> réservée, disponibles</span></td>
   <td class="sm-num" data-testid="price-cell"><button class="sm-cellbtn" type="button" aria-label="Modifier le prix : Orcish Bowmasters, LTR #103, 28,00 €, prix manuel"><b class="se-num">28,00 €</b><span class="sm-source sm-source--manual">(manuel)</span><svg class="se-icon" aria-hidden="true"><use href="#i-pencil"/></svg></button></td>
   <td class="sm-date">4 déc.</td>
   <td><button class="sm-iconbtn" type="button" data-testid="line-history-open" data-open="history" aria-controls="sm-history" aria-label="Historique : Orcish Bowmasters, LTR #103, EX, EN, Foil"><svg class="se-icon" aria-hidden="true"><use href="#i-history"/></svg></button></td>
 </tr>
 <tr class="sm-row" data-testid="stock-row">
   <td class="sm-col-check"><label class="sm-check"><input type="checkbox" data-testid="row-select"><span class="sm-box" aria-hidden="true"><svg class="se-icon sm-tick"><use href="#i-check"/></svg><svg class="se-icon sm-dash"><use href="#i-minus"/></svg></span><span class="se-visually-hidden">Sélectionner : Thoughtseize, 2XM #107, NM, FR, Normal</span></label></td>
-  <th class="sm-col-card" scope="row"><div class="sm-card"><img class="se-card-img sm-thumb" src="assets/thoughtseize-2xm-107.jpg" alt="" width="488" height="680" loading="lazy"><span class="sm-name">Thoughtseize</span></div></th>
-  <td><span class="sm-ref"><span class="se-setcode">2XM</span><b class="se-num">#107</b></span></td>
+  <th class="sm-col-card" scope="row"><div class="sm-card"><img class="se-card-img sm-thumb" src="assets/thoughtseize-2xm-107.jpg" alt="" width="488" height="680" loading="lazy"><button class="sm-namebtn" type="button" data-open="sheet" aria-controls="sm-sheet" aria-label="Ouvrir la fiche stock : Thoughtseize"><span class="sm-name">Thoughtseize</span><svg class="se-icon" aria-hidden="true"><use href="#i-pencil"/></svg></button></div></th>
+  <td class="sm-col-set"><span class="sm-ref"><span class="se-setcode">2XM</span><b class="se-num">#107</b></span></td>
   <td><span class="se-cond se-cond--nm">NM<span class="se-visually-hidden"> (Near Mint)</span></span></td>
   <td><span class="se-lang">FR</span></td>
   <td><span class="se-finish">Normal</span></td>
-  <td class="sm-num" data-testid="quantity-cell"><button class="sm-cellbtn" type="button" aria-label="Modifier la quantité disponible : Thoughtseize, 2XM #107, 2"><b class="se-num">2</b><svg class="se-icon" aria-hidden="true"><use href="#i-pencil"/></svg></button><span class="sm-held se-num" aria-hidden="true">/ 0</span><span class="se-visually-hidden"> disponibles, 0 réservée</span></td>
+  <td class="sm-num" data-testid="quantity-cell"><span class="sm-held se-num" aria-hidden="true">0 /</span><button class="sm-cellbtn" type="button" aria-label="Modifier la quantité disponible : Thoughtseize, 2XM #107, 2"><b class="se-num">2</b><svg class="se-icon" aria-hidden="true"><use href="#i-pencil"/></svg></button><span class="se-visually-hidden"> réservée, disponibles</span></td>
   <td class="sm-num" data-testid="price-cell"><button class="sm-cellbtn" type="button" aria-label="Modifier le prix : Thoughtseize, 2XM #107, 13,50 €, prix de la règle"><b class="se-num">13,50 €</b><span class="sm-source">(règle)</span><svg class="se-icon" aria-hidden="true"><use href="#i-pencil"/></svg></button></td>
   <td class="sm-date">4 déc.</td>
   <td><button class="sm-iconbtn" type="button" data-testid="line-history-open" data-open="history" aria-controls="sm-history" aria-label="Historique : Thoughtseize, 2XM #107, NM, FR, Normal"><svg class="se-icon" aria-hidden="true"><use href="#i-history"/></svg></button></td>
 </tr>
 <tr class="sm-row" data-testid="stock-row">
   <td class="sm-col-check"><label class="sm-check"><input type="checkbox" data-testid="row-select"><span class="sm-box" aria-hidden="true"><svg class="se-icon sm-tick"><use href="#i-check"/></svg><svg class="se-icon sm-dash"><use href="#i-minus"/></svg></span><span class="se-visually-hidden">Sélectionner : Fury, MH2 #126, NM, FR, Foil</span></label></td>
-  <th class="sm-col-card" scope="row"><div class="sm-card"><img class="se-card-img sm-thumb" src="assets/fury-mh2-126.jpg" alt="" width="488" height="680" loading="lazy"><span class="sm-name">Fury</span></div></th>
-  <td><span class="sm-ref"><span class="se-setcode">MH2</span><b class="se-num">#126</b></span></td>
+  <th class="sm-col-card" scope="row"><div class="sm-card"><img class="se-card-img sm-thumb" src="assets/fury-mh2-126.jpg" alt="" width="488" height="680" loading="lazy"><button class="sm-namebtn" type="button" data-open="sheet" aria-controls="sm-sheet" aria-label="Ouvrir la fiche stock : Fury"><span class="sm-name">Fury</span><svg class="se-icon" aria-hidden="true"><use href="#i-pencil"/></svg></button></div></th>
+  <td class="sm-col-set"><span class="sm-ref"><span class="se-setcode">MH2</span><b class="se-num">#126</b></span></td>
   <td><span class="se-cond se-cond--nm">NM<span class="se-visually-hidden"> (Near Mint)</span></span></td>
   <td><span class="se-lang">FR</span></td>
   <td><span class="se-finish se-finish--foil">Foil</span></td>
-  <td class="sm-num" data-testid="quantity-cell"><button class="sm-cellbtn" type="button" aria-label="Modifier la quantité disponible : Fury, MH2 #126, 3"><b class="se-num">3</b><svg class="se-icon" aria-hidden="true"><use href="#i-pencil"/></svg></button><span class="sm-held se-num" aria-hidden="true">/ 0</span><span class="se-visually-hidden"> disponibles, 0 réservée</span></td>
+  <td class="sm-num" data-testid="quantity-cell"><span class="sm-held se-num" aria-hidden="true">0 /</span><button class="sm-cellbtn" type="button" aria-label="Modifier la quantité disponible : Fury, MH2 #126, 3"><b class="se-num">3</b><svg class="se-icon" aria-hidden="true"><use href="#i-pencil"/></svg></button><span class="se-visually-hidden"> réservée, disponibles</span></td>
   <td class="sm-num" data-testid="price-cell"><button class="sm-cellbtn" type="button" aria-label="Modifier le prix : Fury, MH2 #126, 41,00 €, prix de la règle"><b class="se-num">41,00 €</b><span class="sm-source">(règle)</span><svg class="se-icon" aria-hidden="true"><use href="#i-pencil"/></svg></button></td>
   <td class="sm-date">3 déc.</td>
   <td><button class="sm-iconbtn" type="button" data-testid="line-history-open" data-open="history" aria-controls="sm-history" aria-label="Historique : Fury, MH2 #126, NM, FR, Foil"><svg class="se-icon" aria-hidden="true"><use href="#i-history"/></svg></button></td>
 </tr>
 <tr class="sm-row" data-testid="stock-row">
   <td class="sm-col-check"><label class="sm-check"><input type="checkbox" data-testid="row-select"><span class="sm-box" aria-hidden="true"><svg class="se-icon sm-tick"><use href="#i-check"/></svg><svg class="se-icon sm-dash"><use href="#i-minus"/></svg></span><span class="se-visually-hidden">Sélectionner : Ledger Shredder, SNC #46, EX, EN, Normal</span></label></td>
-  <th class="sm-col-card" scope="row"><div class="sm-card"><img class="se-card-img sm-thumb" src="assets/ledger-shredder-snc-46.jpg" alt="" width="488" height="680" loading="lazy"><span class="sm-name">Ledger Shredder</span></div></th>
-  <td><span class="sm-ref"><span class="se-setcode">SNC</span><b class="se-num">#46</b></span></td>
+  <th class="sm-col-card" scope="row"><div class="sm-card"><img class="se-card-img sm-thumb" src="assets/ledger-shredder-snc-46.jpg" alt="" width="488" height="680" loading="lazy"><button class="sm-namebtn" type="button" data-open="sheet" aria-controls="sm-sheet" aria-label="Ouvrir la fiche stock : Ledger Shredder"><span class="sm-name">Ledger Shredder</span><svg class="se-icon" aria-hidden="true"><use href="#i-pencil"/></svg></button></div></th>
+  <td class="sm-col-set"><span class="sm-ref"><span class="se-setcode">SNC</span><b class="se-num">#46</b></span></td>
   <td><span class="se-cond se-cond--ex">EX<span class="se-visually-hidden"> (Excellent)</span></span></td>
   <td><span class="se-lang">EN</span></td>
   <td><span class="se-finish">Normal</span></td>
-  <td class="sm-num" data-testid="quantity-cell"><button class="sm-cellbtn" type="button" aria-label="Modifier la quantité disponible : Ledger Shredder, SNC #46, 3"><b class="se-num">3</b><svg class="se-icon" aria-hidden="true"><use href="#i-pencil"/></svg></button><span class="sm-held se-num" aria-hidden="true">/ 0</span><span class="se-visually-hidden"> disponibles, 0 réservée</span></td>
+  <td class="sm-num" data-testid="quantity-cell"><span class="sm-held se-num" aria-hidden="true">0 /</span><button class="sm-cellbtn" type="button" aria-label="Modifier la quantité disponible : Ledger Shredder, SNC #46, 3"><b class="se-num">3</b><svg class="se-icon" aria-hidden="true"><use href="#i-pencil"/></svg></button><span class="se-visually-hidden"> réservée, disponibles</span></td>
   <td class="sm-num" data-testid="price-cell"><button class="sm-cellbtn" type="button" aria-label="Modifier le prix : Ledger Shredder, SNC #46, 3,60 €, prix de la règle"><b class="se-num">3,60 €</b><span class="sm-source">(règle)</span><svg class="se-icon" aria-hidden="true"><use href="#i-pencil"/></svg></button></td>
   <td class="sm-date">3 déc.</td>
   <td><button class="sm-iconbtn" type="button" data-testid="line-history-open" data-open="history" aria-controls="sm-history" aria-label="Historique : Ledger Shredder, SNC #46, EX, EN, Normal"><svg class="se-icon" aria-hidden="true"><use href="#i-history"/></svg></button></td>
@@ -1048,14 +1219,31 @@ th[aria-sort] .sm-sort .se-icon { color: var(--tnt-color-accent-text); }
     var f = document.querySelector('.sm-filters'), t = document.querySelector('.sm-filter-toggle');
     if (f && t) t.addEventListener('click', function () { var o = f.classList.toggle('is-open'); t.setAttribute('aria-expanded', o ? 'true' : 'false'); });
     document.querySelectorAll('input[data-mixed]').forEach(function (i) { i.indeterminate = true; });
-    var h = document.getElementById('sm-history');
-    if (h) {
+    var panels = [document.getElementById('sm-history'), document.getElementById('sm-sheet')].filter(Boolean);
+    if (panels.length) {
+      function show(id) { panels.forEach(function (p) { p.classList.toggle('is-open', p.id === id); }); }
       document.addEventListener('click', function (e) {
-        if (e.target.closest('[data-open="history"]')) h.classList.add('is-open');
-        else if (e.target.closest('[data-close]')) h.classList.remove('is-open');
+        var o = e.target.closest('[data-open]');
+        if (o) { show(o.getAttribute('aria-controls')); return; }
+        if (e.target.closest('[data-close]')) { show(''); return; }
+        var row = e.target.closest('tr.sm-row');
+        var sheet = document.getElementById('sm-sheet');
+        if (row && sheet && !e.target.closest('button, a, label, input, select')) show('sm-sheet');
       });
-      document.addEventListener('keydown', function (e) { if (e.key === 'Escape') h.classList.remove('is-open'); });
+      document.addEventListener('keydown', function (e) { if (e.key === 'Escape') show(''); });
     }
+  })();
+</script>
+<script>
+  // Cosmetic only: open and close the "Tous les filtres" overlay panel
+  (function () {
+    var b = document.querySelector('.sm-more-btn'), p = document.getElementById('sm-fpanel');
+    if (!b || !p) return;
+    function set(o) { p.classList.toggle('is-open', o); b.setAttribute('aria-expanded', o ? 'true' : 'false'); }
+    b.addEventListener('click', function () { set(!p.classList.contains('is-open')); });
+    p.addEventListener('click', function (e) { if (e.target.closest('[data-close-filters]')) set(false); });
+    document.addEventListener('click', function (e) { if (p.classList.contains('is-open') && !p.contains(e.target) && !b.contains(e.target)) set(false); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') set(false); });
   })();
 </script>
 </body>
