@@ -10,7 +10,9 @@ Feature numbers follow the delivery order and become the spec prefix (`001-...`)
 - The design system comes before any feature with UI: `better-tailwindcss/no-unknown-classes` rejects token classes until `theme.css` exists.
 - Search comes before stock entry: stock entry relies on name autocomplete and on set code + collector number lookup. Stock status is joined into search at query time once the stock table exists (feature 6).
 - A customer account is mandatory to reserve (decision of 2 December 2026), so authentication comes before the cart.
+- The back-office dashboard comes last: it aggregates stock (006), entry sessions (007), orders (010, 011) and price snapshots (001).
 - Buylist ("buy and sell") is out of the MVP.
+- Screens covered by a consolidated mockup (`specs/mockup/tnt/<screen>/consolidated/`) follow it: the mockup is the visual source of truth, `.project/ux.md` the reference for the rules.
 
 ## MVP features
 
@@ -19,29 +21,33 @@ Feature numbers follow the delivery order and become the spec prefix (`001-...`)
 - Goal: a local, always up-to-date catalogue of Magic cards and printings (Scryfall, localized names fr/de/it/es) with the Cardmarket price guide, refreshed nightly.
 - Depends on: nothing.
 - Notes: generic product model (`game` field). Rebuilds the search table. Free and official data sources only, no scraping: Scryfall bulk data for the catalogue, the public Cardmarket price guide for prices. Join key: Scryfall `cardmarket_id` = Cardmarket `idProduct`. Sources, job design and decisions already taken: follow-up `2026-12-01-NOKEY-card-data-sync-implementation.md`.
+- Price snapshots: the sync records one snapshot of the Cardmarket trend price per day, per printing (`cardmarket_id`) and per finish (`trend`, `trend_foil`), without language or condition, kept for at least 8 days so that a 7-day trend can be computed (rules in `.project/ux.md` 4.12). Consumers: 007 ("Évolution du prix"), 011 (trend per pick line), 012 (ranking and sparklines). No screen ever calls Cardmarket directly.
 - Open before specify:
   - `all_cards` vs MTGJSON `foreignData` for localized names (to settle in `/speckit-clarify`);
-  - job scheduler (cron container, queue worker).
+  - job scheduler (cron container, queue worker);
+  - how long price snapshots are kept beyond 8 days;
+  - whether to prefill the snapshots with the MTGJSON price history, so trends are available from the first days;
+  - how Cardmarket exposes etched printings (separate product or not).
 
 ### 002. Design system
 
 - Goal: tokens (`tokens.css`, `theme.css`), base Radix + CVA components, storefront and back-office densities, deferred design-system tests.
 - Depends on: nothing (can run in parallel with 001).
-- Notes: must exist before any feature with UI. Input: `.standards/ui/design-system.md`, design system guidelines supplied by the product owner at specify time, follow-up `2026-12-02-NOKEY-design-system-deferred-tests.md`. ADRs for the architecture are written here. The spec includes the interactive components required by `.project/ux.md` (combobox, command palette, keyboard-navigable editable table, selection grid, stepper, drawer) and the FR / EN language switch.
+- Notes: must exist before any feature with UI. Input: `.standards/ui/design-system.md`, design system guidelines supplied by the product owner at specify time, the consolidated mockups of `specs/mockup/tnt/*/consolidated/` (their `design-tokens.md`, `design-tokens.json` and `design-components.md` are proposals of tokens and components, never applied as is), follow-up `2026-12-02-NOKEY-design-system-deferred-tests.md`, follow-up `2026-12-10-NOKEY-mockup-known-defects.md`. ADRs for the architecture are written here. The spec includes the interactive components required by `.project/ux.md` 4.10 (combobox, command palette, keyboard-navigable editable table, selection grid, capped stepper, segmented control, drawer and side panel, popover and bottom sheet, modal, toast with action, skeleton, horizontal rail) and the FR / EN language switch.
 - Open before specify: none.
 
 ### 003. Accounts and authentication
 
 - Goal: Better Auth with customer, staff and admin roles, one central server-side guard, protected `/admin`. No 2FA and no login rate limiting in the MVP (constitution IV).
 - Depends on: 002 (login and account screens).
-- Notes: customer account mandatory to reserve; customers sign in with email and password only (decision D19 of `.project/ux.md`). Roles: `customer` (storefront), `staff` (back-office) and `admin` (back-office plus business rule configuration such as pricing rules); staff and admin accounts are created by a server command. Transactional emails (email verification, password reset) are sent through an injected interface. Also delivers the back-office frame (top bar, "Raccourcis" panel) that the `/admin` screens plug into.
+- Notes: customer account mandatory to reserve; customers sign in with email and password only (decision D19 of `.project/ux.md`). Roles: `customer` (storefront), `staff` (back-office) and `admin` (back-office plus business rule configuration such as pricing rules); staff and admin accounts are created by a server command. Transactional emails (email verification, password reset) are sent through an injected interface. Also delivers the back-office frame (top bar with "Accueil" as its first section, "Raccourcis" panel) that the `/admin` screens plug into. After sign-in, staff land on "Saisie" until feature 012 delivers the dashboard, then on the dashboard.
 - Open before specify: none blocking.
 
 ### 004. Search
 
 - Goal: instant storefront search on PostgreSQL only: autocomplete, partial multi-field matching, filters, sorting, URL-reflected state, `searchCards` module.
 - Depends on: 001, 002.
-- Notes: top priority of the storefront. Delivers the home page with its central search bar (009 adds the arrivals preview). Stock status and in-stock-first ordering are added in 006. Performance targets: autocomplete p95 < 50 ms on the server and < 150 ms perceived (keystroke to suggestions); filtered results p95 < 200 ms on the server. Benchmarked on the real catalogue during plan.
+- Notes: top priority of the storefront. Delivers the home page with its central search bar and the "Click & Collect" explainer (009 adds the arrivals preview); the "En vitrine" spotlight of the home mockup is not part of it (Later). Result tiles have no printing picker and no finish badges ("+ N autres versions", `.project/ux.md` 8.2); Enter in the autocomplete follows `.project/ux.md` 4.1 (no row highlighted until an arrow key or a hover). Stock status and in-stock-first ordering are added in 006. Performance targets: autocomplete p95 < 50 ms on the server and < 150 ms perceived (keystroke to suggestions); filtered results p95 < 200 ms on the server. Benchmarked on the real catalogue during plan.
 - Open before specify: where a chosen suggestion leads before the card page of feature 008 exists.
 
 ### 005. Pricing rules
@@ -57,23 +63,24 @@ Feature numbers follow the delivery order and become the spec prefix (`001-...`)
 
 - Goal: stock lines (printing, condition, language, finish, quantity, price, date added), manual price per stock line, search and bulk edits, audit log limited to changes of stock lines (quantity, attributes, removal) and of their price; stock status wired into search and autocomplete.
 - Depends on: 001, 003, 004, 005.
-- Notes: available quantity = stock minus copies held by pending orders. Delivers the back-office command palette (`.project/ux.md` 4.4); every later back-office feature adds its own entries.
+- Notes: available quantity = stock minus copies held by pending orders; the table shows "réservée / disponible" and only the available quantity is editable. A stock sheet per line edits every attribute, including the printing ("Changer de version"). Filters: four inline plus a "Tous les filtres" panel with all eight. Delivers the back-office command palette (`.project/ux.md` 4.4); every later back-office feature adds its own entries.
 - Open before specify: migration of the existing stock from the current website (ask the shop; non-blocking for 001 to 005).
 
 ### 007. Stock entry
 
 - Goal: the fastest possible entry of cards into stock, visual, mouse-first with keyboard accelerators, with two modes: mixed batch and new set mode.
 - Depends on: 004, 006.
-- Notes: sticky values, running session view, optimistic updates, undo instead of confirmation. Parked: CSV import from scanning apps, camera recognition.
+- Notes: locked condition and language (the finish is chosen at each add: "+1" Normal, "Foil +1" Foil), running session view, optimistic updates, undo instead of confirmation. The "Évolution du prix" card reads the price snapshots of 001. Parked: CSV import from scanning apps, camera recognition.
 - Open before specify:
   - the shop's real entry workflow (volumes, sorting order, hardware). Starting from the assumptions of `.project/ux.md` (section 10.1): bursty sessions of hundreds to thousands of cards, one desktop computer with a single reasonably sized screen, keyboard and mouse, no scanner; the UX phase and a quick HTML/CSS/JS prototype come first;
-  - sale price of a card with no Cardmarket reference price (frequent in new set mode, same question as 005).
+  - sale price of a card with no Cardmarket reference price (frequent in new set mode, same question as 005);
+  - etched copies: not covered by the mockup (proposed default: "Etched +1" when the printing exists in etched).
 
-### 008. Card page and printings
+### 008. Card page
 
-- Goal: card page with all printings (illustration, set, treatment), stock grouped by printing, condition, language and finish, Cardmarket reference price, condition explanations; printing picker in search results.
+- Goal: card page per printing with its stock lines by condition, language and finish (each with a capped stepper and "Ajouter"), the "Autres versions en stock" rail, condition explanations (popover or bottom sheet) and double-faced cards (Recto / Verso).
 - Depends on: 004, 006.
-- Notes: foil is always explicit.
+- Notes: foil is always explicit. No gallery of all printings, no Cardmarket reference price, no foil effect, no printing picker in search results (`.project/ux.md` D27, D11).
 - Open before specify: none.
 
 ### 009. Stock arrivals
@@ -87,22 +94,32 @@ Feature numbers follow the delivery order and become the spec prefix (`001-...`)
 
 - Goal: a signed-in customer fills a cart and validates it; an order with a short number is created and the copies are held.
 - Depends on: 003, 006, 008.
-- Notes: no online payment, no delivery; pickup and payment in the shop. The server recomputes prices and totals.
+- Notes: no online payment, no delivery; pickup and payment in the shop. The server recomputes prices and totals. The confirmation page is part of the feature (order number, the shop's phone for cancellations). Orders record a timestamp for each status change, needed by 011 and 012 ("prête depuis", "retirée le").
 - Open before specify (defaults proposed, to confirm in clarify): order number format (short), customer cancellation (default: only the shop cancels, decision D15 of `.project/ux.md`), notifications by simple email (confirmation, ready for pickup), what happens when a price changed between the cart and the confirmation.
 
 ### 011. Order preparation
 
 - Goal: back-office order list (find by number, filter by status), pick list (set, number, condition, language, finish), status changes, cancellation releasing held stock, completion removing stock for good.
 - Depends on: 010.
-- Notes: statuses Pending, Ready for pickup, Completed, plus Cancelled (hypothesis, to confirm against the shop's current site). Orders not picked up are cancelled manually by staff, no configurable lifetime.
+- Notes: statuses Pending, Ready for pickup, Completed, plus Cancelled (hypothesis, to confirm against the shop's current site). Orders not picked up are cancelled manually by staff, no configurable lifetime. "Marquer prête à retirer" is always available, whatever the progress. Each pick line shows the price trend (reads the price snapshots of 001) and a card zoom; the printable pick sheet is a compact A4 page (about 40 lines).
 - Open before specify: none blocking.
+
+### 012. Back-office dashboard
+
+- Goal: the staff landing page: actions to do, strongest rises and falls of the stock over 7 days, collected revenue compared with the previous period, orders to follow up, quick access to every section.
+- Depends on: 001, 006, 007, 010, 011.
+- Notes: no Cardmarket call, everything comes from the price snapshots of 001; every staff member sees the revenue, only the "Règles de prix" card is admin-only; opening hours are a constant in the MVP (used to compare "Jour" with the last open day). Mockup: `specs/mockup/tnt/dashboard/consolidated/`; screen `.project/ux.md` 8.18.
+- Open before specify:
+  - trend thresholds and follow-up delays (7 and 14 days) to confirm with the shop;
+  - status timestamps on orders ("prête depuis", "retirée le") to plan from 010 and 011.
 
 ## Open questions for the shop (non-blocking for 001 to 005)
 
 - Migration of the existing stock from the current website (format, volume).
 - Real stock entry workflow (volumes per day, sorting order, hardware). The documented hypotheses are used until then.
 - Exact order status labels on the current site.
+- Price trend thresholds (`.project/ux.md` 4.12), delays before following up and cancelling an order not picked up (7 and 14 days proposed), opening hours and closing days (non-blocking before 012).
 
 ## Later (out of the MVP)
 
-- Buylist, other games, sync with the shop's Cardmarket seller account, online payment, wishlist, stock alerts, paste a list / deck list import (see `.project/ux.md` 9.2), E2E tests as their own feature, marketplace with several sellers, hosting and deployment.
+- Buylist, other games, sync with the shop's Cardmarket seller account, online payment, wishlist, stock alerts, paste a list / deck list import (see `.project/ux.md` 9.2), shop spotlight ("En vitrine") on the home page (see `.project/ux.md` 9.2), opening hours configurable by the admin, E2E tests as their own feature, marketplace with several sellers, hosting and deployment.

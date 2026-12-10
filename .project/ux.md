@@ -1,6 +1,6 @@
 # TNT Market — UX
 
-Status: v1.3, aligned with the roadmap (`.project/roadmap.md`) and the constitution v2.1.0 (mouse-first back-office; no two-factor authentication and no login rate limiting in the MVP; `customer`, `staff` and `admin` roles, pricing rules reserved to admins; audit log scoped to stock lines and their price). Authentication and account screens added (8.14 to 8.17). Written before any mockup and before the shop interview; it will be completed with what the mockups teach and with the interview answers.
+Status: v1.4, aligned with the consolidated mockups of `specs/mockup/tnt/` (the mockups are the source of truth for the screens they cover), with the roadmap (`.project/roadmap.md`) and with the constitution v2.1.0 (mouse-first back-office; no two-factor authentication and no login rate limiting in the MVP; `customer`, `staff` and `admin` roles, pricing rules reserved to admins; audit log scoped to stock lines and their price). v1.4 realigns the screens on the eight consolidated mockups and adds the back-office dashboard (8.18), the price trend (4.12) and the card zoom (4.13). The document was first written before any mockup; it will still be completed with the answers of the shop interview (section 10.3).
 
 The key words MUST, MUST NOT, SHOULD, SHOULD NOT and MAY are used as described in RFC 2119.
 
@@ -20,13 +20,14 @@ How to read it:
 - The body (sections 2 to 8) states requirements. They come from the product requirements or from decisions taken during the UX phase (listed in section 9.1).
 - Anything the body relies on without confirmation is an assumption, tagged inline as `(A1)`, `(A2)`… and listed in section 10.
 - Ideas not decided yet are in section 9.2 and MUST NOT be built until decided.
+- Each screen covered by a mockup has a "Mockup" line that names its folder under `specs/mockup/tnt/<screen>/consolidated/`. The consolidated mockup is the source of truth for that screen: in case of visual doubt (content, order, labels, states, responsive behavior), open it. This document keeps the experience and the rules; visual values stay in the design system.
 
 ### Glossary
 
 | Term               | Meaning                                                                                                                                                                      |
 | ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Card               | A Magic card identified by its name and rules, whatever the printing (Scryfall "oracle card").                                                                               |
-| Printing           | One edition of a card: set, collector number, illustration, frame and treatment (borderless, showcase, extended art, retro frame, promo…). A card has one or many printings. |
+| Printing           | One edition of a card: set, collector number, illustration, frame and treatment (borderless, showcase, extended art, retro frame, promo…). A card has one or many printings. The UI always says « version », never « impression »; this document keeps the English word _printing_. |
 | Finish             | Non-foil (labelled "Normal" in the UI), foil or etched. A finish is a property of a copy, not of the card.                                                                   |
 | Condition          | Physical state of a copy on the Cardmarket scale: MT, NM, EX, GD, LP, PL, PO.                                                                                                |
 | Language           | Printed language of a copy (FR, EN, DE, IT, ES, JA…). Different from the language a name was searched in.                                                                    |
@@ -34,15 +35,18 @@ How to read it:
 | Available quantity | Quantity in stock minus copies held by pending orders. Every "in stock" figure shown to customers is the available quantity.                                                 |
 | Entry session      | A run of stock entry by one staff member: the list of what was added, with its running totals.                                                                               |
 | Set lock           | In stock entry, restricting the search to one set or a small group of sets, so that typing a collector number is enough.                                                     |
-| Sticky values      | Condition, language and finish kept from one entry to the next until staff change them.                                                                                      |
+| Sticky values      | In stock entry, the condition and the language that staff lock so they are kept from one entry to the next ("Valeurs verrouillées" in the UI). The finish is never sticky: it is chosen at each add (D25). |
 | Order number       | The short code given to a reservation, used by the customer and the staff to refer to it.                                                                                    |
+| Price snapshot     | The Cardmarket trend price recorded once a day for one printing (one Cardmarket product) and one finish. No language and no condition: the Cardmarket price guide does not distinguish them. |
+| Price trend        | The change of the trend price over 7 days, computed from two price snapshots and shown as one of five levels (4.12).                                                         |
+| Dashboard          | The back-office home page ("Accueil", 8.18), where staff land after signing in.                                                                                              |
 
 ## 2. UX principles
 
 1. **Speed is a feature.** Every interaction MUST feel instant. Nothing blocks the screen while the server works: navigation shows the new page's layout immediately (skeletons), actions update the screen optimistically, likely next steps are preloaded. Targets: suggestions within 150 ms of a keystroke, a validated stock entry ready for the next card within 100 ms.
 2. **The card is the interface.** Card illustrations are the main visual anchor in both areas. People recognise a printing by its art faster than by its set code, so pickers show images, and actions sit on or next to the image.
-3. **Foil is always explicit.** Every price, stock line, cart line, order line and pick list line MUST say its finish in text (Normal, Foil, Etched). Non-foil and foil copies of the same printing MUST never look alike; a visual foil effect on the image MAY reinforce the label, never replace it. The foil effect animates only `transform` and `opacity`, takes its durations from motion tokens, and is turned off under `prefers-reduced-motion`.
-4. **Stock is visible early.** The customer sees availability in the suggestions, on every result and on the card page, before any click. In-stock cards come first; out-of-stock cards stay visible and clearly labelled.
+3. **Foil is always explicit.** Every price of a copy, stock line, cart line, order line, session line and pick list line MUST say its finish in text (Normal, Foil, Etched). Non-foil and foil copies of the same printing MUST never look alike. A visual foil treatment MAY reinforce the label, never replace it (the stock entry "Foil +1" button uses one); the card page uses no foil effect on the image. Any foil animation animates only `transform` and `opacity`, takes its durations from motion tokens, and is turned off under `prefers-reduced-motion`. Summary prices that cover several copies ("À partir de" on a result tile or on the "Autres versions en stock" rail) carry no finish; the card page then lists each copy with its finish.
+4. **Stock is visible early.** The customer sees availability in the suggestions, on every result tile and on the card page, before any click. In-stock cards come first; out-of-stock cards stay visible and clearly labelled ("Épuisé").
 5. **Mouse-first back-office, keyboard as accelerator.** Most staff work with the mouse. Every action MUST have a visible control reachable in one click, with a large target where the eye already is. No feature MAY exist only as a shortcut. The keyboard is a first-class accelerator, never the only path: shortcuts and the command palette are displayed next to the controls they trigger so they can be learned.
 6. **Undo over confirm.** In the back-office, actions apply immediately and can be undone. Confirmation dialogs are reserved for the rare actions that cannot be undone cleanly (section 4.6).
 7. **Never lose work, never lose your place.** Entry sessions survive reloads and interruptions; filters, sort and pagination live in the URL; focus returns where the user expects it.
@@ -65,54 +69,88 @@ The two areas share the same visual language (card images, stock, condition and 
 
 ### Page frames
 
-- **Storefront:** a header with the logo, the search bar (always present, except on the home page where it is the centre of the first screen), "Arrivages", account and cart with its count. On mobile the search bar stays visible under a compact header; other links go into a menu. A footer with the shop address, opening hours, contact, condition guide and language switch (FR / EN).
-- **Back-office:** a slim top bar with the sections ("Saisie", "Stock", "Commandes", "Règles de prix", "Journal"; "Règles de prix" is shown to admins only), the order count waiting for preparation, the "Rechercher ou agir…" palette button, help ("Raccourcis") and the user menu. No side navigation: the stock entry screen needs the full width. The current section is marked in text, not only by color.
+Mockups: the storefront frame is defined by `specs/mockup/tnt/search-results/consolidated/` and reused by the other storefront mockups; the back-office frame by `specs/mockup/tnt/stock-management/consolidated/` (top bar) and `specs/mockup/tnt/dashboard/consolidated/` ("Accueil" section).
+
+- **Storefront header:**
+  - Below 768 px: row 1 holds the menu button, the logo ("TNT"), "Compte" and "Panier"; row 2 holds the search bar at full width. "Arrivages" lives in the menu.
+  - From 768 px: one row with the logo, the search bar (centred), "Arrivages", "Compte" and "Panier". The text labels of "Compte" and "Panier", the `/` key cap and the "Rechercher" label of the submit button appear from 1024 px (icons only before).
+  - The cart badge counts lines, not cards.
+  - On the home page the header is one row without the search bar: the search is the centre of the first screen (8.1).
+- **Storefront footer:** the shop address (with a route link, "Itinéraire"), opening hours, contact, the condition guide (the seven condition badges and the link "Comprendre les états des cartes", 8.8) and the language switch (FR / EN).
+- **Back-office top bar:** slim, no side navigation (the stock entry screen needs the full width).
+  - The logo leads to the dashboard. Sections, in order: "Accueil" (8.18), "Saisie", "Stock", "Commandes" (with the count of orders waiting for preparation), "Règles de prix" (shown to admins only), "Journal". The current section is marked in text (and with "· <section>" next to the logo), not only by color.
+  - Then the "Rechercher ou agir…" field that opens the command palette (with its `Ctrl K` key cap), help ("Raccourcis", `?`) and the user menu (name and role, sign out).
+  - Below 768 px: `[menu] [logo] [« Rechercher ou agir… » field taking the remaining width] [avatar]`; the sections are in the menu.
+  - Between 768 and 1279 px the bar keeps every section with shorter chrome: the search field truncates its placeholder instead of collapsing to an icon, and secondary labels ("Back-office" tag, the "TNT" word and the `Ctrl K` key cap below 1024 px) are hidden. The labels come back from 1280 px.
 
 ## 4. Cross-cutting interaction patterns
 
 ### 4.1 Search and autocomplete
 
-Applies to the storefront search bar, the stock entry field, the stock management search and the command palette.
+Applies to the storefront search bar, the stock entry field, the stock management search and the command palette. Mockup of the storefront suggestions: `specs/mockup/tnt/home/consolidated/` (`autocomplete-open`, `autocomplete-set-code`).
 
 - Matching: every typed word matches the start of a word in the card name (in any of the five languages), the set name or code, or the type line, in any order. Case, accents and punctuation are ignored (`eclair` finds `Éclair`, curly apostrophes and extra spaces from pasted names are normalised). There is no typo tolerance and no search in non-Latin scripts; the UI MUST NOT pretend otherwise (no "did you mean").
 - Patterns recognised: a name or part of it (`foudre`, `light bolt`), a set plus a name (`MH3 ragavan`), a set code plus a collector number (`MH3 123`). Collector numbers MAY carry suffixes (`123a`, `★`).
 - Suggestions MUST appear as the user types, without pressing Enter, and MUST be ordered: exact name, then name prefix, then other fields; in-stock before out-of-stock at equal relevance.
 - A `set code + number` query MUST propose the exact printing as its first suggestion.
-- Each suggestion shows the name in the language that matched, then the name in the interface language when it differs (`Éclair · Lightning Bolt`). A card with no name in the interface language shows its English name.
-- Keyboard: arrow keys move the highlight, Enter opens the highlighted suggestion, Escape closes the list without clearing the text. Mouse: click opens. The list follows the ARIA combobox pattern.
+- Each suggestion shows the name in the language that matched, then the name in the interface language when it differs (`Foudre · Lightning Bolt`). A card with no name in the interface language shows its English name.
+- Storefront suggestions say where they lead:
+  - a name suggestion shows a thumbnail, the names, the number of printings ("47 versions"), the stock ("En stock · 9", "Épuisé") and the lowest price ("dès 1,90 €"); it opens the card page;
+  - a `set code + number` suggestion shows the set code and collector number, the set name, the names and "Cette version", with stock and price; it opens the card page on that printing;
+  - the last row, "Voir tous les résultats pour « … »", opens the results page, as does the "Rechercher" button.
+- Highlight and Enter (amends D10):
+  - No row is highlighted until the user presses an arrow key or hovers a row with the mouse.
+  - Enter with no highlighted row opens the results page. Enter on a highlighted row opens that row's destination (card page, card page on the printing for "Cette version", results page for "Voir tous les résultats").
+  - The `autocomplete-open` mockup freezes the first row highlighted: read it as the state after one Down arrow.
+  - From 768 px the highlighted row shows the "Entrée" key cap. The highlight is marked by shape and background, not by color alone.
+- Arrow keys move the highlight; Escape closes the list without clearing the text. Mouse: click opens. The list follows the ARIA combobox pattern. While the list is open, the page under it is dimmed and inert.
 - While new suggestions load, the previous ones stay visible (no flicker, no empty list between keystrokes).
 
-### 4.2 Printing picker
+### 4.2 Printing picker (stock entry only)
 
-A card with several printings is shown with a visual picker, used on search results, the card page and stock entry.
+The visual printing picker exists only in stock entry: the "Versions" panel of 8.9. Search result tiles have no picker (8.2, D11) and the card page replaces the gallery with the "Autres versions en stock" rail (8.3, D27).
 
-- Each printing is identified by its set symbol and code, collector number, and a short treatment label when relevant ("Borderless", "Showcase", "Extended art", "Retro frame", "Promo prerelease", "Serialized"…).
-- Order: printings in stock first (storefront) or the most likely printing first (stock entry, section 8.9), then by release date, newest first.
-- Compact form (results): a row of set symbols, the selected one highlighted, ending with "+N" when they do not fit. Hovering or focusing a symbol previews that printing (image and price) in place.
-- Gallery form (card page, stock entry): thumbnails of the illustrations with their set and number under each, one click to select.
-- The picker MUST be operable with arrow keys and MUST expose the selected printing to assistive technology.
+- Each printing tile shows the illustration, the set code and collector number, a reserved line for a short treatment label when relevant ("Borderless", "Showcase", "Timeshifts", "Retro frame", "Promo prerelease", "Serialized"…), and the add buttons of 8.9.
+- Order: the most likely printing first (8.9), then by release date, newest first.
+- The picker is a grid, MUST be operable with arrow keys (hint "↑↓←→ naviguer" in its header) and MUST expose the preselected printing to assistive technology ("version présélectionnée").
 
 ### 4.3 Badges and prices
 
-- Stock: "En stock · 12", "Plus que 1", "Épuisé". Text always present; color is a secondary signal.
-- Condition: the code (NM, EX…) with its full name available on hover, focus or tap (section 8.8).
-- Finish: "Normal", "Foil" or "Etched" as text, on every line that carries a price or a quantity.
+- Stock, text always present, color as a secondary signal:
+  - search result tiles describe the displayed printing without a count: "Version en stock", "Plus que 1", "Épuisé" (8.2);
+  - suggestions, arrival tiles and the "Autres versions en stock" rail: "En stock · 12", "Plus que 1", "Épuisé";
+  - stock lines of the card page and cart lines: "3 disponibles", "Plus que 1".
+- Condition: the code (NM, EX…) with its full name available on hover, focus or tap (section 8.8), or written next to it on cart and pick list lines ("NM (Near Mint)").
+- Finish: "Normal", "Foil" or "Etched" as text, on every line that carries a price or a quantity of a copy (principle 2.3).
 - Language of a copy: its code (FR, EN, JA…).
-- Prices in euros with cents (`12,50 €`), tabular figures so columns align. The Cardmarket reference price, when shown, is labelled as such and never confused with the shop price.
+- Prices in euros with cents (`12,50 €`), tabular figures so columns align.
+- The Cardmarket reference price appears in the storefront only on sold-out result tiles, muted and labelled ("Réf. Cardmarket 11,40 €"), never confused with the shop price. The card page does not show it. In the back-office, Cardmarket prices appear through the price trend (4.12) and the pricing rules (8.13).
 
 ### 4.4 Command palette (back-office)
 
-- Opened by `Ctrl+K` and by a visible "Rechercher ou agir…" button in the back-office header.
-- Finds: an order by its number (`4F7K` opens it), a card (opens its stock lines), a screen ("Commandes", "Règles de prix"), an action ("Nouvelle session de saisie", "Verrouiller le set…").
-- Each entry shows its shortcut when it has one. Escape closes it and returns focus to where it was.
+Mockup: `specs/mockup/tnt/stock-management/consolidated/command-palette.html` (empty query).
+
+- Opened by `Ctrl+K` and by the visible "Rechercher ou agir…" field of the back-office top bar. The page behind is inert while it is open.
+- Finds four kinds of results, grouped under headings: orders ("Commandes à préparer": number, customer, status, age, cards, total; `4F7K` opens the order), cards ("Cartes · ouvre leurs lignes de stock"), screens ("Accueil", "Commandes", "Règles de prix" for admins, "Journal"…) and actions ("Nouvelle session de saisie", "Verrouiller le set…", "Annuler la dernière action", "Afficher les raccourcis clavier").
+- The empty query lists one result of each kind and a hint: "Tapez un numéro de commande (4F7K), un nom de carte, un écran ou une action."
+- Each entry shows its shortcut when it has one; only shortcuts already defined in this document are shown (`Ctrl+K`, `Ctrl+Z`, `?`, Enter, Escape). The footer recalls "↑↓ naviguer · ↵ ouvrir · Échap fermer". Escape closes it and returns focus to where it was.
 
 ### 4.5 Sticky values
 
-In stock entry, condition, language and finish keep their last value from one card to the next, and the set lock stays in place. They are always visible next to the entry field, and changing one is one click or one shortcut. They are restored when a session is resumed.
+Mockup: `specs/mockup/tnt/stock-entry/consolidated/` (`mixed-batch`, `unlocked`, `unlocked-center`).
+
+- In stock entry, only the condition and the language can be locked ("Valeurs verrouillées"): a locked value is kept from one card to the next. The finish is never sticky: it is chosen at each add ("+1" adds Normal, "Foil +1" adds Foil, D25).
+- The lock bar sits above the "Versions" panel: "État" and "Langue", each with its value as a removable badge and a chevron to change it, or "À chaque ajout" when not locked. Changing a lock is one click or one shortcut (8.9).
+- The set lock lives in the search bar (8.9, `Alt+S`).
+- The "Pour cet ajout" choices of the stage (the seven conditions and twelve languages) set the values of the current add:
+  - when a value is locked, they override it for this add only and the lock stays for the next ones ("Modifiable à la volée. Le verrou (NM · FR) reste actif pour les suivants.");
+  - when it is not locked, they are where it is chosen, preselected from the last add ("valeurs reprises du dernier ajout (NM · FR), à confirmer à chaque ajout");
+  - when nothing is locked and nothing was chosen yet, the add buttons stay disabled and say "à préciser", with the prompt "Choisissez un état et une langue pour ajouter."
+- Changing a value never changes lines already added. Locks and the set lock are restored when a session is resumed.
 
 ### 4.6 Undo and confirmations
 
-- Back-office actions (add, edit, remove, bulk edits, status changes, cancelling an order) apply at once and offer "Annuler" for at least 10 seconds through a toast, or inline on the affected line (stock entry uses its "last added" banner and session lines instead of toasts, section 8.9). `Ctrl+Z` undoes the last action when focus is not in a text field.
+- Back-office actions (add, edit, remove, bulk edits, status changes, cancelling an order) apply at once and offer "Annuler" for at least 10 seconds through a toast that names what changed and shows the `Ctrl Z` key cap (order preparation, stock management, dashboard), or inline on the affected line (stock entry uses its "Dernier ajout" footer and session lines instead of toasts, section 8.9). `Ctrl+Z` undoes the last action when focus is not in a text field.
 - Confirmation steps are allowed only where the user needs to see the consequences before acting, for example the impact preview of a pricing rules change (section 8.13). Storefront actions that commit the customer (confirming a reservation) use an explicit summary step instead of a dialog.
 - Undo MUST restore exactly the previous state and append an audit entry recording the undo.
 
@@ -140,24 +178,65 @@ In stock entry, condition, language and finish keep their last value from one ca
 
 The patterns above need generic interactive components. They are built in `src/design-system` (feature 002), know nothing of cards or stock, and follow `.standards/ui/design-system.md`:
 
-| Component                     | Used by                                                       |
-| ----------------------------- | ------------------------------------------------------------- |
-| Combobox (ARIA)               | Search bar, stock entry field, stock management search (4.1)  |
-| Command palette               | Back-office (4.4)                                             |
-| Keyboard-navigable data table | Stock management, orders list, pick list (8.10 to 8.12)       |
-| Cells editable in place       | Stock management price and quantity (8.10)                    |
-| Selection grid (roving focus) | Base of the printing picker (4.2)                             |
-| Stepper                       | Quantities in card page, cart and stock entry (8.3, 8.5, 8.9) |
-| Drawer and side panel         | Mobile filters (8.2), line history (8.10)                     |
-| Toast with action             | "Annuler" and "Réessayer" (4.6, 4.7)                          |
-| Tabs with counts, chips       | Orders list (8.11), active filters (8.2)                      |
-| Skeleton, live region         | Async states (5), announcements (4.7)                         |
+| Component | Used by |
+| --- | --- |
+| Combobox (ARIA) | Search bar and its suggestions, stock entry field, stock management search (4.1) |
+| Command palette | Back-office (4.4) |
+| Keyboard-navigable data table | Stock management and "Journal" (8.10), orders list (8.11), dashboard ranking (8.18) |
+| Cells editable in place (floating popover) | Stock management price and quantity (8.10) |
+| Selection grid (roving focus) | Stock entry "Versions" panel (4.2) |
+| Stepper (capped) | Quantities in card page, cart, stock entry and stock sheet (8.3, 8.5, 8.9, 8.10) |
+| Segmented control | Stock entry multi-add finish (8.9), dashboard tabs (8.18) |
+| Drawer and side panel | Mobile filters (8.2), stock entry session below 1024 px (8.9), stock sheet and line history (8.10) |
+| Popover and bottom sheet | Condition description (8.8), stock entry tile add (8.9), "Tous les filtres" (8.10), "Tendances" legend (4.12) |
+| Modal dialog | Stock entry card sheet below 1024 px (8.9), dashboard top 20 (8.18) |
+| Horizontal rail | "Autres versions en stock" (8.3) |
+| Sparkline and line chart | "Évolution du prix" (8.9), dashboard ranking and revenue (8.18) |
+| Image zoom overlay | Card zoom (4.13) |
+| Toast with action | "Annuler" and "Réessayer" (4.6, 4.7) |
+| Tabs with counts, chips | Orders list (8.11), active filters (8.2, 8.10), sign-in tabs (8.14) |
+| Skeleton, live region | Async states (5), announcements (4.7) |
 
-Business variants stay in the features, or in `src/features/shared` when at least two features use them: printing picker, stock, condition and finish badges, card image with its foil effect, sticky values bar, set lock chip, pick list.
+Business variants stay in the features, or in `src/features/shared` when at least two features use them: printing picker, stock, condition, language and finish badges, card image, sticky values bar, set lock chip, pick list, price trend chip and its legend.
 
 ### 4.11 Stable test identifiers
 
-Until E2E tests exist as their own feature, key elements MUST carry a stable `data-testid` (constitution, principle V): the search field and its suggestions, result tiles, the stock table rows and "Ajouter" buttons, cart lines and "Confirmer la réservation", the sign-in and sign-up fields and buttons, the stock entry field, add targets, sticky values, set lock and session lines, order rows and pick list lines. Identifiers name the role, never the text or the layout.
+Until E2E tests exist as their own feature, key elements MUST carry a stable `data-testid` (constitution, principle V): the search field and its suggestions, result tiles, the stock table rows and "Ajouter" buttons, cart lines and "Confirmer la réservation", the sign-in and sign-up fields and buttons, the stock entry field, add targets, sticky values, set lock and session lines, order rows and pick list lines, the stock management table, filters, stock sheet and line history, and the dashboard blocks (actions, ranking, revenue, orders to follow up). Identifiers name the role, never the text or the layout.
+
+The identifiers already chosen by the consolidated mockups are the naming reference: the "Test identifiers" (or "`data-testid`") section of each mockup README (cart, order preparation, stock management, dashboard), and the `data-testid` attributes of the HTML for the screens whose README has no list (stock entry, search results, card page, home).
+
+### 4.12 Price trend
+
+Mockups: `specs/mockup/tnt/order-preparation/consolidated/` (section "Cardmarket price trend", `trend-legend`), reused as is by `specs/mockup/tnt/dashboard/consolidated/`.
+
+Why: customers often order a card because it is rising on Cardmarket. The trend tells staff, card by card, so they can react (check the price of the remaining copies, prepare the order first).
+
+- **Data:** `P0` = the last price snapshot, `P7` = the snapshot 7 days earlier, for the same printing (Cardmarket product) and the same finish (foil has its own trend price). `Δ = P0 − P7` (euros), `r = Δ / P7`.
+- **Levels**, evaluated from top to bottom, both thresholds required:
+
+  | Level        | Rule                            |
+  | ------------ | ------------------------------- |
+  | Forte hausse | `r ≥ +20 %` and `Δ ≥ +3,00 €`   |
+  | Hausse       | `r ≥ +5 %` and `Δ ≥ +0,50 €`    |
+  | Forte baisse | `r ≤ −20 %` and `Δ ≤ −3,00 €`   |
+  | Baisse       | `r ≤ −5 %` and `Δ ≤ −0,50 €`    |
+  | Stable       | every other case                |
+
+  The two thresholds stop noise: the percentage alone flags cheap cards (0,40 € → 0,60 € is +50 % but only +0,20 €: "Stable"), the amount alone flags expensive ones (a 400 € card moving 5 € is about 1 %: "Stable"). A line that meets only the lower level's thresholds gets that level.
+- Thresholds apply to unrounded values. Display: `Δ` with 2 decimals and an explicit sign (`+`, `−`), `r` rounded to the unit.
+- **Display:** a level chip (color, icon and word, never color alone), the change in euros and percent ("+14,20 € (+24 %) les 7 derniers jours"), and a "Cardmarket ↗" link that opens the product page in a new tab, filtered on the language and finish of the line. A "Tendances" button opens the legend (the five levels, their thresholds, an example and the unavailable case).
+- No `P7` (card added or priced less than 7 days ago) or no `P0`: "Tendance indisponible" (the link stays). In the dashboard ranking, such a card does not appear (8.18).
+- The trend is the same for every language of a printing (the Cardmarket price guide has one price per product and finish).
+- The interface never calls Cardmarket: every figure comes from the price snapshots stored in the database (feature 001). The link only opens the product page.
+- Used by: stock entry ("Évolution du prix", 8.9), order preparation (pick lines, 8.12), dashboard (ranking, 8.18).
+- The thresholds are a proposal to confirm with the shop (A14).
+
+### 4.13 Card zoom
+
+Mockups: `specs/mockup/tnt/order-preparation/consolidated/card-zoom.html`, `specs/mockup/tnt/dashboard/consolidated/`.
+
+- In back-office lists where the thumbnail is small (pick list, dashboard ranking), a zoom control opens the card image large, centred over the page, with the background darkened and the page scroll locked. Order preparation uses a magnifier button after the card name ("Agrandir l'image : …"); the dashboard makes the whole thumbnail the trigger.
+- Closing: the cross, a click outside the card, or Escape. Focus returns to the trigger. Opening the zoom never checks a pick line.
 
 ## 5. Async states
 
@@ -165,7 +244,7 @@ Every view that loads data MUST define its three states:
 
 | State   | Rule                                                                                                                                                                                                                                                             |
 | ------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Loading | Skeletons with the footprint of the final content (same grid, same rows). Spinners only inside the control that triggered an action. Previous content stays visible while a refinement (filter, sort, next keystroke) loads, with a discreet progress indicator. |
+| Loading | Skeletons with the footprint of the final content (same boxes, same grid, same rows), with a shimmer that stops under `prefers-reduced-motion`; static titles render at once. Spinners only inside the control that triggered an action. While search results are refined (filter, sort), the results area is replaced by skeleton tiles and the count says "Mise à jour…", while the header, filters, sort and chips stay usable (8.2). Between keystrokes, previous suggestions stay visible (4.1). |
 | Empty   | A sentence that says why it is empty and what to do next, with the action as a button or link ("Aucune carte ne correspond. Retirer le filtre « En stock seulement »"). Never a blank area.                                                                      |
 | Error   | What failed in plain words, a "Réessayer" action, and the rest of the page still usable. An error in one panel MUST NOT take down the whole screen.                                                                                                              |
 
@@ -178,38 +257,44 @@ Each key screen in section 8 lists its specific states.
 - Every icon-only control has an accessible name. Every input has a visible label (placeholders are hints, not labels).
 - Color is never the only signal: stock, condition, finish, mana colors and order statuses always carry text or a symbol.
 - Contrast: 4.5:1 for text, 3:1 for large text and UI boundaries.
-- Motion: the foil effect and any animation stop under `prefers-reduced-motion`.
-- Targets: at least 44×44 px on touch layouts; at least 24×24 px elsewhere; the main stock entry actions (add, add the other finish, quantity) are much larger, sized for repeated mouse use.
+- Motion: every animation (skeleton shimmer, any foil animation) stops under `prefers-reduced-motion`.
+- Targets: at least 44×44 px on touch layouts; at least 24×24 px elsewhere; the main stock entry actions ("+1", "Foil +1", multi-add) are much larger, sized for repeated mouse use.
 - Shortcuts MUST NOT override browser-reserved ones (`Ctrl+F`, `Ctrl+L`, `Ctrl+T`, `Ctrl+W`, `Ctrl+digit`, `Alt+D`, `Alt+E`, `Alt+F`, `F5`…). Single-letter shortcuts MUST NOT fire while a text field has focus.
 - A back-office "Raccourcis" panel (opened with `?` outside text fields and from a visible help button) lists every shortcut.
 
 ## 7. Responsive
 
-- **Storefront:** mobile-first, checked at 320, 768, 1024 and 1440 px. No horizontal page scroll at any width. On small screens the search bar stays reachable at the top, filters move into a drawer opened by a "Filtres (3)" button, and the main action of a page (add to cart, reserve) sits within thumb reach.
-- **Back-office:** desktop-first. The main effort goes to the shop's desktop screen (A1); the stock entry loop MUST fit in a 1366×650 viewport without page scrolling: only the session list scrolls, inside its own panel. Every back-office screen MUST also define a minimal version, checked at 320 and 768 px: panels stack, tables scroll inside their own container (never the page), and stock entry stays usable, even if slower. Screens used away from the desk (8.11, 8.12, A11) are designed for mobile as well.
+- **Breakpoints:** 768, 1024 and 1280 px in both areas (the mockups use these three; the design system names them).
+- **Storefront:** mobile-first, checked at 320, 390, 768, 1024 and 1440 px. No horizontal page scroll at any width. On small screens the search bar stays reachable at the top, filters move into a drawer opened by a "Filtres (3)" button, and the main action of a page (add to cart, reserve) sits within thumb reach (sticky bottom bar in the cart).
+- **Back-office:** desktop-first. The main effort goes to the shop's desktop screen (A1).
+  - Stock entry at 1366×650 and above: the page does not scroll; the "Versions" grid, the stage and the session list scroll inside their own panels. At 1366×650 the "Plusieurs exemplaires" row can sit below the fold of the stage until it is scrolled (known and accepted, 8.9).
+  - Data screens (stock management) follow an app shell from 768×576: the page never scrolls and only one region scrolls at a time (the table, or the side panel). On phones and short windows the page scrolls and tables keep only their horizontal scroll.
+  - Every back-office screen MUST also define a minimal version, checked at 320 (or 390) and 768 px: panels stack, wide tables scroll inside their own container, and stock entry stays usable, even if slower. Screens used away from the desk (8.11, 8.12, A11) are designed for mobile as well.
+- **Below 1024 px** (both areas): a detail pane becomes a modal (centred on tablet, full screen on mobile), a side panel becomes a drawer from the right with a scrim, and a popover becomes a bottom sheet. Mobile targets are at least 44 px (section 6).
 
 ## 8. Key screens
 
 ### Screen index
 
-| #    | Screen                           | Area        | Primary user    | Suggested responsive level for mockups | Mockup priority |
-| ---- | -------------------------------- | ----------- | --------------- | -------------------------------------- | --------------- |
-| 8.9  | Stock entry                      | Back-office | Staff           | desktop-first, minimal 320/768         | 1               |
-| 8.2  | Search results                   | Storefront  | Customer        | mobile-first                           | 2               |
-| 8.3  | Card page                        | Storefront  | Customer        | mobile-first                           | 3               |
-| 8.1  | Home                             | Storefront  | Visitor         | mobile-first                           | 4               |
-| 8.5  | Cart and reservation             | Storefront  | Customer        | mobile-first                           | 5               |
-| 8.12 | Order preparation                | Back-office | Staff           | desktop+mobile                         | 6               |
-| 8.10 | Stock management                 | Back-office | Staff           | desktop-first, minimal 320/768         | 7               |
-| 8.4  | Stock arrivals                   | Storefront  | Visitor         | mobile-first                           | 8               |
-| 8.6  | Order confirmation and my orders | Storefront  | Customer        | mobile-first                           | 9               |
-| 8.11 | Orders list                      | Back-office | Staff           | desktop+mobile                         | 10              |
-| 8.13 | Pricing rules                    | Back-office | Admin           | desktop-first, minimal 320/768         | 11              |
-| 8.8  | Condition guide                  | Storefront  | Customer        | mobile-first                           | 12              |
-| 8.14 | Sign in and sign up              | Storefront  | Customer        | mobile-first                           | 13              |
-| 8.16 | My account                       | Storefront  | Customer        | mobile-first                           | 14              |
-| 8.15 | Password reset                   | Storefront  | Customer        | mobile-first                           | 15              |
-| 8.17 | Staff sign-in                    | Back-office | Staff           | desktop-first, minimal 320/768         | 16              |
+| # | Screen | Area | Primary user | Responsive level | Mockup |
+| --- | --- | --- | --- | --- | --- |
+| 8.9 | Stock entry | Back-office | Staff | desktop-first, minimal 320/768 | `specs/mockup/tnt/stock-entry/consolidated/` |
+| 8.2 | Search results | Storefront | Customer | mobile-first | `specs/mockup/tnt/search-results/consolidated/` |
+| 8.3 | Card page | Storefront | Customer | mobile-first | `specs/mockup/tnt/card-page/consolidated/` |
+| 8.1 | Home | Storefront | Visitor | mobile-first | `specs/mockup/tnt/home/consolidated/` |
+| 8.5 | Cart and reservation | Storefront | Customer | mobile-first | `specs/mockup/tnt/cart/consolidated/` |
+| 8.12 | Order preparation | Back-office | Staff | desktop+mobile | `specs/mockup/tnt/order-preparation/consolidated/` |
+| 8.10 | Stock management | Back-office | Staff | desktop-first, minimal 320/768 | `specs/mockup/tnt/stock-management/consolidated/` |
+| 8.18 | Back-office dashboard | Back-office | Staff | desktop+mobile | `specs/mockup/tnt/dashboard/consolidated/` |
+| 8.4 | Stock arrivals | Storefront | Visitor | mobile-first | — |
+| 8.6 | Order confirmation and my orders | Storefront | Customer | mobile-first | Confirmation only: `specs/mockup/tnt/cart/consolidated/confirmation.html` |
+| 8.11 | Orders list | Back-office | Staff | desktop+mobile | — |
+| 8.13 | Pricing rules | Back-office | Admin | desktop-first, minimal 320/768 | — |
+| 8.8 | Condition guide | Storefront | Customer | mobile-first | Condition description only: `specs/mockup/tnt/card-page/consolidated/in-stock.html` |
+| 8.14 | Sign in and sign up | Storefront | Customer | mobile-first | Inline sign-in only: `specs/mockup/tnt/cart/consolidated/inline-sign-in.html` |
+| 8.16 | My account | Storefront | Customer | mobile-first | — |
+| 8.15 | Password reset | Storefront | Customer | mobile-first | — |
+| 8.17 | Staff sign-in | Back-office | Staff | desktop-first, minimal 320/768 | — |
 
 Section 8.7 is intentionally unused: "Paste a list" moved out of the MVP (section 9.2). The other screens keep their numbers so that existing references stay valid.
 
@@ -217,117 +302,150 @@ Section 8.7 is intentionally unused: "Paste a list" moved out of the MVP (sectio
 
 Each screen is delivered by one feature of `.project/roadmap.md`. Some parts of a screen depend on a later feature; until then the screen ships without them.
 
-| Screen or element                         | Delivered by           | Parts delivered later                                                                     |
-| ----------------------------------------- | ---------------------- | ----------------------------------------------------------------------------------------- |
-| FR / EN language switch (footer, 3)       | 002 Design system      |                                                                                           |
-| Back-office frame (top bar, "Raccourcis") | 003 Accounts and auth. | Order count waiting for preparation (011)                                                 |
-| 8.1 Home                                  | 004 Search             | Latest arrivals preview (009)                                                             |
-| 8.2 Search results                        | 004 Search             | Stock badges, in-stock first, stock filters (006); compact printing picker in tiles (008) |
-| 8.3 Card page                             | 008 Card page          |                                                                                           |
-| 8.4 Stock arrivals                        | 009 Stock arrivals     |                                                                                           |
-| 8.5 Cart and reservation                  | 010 Cart               | Inline sign-in relies on 003                                                              |
-| 8.6 Order confirmation and my orders      | 010 Cart               | "Prête à retirer" and "Retirée" statuses set by 011                                       |
-| 8.8 Condition guide                       | 008 Card page          |                                                                                           |
-| 8.9 Stock entry                           | 007 Stock entry        |                                                                                           |
-| 8.10 Stock management and "Journal"       | 006 Stock management   |                                                                                           |
-| Command palette (4.4)                     | 006 Stock management   | Each later back-office feature adds its entries (007, 011)                                |
-| 8.11 Orders list                          | 011 Order preparation  |                                                                                           |
-| 8.12 Order preparation                    | 011 Order preparation  |                                                                                           |
-| 8.13 Pricing rules                        | 005 Pricing rules      | Impact preview on stock lines (006)                                                       |
-| 8.14 Sign in and sign up                  | 003 Accounts and auth. | Inline version in the reservation flow and cart merge (010)                               |
-| 8.15 Password reset                       | 003 Accounts and auth. |                                                                                           |
-| 8.16 My account                           | 003 Accounts and auth. | "Mes commandes" link and the pending-reservation check on deletion (010)                  |
-| 8.17 Staff sign-in                        | 003 Accounts and auth. |                                                                                           |
+| Screen or element | Delivered by | Parts delivered later |
+| --- | --- | --- |
+| FR / EN language switch (footer, 3) | 002 Design system |  |
+| Back-office frame (top bar, "Raccourcis") | 003 Accounts and auth. | Order count waiting for preparation (011); content of the "Accueil" section (012) |
+| 8.1 Home | 004 Search | Latest arrivals preview (009) |
+| 8.2 Search results | 004 Search | Stock lines, in-stock first, stock filters (006) |
+| 8.3 Card page | 008 Card page |  |
+| 8.4 Stock arrivals | 009 Stock arrivals |  |
+| 8.5 Cart and reservation | 010 Cart | Inline sign-in relies on 003 |
+| 8.6 Order confirmation and my orders | 010 Cart | "Prête à retirer" and "Retirée" statuses set by 011 |
+| 8.8 Condition guide | 008 Card page |  |
+| 8.9 Stock entry | 007 Stock entry | "Évolution du prix" needs the price snapshots of 001 |
+| 8.10 Stock management and "Journal" | 006 Stock management |  |
+| Command palette (4.4) | 006 Stock management | Each later back-office feature adds its entries (007, 011, 012) |
+| Price trend (4.12) | 001 (price snapshots) | Displayed by 007, 011 and 012 |
+| 8.11 Orders list | 011 Order preparation |  |
+| 8.12 Order preparation | 011 Order preparation | Price trend per pick line needs the price snapshots of 001 |
+| 8.13 Pricing rules | 005 Pricing rules | Impact preview on stock lines (006) |
+| 8.14 Sign in and sign up | 003 Accounts and auth. | Inline version in the reservation flow and cart merge (010) |
+| 8.15 Password reset | 003 Accounts and auth. |  |
+| 8.16 My account | 003 Accounts and auth. | "Mes commandes" link and the pending-reservation check on deletion (010) |
+| 8.17 Staff sign-in | 003 Accounts and auth. | Landing on the dashboard once 012 exists ("Saisie" until then) |
+| 8.18 Back-office dashboard | 012 Back-office dashboard |  |
 
-Every screen uses the patterns of sections 4 to 7; the "Applies" line of each screen names the ones that matter most there. Sample data in mockups SHOULD use real cards, for example: Ragavan, Nimble Pilferer (MH2 #138, and its MH3 / SPG reprints), Lightning Bolt / Éclair (dozens of printings), Sheoldred, the Apocalypse (DMU), Atraxa, Grand Unifier, The One Ring (LTR, including serialized), Fable of the Mirror-Breaker // Reflection of Kiki-Jiki (double-faced, long name).
+Every screen uses the patterns of sections 4 to 7; the "Applies" line of each screen names the ones that matter most there. Sample data in mockups and tests SHOULD use real cards, for example: Ragavan, Nimble Pilferer (MH2 #138, and its MH3 / SPG reprints), Lightning Bolt / Éclair (dozens of printings), Sheoldred, the Apocalypse (DMU), Atraxa, Grand Unifier, The One Ring (LTR, including serialized), Fable of the Mirror-Breaker // Reflection of Kiki-Jiki (double-faced, long name).
 
 ### 8.1 Home (storefront)
 
+- **Mockup:** `specs/mockup/tnt/home/consolidated/` (`default`, `autocomplete-open`, `autocomplete-set-code`, `arrivals-loading`, `no-arrivals`).
 - **Goal:** start a search at once; show that the shop is alive (latest arrivals); say how reservation works.
 - **Primary user:** a player who knows what they want, or a visitor browsing.
-- **Content priority:** 1. search bar with autocomplete; 2. latest arrivals preview; 3. "Réservez en ligne, payez et retirez en boutique" with the shop's address and opening hours; 4. entry points (sets recently arrived, condition guide).
-- **Layout:** header with logo, search bar, account and cart. Below, the search bar is the visual centre of the first screen (not a giant hero). Then a row or grid of about 12 latest arrivals (card image, name, printing, finish, condition, price, "Voir tous les arrivages"). Then the short reservation explainer and shop details.
-- **Mouse / touch:** click a suggestion to open the card; click an arrival to open the card page on that printing.
-- **Keyboard:** search bar focusable with `/`; standard tab order through arrivals.
-- **States:** arrivals loading as skeleton tiles; no arrivals yet: the block is replaced by an invitation to search; arrivals error: the block shows "Réessayer", the search keeps working.
-- **Applies:** 4.1, 4.3, 4.9.
+- **Content priority:** 1. search bar with autocomplete (4.1); 2. latest arrivals; 3. the "Click & Collect" explainer. The shop's address and opening hours are only in the footer (section 3).
+- **Layout:** a one-row header without search (logo, "Arrivages" from 768 px, "Compte", "Panier"). Then the title "Trouvez votre carte, réservez-la en ligne" and the search bar, the visual centre of the first screen (not a giant hero). Then "Derniers arrivages" ("Ajoutés au stock aujourd'hui et hier"): about 12 arrival tiles (only the first 6 below 768 px; 2, 3, 4 then 6 columns as the width grows) and "Voir tous les arrivages". Then "Click & Collect" in three steps: "Réservez en ligne", "Nous préparons votre commande", "Payez et retirez en boutique" (side by side from 768 px).
+- **Not in the MVP:** the mockup `default.html` also shows an "En vitrine" block (cards the shop chooses to feature) between the arrivals and "Click & Collect". It is postponed after the MVP (D36, proposal in 9.2) and MUST NOT be built with this screen.
+- **Arrival tile:** one precise stock line: image, name on two reserved lines, condition, language and finish badges (finish always written), type line, set name, price preceded by "Arrivé aujourd'hui" or "Arrivé hier", and stock ("En stock · 8", "Plus que 1"). No "+ N autres versions", no printing picker, no quick add. The whole tile opens the card page on that printing.
+- **Mouse / touch:** click a suggestion to open its destination (4.1); click an arrival to open the card page on that printing.
+- **Keyboard:** search bar focusable with `/`; Enter follows the rule of 4.1; standard tab order through arrivals.
+- **States:** arrivals loading: skeleton tiles with the exact footprint of the real ones (`arrivals-loading`); no arrivals yet: the block is replaced by "Pas encore d'arrivage à afficher" and an invitation to search with "Rechercher une carte" (`no-arrivals`); arrivals error (not mocked): the block shows "Réessayer", the search keeps working.
+- **Applies:** 4.1, 4.3, 4.9, 5.
 
 ### 8.2 Search results (storefront)
 
-- **Goal:** find the right card and printing, with stock and price visible before any click.
+- **Mockup:** `specs/mockup/tnt/search-results/consolidated/` (`results`, `empty`, `refining`, `filters-drawer-mobile`).
+- **Goal:** find the right card, with stock and price visible before any click.
 - **Primary user:** a player refining a search, on mobile or desktop.
-- **Content priority:** 1. results grouped by card, in-stock first; 2. stock, price from, available finishes; 3. printing picker; 4. filters and sort; 5. result count.
-- **Layout (desktop):**
+- **Content priority:** 1. results grouped by card, in-stock first; 2. price from and stock of the displayed printing; 3. filters and sort; 4. result count.
+- **Layout (desktop, from 1024 px):**
 
   ```text
-  [ Recherche : drag fly                         ]  Compte  Panier (2)
-  Filtres            | 128 cartes · [x] En stock seulement   Tri : Pertinence ▾
-  Set           ▾    | Chips: [Rouge ×] [Créature ×] [Tout effacer]
-  Couleurs  W U B R G| ┌────┐ ┌────┐ ┌────┐ ┌────┐
-  Valeur de mana     | │img │ │img │ │img │ │img │  name, type
-  Type, sous-type    | │    │ │    │ │    │ │    │  À partir de 0,50 €
-  Rareté             | └────┘ └────┘ └────┘ └────┘  En stock · 12
-  Texte              | ◆MH3 ◆2X2 ◆M10 +14          Normal · Foil
-  Format             |
-  Finition, langue,  |   … pagination: ‹ 1 2 3 … 9 ›
-  état, prix         |
+  [TNT] [ ragavan                     / Rechercher ]  Arrivages  Compte  Panier 2
+  Set            ▾ | 128 cartes                    Tri [Pertinence ▾] [Décroissant ▾]
+  Couleurs W U B R G C|                                    Les cartes en stock d'abord
+  Valeur de mana   | [ ] En stock seulement   [Rouge ×] [Créature ×]  Tout effacer
+  Type, sous-type  | ┌────┐ ┌────┐ ┌────┐ ┌────┐
+  Rareté           | │img │ │img │ │img │ │img │   name (2 lines), type, set
+  Texte de la carte| └────┘ └────┘ └────┘ └────┘   À partir de 41,90 €
+  Format           |                                Version en stock
+  Finition, langue,|                                + 7 autres versions
+  état, prix       |   ‹ 1 2 3 … 11 ›  Page 1 sur 11
   ```
 
-  Mobile: one or two columns of tiles; filters in a drawer opened by "Filtres (n)"; sort in a compact select next to it; active filters as horizontally scrollable chips.
-
-- **Result tile:** image of the selected printing (by default the cheapest in-stock one, else the most recent), name in the interface language (plus the matched name when the query matched another language), type line, "À partir de 12,50 €" (lowest available price, with its finish), stock badge, available finishes as text chips, compact printing picker (4.2). Out-of-stock tiles stay readable, with "Épuisé" and no price-from (the Cardmarket reference MAY be shown instead).
-- **Filters:** set, collector number, printing treatment and promo type, colors and color identity, mana value, type and subtype, rarity, oracle text, format legality, finish, language and condition of copies in stock, price range, in stock only. Every filter, the sort and the page live in the URL; the back button restores the exact state. Facets apply as soon as they change (no "Apply" button on desktop; the mobile drawer shows "Voir 128 résultats").
-- **Sort:** relevance (default), name, price, release date, date added to stock. In-stock first always applies before the chosen sort; the sort control says so ("Les cartes en stock d'abord").
-- **Mouse / touch:** hover or tap a set symbol to preview that printing in the tile; click the tile to open the card page on the displayed printing.
-- **Keyboard:** Tab reaches filters, then tiles; arrows move within a printing picker; Enter opens.
-- **States:** loading: skeleton tiles on first load, previous results dimmed during refinement; empty: "Aucune carte ne correspond à « … »" with the active filters listed and one-click removal, and a hint on supported query forms; error: message and "Réessayer", filters stay usable.
-- **Open points:** numbered pagination versus "Voir plus" (both keep the page in the URL); facet counts depend on performance.
-- **Applies:** 4.1, 4.2, 4.3, 4.9, 5, 7.
+  There is no visible "Résultats pour « … »" heading; a visually hidden heading carries it for screen readers.
+  - Below 1024 px the filters move into a drawer from the right, opened by "Filtres (n)", with "Tout effacer" and "Voir N résultats".
+  - Below 768 px: 2 columns of tiles; the count and "Filtres (n)" on one row, then the two sort lists, then the sort note; active filters in a row that scrolls inside itself.
+  - From 768 px the grid fills the width (3 columns at 768 px).
+- **Result tile:** image of the displayed printing (by default the cheapest in-stock one, else the most recent), name on two reserved lines (interface language), type line, full set name on one line (truncated with an ellipsis), "À partir de 41,90 €" (lowest available price, no finish), the stock line "Version en stock", "Plus que 1" or "Épuisé", then the underlined text "+ 7 autres versions" ("+ 1 autre version" in the singular, nothing when the card has a single printing).
+  - There is no printing picker, no quick add and no Normal / Foil / Etched badge on tiles (D11).
+  - Rows are aligned from tile to tile.
+  - Sold-out tiles dim the image and show the muted Cardmarket reference ("Réf. Cardmarket 11,40 €") in place of the price, or nothing when there is none.
+  - The whole tile opens the card page on the displayed printing.
+- **Filters:** set, colors (mana symbols without text, plus "Incolore"; each symbol has its own shape and accessible name), mana value, type and subtype, rarity, card text ("Texte de la carte"), format, and the finish, language and condition of copies in stock, price range. "En stock seulement" is a toggle next to the active filter chips. Every filter, the sort and the page live in the URL; the back button restores the exact state. Facets apply as soon as they change (no "Apply" button on desktop; the drawer shows "Voir 128 résultats"). When exactly one color is filtered, a soft halo of that color sits behind the page (decorative only).
+- **Sort:** two lists: "Tri" (Pertinence, Nom, Prix, Date de sortie, Ajouté au stock) and the order (Décroissant, Croissant), the order disabled for Pertinence. In-stock first always applies before the chosen sort; the note says so ("Les cartes en stock d'abord").
+- **Pagination:** numbered ("‹ 1 2 3 … 11 ›", "Page 1 sur 11"), in the URL.
+- **Mouse / touch:** click anywhere on the tile to open the card page.
+- **Keyboard:** Tab reaches filters, then tiles; Enter opens.
+- **States:**
+  - loading: skeleton tiles on first load;
+  - refinement (`refining`): the grid and pagination are replaced by skeleton tiles with the same boxes as the real ones, the count says "Mise à jour…", and the header, filters, sort and chips stay usable;
+  - empty (`empty`): "Aucune carte ne correspond à « … »", a sentence that names the number of filters, one button per filter to remove it ("Retirer « Langue : JA »"), "Tout effacer", and the supported query forms;
+  - error (not mocked): message and "Réessayer", filters stay usable.
+- **Open points:** facet counts depend on performance; the header keyboard order differs slightly from the card page's (to unify, see the mockup follow-up).
+- **Applies:** 4.1, 4.3, 4.9, 5, 7.
 
 ### 8.3 Card page (storefront)
 
-- **Goal:** pick the exact copy to reserve (printing, condition, language, finish) and add it to the cart.
+- **Mockup:** `specs/mockup/tnt/card-page/consolidated/` (`in-stock`, `printing-no-stock`, `double-faced`, `sold-out-everywhere`).
+- **Goal:** pick the exact copy to reserve (condition, language, finish) of the displayed printing and add it to the cart, or move to another printing in stock.
 - **Primary user:** a player who found the card and compares copies.
-- **Content priority:** 1. image of the selected printing; 2. copies in stock for that printing with price, condition, language, finish, available quantity and "Ajouter au panier"; 3. all printings, one click to switch; 4. copies in stock of the other printings; 5. card details (set, number, rarity, type line, oracle text, legalities); 6. Cardmarket reference price.
-- **Layout (desktop):** left, the large image (63:88, with the foil effect of principle 2.3 when a foil copy is selected, motion limited to `transform` and `opacity` and off under `prefers-reduced-motion`) and a flip control for double-faced cards. Right, name (interface language, other languages available on demand), printing line (set symbol, set name, number, treatment), the stock table, then details. Below, the printing gallery (4.2), in-stock printings first, with their stock badge. Mobile: image, then stock table, then gallery, then details.
-- **Stock table:** one row per stock line of the selected printing: condition badge, language, finish, price, "3 disponibles", quantity stepper capped at the available quantity, "Ajouter". Sorted by finish, then condition (best first). Other printings in stock appear grouped below ("Aussi en stock : MH3 #262 Borderless · Foil · 45,00 €").
-- **Reference price:** "Prix de référence Cardmarket (tendance) : 41,20 €" with the date of the last update, and the finish it refers to.
-- **URL:** each printing has its own URL; switching printings updates it without a full reload.
-- **Mouse / touch:** one click on a gallery thumbnail switches the page to that printing; "Ajouter" adds and shows a non-blocking confirmation with "Voir le panier"; the cart count updates at once.
-- **Keyboard:** gallery navigable with arrows; each stock row's stepper and button reachable in order.
-- **States:** stock table skeleton while stock loads (card details are static and render first); printing with no stock: "Aucun exemplaire de cette impression en stock" plus the list of other printings in stock, or "Épuisé dans toutes les impressions"; error on stock: message and retry, details remain.
-- **Applies:** 4.2, 4.3, 4.7, 8.8.
+- **Content priority:** 1. image of the displayed printing; 2. copies in stock for that printing with price, condition, language, finish, availability, quantity and "Ajouter"; 3. other printings in stock; 4. card details.
+- **Order (DOM and visual, every width):** 1. back link ("Résultats pour « … »"); 2. card image, with a "Recto" / "Verso" control for double-faced cards; 3. name, printing line (set code, set name, collector number, treatment), type line and rarity, stock summary ("En stock · 13 exemplaires", "Épuisé pour cette version", "Épuisé"); 4. the stock table "Exemplaires en stock (n)", or the no-stock notice; 5. "Autres versions en stock" when there is something to show; 6. "Détails de la carte" (type, mana cost, text, power / toughness, set, number, rarity, legalities by format).
+- **Layout:**
+  - Below 768 px: one column, image capped and centred; each stock line is a card on three rows (badges and price; availability; stepper and a full-width "Ajouter").
+  - From 768 px: the image column (sticky) next to the content; the rail is full width under the top block.
+  - From 1280 px: a stock line fits on one row.
+- **Stock table:** one line per stock line of the displayed printing: condition badge (a button that opens its description, 8.8), language, finish, price, availability ("3 disponibles", or "Plus que 1" which locks the stepper at 1), quantity stepper capped at the available quantity, and "Ajouter" on every line. Sorted by finish, then condition (best first). Lines are not selectable: nothing on a line changes the image (D27).
+- **"Autres versions en stock":** a horizontal rail of the other printings that are in stock (the displayed one is excluded): one card per printing with image, set code and number, treatment, "À partir de" price (no finish) and stock ("En stock · 2", "Plus que 1"); the whole card is a link to that printing. It scrolls sideways at every width. When no other printing is in stock, one line says so ("Cette carte n'a pas d'autre version en stock."); when nothing is in stock at all, there is no rail.
+- **Removed by the mockups:** the printing gallery, the Cardmarket reference price, the foil effect on the image and the selection of a stock line (D27).
+- **URL:** each printing has its own URL; moving to another printing updates it without a full reload.
+- **Mouse / touch:** one click on a rail card opens that printing; "Ajouter" adds and shows a non-blocking confirmation with "Voir le panier" (not mocked); the cart count updates at once.
+- **Keyboard:** each stock line's condition badge, stepper and "Ajouter" reachable in order; the rail is a list of links.
+- **States:**
+  - stock skeleton while stock loads (not mocked; same boxes as the real lines, card details render first);
+  - printing with no stock (`printing-no-stock`): "Aucun exemplaire de cette version en stock", a sentence pointing to the other printings in stock, and the rail;
+  - nothing in stock (`sold-out-everywhere`): "Épuisé dans toutes les versions", with "Voir les arrivages" and "Chercher une autre carte", no rail;
+  - double-faced card (`double-faced`): "Recto" / "Verso" control, details list both faces;
+  - error on stock (not mocked): message and "Réessayer", details remain.
+- **Applies:** 4.3, 4.7, 5, 8.8.
 
 ### 8.4 Stock arrivals (storefront)
 
 - **Goal:** see what the shop added recently, back to the very first entry.
 - **Primary user:** regular customers checking for new cards.
 - **Content priority:** 1. arrivals grouped by day, newest first, with a count per day ("2 décembre 2026 · 148 cartes"); 2. each arrival with image, name, printing, finish, condition, language, price and current availability; 3. filters.
-- **Layout:** same tile and filter model as search results (8.2), plus a date range filter. Pagination is cursor-based ("Plus anciens" / "Plus récents") and stays in the URL, so deep history stays fast and shareable.
+- **Layout:** the arrival tile of the home page (8.1) and the filter model of search results (8.2), plus a date range filter. Pagination is cursor-based ("Plus anciens" / "Plus récents") and stays in the URL, so deep history stays fast and shareable.
 - **Behavior:** an arrival that has since sold out stays in the history, marked "Épuisé".
 - **States:** skeleton day groups; empty for a filter: message and filter removal; error: retry.
 - **Applies:** 4.3, 4.9, 5, 7.
 
 ### 8.5 Cart and reservation (storefront)
 
+- **Mockup:** `specs/mockup/tnt/cart/consolidated/` (`cart`, `inline-sign-in`, `summary`, `stock-conflict`, `empty`, `confirmation`).
 - **Goal:** turn a cart into a reservation in as few steps as possible.
 - **Primary user:** a customer ready to reserve. A customer account is required to reserve; the cart works without being signed in.
-- **Content priority:** 1. cart lines; 2. total and "Réserver"; 3. reminder "Paiement et retrait en boutique, pas de paiement en ligne".
-- **Cart line:** thumbnail, name, printing (set, number, treatment), condition, language, finish, unit price, quantity stepper capped at the available quantity, line total, remove. Removing shows "Retiré · Annuler" in place of the line.
+- **Content priority:** 1. cart lines; 2. total and "Réserver"; 3. reminder "Paiement et retrait en boutique, pas de paiement en ligne."
+- **Steps:** "Panier (n) › Connexion › Récapitulatif", with the current step marked, above the content.
+- **Cart line:** thumbnail, name, printing (set code and number), condition ("NM (Near Mint)"), language, finish, unit price ("61,00 € l'unité"), availability ("Plus que 1", "4 disponibles"), quantity stepper capped at the available quantity ("+" disabled at the maximum, "−" disabled at 1), remove ("Retirer"), line total. Removing replaces the line in place with "Retiré · Annuler" (announced) and takes it out of the count and total.
+- **Summary:** "Sous-total (n lignes)", "Retrait : En boutique, sans frais", "Total · n cartes", then "Réserver" (cart) or "Confirmer la réservation" (summary step), always the last focusable element of the page.
+  - Below 1024 px the summary is a sticky bottom bar (total on the left, primary action filling the rest, safe areas honoured).
+  - From 1024 px it is a sticky panel on the right of the lines.
 - **Flow:**
-  1. Cart page: lines and total, "Réserver".
-  2. Not signed in: sign in or create an account inline (8.14), then return straight to the summary with the cart intact. A cart started before signing in is merged into the account's cart.
-  3. Summary: lines, total, pickup reminder with address and hours, "Confirmer la réservation".
-  4. Confirmation (8.6).
-- **Stock conflicts:** if a quantity is no longer available when the customer confirms, the reservation is not refused as a whole: the affected lines are adjusted and flagged in place ("Plus que 1 disponible", "N'est plus disponible"), and the customer confirms again.
-- **Keyboard:** standard form order; the confirmation button is the last element of the summary.
-- **States:** empty cart: "Votre panier est vide" with a link to search and to latest arrivals; error on confirmation: message, cart intact, "Réessayer".
-- **Applies:** 4.3, 4.7, 5, 7.
+  1. Cart page: lines, reminder, summary with "Réserver".
+  2. Not signed in: sign in or create an account inline (8.14, `inline-sign-in`) with a recap of the cart beside it (below on mobile), then return straight to the summary with the cart intact. A cart started before signing in is merged into the account's cart.
+  3. Summary ("Récapitulatif"): the merge notice when the merge changed something ("2 cartes de votre panier précédent ont été ajoutées.", "Ragavan, Nimble Pilferer : quantité ramenée à 1."), the lines read-only ("Vos cartes (n)"), the pickup block ("Retrait en boutique": reminder, address, "Réservation au nom de" the customer, opening hours), then the summary with "Confirmer la réservation".
+  4. Confirmation (8.6), the last step of this flow (D28).
+- **Stock conflicts** (`stock-conflict`): if a quantity is no longer available when the customer confirms, the reservation is not refused as a whole. An alert says "Le stock a changé : N lignes ont été ajustées"; each affected line is flagged in place with an icon, a color and a sentence ("N'est plus disponible · retirée de la réservation", the line dimmed and its total struck; "Plus que 1 disponible · quantité ramenée de 2 à 1"); the total is updated and the customer confirms again.
+- **Keyboard:** standard form order; the primary action is the last element of the page.
+- **States:** empty cart (`empty`): "Votre panier est vide" with "Rechercher une carte" and "Voir les derniers arrivages", no badge in the header; loading (not mocked): skeleton lines; error on confirmation (not mocked): message, cart intact, "Réessayer".
+- **Applies:** 4.3, 4.7, 5, 7, 8.14.
 
 ### 8.6 Order confirmation and my orders (storefront)
 
+- **Mockup:** confirmation only, `specs/mockup/tnt/cart/consolidated/confirmation.html`. "Mes commandes" is not mocked.
 - **Goal:** give the customer the order number and let them follow the order until pickup.
-- **Confirmation:** the short order number in large type (format to decide, A4), "À retirer et payer en boutique", the summary, the shop address and opening hours, and a link to "Mes commandes".
+- **Confirmation** (last step of the cart flow, 8.5): "Réservation confirmée"; "Votre numéro de commande" with the short number in large type ("4F7K", format to decide, A4); "À retirer et payer en boutique"; "Présentez ce numéro au comptoir. Pour annuler, contactez la boutique au <phone>." (the shop's phone number); the links "Mes commandes" and "Continuer mes achats"; the ordered lines read-only with the total; the pickup block (address, opening hours). The cart is empty afterwards, so the header shows no cart badge.
 - **My orders:** list with number, date, number of cards, total and status. Order detail: lines (with finish, condition, language), total, and a status timeline: "Reçue", "Prête à retirer", "Retirée" (labels to confirm, A5).
 - **Cancellation:** only the shop can cancel an order. The order page says "Pour annuler, contactez la boutique" with the shop's contact details. A cancelled order shows "Annulée" in the timeline.
 - **Orders not picked up:** an order has no lifetime and never expires on its own; there is no configurable lifetime. Staff cancel an order that is not picked up by hand from order preparation (8.12), which releases the held copies. The customer sees no pickup deadline.
@@ -339,78 +457,136 @@ Every screen uses the patterns of sections 4 to 7; the "Applies" line of each sc
 
 - **Goal:** let customers understand what each condition means before they reserve.
 - **Content:** the seven conditions in order (MT, NM, EX, GD, LP, PL, PO), each with its name, a short description following Cardmarket's grading, and photo examples once the shop provides them (A7).
-- **Entry points:** every condition badge shows the short description on hover, focus or tap, with a link to this page; footer link.
+- **Mockup:** condition description only, `specs/mockup/tnt/card-page/consolidated/in-stock.html` (open on the first stock line). The guide page is not mocked.
+- **Entry points:**
+  - On the card page, every condition badge is a button that opens its description: the code and full name ("NM Near Mint"), a short description and the link "Comprendre les états des cartes" to this page, with a close button.
+  - The description is a popover under the badge from 1024 px and a bottom sheet below. It does not trap focus and leaves the page readable.
+  - Elsewhere, the full name is available on hover or focus. In the footer, the seven badges and the same link.
 
 ### 8.9 Stock entry (back-office)
 
 The most important screen of the product. It serves both entry cases on **one screen**: a mixed batch (cards from many sets) and new set mode, which is the same screen with a set lock.
 
+- **Mockup:** `specs/mockup/tnt/stock-entry/consolidated/` (`mixed-batch`, `set-lock`, `not-found`, `unlocked`, `unlocked-center`, `resume-session`). Read its README in full before specifying this screen.
 - **Goal:** add hundreds to thousands of cards per session, each in a few keystrokes or one or two clicks, without leaving the screen.
 - **Primary user:** a staff member at the shop's desktop computer, mostly using the mouse, facing a pile of cards.
-- **Content priority:** 1. the entry field; 2. the large preview of the current card with the add controls on or next to it; 3. sticky values (condition, language, finish) and the set lock; 4. the printing picker when the query matches several printings; 5. the "last added" banner; 6. the running session (list and totals).
-- **Layout (1366×650 viewport, nothing but the session list scrolls):**
+- **Content priority:** 1. the search bar (entry field and set lock); 2. the stage: the large card with its title, price, "Pour cet ajout" choices and add controls; 3. the lock bar (condition, language); 4. the "Versions" panel when the query matches several printings; 5. the "Dernier ajout" footer; 6. the session column (totals and lines); 7. the "Évolution du prix" card.
+- **Layout (from 1280 px; no page scroll, the "Versions" grid, the stage and the session list scroll inside their panels):**
 
   ```text
-  ┌──────────────────────────────────────────────────────────────────────────────┐
-  │ [🔒 MH3 + SPG ×] [ N° de collection (ou nom)…              ]  NM ▾  FR ▾  Normal ▾ │
-  ├───────────────────────────────┬────────────────────────┬─────────────────────┤
-  │ Impressions (12)              │      Grand aperçu       │ Session · 412 cartes│
-  │ [img][img][img][img]          │   ┌────────────────┐    │ 318 lignes · 2 140 €│
-  │ [img][img][img][img]          │   │                │    │ À résoudre : 3      │
-  │ MH3 #138  SPG #39  …          │   │  illustration  │    │ ─────────────────── │
-  │                               │   │   [ +1 ]       │    │ Ragavan MH3 #138    │
-  │                               │   │   [ Foil +1 ]  │    │ NM FR Normal ×2  ↶  │
-  │                               │   └────────────────┘    │ Sheoldred DMU #107  │
-  │                               │  MH3 #138 · Mythique    │ NM FR Foil ×1    ↶  │
-  │                               │  Prix : 47,50 € (règle) │ …                   │
-  ├───────────────────────────────┴────────────────────────┴─────────────────────┤
-  │ Dernier ajout : Ragavan, Nimble Pilferer · MH3 #138 · NM · FR · Normal  [Annuler] │
-  └──────────────────────────────────────────────────────────────────────────────┘
+  ┌─────────────────────────────────────────────────────────────────┬────────────────────┐
+  │ [Verrouiller un set Alt+S ▾│ Nom ou code + numéro (ex. MH3 123)  5 versions] │ Session            │
+  ├────────────────────────┬────────────────────────────────────────┤ 412     318   2 140│
+  │ État NM × │ Langue FR × │ ┌──────────┐ Ragavan, Nimble Pilferer  │ cartes lignes  €   │
+  ├────────────────────────┤ │          │ MH2 · #138 · Mythique     │ À résoudre : 3     │
+  │ Versions (5)   ↑↓←→     │ │  carte   │ Prix 33,90 € règle        │ Terminer la session│
+  │ [img] [img] [img]       │ │          │ Pour cet ajout            │ ────────────────── │
+  │ +1 Foil+1 …             │ └──────────┘ État  MT NM EX GD …       │ Sheoldred DMU #107 │
+  │ [img] [img]             │ Évolution    Langue EN FR DE ES …      │ NM FR Foil ×1   ↶  │
+  │ +1 Foil+1   Foil +1     │ du prix      [ +1 Entrée ][Foil +1 Maj+Entrée]           │
+  │                         │ (7 jours)    Plusieurs exemplaires [Normal|Foil] − 3 +   │
+  │                         │              [ Ajouter ×3 · Normal · NM · FR ]           │
+  ├─────────────────────────┴────────────────────────────────────────┴────────────────────┤
+  │ Dernier ajout : Sheoldred, the Apocalypse · DMU #107 · NM · FR · Foil ×1  [Annuler Ctrl Z] │
+  └───────────────────────────────────────────────────────────────────────────────────────┘
   ```
 
-  When the query matches a single printing (always the case for a set and number), the picker column shrinks and the preview grows.
+  The session column runs on the right from the top of the page down to the footer. On the left: the search bar, then the lock bar above the "Versions" panel, and the stage. When the query matches a single printing (always the case for a set and number), the "Versions" panel shrinks to that tile and the card grows (`set-lock`).
 
-- **Entry field:**
-  - Accepts a name in any of the five languages, `set code + number`, or, when a set is locked, anything: a bare number is looked up locally and instantly in the locked sets; a name lists the printings of the locked sets first, then the other printings under a "Hors set verrouillé" separator, so a stray card in the pile never requires removing the lock.
+  - **1024 to 1279 px:** the session column stays on the right (sticky); the left side is stacked (search bar, lock bar, stage, "Versions"); the page scrolls.
+  - **Below 1024 px ("versions first"):** one column. The search bar and the lock bar stay put; the "Versions" panel fills the rest of the screen and scrolls inside itself. Each tile has an eye button ("Voir la fiche : …"), and its thumbnail, which open the stage as a modal ("Carte sélectionnée"): centred on tablet, full screen on mobile. A "Session" button with the card count, in the sticky footer, opens the session as a drawer from the right. The tile popover is a bottom sheet.
+  - **Below 768 px:** the set lock collapses to an icon button; the lock bar halves sit side by side without key caps; "Versions" in 2 columns with 44 px actions; the modal shows the card and title, then "Pour cet ajout", then "+1" / "Foil +1", the multi-add row and the price evolution last. The footer shows only the "Session" button: the last add's "Annuler" is not reachable on mobile in the mockup (open point).
+
+- **Search bar:**
+  - One bar: the set lock slot on the left ("Verrouiller un set", `Alt+S`; with a lock, a chip such as "MH2 + H2R" with its × and a chevron to change it), the entry field (accessible name "Carte"), and the number of matching printings ("5 versions").
+  - The field accepts a name in any of the five languages or `set code + number`. When a set is locked it accepts anything: a bare number is looked up locally and instantly in the locked sets; a name lists the printings of the locked sets first, then the other printings, visibly separated, so a stray card in the pile never requires removing the lock (that case is not frozen in a mockup).
   - The placeholder suggests the fastest input for the current mode: "Nom ou code + numéro (ex. MH3 123)" without a lock, "N° de collection (ou nom)…" with a lock.
   - After every add, the field is cleared and keeps focus.
-- **Set lock:** set by a "Verrouiller un set" control next to the field (and from the command palette). It accepts one or several sets, and SHOULD propose the related sets of a release (main set, bonus sheets such as Special Guests, commander products) so a booster opening can be entered without unlocking. One click on × removes it.
-- **Printing selection:** never automatic. The preselected printing is the most likely one: a printing of the locked sets, else the printing last chosen for that name in the session, else the most recent regular printing. When only one printing matches, Enter adds it directly.
+- **Set lock:** set from the search bar slot (`Alt+S`) or from the command palette ("Verrouiller le set…"). It accepts one or several sets, and SHOULD propose the related sets of a release (main set, bonus sheets such as Special Guests, commander products) so a booster opening can be entered without unlocking. One click on × removes it. With a single matching printing, a note under the tile says so ("Seule version n° 138 dans MH2 + H2R. Entrée l'ajoute directement.").
+- **Lock bar and "Pour cet ajout":** condition and language only, as defined in 4.5. Condition defaults to NM for a new session, language to French (A8). Shortcuts are shown next to them: `Alt+1…7` for the condition (MT…PO), `Alt+L` for the language.
+- **Printing selection:** never automatic. The preselected printing is the most likely one: a printing of the locked sets, else the printing last chosen for that name in the session, else the most recent regular printing. Clicking a tile previews it on the stage. When only one printing matches, Enter adds it directly.
+- **"Versions" panel:** "Versions (n)" with the hint "↑↓←→ naviguer · clic : aperçu" (or "œil : fiche" below 1024 px), then a grid of printing tiles (4.2), 3 columns on desktop.
+  - Each tile carries two add buttons: "+1" (Normal) and "Foil +1" (Foil), with the condition and language of the current add.
+  - A finish that does not exist for the printing shows no button: only the existing one, at full width, with no disabled button and no explanatory text (D26; for example PMH2 #138s shows only "Foil +1").
+  - When nothing is locked, a tile shows a single "Ajouter" button that opens a popover with the condition and language choices and the "+1" / "Foil +1" buttons, since a tile cannot see the stage's choices (`unlocked`).
+  - One click both selects the printing and adds it.
+- **Stage:**
+  - The large card; the title, the printing line (set code, set name, number, rarity) and the price.
+  - The "Pour cet ajout" choices: seven conditions, twelve languages (EN, FR, DE, ES, IT, PT, JA, KO, RU, ZHS, ZHT, PH) with the full language name on hover.
+  - The two add buttons side by side, each with its caption and key: "+1" ("Normal · NM · FR", Entrée) and "Foil +1" ("Foil · NM · FR", Maj+Entrée).
+  - Under them, "Plusieurs exemplaires": a Normal / Foil segmented control, a stepper and "Ajouter ×N" ("Normal · NM · FR").
+  - The "Évolution du prix" card ("7 derniers jours"): a line chart of the daily price snapshots from J−7 to today, the two end prices, and a sentence with the trend level and the change (4.12).
+  - When nothing is locked and nothing is chosen yet, the add buttons are disabled and say "à préciser" (`unlocked-center`, 4.5).
 - **Adding:**
-  - Each picker thumbnail and the large preview carry two large add targets: "+1" adds one copy with the sticky values; the second adds one copy with the other finish ("Foil +1" when the sticky finish is Normal, "Normal +1" when it is Foil or Etched). One click both selects the printing and adds it.
-  - A quantity stepper next to the preview adds several copies at once.
-  - Keyboard: Enter adds the highlighted printing with the sticky values; `Shift+Enter` adds it with the other finish; arrow keys move in the picker.
+  - The finish is chosen at each add (D25): "+1" adds a Normal copy, "Foil +1" a Foil copy, both with the condition and language of the current add. There is no finish selector and no finish shortcut.
+  - Keyboard: Enter adds the preselected printing as Normal; `Shift+Enter` adds it as Foil; arrow keys move in the "Versions" grid.
   - Entering the same printing with the same attributes again increments the existing session line ("×3") instead of creating a new one.
-  - If the printing does not exist in the sticky finish (for example no foil version), the add control for that finish is disabled with the reason as text ("Pas de version foil"); the finish is never changed silently.
-- **Sticky values:** condition (defaults to NM for a new session), language (A8) and finish are three always-visible selectors next to the field. Each is one click to open and one click to choose; keyboard shortcuts are shown next to them (proposed: `Alt+1`…`Alt+7` for MT…PO, `Alt+L` for language, `Alt+O` to switch finish; to validate in the prototype). Changing a sticky value never changes lines already added.
-- **Price:** each card shows the sale price computed by the pricing rules, marked "(règle)". Clicking it allows a manual override for that line, marked "(manuel)". Price checking is not a mandatory step of the loop (A9).
-- **Card not found:** when nothing matches, the preview area offers "Mettre de côté" (also reachable from the keyboard). It records the typed text and an optional note as a "À résoudre" line of the session, outside the stock. A counter "À résoudre : 3" stays visible and opens these lines for later resolution.
+  - Etched is not covered by the mockup (open point below).
+- **Price:** each card shows the sale price computed by the pricing rules, marked "règle". Clicking it allows a manual override for that line, marked "(manuel)". Price checking is not a mandatory step of the loop (A9).
+- **Card not found** (`not-found`):
+  - The stage is replaced by a "Mettre de côté" block: "Aucune carte pour « ragvan »", a sentence ("Mettez la carte de côté pour continuer la pile. Elle n'entre pas dans le stock et rejoint les lignes « À résoudre » de la session."), an optional note, and the "Mettre de côté" button that recalls the typed text (`Ctrl+Entrée`).
+  - The "Versions (0)" panel lists the recognised query forms and says that typos are not corrected.
+  - The set-aside line joins the session as "À résoudre", outside the stock. The counter "À résoudre : 3" stays visible and opens these lines for later resolution.
 - **Stock effect:** each added card enters the stock at once and becomes visible to customers. The session remains an editable view: a line can be corrected (attributes, quantity, price) or undone at any time during the session.
 - **Feedback and undo:**
-  - The "Dernier ajout" banner shows the last added copy in full (name, set symbol and code, number, condition, language, finish, quantity) so it can be checked against the physical card at a glance, with "Annuler".
-  - Each session line has its own undo control; `Ctrl+Z` outside the field undoes the last add. No toast per add.
+  - The "Dernier ajout" footer, full width, shows the last added copy in full (name, set code, number, condition, language, finish, quantity) so it can be checked against the physical card at a glance, with "Annuler" (`Ctrl Z`).
+  - Each session line has its own undo control ("Annuler l'ajout : …"); `Ctrl+Z` outside the field undoes the last add. No toast per add.
   - A failed add stays in the session list marked "Échec" with "Réessayer"; the loop is not blocked.
-- **Session list:** newest first; each line: set symbol and code, number, name, condition, language, finish, quantity, price, undo. Clicking a line loads it in the preview to edit it (focus returns to the field afterwards). Totals at the top: cards, lines, estimated value, lines to resolve.
-- **Session persistence:** the session is saved on the server with every add. It survives a reload, a closed browser or the next day. Opening the screen with an unfinished session offers "Reprendre la session du 2 déc. (412 cartes)" or "Nouvelle session". The set lock and sticky values are restored. "Terminer la session" shows a summary (cards, lines, value, lines left to resolve). Each session belongs to the staff member who started it (A10).
-- **Mouse path (mixed batch), typical card:** type a few letters of the name → click "+1" on the right thumbnail. Two actions, no other click when the sticky values match the card.
+- **Session column:**
+  - Three figures at the top ("cartes", "lignes", "estimés"), the "À résoudre : n" counter and "Terminer la session".
+  - Then the lines, newest first, the latest highlighted. Each line: name, price, set code and number, condition, language, finish, quantity, undo. A set-aside line shows the typed text and its note, with a remove control.
+  - Clicking a line loads it on the stage to edit it (focus returns to the field afterwards).
+- **Session persistence:**
+  - The session is saved on the server with every add. It survives a reload, a closed browser or the next day.
+  - Opening the screen with an unfinished session shows the resume screen (`resume-session`): "Une session de saisie est en cours", when it started and when the last add happened, its cards, lines, estimated value, lines to resolve, set lock, locked values and last add, then "Reprendre la session du 2 déc. (412 cartes)" (Entrée) and "Nouvelle session", with the note "Une nouvelle session termine celle du 2 déc. Les cartes déjà ajoutées restent en stock et ses lignes à résoudre restent consultables." The search bar and lock bar are inert; there is no session column and no footer.
+  - The set lock and locked values are restored. "Terminer la session" shows a summary (cards, lines, value, lines left to resolve). Each session belongs to the staff member who started it (A10).
+- **Mouse path (mixed batch), typical card:** type a few letters of the name → click "+1" (or "Foil +1") on the right tile. Two actions, no other click when the locked values match the card.
 - **Keyboard path (new set mode), typical card:** type `138` → Enter. Foil: `138` → `Shift+Enter`.
-- **Accessibility:** each add is announced in a polite live region ("Ajouté : …"); the picker exposes its selection; all controls have visible labels or accessible names.
-- **States:** loading a locked set: progress shown on the lock chip, the field already usable (results arrive when ready); no match: "Aucune carte pour « … »" with "Mettre de côté"; image not loaded yet: the 63:88 placeholder with name and number in text, so entry can continue; server unreachable: banner "Connexion perdue, les ajouts sont en attente" and pending lines marked as such (see 9.2 for offline queuing).
-- **Open points:** exact shortcut mapping; related-set grouping rules; how many printings the picker shows before scrolling inside its column.
-- **Applies:** 2.1, 2.5, 4.1, 4.2, 4.5, 4.6, 4.7, 4.8, 4.9, 6.
+- **Accessibility:** each add is announced in a polite live region ("Ajouté : …"); the "Versions" grid exposes its preselected printing; all controls have visible labels or accessible names.
+- **States:** loading a locked set: progress shown on the lock chip, the field already usable (results arrive when ready); no match: the "Mettre de côté" block above; image not loaded yet: the 63:88 placeholder with name and number in text, so entry can continue; server unreachable: banner "Connexion perdue, les ajouts sont en attente" and pending lines marked as such (see 9.2 for offline queuing).
+- **Open points:**
+  - Etched: not covered by the mockup. Proposed default: when a printing exists in etched, the second button becomes "Etched +1" (and the multi-add control offers it).
+  - Exact shortcut mapping (`Alt+1…7`, `Alt+L`, `Alt+S` shown in the mockup; to validate with staff).
+  - Desktop keyboard order: lock bar, stage, then "Versions", while "Versions" sits visually left of the stage; believed acceptable since arrow keys drive the grid, to confirm.
+  - "Annuler" of the last add is not reachable below 768 px.
+  - At 1366×650 the "Plusieurs exemplaires" row is below the fold of the stage until it is scrolled (accepted for now).
+  - The mockup's price sentence ("En nette hausse : +2,70 € (+8,7 %)") predates the five levels of 4.12; 4.12 applies (that example is "Hausse").
+  - Related-set grouping rules; how many printings the grid shows before scrolling inside its panel.
+- **Applies:** 2.1, 2.5, 4.1, 4.2, 4.5, 4.6, 4.7, 4.8, 4.9, 4.12, 6, 7.
 
 ### 8.10 Stock management (back-office)
 
+- **Mockup:** `specs/mockup/tnt/stock-management/consolidated/` (`table`, `filters-panel`, `bulk-selection`, `stock-sheet`, `line-history`, `journal`, `command-palette`).
 - **Goal:** find stock lines and fix them, one by one or in bulk; know who changed what.
 - **Primary user:** staff.
-- **Content priority:** 1. search and filters; 2. the table of stock lines; 3. bulk actions; 4. history of a line.
-- **Layout:** search field (same matching as 4.1) and filters (set, condition, language, finish, price range, quantity, date added, manual price yes/no) at the top, all in the URL. Dense table: thumbnail on hover, name, set and number, condition, language, finish, quantity (available / held), price with "(règle)" or "(manuel)", date added. A selection bar appears when lines are selected: "Modifier le prix" (fixed value, percentage, back to the rule), "Modifier la quantité", "Retirer du stock".
-- **Mouse:** click a price or quantity cell to edit it in place; checkbox per line, Shift+click for a range, "Tout sélectionner (n résultats)".
-- **Keyboard:** arrows move between rows, Enter edits the focused cell, Escape cancels the edit, Space toggles selection.
-- **Undo:** every edit and bulk action applies at once with an "Annuler" toast naming the number of lines affected.
-- **Audit log:** each line opens a side panel with its history (who, when, what changed, before and after). A global "Journal" view lists all changes to stock lines (quantity, attributes, removal) and to their price, as defined by constitution IV, filterable by staff member, date and type of change.
-- **States:** table skeleton rows; no result: message and filter removal; error: retry; a held quantity cannot be removed below what pending orders hold (the control explains why).
-- **Applies:** 4.1, 4.3, 4.6, 5, 6.
+- **Content priority:** 1. search and filters; 2. the table of stock lines; 3. the stock sheet of a line; 4. bulk actions; 5. history of a line and "Journal".
+- **Header:** "Stock" with the totals ("1 842 lignes · 6 317 cartes · dont 143 réservées").
+- **Search and filters (one row):**
+  - The search field ("Nom de carte, set, type… (ex. MH3 123)", same matching as 4.1), the four main filters inline as compact lists ("Set", "État", "Langue", "Finition"), and a "Filtres (n)" button.
+  - The button opens "Tous les filtres", a panel anchored under it with the eight filters (set, condition, language, finish, price min and max, quantity, "Ajoutée" date, "Prix manuel"), "Tout effacer" and "Afficher les N résultats". It closes with ×, Escape or a click outside; it is a bottom sheet below 768 px.
+  - When space shrinks, the inline filters drop out one by one (finish first, then language, condition, set); the panel always has all eight.
+  - Active filters are chips under the bar, with "Tout effacer". Search, filters, sort and page live in the URL.
+- **Table:** most recently added first; sortable columns.
+  - Columns: check box; card (thumbnail always visible, no hover preview; the name is a button that opens the stock sheet); "Set et numéro"; "État"; "Langue"; "Finition"; "Quantité" shown as "réservée / dispo." (`1 / 3`, the available figure last and bold); "Prix" with "(règle)" or "(manuel)" written; "Ajoutée le"; a history button.
+  - The check box and card columns stay visible when the table scrolls sideways. A pager closes the table.
+- **Edit in place:** a click on a price cell (or the available quantity) opens a small popover floating over the cell: the value, validate, cancel, the rule price as a reference ("Règle : 14,90 €"), and the Entrée / Échap hints on desktop. The row height and column widths never change while editing. Only the available quantity is editable, never the reserved one.
+- **Stock sheet** (`stock-sheet`, D29):
+  - Opened by the card name, a click on the row (outside its controls) or Enter on the focused row. A right column from 1024 px; a drawer with a scrim below. The stock sheet and the line history share this slot: opening one closes the other.
+  - Header: name, printing, condition, language, finish, "1 réservée · 3 disponibles", date added.
+  - Every attribute is editable: "Version" with "Changer de version", "État", "Langue", "Finition" (Normal / Foil / Etched), "Quantité disponible" (stepper, with "modifiée · avant : 3"; reserved copies are explained and not editable here), "Prix (manuel)" with the rule price and "Revenir au prix de la règle".
+  - "Retirer du stock" removes the available copies only and says that reserved ones stay until the order is prepared. Link to "Historique de la ligne".
+  - A sticky footer names the unsaved changes ("1 modification non enregistrée · chaque enregistrement est journalisé et annulable.") with "Annuler" and "Enregistrer".
+- **Selection and bulk actions** (`bulk-selection`): a check box per line, Shift+click for a range, a select-all box for the page.
+  - The selection bar shows "N lignes sélectionnées", "Tout sélectionner (184 résultats)", "Tout désélectionner", "Modifier le prix" (fixed value, percentage, back to the rule), "Modifier la quantité" and "Retirer du stock".
+  - A visible note warns when selected lines hold reserved cards: removal never takes reserved copies.
+- **Keyboard:** arrows move between rows, Enter opens the stock sheet of the focused row, Space toggles selection (hint shown above the table: "↑↓ naviguer · Entrée ouvrir la fiche · Espace sélectionner"); in an edit popover, Enter validates and Escape cancels.
+- **Undo:** every edit, sheet save and bulk action applies at once with an "Annuler" toast naming what changed ("24 lignes modifiées · prix −5 %, marqué (manuel).", `Ctrl Z`).
+- **Line history** (`line-history`): side panel (drawer below 1024 px) with the line summary and its entries grouped by day: type, who, when, before, after. An undo appears as its own "Annulation" entry that names what it undid. Reservations do not appear (only changes of the line and its price are logged). Link "Voir tout le Journal".
+- **"Journal"** (`journal`): a top bar section. "Modifications des lignes de stock et de leurs prix, de la plus récente à la plus ancienne", as defined by constitution IV. Search ("Nom de carte, set… (ex. MH2 138)"), filters by staff member, date and type of change; a table of changes with the count. Types are always written: "Ajout", "Quantité", "Attributs", "Retrait", "Prix", "Annulation". Bulk edits and entry sessions are identified in the detail column.
+- **Scroll model:** an app shell from 768×576: the page never scrolls; only the table area scrolls (both axes, sticky header, selection bar and pager always visible), and the side panel scrolls on its own. On phones and short windows the page scrolls and the table keeps only its horizontal scroll.
+- **States:** table skeleton rows; no result: message and filter removal; error: retry; a reserved quantity cannot be removed (the control explains why).
+- **Open points:** the open panels of the bulk "Modifier le prix" (fixed value, percentage, back to the rule) and "Modifier la quantité" are not mocked; with a side panel open, the table scrolls sideways between 1024 and about 1440 px.
+- **Applies:** 4.1, 4.3, 4.4, 4.6, 5, 6, 7.
 
 ### 8.11 Orders list (back-office)
 
@@ -422,14 +598,29 @@ The most important screen of the product. It serves both entry cases on **one sc
 
 ### 8.12 Order preparation (back-office)
 
+- **Mockup:** `specs/mockup/tnt/order-preparation/consolidated/` (`partially-picked`, `all-picked`, `missing-line`, `trend-legend`, `card-zoom`, `print`).
 - **Goal:** gather the cards of an order and move it through its statuses.
 - **Primary user:** staff, at the desk or walking to the storage (A11).
-- **Content priority:** 1. pick list; 2. status action; 3. customer and order details (name, email with its "Email non vérifié" badge when relevant, 8.14).
-- **Pick list:** one line per stock line: set symbol and code, number, name, condition, language, finish, quantity, and a checkbox. Sorted by set then number by default (A12), other sorts available. Printable version with the order number in large type.
-- **Interactions:** click or Space checks a line; checked lines move to the bottom, dimmed. When all lines are checked, "Marquer prête à retirer" becomes the primary action. "Manquante" on a line removes it from the order and adjusts the stock, with undo. At the counter, "Marquer retirée" completes the order. "Annuler la commande" releases the held copies, with undo; it is also how orders not picked up are closed (8.6).
-- **States:** loading skeleton; error: retry; an order already completed or cancelled is read-only.
-- **Open points:** customer notification when a line is missing or the order is ready (A6).
-- **Applies:** 4.3, 4.6, 6.
+- **Content priority:** 1. pick list; 2. progress and status action; 3. order and customer details.
+- **Header:** back link "Commandes", "Commande 4F7K", the status ("Reçue"), and a summary line (customer, age, lines, cards, total).
+- **Pick list:**
+  - Toolbar: "Liste de picking" with its lines and cards, "Trier par" ("Set puis numéro" by default, A12; "Nom", "État"), "Imprimer" and the "Tendances" legend (4.12).
+  - Two groups: "À préparer (n)" and "Préparées (n)".
+  - A line: check box (the whole line is the target), thumbnail, set code and number, name, the zoom button (4.13), condition, language and finish badges, the price trend with its "Cardmarket" link (4.12), the quantity ("Quantité ×2"), and "Marquer comme manquante" on lines not yet checked.
+  - Checked lines move to "Préparées", their thumbnail dimmed; the check mark and the group carry the state, not color alone. A checked line has no "Marquer comme manquante": uncheck it first.
+- **Progress and status action:**
+  - "Avancement n / N lignes préparées" with a meter and a hint ("Cochez les 2 lignes restantes, puis marquez la commande prête à retirer.").
+  - "Marquer prête à retirer" is always visible and always the primary action, whatever the progress (D30): it never blocks.
+  - When every line is checked, a notice says the order is fully prepared.
+  - Below 1024 px this panel is a sticky bottom bar; from 1024 px it tops the right column.
+- **Missing line** (`missing-line`): "Marquer comme manquante" removes the line from the order and adjusts the stock and totals; the details record the missing line; a toast says "Manquante : … retirée de la commande. Stock ajusté." with "Annuler" (`Ctrl Z`).
+- **Details** ("Commande et client"): customer, email with the "Email non vérifié" badge when relevant (8.14), "Reçue le", contents, total, payment ("À régler en boutique, au retrait"), and "Annuler la commande" with the note "Libère les cartes réservées. Vous pourrez annuler l'annulation pendant 10 secondes." Cancelling is also how orders not picked up are closed (8.6, 8.18).
+- **At the counter:** "Marquer retirée" completes an order "Prête à retirer" (not mocked).
+- **Printable version** (`print`): a compact A4 portrait sheet holding about 40 card lines per page: "Pris" and "Manq." boxes, set and number, name, condition / language / finish, quantity, and the order number next to "Commande". No price trend and no link. Lines never split across pages. On screen: "Retour à la commande" and "Imprimer".
+- **Layout:** below 768 px, one column, each line on two rows with a 44 px "Marquer comme manquante"; from 768 px, one row per line; from 1024 px, two columns (the list, then a right column with the progress panel and the details, sticky when the window is tall enough).
+- **States:** loading skeleton; error: retry; an order already completed or cancelled is read-only (none of these is mocked).
+- **Open points:** customer notification when a line is missing or the order is ready (A6); at 320 px "Marquer comme manquante" overflows the list in the mockup.
+- **Applies:** 4.3, 4.6, 4.12, 4.13, 6, 7.
 
 ### 8.13 Pricing rules (back-office)
 
@@ -488,10 +679,56 @@ The most important screen of the product. It serves both entry cases on **one sc
 
 - **Goal:** let staff reach `/admin` quickly on the shop's computer.
 - **Page:** a dedicated sign-in page under `/admin`, separate from the storefront one, so customers never download back-office code (constitution II). Email and password with a show/hide control; no two-factor authentication and no rate limiting in the MVP.
-- **Behavior:** after sign-in, staff land on "Saisie" (8.9), or on the `/admin` page they asked for before being redirected. A customer account that signs in here gets "Accès réservé au personnel" and stays signed out of the back-office. Signing out is in the user menu of the back-office top bar (section 3).
+- **Behavior:** after sign-in, staff land on the dashboard ("Accueil", 8.18), or on the `/admin` page they asked for before being redirected. Until feature 012 delivers the dashboard, they land on "Saisie" (8.9). A customer account that signs in here gets "Accès réservé au personnel" and stays signed out of the back-office. Signing out is in the user menu of the back-office top bar (section 3).
 - **Staff and admin accounts:** created and reset by a server command run by the developer; there is no back-office screen to invite or manage staff in the MVP. Staff never sign up through the storefront.
 - **States:** wrong credentials: "Email ou mot de passe incorrect"; server error: message and "Réessayer".
 - **Applies:** 5, 6.
+
+### 8.18 Back-office dashboard (back-office)
+
+- **Mockup:** `specs/mockup/tnt/dashboard/consolidated/` (`default`, `revenue-day`, `revenue-month`, `trends-top20`, `trends-falls`, `trend-legend`, `staff`, `loading`, `first-days`). Its README holds the full business rules and sample figures.
+- **Goal:** give staff, at a glance, what to do now, which cards in stock move on Cardmarket, how much was collected, and which ready orders wait too long; and a way into every section.
+- **Primary user:** every staff member. It is the back-office home page (`/admin`, section "Accueil"), where staff land after signing in (8.17) and where the logo leads (D33).
+- **Visibility:** every staff member sees the whole dashboard, revenue included. Only the "Règles de prix" card (like the top bar link) is reserved to admins (`staff` variant).
+- **Content, in order (DOM and visual, every width):**
+  1. **Header:** "Bonjour, <prénom>", the date, and "Derniers prix enregistrés : aujourd'hui à 06:00" (time of the last price snapshot).
+  2. **"À faire":** four links with counters, each to its filtered view: orders to prepare ("4 commandes à préparer", the oldest's age, "Préparer la plus ancienne"), orders to follow up ("3 commandes à relancer", "dont 1 à annuler", "Voir les commandes"), cards in strong rise ("5 cartes en forte hausse dans votre stock", "Voir les hausses"), the entry session in progress ("Reprendre").
+  3. **"Plus fortes hausses du stock · 7 jours"** (the flagship block):
+     - "Hausses" / "Baisses" tabs with counts, the "Tendances" legend (4.12), and a subtitle ("20 hausses cette semaine · cartes en stock seulement, triées par hausse en euros").
+     - A ranked list, top 5 on the page. A line: rank, thumbnail (opens the card zoom, 4.13), name, set and number, language, finish written, level chip, Δ € and %, a sparkline of the daily snapshots, "Il y a 7 jours P7 → aujourd'hui P0", "N en stock", the reservations ("1 réservé · 4F7K"), and actions: "Voir la commande" (only when reserved), "Voir les lignes de stock", "Cardmarket" (new tab, filtered on language and finish).
+     - A foot "5 hausses sur 20" with "Voir le top 20", which opens a modal with the 20 first lines (one per tab; full screen below 768 px). A list with 5 lines or fewer has no such button and is never padded.
+  4. **"Chiffre d'affaires":**
+     - "Jour" / "Semaine" / "Mois" tabs (segmented control).
+     - The main figure is the amount collected ("Encaissé cette semaine · commandes marquées retirées"), compared with the same point of the previous period ("+18 % par rapport à la semaine dernière à la même heure (412,00 €)").
+     - Two cumulative curves: the current period, solid, stopped at now; the previous period, dashed, over the whole axis. Hovering a column shows its values. A visually hidden table carries the chart values for screen readers.
+     - Three figures outside the chart: "Réservé sur la période", "En attente de retrait" (with "Voir les commandes"), "Panier moyen encaissé".
+  5. **"Commandes à relancer":**
+     - Orders "Prête à retirer" for 7 days or more, oldest first. 7 to 13 days: "À relancer" (warning color, clock icon, word); from 14 days: "À annuler" (danger color, alert icon, word, tinted line).
+     - Each line: number, customer, "Prête depuis 16 j · 5 cartes", total, "Copier l'email", "Ouvrir la commande", "Annuler la commande" (releases the copies, "Annuler" toast, 4.6). The follow-up itself is manual.
+  6. **"Accès rapides":** cards for "Saisie" (session in progress, "Reprendre la session", "Nouvelle saisie"), "Stock" (totals and ready-made filters "Prix manuels", "Réservées", "Ajoutées aujourd'hui"), "Commandes" ("Reçues", "Prêtes", "Retirées sur 7 jours"), "Règles de prix" (admins only: last change and its author), "Journal" (the five last changes: when, who, what), "Palette" ("Rechercher ou agir…", `Ctrl K`). No separate KPI row: figures live in their sections.
+- **Business rules:**
+  - Price trend: exactly 4.12, computed from the price snapshots stored in the database; the dashboard never calls Cardmarket. Scope: cards in stock only (available or reserved quantity above 0); "Stable" cards and cards without `P7` are left out. Sort by Δ € descending (absolute value for falls), so two levels can sit side by side; the chip gives the level. The sparkline joins the daily snapshots from J−7 to today with a smooth curve that never overshoots between two snapshots; its accessible name gives the range, minimum and maximum.
+  - Collected revenue = total of orders marked picked up over the period, always compared at the same point of the previous period, never a partial period against a whole one (D34):
+    - "Jour" has one point per hour from opening, compared with the last open day at the same hour (the most recent earlier day with opening hours; closed days are skipped);
+    - "Semaine" has one point per day from Monday, compared with last week at the same day and hour;
+    - "Mois" has one point per day from the 1st, compared with last month at the same date and hour (when the previous month is shorter, its curve stops at its last day).
+    - A day without pick-up stays flat.
+  - Opening hours and closing days are a constant of the application in the MVP (A16); making them configurable is listed under "Later" in the roadmap.
+  - "Réservé sur la période" = reservations placed over the period minus those cancelled since. "En attente de retrait" = every order "Reçue" or "Prête à retirer" right now, whatever its date.
+  - Orders to follow up: "Prête à retirer" for at least 7 days; "À annuler" from 14 days (D35, A15). Orders never expire on their own (8.6): cancelling stays a staff action. Automatic customer notification stays open (A6).
+- **Layout:**
+  - Below 768 px: one column; "À faire" as rows of at least 44 px; a ranking line as a stacked block ending with a row of 44 px icon actions; full-width tabs; orders and shortcuts stacked.
+  - 768 to 1023 px: "À faire" as a 2×2 grid; ranking lines in two zones; revenue and orders to follow up each at full width; shortcuts in 2 columns.
+  - From 1024 px: "À faire" on one row of four; the ranking as a dense table with a header row ("#", "Carte", "Tendance 7 j", "Prix enregistrés", "Stock", "Actions"); revenue (two thirds) and orders to follow up (one third) side by side; shortcuts in 3 columns.
+  - From 1280 px: the action buttons show their labels ("Commande", "Lignes", "Cardmarket").
+  - At 1366×650, "À faire" and the start of the ranking are visible without scrolling.
+- **Keyboard:** standard tab order following the display; tabs are links; the top 20 modal and the card zoom close with Escape and return focus. Keyboard access to individual chart points is left to the implementation (values are in the hidden table).
+- **States:**
+  - loading (`loading`): skeletons with the final footprint of every block, static titles at once, `aria-busy` on each block and a polite status;
+  - first days (`first-days`): "Tendances disponibles dans N jours" with a meter of the snapshots stored out of the 8 needed ("4 relevés de prix sur 8") and why; revenue at 0,00 € with an empty chart and "Aucune commande retirée cette semaine. La courbe apparaîtra au premier retrait."; "Aucune commande à relancer";
+  - error per block (not mocked): message and "Réessayer", the other blocks stay usable.
+- **Open points:** trend thresholds (A14) and follow-up delays (A15) to confirm with the shop; when a printing has copies in several languages, whether the Cardmarket link filters on finish only; order status timestamps ("prête depuis", "retirée le") are needed from features 010 and 011.
+- **Applies:** 4.3, 4.4, 4.6, 4.12, 4.13, 5, 6, 7.
 
 ## 9. Decisions and proposals
 
@@ -501,15 +738,15 @@ The most important screen of the product. It serves both entry cases on **one sc
 | --- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | D1  | Both stock entry cases share one screen; new set mode is a set lock on the entry field.                                                                     |
 | D2  | With a set lock, the entry field still accepts anything (name, set and number); a bare number is the suggested fastest input.                               |
-| D3  | One-click add ("+1" and the other-finish add) on picker thumbnails and on the preview, with undo as the safety net.                                         |
+| D3  | One-click add ("+1" and the other-finish add) on picker thumbnails and on the preview, with undo as the safety net. Amended after mockups: the two targets are "+1" (Normal) and "Foil +1" (Foil) on each "Versions" tile and on the stage (D25). |
 | D4  | No automatic choice of printing; the most likely printing is preselected.                                                                                   |
 | D5  | An added card enters the stock immediately; the session stays editable and undoable.                                                                        |
 | D6  | Unfound cards are set aside as "À résoudre" session lines, outside the stock.                                                                               |
-| D7  | A "last added" banner, session totals and merged identical lines keep staff oriented during long sessions.                                                  |
+| D7  | A "last added" banner, session totals and merged identical lines keep staff oriented during long sessions. Amended after mockups: the banner is the full-width "Dernier ajout" footer. |
 | D8  | Entry sessions are saved on the server and offered for resumption.                                                                                          |
-| D9  | Suggestions show the matched name and the interface-language name, a thumbnail, stock as text, the lowest price and a direct suggestion for `set + number`. |
-| D10 | A chosen suggestion opens the card page; Enter alone opens results; `/` focuses search; the highlighted suggestion is prefetched.                           |
-| D11 | Result tiles show the lowest price, available finishes and a compact printing picker with in-place preview.                                                 |
+| D9  | Suggestions show the matched name and the interface-language name, a thumbnail, stock as text, the lowest price and a direct suggestion for `set + number`. Amended after mockups: name rows also show the number of printings ("47 versions"); the `set + number` row says "Cette version". |
+| D10 | A chosen suggestion opens the card page; Enter alone opens results; `/` focuses search; the highlighted suggestion is prefetched. Amended after mockups: no row is highlighted until an arrow key or a mouse hover; Enter with no highlighted row opens results, Enter on a highlighted row opens that row's destination (4.1). |
+| D11 | Result tiles show the lowest price, available finishes and a compact printing picker with in-place preview. Amended after mockups: tiles have no printing picker, no quick add and no finish badges; they show "À partir de", "Version en stock" / "Plus que 1" / "Épuisé" and "+ N autres versions", and the whole tile opens the card page (8.2). |
 | D12 | Withdrawn: "Paste a list" is out of the MVP (section 9.2). The number is kept so that later decisions keep theirs.                                          |
 | D13 | A customer account is required to reserve; the cart works without one and survives sign-in.                                                                 |
 | D14 | Stock conflicts at reservation are adjusted line by line, never as a whole-order failure.                                                                   |
@@ -522,6 +759,19 @@ The most important screen of the product. It serves both entry cases on **one sc
 | D21 | Email verification does not block reservation; unverified customers are flagged to staff.                                                                   |
 | D22 | Staff sign in on a dedicated `/admin` page; staff and admin accounts are created by a server command, with no management screen in the MVP.                 |
 | D23 | Password reset never reveals whether an account exists.                                                                                                     |
+| D24 | The UI says « version » for a printing, never « impression ». |
+| D25 | In stock entry the finish is chosen at each add: "+1" adds Normal, "Foil +1" adds Foil, `Shift+Enter` adds Foil. Only condition and language can be locked; there is no finish selector and no finish shortcut. |
+| D26 | When a printing does not exist in a finish, only the button of the existing finish is shown, at full width; no disabled button, no explanatory text. |
+| D27 | The card page has no printing gallery, no Cardmarket reference price and no foil effect. Its stock lines are not selectable: each has its own stepper and "Ajouter". Other printings in stock are in the "Autres versions en stock" rail. |
+| D28 | The order confirmation is the last step of the cart flow and gives the shop's phone number for cancellations. |
+| D29 | In stock management, each line has a stock sheet where every attribute (printing included) is editable; it shares the side panel slot with the line history. Quantities read "réservée / disponible"; only the available quantity is editable. |
+| D30 | "Marquer prête à retirer" is always the primary action of order preparation, whatever the progress. |
+| D31 | The price trend has five levels with a double threshold (percentage and euros), computed only from the price snapshots stored in the database; the interface never calls Cardmarket (4.12). |
+| D32 | Price snapshots are taken once a day per printing (Cardmarket product) and per finish, without language or condition; at least 8 snapshots (J−7 to J0) are kept for a 7-day trend. |
+| D33 | The dashboard is the back-office home page ("Accueil", first section, logo target, landing page after sign-in). Every staff member sees all of it, revenue included; only "Règles de prix" is admin-only. |
+| D34 | Revenue is compared at the same point of the previous period: "Jour" with the last open day, "Semaine" with last week, "Mois" with the same date and hour of last month. Opening hours are a constant in the MVP. |
+| D35 | Orders "Prête à retirer" for 7 days or more are listed as "À relancer", and as "À annuler" from 14 days; the follow-up is manual. |
+| D36 | The "En vitrine" spotlight of the home mockup is postponed after the MVP (9.2). |
 
 ### 9.2 Proposals under consideration
 
@@ -533,7 +783,8 @@ Not decided. They MUST NOT be built until decided.
 - **Audio feedback on add.** _Problem:_ eyes stay on the physical pile; a silent add can go unnoticed. _Proposal:_ an optional short sound on add and a distinct one on failure, as card scanning apps do. _Cost:_ can be annoying in a shared room; off by default. _Recommendation:_ optional setting, later.
 - **Offline queuing in stock entry.** _Problem:_ a network drop during a long session. _Proposal:_ keep adding locally and send when the connection returns. _Cost:_ conflict handling. _Recommendation:_ decide after measuring how reliable the shop's connection is.
 - **Scryfall-like query syntax** (`t:creature c:r mv<=3`) in the storefront search: a later improvement, not MVP.
-- **Paste a list (out of the MVP).** _Problem:_ a player building a deck (20 to 100 lines) checks availability card by card. _Proposal:_ a storefront screen with a text area accepting one card per line, with an optional quantity and an optional set and number (`4 Lightning Bolt`, `4 Éclair`, `1 Ragavan, Nimble Pilferer (MH2) 138`, the common deck-export format), in any of the five search languages; one result row per line with the matched card, the available quantity ("3/4 disponibles"), the chosen copy (changeable through the printing picker) and its price; unmatched lines listed as typed; "Ajouter les disponibles au panier". _Cost:_ a parser, a matching screen, choices to make (cheapest versus best condition, sideboard sections). _Recommendation:_ after the MVP, listed under "Later" in the roadmap as deck list import.
+- **Paste a list (out of the MVP).** _Problem:_ a player building a deck (20 to 100 lines) checks availability card by card. _Proposal:_ a storefront screen with a text area accepting one card per line, with an optional quantity and an optional set and number (`4 Lightning Bolt`, `4 Éclair`, `1 Ragavan, Nimble Pilferer (MH2) 138`, the common deck-export format), in any of the five search languages; one result row per line with the matched card, the available quantity ("3/4 disponibles"), the chosen copy (changeable) and its price; unmatched lines listed as typed; "Ajouter les disponibles au panier". _Cost:_ a parser, a matching screen, choices to make (cheapest versus best condition, sideboard sections). _Recommendation:_ after the MVP, listed under "Later" in the roadmap as deck list import.
+- **Shop spotlight ("En vitrine", out of the MVP).** _Problem:_ the shop wants to feature a few rare or chosen cards on the home page (a centrepiece, a limited print run), which the latest arrivals do not do. _Proposal:_ as frozen in `specs/mockup/tnt/home/consolidated/default.html`: a block "En vitrine" ("Les cartes que la boutique choisit de mettre en avant") between the latest arrivals and "Click & Collect"; one lead piece and three cards; each card with its image, condition, language and finish badges, set and year, a short pitch and a reason tag ("Pièce ancienne", "Bi-land", "Tirage limité"), and its price; below 1024 px each card is a horizontal row (image beside the pitch, the lead image larger); from 1024 px the lead stands tall on the left and the three others stack as rows on the right. _Needs:_ a back-office screen to choose the cards (stock lines), their order, the lead piece, the pitch and the reason; a rule for a featured card that gets reserved or sold (hide it, or show it as "Épuisé"). _Cost:_ one more admin screen and a small data model. _Recommendation:_ after the MVP, listed under "Later" in the roadmap.
 
 ## 10. Assumptions, open questions and shop interview
 
@@ -546,17 +797,22 @@ Not decided. They MUST NOT be built until decided.
 | A3  | One staff member enters stock at a time per session; several sessions MAY run in parallel on different accounts.          | 8.9             |
 | A4  | The order number is short (about 4 characters), alphanumeric, without ambiguous characters (0/O, 1/I).                    | 8.6, 8.11       |
 | A5  | Order statuses are "Reçue", "Prête à retirer", "Retirée", plus "Annulée".                                                 | 8.6, 8.11, 8.12 |
-| A6  | Customers are notified by email at confirmation and when the order is ready; no other notification in the MVP.            | 8.6, 8.12       |
+| A6  | Customers are notified by email at confirmation and when the order is ready; no other notification in the MVP. Orders not picked up are followed up by hand from the dashboard ("Copier l'email"), not by an automatic reminder. | 8.6, 8.12, 8.18 |
 | A7  | The shop will provide photos illustrating each condition.                                                                 | 8.8             |
-| A8  | The default language of a new entry session is French.                                                                    | 8.9             |
+| A8  | The default language of a new entry session is French (the stock entry mockups lock FR in their sample sessions).         | 8.9             |
 | A9  | Prices are not checked card by card during entry; the rules price is accepted and checked afterwards in stock management. | 8.9, 8.10       |
 | A10 | Entry sessions are personal to the staff member who started them.                                                         | 8.9             |
 | A11 | Order preparation happens on the desk computer; a phone MAY be used in the storage area.                                  | 8.12            |
 | A12 | Stored cards are findable by set and collector number.                                                                    | 8.12            |
 | A13 | Transactional email (verification and reset links) is available from feature 003, before the order notifications of 010.  | 8.14, 8.15      |
+| A14 | The price trend thresholds of 4.12 (±5 % and ±0,50 €; ±20 % and ±3,00 €) suit the shop. They are a proposal to confirm. | 4.12, 8.9, 8.12, 8.18 |
+| A15 | An order "Prête à retirer" is worth a follow-up after 7 days and a cancellation after 14 days.                           | 8.18            |
+| A16 | The shop's opening hours and closing days are known to the system as a constant of the application in the MVP.           | 8.18            |
+| A17 | One price snapshot per day, per printing and per finish is enough for every trend shown (no language, no condition).     | 4.12, 8.9, 8.12, 8.18 |
 
 ### 10.2 Open questions
 
+- Etched copies in stock entry: the mockup covers Normal and Foil only (proposed default in 8.9: "Etched +1" when the printing exists in etched). How Cardmarket exposes etched printings (separate product or not) is checked in feature 001.
 - Exact order status labels and number format, to align with the shop's current site.
 - Buylist (buying cards from customers): not covered by this document; it would add its own screens.
 - Migration of the existing stock from the current website: may require an import screen not described here.
@@ -579,3 +835,7 @@ To ask the shop staff before the stock entry feature is specified. Plain wording
 12. Do customers sometimes ask to cancel a reservation? How do you handle it today?
 13. Could you take photos of cards in each condition (NM, EX, GD…) for the customer guide?
 14. Is the shop's internet connection reliable, or does it drop sometimes?
+15. When a card's Cardmarket price moves, from how much (in percent and in euros) do you want to be warned?
+16. After how many days do you call a customer who has not picked up a ready order, and after how many days do you cancel it?
+17. What are the opening hours and the closing days of the shop (for the revenue comparison of the dashboard)?
+18. Later: would you like to feature a few chosen cards on the home page ("En vitrine")?
