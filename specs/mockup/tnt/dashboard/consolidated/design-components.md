@@ -1,6 +1,6 @@
 # Design components extract — `dashboard`
 
-Source: `specs/mockup/tnt/dashboard/v1/default.html` (not consolidated yet), cross-checked against the seven other variants. Companion tokens doc: `design-tokens.md` (+ `design-tokens.json`).
+Source: `specs/mockup/tnt/dashboard/consolidated/default.html` (consolidated 2026-12-10), cross-checked against the eight other variants. Companion tokens doc: `design-tokens.md` (+ `design-tokens.json`).
 
 **Status: proposal, not applied.** Every component below is a candidate for the project component library or a Tier 3 component token. A human decides what actually lands.
 
@@ -83,4 +83,3 @@ No component library implemented in this repo yet — every component below is n
 
 - Chart keyboard access and Tooltip component choice.
 - Toast for "Annuler la commande" (`undo-toast`, `toast-undo`) not frozen.
-- "Mois" tab not frozen.

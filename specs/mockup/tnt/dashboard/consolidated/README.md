@@ -1,4 +1,10 @@
-# Back-office dashboard mockup (`tnt/dashboard`), v1
+consolidated_on: 2026-12-10
+
+> Winning direction: `v1/` (the only version), snapshotted in commit `716ee35` before the `v1/` folder was deleted. The sections below are the former v1 README, kept as the record of what this screen freezes and why.
+
+Artifacts: the nine variants, `index.html` (showcase, regenerated from `.claude/skills/ui-mockup/templates/showcase.html`, not a variant), one desktop (`<variant>.png`, 1280×800 viewport) and one mobile (`<variant>.mobile.png`, 390×844) full-page screenshot per variant, `design-tokens.md`, `design-tokens.json` and `design-components.md` (proposals, never applied to the real design system). Screenshots show the frozen state only (no hover, except the tooltip frozen open in `revenue-day.html`). In `trends-top20.html` the modal is fixed, so the full-page capture shows it over the top of the stretched page.
+
+# Back-office dashboard mockup (`tnt/dashboard`), consolidated
 
 responsive: desktop+mobile, real responsive with one layout per range (< 768px, 768–1023px, ≥ 1024px, ≥ 1280px). Breakpoints are the Tailwind defaults (`md`, `lg`, `xl`) written in rem, as in the anchors: the project defines no custom breakpoint. Checked at 320, 390, 768, 1024, 1280, 1366×650 and 1440px.
 
@@ -6,7 +12,7 @@ design system: the one of `tnt/stock-entry/consolidated` ("Garnet Refined", read
 
 Screen: the home page of the back-office (`/admin`), where staff land after signing in and where the logo leads. It does not exist in `.project/ux.md` (see "Deviations from ux.md"). Source of truth: `.scratch/plan/maquette-dashboard.plan.md`. TNT only; the Ludo Trotter version will be a recolouring.
 
-Disposable visual-iteration artifact, outside the spec-driven gates: no story needed, not a production reference. Downstream spec or design skills consume the consolidated output. Not consolidated yet.
+Disposable visual-iteration artifact, outside the spec-driven gates: no story needed, not a production reference. Downstream spec or design skills consume the consolidated output.
 
 ## Variants
 

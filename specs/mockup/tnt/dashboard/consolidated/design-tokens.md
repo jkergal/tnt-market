@@ -1,6 +1,6 @@
 # Design tokens extract — `dashboard`
 
-Source: `specs/mockup/tnt/dashboard/v1/default.html` (not consolidated yet), cross-checked against the seven other variants.
+Source: `specs/mockup/tnt/dashboard/consolidated/default.html` (consolidated 2026-12-10), cross-checked against the eight other variants.
 
 **Status: proposal, not applied.** Every value below is a candidate token name/value for the project token files. A human decides what actually lands — this document does not modify the real design system.
 
