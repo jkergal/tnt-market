@@ -73,7 +73,7 @@ Start-Process specs/prototype/<flow-name>/index.html
 ```
 
 - Walk through every scoped state/transition once (click through, trigger the drag/drop or submission, watch loading/error paths). Fix anything that doesn't fire or render: a prototype that doesn't demonstrate the interaction has failed at its one job.
-- If the level is not `desktop-only`, walk through the flow **again at ~390px** (browser resize, or `pnpm dlx playwright screenshot --viewport-size=390,844 …` with throw-away images under `.scratch/`): no horizontal overflow, every transition reachable by tap, nothing hover-only.
+- If the level is not `desktop-only`, walk through the flow **again at ~390px** (browser resize, or `pnpm dlx playwright screenshot --viewport-size=390,844 …` with throw-away images in the throw-away folder of `SKILL.md`, Constraints, "Verification leaves nothing behind"; delete that folder once verification is done): no horizontal overflow, every transition reachable by tap, nothing hover-only.
 - Every custom classname used has a matching rule (no orphan classes).
 - Visible copy is French; the flow matches Step 1 (states, order, faked-vs-real split).
 

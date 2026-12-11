@@ -75,6 +75,9 @@ function renderFrame() {
 
 // Prototype-only controls, outside the designed UI: back to the site map,
 // reset. Add a role switch here when pages depend on SITE.state().session.role.
+// If this bar grows into a collapsible panel (a « Proto » tab), the open
+// panel must keep a visible « Fermer » button, and Escape and a click
+// outside must close it too (see SKILL.md, Constraints).
 function renderMock() {
   const slot = $('#mock');
   if (!slot) return;

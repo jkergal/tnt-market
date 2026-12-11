@@ -112,12 +112,12 @@ The README is the site's memory for the next call. Keep these sections (English)
 
 Start the server in the background (`pnpm dlx serve specs/prototype/<shop> -l 4173`), then open `http://localhost:4173/`.
 
-- **The pages in scope:** walk through every scoped state and interaction once, at desktop width and, unless `desktop-only`, again at ~390px (no horizontal overflow, everything reachable by tap, nothing hover-only). Playwright screenshots (`pnpm dlx playwright screenshot --viewport-size=390,844 <url> .scratch/<name>.png`) are fine for the static checks.
+- **The pages in scope:** walk through every scoped state and interaction once, at desktop width and, unless `desktop-only`, again at ~390px (no horizontal overflow, everything reachable by tap, nothing hover-only). Playwright screenshots (`pnpm dlx playwright screenshot --viewport-size=390,844 <url> <throw-away folder>/<name>.png`) are fine for the static checks; scripts, screenshots and logs all go into the throw-away folder of `SKILL.md` (Constraints, "Verification leaves nothing behind").
 - **Cross-page effects:** perform each action listed for this call and open the pages that must reflect it (e.g. add a copy in stock entry, then open the stock table and search). Reload once to prove the state persists, then use « Réinitialiser » to prove the reset returns to the seed.
 - **Links:** every link of the pages in scope, and every nav entry of their frame, leads to a page or to the site map; none is broken.
 - **Regression:** if this call changed `shared/` (data shape, frame markup or CSS), open every existing page once and check it still renders and its main interaction still works.
 - Every custom classname used has a matching rule (no orphan classes); visible copy is French.
-- Stop the server when done.
+- **Clean up:** stop the server, then delete the throw-away verification folder (scripts, screenshots, logs, any locally installed driver) and check it is gone. Never delete files that existed before the call.
 
 ---
 
