@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TNT Market — plan du prototype</title>
+<link rel="icon" href="/shared/assets/logo.png">
+<script>
+  // Cache-bust shared CSS on every load (reopened repeatedly during review).
+  document.write('<link rel="stylesheet" href="/shared/base.css?v=' + Date.now() + '">');
+</script>
+</head>
+<body>
+<main class="sitemap">
+  <div class="sitemap-brand"><img src="/shared/assets/logo.png" alt="" width="1315" height="1197"><h1>TNT Market — prototype</h1></div>
+  <p>Prototype jetable : toutes les données sont fictives et partagées entre les pages (et entre les onglets ouverts). Un ajout dans une page apparaît dans les autres. Le panneau « Proto », à droite de chaque page, change le membre de l’équipe connecté et réinitialise les données.</p>
+
+  <h2>Vitrine</h2>
+  <ul>
+    <li id="p-home"><span class="soon">Accueil</span> <code>/home/</code> <span>recherche centrale, derniers arrivages, Click &amp; Collect</span> <span class="soon-tag">à venir</span></li>
+    <li id="p-search"><span class="soon">Résultats de recherche</span> <code>/search/</code> <span>filtres, tuiles avec stock, épuisés visibles</span> <span class="soon-tag">à venir</span></li>
+    <li id="p-card"><span class="soon">Fiche carte</span> <code>/card/</code> <span>exemplaires en stock par état, langue et finition, autres versions</span> <span class="soon-tag">à venir</span></li>
+    <li id="p-cart"><span class="soon">Panier et réservation</span> <code>/cart/</code> <span>lignes, connexion, récapitulatif, confirmation</span> <span class="soon-tag">à venir</span></li>
+  </ul>
+
+  <h2>Back-office</h2>
+  <ul>
+    <li id="p-dashboard"><span class="soon">Tableau de bord</span> <code>/admin/</code> <span>actions à faire, tendances des prix, chiffre d’affaires</span> <span class="soon-tag">à venir</span></li>
+    <li id="p-stock-entry"><a href="/admin/stock-entry/">Saisie du stock</a> <code>/admin/stock-entry/</code> <span>reprise de session, recherche, versions, ajout +1 / Foil +1, verrous, mise de côté, session</span></li>
+    <li id="p-stock"><span class="soon">Gestion du stock</span> <code>/admin/stock/</code> <span>tableau des lignes de stock, filtres, fiche, historique</span> <span class="soon-tag">à venir</span></li>
+    <li id="p-orders"><span class="soon">Commandes</span> <code>/admin/orders/</code> <span>liste par statut, préparation d’une commande</span> <span class="soon-tag">à venir</span></li>
+    <li id="p-out"><span class="soon">Règles de prix, Journal</span> <span>hors périmètre du prototype pour l’instant</span></li>
+  </ul>
+</main>
+
+<div class="mock" id="mock"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  var v = Date.now();
+  ['/shared/data.js', '/shared/store.js', '/shared/domain.js', '/shared/frame.js'].forEach(function (f) {
+    var s = document.createElement('script');
+    s.src = f + '?v=' + v;
+    s.async = false;
+    document.body.appendChild(s);
+  });
+})();
+</script>
+</body>
+</html>

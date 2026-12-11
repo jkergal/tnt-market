@@ -1,0 +1,487 @@
+/* TNT Market — the fake world, shared by every page of the site.
+   This is the seed only: pages never edit this object, they read and
+   change the persisted copy through window.SITE (shared/store.js).
+
+   The data model is complete from the first call (site.md, Step 3a) and
+   derived from the .project/ux.md glossary and screens. Rules for later
+   calls:
+   - add entities or fields freely;
+   - never rename or remove a field an existing page uses without
+     updating that page in the same call;
+   - bump STORE_VERSION in store.js after an incompatible change;
+   - document every entity and field in the site README (Data model).
+   Display strings are French. Values are realistic: real card names, set
+   codes and collector numbers (a few numbers of bonus sheets are copied
+   from the mockups as they are).
+
+   The fake "today" of the whole world is WORLD.today (2026-12-10): price
+   snapshots, ages and dates are relative to it. */
+(function () {
+'use strict';
+
+const TODAY = '2026-12-10';
+
+/* ------------------------------------------------------------- reference lists */
+
+// Cardmarket condition scale (glossary "Condition").
+const conditions = [
+  { code: 'MT', name: 'Mint' },
+  { code: 'NM', name: 'Near Mint' },
+  { code: 'EX', name: 'Excellent' },
+  { code: 'GD', name: 'Good' },
+  { code: 'LP', name: 'Light Played' },
+  { code: 'PL', name: 'Played' },
+  { code: 'PO', name: 'Poor' },
+];
+
+// The twelve languages of a copy (8.9 "Pour cet ajout"), with the French name.
+const languages = [
+  { code: 'EN', name: 'Anglais' },
+  { code: 'FR', name: 'Français' },
+  { code: 'DE', name: 'Allemand' },
+  { code: 'ES', name: 'Espagnol' },
+  { code: 'IT', name: 'Italien' },
+  { code: 'PT', name: 'Portugais' },
+  { code: 'JA', name: 'Japonais' },
+  { code: 'KO', name: 'Coréen' },
+  { code: 'RU', name: 'Russe' },
+  { code: 'ZHS', name: 'Chinois simplifié' },
+  { code: 'ZHT', name: 'Chinois traditionnel' },
+  { code: 'PH', name: 'Phyrexian' },
+];
+
+// Finish of a copy (glossary "Finish"): labels as shown in the UI.
+const finishes = [
+  { code: 'normal', label: 'Normal' },
+  { code: 'foil', label: 'Foil' },
+  { code: 'etched', label: 'Etched' },
+];
+
+/* ------------------------------------------------------------------- catalogue */
+
+// Sets. `related` = the sets proposed together by the set lock (8.9).
+const sets = [
+  { code: 'MH3', name: 'Modern Horizons 3', releasedAt: '2024-06-14' },
+  { code: 'LTR', name: 'Le Seigneur des Anneaux : chroniques de la Terre du Milieu', releasedAt: '2023-06-23' },
+  { code: 'MUL', name: "Légendes du Multivers", releasedAt: '2023-04-21' },
+  { code: 'ONE', name: 'Phyrexia : Tous ne font qu’un', releasedAt: '2023-02-10' },
+  { code: 'DMU', name: 'Dominaria Uni', releasedAt: '2022-09-09' },
+  { code: '2X2', name: 'Double Masters 2022', releasedAt: '2022-07-08' },
+  { code: 'SNC', name: 'Les rues de la Nouvelle-Capenna', releasedAt: '2022-04-29' },
+  { code: 'NEO', name: 'Kamigawa : la dynastie néon', releasedAt: '2022-02-18' },
+  { code: 'MH2', name: 'Modern Horizons 2', releasedAt: '2021-06-18' },
+  { code: 'H2R', name: 'Modern Horizons 2 Timeshifts', releasedAt: '2021-06-18' },
+  { code: 'PMH2', name: 'Modern Horizons 2 Promos', releasedAt: '2021-06-18' },
+  { code: 'STA', name: 'Archive mystique de Strixhaven', releasedAt: '2021-04-23' },
+  { code: 'CMR', name: 'Légendes de Commander', releasedAt: '2020-11-20' },
+  { code: '2XM', name: 'Double Masters', releasedAt: '2020-08-07' },
+  { code: 'MH1', name: 'Modern Horizons', releasedAt: '2019-06-14' },
+  { code: 'DOM', name: 'Dominaria', releasedAt: '2018-04-27' },
+  { code: 'A25', name: 'Masters 25', releasedAt: '2018-03-16' },
+  { code: 'THS', name: 'Theros', releasedAt: '2013-09-27' },
+  { code: 'DKA', name: 'Obscure ascension', releasedAt: '2012-02-03' },
+  { code: 'ISD', name: 'Innistrad', releasedAt: '2011-09-30' },
+  { code: 'M10', name: 'Édition 2010', releasedAt: '2009-07-17' },
+  { code: 'CON', name: 'Conflux', releasedAt: '2009-02-06' },
+  { code: '3ED', name: 'Édition révisée', releasedAt: '1994-04-01' },
+  { code: 'ARN', name: 'Arabian Nights', releasedAt: '1993-12-17' },
+];
+
+// Set lock groups proposed in the search bar slot (8.9 "related sets").
+const setLockGroups = [
+  { id: 'mh2', label: 'MH2 + H2R', codes: ['MH2', 'H2R', 'PMH2'], note: 'Modern Horizons 2, Timeshifts et promos' },
+  { id: 'mh3', label: 'MH3', codes: ['MH3'], note: 'Modern Horizons 3' },
+  { id: 'ltr', label: 'LTR', codes: ['LTR'], note: 'Le Seigneur des Anneaux' },
+  { id: 'one', label: 'ONE', codes: ['ONE'], note: 'Phyrexia : Tous ne font qu’un' },
+  { id: 'dmu', label: 'DMU', codes: ['DMU'], note: 'Dominaria Uni' },
+  { id: 'neo', label: 'NEO', codes: ['NEO'], note: 'Kamigawa : la dynastie néon' },
+  { id: '2x2', label: '2X2', codes: ['2X2'], note: 'Double Masters 2022' },
+];
+
+// Oracle cards. names: the five search languages (4.1); a missing
+// language falls back to English. colors: W U B R G (C = colourless).
+const cards = [
+  { id: 'ragavan', names: { en: 'Ragavan, Nimble Pilferer', fr: 'Ragavan, chapardeur agile', de: 'Ragavan, flinker Langfinger', it: 'Ragavan, Ladruncolo Agile', es: 'Ragavan, ratero ágil' }, typeLine: 'Legendary Creature — Monkey Pirate', manaCost: '{R}', colors: ['R'] },
+  { id: 'lightning-bolt', names: { en: 'Lightning Bolt', fr: 'Foudre', de: 'Blitzschlag', it: 'Fulmine', es: 'Rayo' }, typeLine: 'Instant', manaCost: '{R}', colors: ['R'] },
+  { id: 'counterspell', names: { en: 'Counterspell', fr: 'Contresort', de: 'Gegenzauber', it: 'Contromagia', es: 'Contrahechizo' }, typeLine: 'Instant', manaCost: '{U}{U}', colors: ['U'] },
+  { id: 'thoughtseize', names: { en: 'Thoughtseize', fr: 'Saisie de pensée', de: 'Gedankenraub', it: 'Strappapensieri', es: 'Arrebato mental' }, typeLine: 'Sorcery', manaCost: '{B}', colors: ['B'] },
+  { id: 'sheoldred', names: { en: 'Sheoldred, the Apocalypse', fr: "Sheoldred, l'Apocalypse", de: 'Sheoldred, die Apokalypse', it: "Sheoldred, l'Apocalisse", es: 'Sheoldred, el Apocalipsis' }, typeLine: 'Legendary Creature — Phyrexian Praetor', manaCost: '{2}{B}{B}', colors: ['B'] },
+  { id: 'the-one-ring', names: { en: 'The One Ring', fr: "L'Anneau Unique", de: 'Der Eine Ring', it: "L'Unico Anello", es: 'El Anillo Único' }, typeLine: 'Legendary Artifact', manaCost: '{4}', colors: ['C'] },
+  { id: 'orcish-bowmasters', names: { en: 'Orcish Bowmasters', fr: 'Maîtres archers orques', de: 'Orkische Bogenmeister', it: 'Maestri Arcieri Orcheschi', es: 'Maestros arqueros orcos' }, typeLine: 'Creature — Orc Archer', manaCost: '{1}{B}', colors: ['B'] },
+  { id: 'atraxa', names: { en: 'Atraxa, Grand Unifier', fr: 'Atraxa, grande unificatrice', de: 'Atraxa, große Vereinigerin', it: 'Atraxa, Grande Unificatrice', es: 'Atraxa, gran unificadora' }, typeLine: 'Legendary Creature — Phyrexian Angel', manaCost: '{3}{G}{W}{U}{B}', colors: ['G', 'W', 'U', 'B'] },
+  { id: 'fable', names: { en: 'Fable of the Mirror-Breaker // Reflection of Kiki-Jiki', fr: 'Fable du Briseur de miroir // Reflet de Kiki-Jiki', de: 'Fabel vom Spiegelbrecher // Spiegelbild von Kiki-Jiki', it: 'Favola del Rompispecchi // Riflesso di Kiki-Jiki', es: 'Fábula del Rompespejos // Reflejo de Kiki-Jiki' }, typeLine: 'Enchantment — Saga // Enchantment Creature — Goblin Shaman', manaCost: '{2}{R}', colors: ['R'] },
+  { id: 'solitude', names: { en: 'Solitude', fr: 'Solitude', de: 'Einsamkeit', it: 'Solitudine', es: 'Soledad' }, typeLine: 'Creature — Elemental Incarnation', manaCost: '{3}{W}{W}', colors: ['W'] },
+  { id: 'fury', names: { en: 'Fury', fr: 'Furie', de: 'Raserei', it: 'Furia', es: 'Furia' }, typeLine: 'Creature — Elemental Incarnation', manaCost: '{3}{R}{R}', colors: ['R'] },
+  { id: 'grief', names: { en: 'Grief', fr: 'Chagrin', de: 'Kummer', it: 'Dolore', es: 'Pena' }, typeLine: 'Creature — Elemental Incarnation', manaCost: '{2}{B}{B}', colors: ['B'] },
+  { id: 'endurance', names: { en: 'Endurance', fr: 'Endurance', de: 'Ausdauer', it: 'Resistenza', es: 'Resistencia' }, typeLine: 'Creature — Elemental Incarnation', manaCost: '{1}{G}{G}', colors: ['G'] },
+  { id: 'urzas-saga', names: { en: "Urza's Saga", fr: "Saga d'Urza", de: 'Urzas Saga', it: 'Saga di Urza', es: 'Saga de Urza' }, typeLine: 'Enchantment Land — Urza’s Saga', manaCost: '', colors: ['C'] },
+  { id: 'ledger-shredder', names: { en: 'Ledger Shredder', fr: 'Broyeur de registres', de: 'Kontenschredder', it: 'Distruggiregistri', es: 'Trituradora de registros' }, typeLine: 'Creature — Bird Advisor', manaCost: '{1}{U}', colors: ['U'] },
+  { id: 'mana-crypt', names: { en: 'Mana Crypt', fr: 'Crypte de mana', de: 'Manakrypta', it: 'Cripta del Mana', es: 'Cripta de maná' }, typeLine: 'Artifact', manaCost: '{0}', colors: ['C'] },
+  { id: 'badlands', names: { en: 'Badlands', fr: 'Badlands' }, typeLine: 'Land — Swamp Mountain', manaCost: '', colors: ['C'] },
+  { id: 'underground-sea', names: { en: 'Underground Sea', fr: 'Underground Sea' }, typeLine: 'Land — Island Swamp', manaCost: '', colors: ['C'] },
+  { id: 'juzam-djinn', names: { en: 'Juzám Djinn' }, typeLine: 'Creature — Djinn', manaCost: '{2}{B}{B}', colors: ['B'] },
+  { id: 'dragons-rage-channeler', names: { en: "Dragon's Rage Channeler", fr: 'Canaliseur de la rage du dragon', de: 'Drachenwut-Kanalisierer', it: "Incanalatore dell'Ira del Drago", es: 'Canalizador de la furia dracónica' }, typeLine: 'Creature — Human Shaman', manaCost: '{R}', colors: ['R'] },
+  { id: 'murktide-regent', names: { en: 'Murktide Regent', fr: 'Régente de la marée trouble', de: 'Trübflut-Regentin', it: 'Reggente di Marea Torbida', es: 'Regente de Marea Turbia' }, typeLine: 'Creature — Dragon', manaCost: '{5}{U}{U}', colors: ['U'] },
+  { id: 'esper-sentinel', names: { en: 'Esper Sentinel', fr: "Sentinelle d'Esper", de: 'Esper-Wachposten', it: 'Sentinella di Esper', es: 'Centinela de Esper' }, typeLine: 'Artifact Creature — Human Soldier', manaCost: '{W}', colors: ['W'] },
+  { id: 'thalia', names: { en: 'Thalia, Guardian of Thraben', fr: 'Thalia, gardienne de Thraben', de: 'Thalia, Wächterin von Thraben', it: 'Thalia, Guardiana di Thraben', es: 'Thalia, guardiana de Thraben' }, typeLine: 'Legendary Creature — Human Soldier', manaCost: '{1}{W}', colors: ['W'] },
+  { id: 'snapcaster-mage', names: { en: 'Snapcaster Mage', fr: 'Mage de Snapcaster', de: 'Schnappschuss-Magier', it: 'Mago Lanciafulmine', es: 'Mago de conjuros instantáneos' }, typeLine: 'Creature — Human Wizard', manaCost: '{1}{U}', colors: ['U'] },
+  { id: 'path-to-exile', names: { en: 'Path to Exile', fr: "Chemin de l'exil", de: 'Pfad in die Verbannung', it: "Via dell'Esilio", es: 'Camino al exilio' }, typeLine: 'Instant', manaCost: '{W}', colors: ['W'] },
+  { id: 'sol-ring', names: { en: 'Sol Ring', fr: 'Anneau solaire', de: 'Sonnenring', it: 'Anello del Sole', es: 'Anillo solar' }, typeLine: 'Artifact', manaCost: '{1}', colors: ['C'] },
+  { id: 'brainstorm', names: { en: 'Brainstorm', fr: 'Remue-méninges', de: 'Brainstorm', it: 'Brainstorm', es: 'Lluvia de ideas' }, typeLine: 'Instant', manaCost: '{U}', colors: ['U'] },
+  { id: 'dark-ritual', names: { en: 'Dark Ritual', fr: 'Rituel sombre', de: 'Dunkles Ritual', it: 'Rito Oscuro', es: 'Ritual oscuro' }, typeLine: 'Instant', manaCost: '{B}', colors: ['B'] },
+  { id: 'llanowar-elves', names: { en: 'Llanowar Elves', fr: 'Elfes de Llanowar', de: 'Elfen von Llanowar', it: 'Elfi di Llanowar', es: 'Elfos de Llanowar' }, typeLine: 'Creature — Elf Druid', manaCost: '{G}', colors: ['G'] },
+  { id: 'delver', names: { en: 'Delver of Secrets // Insectile Aberration', fr: 'Fouineur des secrets // Aberration insectile', de: 'Geheimnissucher // Insektenhafte Monstrosität', it: 'Indagatore di Segreti // Aberrazione Insettoide', es: 'Indagador de secretos // Aberración insectoide' }, typeLine: 'Creature — Human Wizard // Creature — Human Insect', manaCost: '{U}', colors: ['U'] },
+  { id: 'wrenn-and-six', names: { en: 'Wrenn and Six', fr: 'Wrenn et Six', de: 'Wrenn und Sechs', it: 'Wrenn e Sei', es: 'Wrenn y Seis' }, typeLine: 'Legendary Planeswalker — Wrenn', manaCost: '{R}{G}', colors: ['R', 'G'] },
+  { id: 'phlage', names: { en: "Phlage, Titan of Fire's Fury", fr: 'Phlage, titan de la fureur du feu', de: 'Phlage, Titan des Feuerzorns', it: 'Phlage, Titano della Furia del Fuoco', es: 'Phlage, titán de la furia ígnea' }, typeLine: 'Legendary Creature — Elder Giant', manaCost: '{1}{R}{W}', colors: ['R', 'W'] },
+  { id: 'nadu', names: { en: 'Nadu, Winged Wisdom', fr: 'Nadu, sagesse ailée', de: 'Nadu, geflügelte Weisheit', it: 'Nadu, Saggezza Alata', es: 'Nadu, sabiduría alada' }, typeLine: 'Legendary Creature — Bird Wizard', manaCost: '{1}{G}{U}', colors: ['G', 'U'] },
+  { id: 'ocelot-pride', names: { en: 'Ocelot Pride', fr: 'Fierté des ocelots', de: 'Ozelotrudel', it: 'Branco di Ocelot', es: 'Manada de ocelotes' }, typeLine: 'Creature — Cat', manaCost: '{W}', colors: ['W'] },
+];
+
+// Printings. id = "<set>-<collector number>" lowercase. image: a file of
+// shared/assets/cards/ or null (the page shows the labelled 63:88
+// placeholder, 8.9 "image not loaded yet"). treatment: the short label of
+// the reserved tile line (4.2), '' for a regular printing.
+const P = (id, cardId, setCode, number, rarity, finishList, treatment, image) =>
+  ({ id, cardId, setCode, number, rarity, finishes: finishList, treatment: treatment || '', image: image ? '/shared/assets/cards/' + image : null });
+const NF = ['normal', 'foil'];
+const printings = [
+  P('mh2-138', 'ragavan', 'MH2', '138', 'Mythique', NF, '', 'ragavan-mh2-138.jpg'),
+  P('mh2-315', 'ragavan', 'MH2', '315', 'Mythique', NF, 'Borderless', 'ragavan-mh2-315.jpg'),
+  P('h2r-11', 'ragavan', 'H2R', '11', 'Mythique', NF, 'Timeshifts', 'ragavan-h2r-11.jpg'),
+  P('mul-21', 'ragavan', 'MUL', '21', 'Mythique', NF, 'Showcase', 'ragavan-mul-21.jpg'),
+  P('pmh2-138s', 'ragavan', 'PMH2', '138s', 'Mythique', ['foil'], 'Promo prerelease', 'ragavan-pmh2-138s.jpg'),
+  P('2x2-117', 'lightning-bolt', '2X2', '117', 'Peu commune', NF, '', 'lightning-bolt-2x2-117.jpg'),
+  P('sta-42', 'lightning-bolt', 'STA', '42', 'Rare', NF, 'Archive mystique', null),
+  P('a25-141', 'lightning-bolt', 'A25', '141', 'Peu commune', NF, '', null),
+  P('m10-146', 'lightning-bolt', 'M10', '146', 'Commune', NF, '', null),
+  P('mh2-267', 'counterspell', 'MH2', '267', 'Peu commune', NF, 'Retro frame', 'counterspell-mh2-267.jpg'),
+  P('sta-15', 'counterspell', 'STA', '15', 'Rare', NF, 'Archive mystique', null),
+  P('2xm-107', 'thoughtseize', '2XM', '107', 'Rare', NF, '', 'thoughtseize-2xm-107.jpg'),
+  P('ths-107', 'thoughtseize', 'THS', '107', 'Rare', NF, '', null),
+  P('dmu-107', 'sheoldred', 'DMU', '107', 'Mythique', NF, '', 'sheoldred-dmu-107.jpg'),
+  P('ltr-246', 'the-one-ring', 'LTR', '246', 'Mythique', NF, '', 'the-one-ring-ltr-246.jpg'),
+  P('ltr-103', 'orcish-bowmasters', 'LTR', '103', 'Rare', NF, '', 'orcish-bowmasters-ltr-103.jpg'),
+  P('ltr-405', 'orcish-bowmasters', 'LTR', '405', 'Rare', NF, 'Borderless', null),
+  P('one-196', 'atraxa', 'ONE', '196', 'Mythique', NF, '', 'atraxa-one-196.jpg'),
+  P('neo-141', 'fable', 'NEO', '141', 'Rare', NF, '', 'fable-neo-141.jpg'),
+  P('mh2-32', 'solitude', 'MH2', '32', 'Mythique', ['normal', 'foil', 'etched'], '', 'solitude-mh2-32.jpg'),
+  P('mh2-126', 'fury', 'MH2', '126', 'Mythique', NF, '', 'fury-mh2-126.jpg'),
+  P('mh2-88', 'grief', 'MH2', '88', 'Mythique', NF, '', null),
+  P('mh2-171', 'endurance', 'MH2', '171', 'Mythique', NF, '', null),
+  P('mh2-259', 'urzas-saga', 'MH2', '259', 'Rare', NF, '', 'urzas-saga-mh2-259.jpg'),
+  P('snc-46', 'ledger-shredder', 'SNC', '46', 'Rare', NF, '', 'ledger-shredder-snc-46.jpg'),
+  P('2xm-270', 'mana-crypt', '2XM', '270', 'Mythique', NF, '', 'mana-crypt-2xm-270.jpg'),
+  P('3ed-282', 'badlands', '3ED', '282', 'Rare', ['normal'], '', 'badlands-3ed-282.jpg'),
+  P('3ed-290', 'underground-sea', '3ED', '290', 'Rare', ['normal'], '', 'underground-sea-3ed-290.jpg'),
+  P('arn-29', 'juzam-djinn', 'ARN', '29', 'Rare', ['normal'], '', 'juzam-djinn-arn-29.jpg'),
+  P('mh2-130', 'dragons-rage-channeler', 'MH2', '130', 'Peu commune', NF, '', null),
+  P('mh2-52', 'murktide-regent', 'MH2', '52', 'Mythique', NF, '', null),
+  P('mh2-12', 'esper-sentinel', 'MH2', '12', 'Rare', NF, '', null),
+  P('dka-24', 'thalia', 'DKA', '24', 'Rare', NF, '', null),
+  P('isd-78', 'snapcaster-mage', 'ISD', '78', 'Rare', NF, '', null),
+  P('con-15', 'path-to-exile', 'CON', '15', 'Peu commune', NF, '', null),
+  P('2xm-25', 'path-to-exile', '2XM', '25', 'Peu commune', NF, '', null),
+  P('cmr-472', 'sol-ring', 'CMR', '472', 'Peu commune', NF, '', null),
+  P('sta-13', 'brainstorm', 'STA', '13', 'Rare', NF, 'Archive mystique', null),
+  P('a25-82', 'dark-ritual', 'A25', '82', 'Commune', NF, '', null),
+  P('dom-168', 'llanowar-elves', 'DOM', '168', 'Commune', NF, '', null),
+  P('isd-51', 'delver', 'ISD', '51', 'Commune', NF, '', null),
+  P('mh1-217', 'wrenn-and-six', 'MH1', '217', 'Mythique', NF, '', null),
+  P('mh3-197', 'phlage', 'MH3', '197', 'Mythique', NF, '', null),
+  P('mh3-193', 'nadu', 'MH3', '193', 'Mythique', NF, '', null),
+  P('mh3-38', 'ocelot-pride', 'MH3', '38', 'Mythique', NF, '', null),
+];
+
+/* ------------------------------------------------------------- price snapshots */
+
+// Cardmarket trend price per printing and finish (glossary "Price
+// snapshot"): [printingId, finish, P7 (8 days of snapshots ago = J-7),
+// P0 (today), days listed]. Chosen so the five trend levels of 4.12 all
+// occur. `days listed` < 8 leaves the oldest snapshots empty (trend null):
+// the printing or finish was priced less than 7 days ago, so the trend is
+// "Tendance indisponible".
+const TRENDS = [
+  ['mh2-138', 'normal', 28.40, 30.82], ['mh2-138', 'foil', 42.00, 41.60],
+  ['mh2-315', 'normal', 39.50, 40.10], ['mh2-315', 'foil', 61.00, 58.90],
+  ['h2r-11', 'normal', 30.10, 37.60], ['h2r-11', 'foil', 45.00, 47.00],
+  ['mul-21', 'normal', 21.00, 19.40], ['mul-21', 'foil', 26.00, 25.20],
+  ['pmh2-138s', 'foil', 55.00, 54.00],
+  ['2x2-117', 'normal', 1.10, 1.09], ['2x2-117', 'foil', 3.20, 3.40],
+  ['sta-42', 'normal', 6.80, 7.10], ['sta-42', 'foil', 14.00, 13.50],
+  ['a25-141', 'normal', 1.40, 1.35], ['a25-141', 'foil', 4.80, 4.90],
+  ['m10-146', 'normal', 1.90, 1.95], ['m10-146', 'foil', 9.50, 9.20],
+  ['mh2-267', 'normal', 0.80, 0.85], ['mh2-267', 'foil', 2.10, 2.20],
+  ['sta-15', 'normal', 5.20, 5.40], ['sta-15', 'foil', 12.00, 12.60],
+  ['2xm-107', 'normal', 10.40, 10.50], ['2xm-107', 'foil', 16.00, 15.70],
+  ['ths-107', 'normal', 12.80, 12.90], ['ths-107', 'foil', 38.00, 37.00],
+  ['dmu-107', 'normal', 72.00, 89.10], ['dmu-107', 'foil', 98.00, 101.00],
+  ['ltr-246', 'normal', 68.00, 56.40], ['ltr-246', 'foil', 92.00, 70.00],
+  ['ltr-103', 'normal', 41.80, 44.00], ['ltr-103', 'foil', 58.00, 60.00],
+  ['ltr-405', 'normal', 48.00, 49.50], ['ltr-405', 'foil', 70.00, 73.00],
+  ['one-196', 'normal', 26.00, 25.90], ['one-196', 'foil', 34.00, 33.00],
+  ['neo-141', 'normal', 18.00, 14.10], ['neo-141', 'foil', 24.00, 22.00],
+  ['mh2-32', 'normal', 21.80, 21.80], ['mh2-32', 'foil', 30.00, 31.00], ['mh2-32', 'etched', 26.00, 24.50],
+  ['mh2-126', 'normal', 22.00, 21.00], ['mh2-126', 'foil', 31.00, 30.00],
+  ['mh2-88', 'normal', 8.40, 8.60], ['mh2-88', 'foil', 14.00, 15.00],
+  ['mh2-171', 'normal', 14.00, 15.00], ['mh2-171', 'foil', 22.00, 24.00],
+  ['mh2-259', 'normal', 33.00, 34.00], ['mh2-259', 'foil', 52.00, 55.00],
+  ['snc-46', 'normal', 2.90, 2.95], ['snc-46', 'foil', 5.00, 5.40],
+  ['2xm-270', 'normal', 175.00, 182.00], ['2xm-270', 'foil', 240.00, 235.00],
+  ['3ed-282', 'normal', 165.00, 171.00],
+  ['3ed-290', 'normal', 640.00, 660.00],
+  ['arn-29', 'normal', 980.00, 1010.00],
+  ['mh2-130', 'normal', 1.30, 0.70], ['mh2-130', 'foil', 3.10, 2.90],
+  ['mh2-52', 'normal', 9.50, 9.40], ['mh2-52', 'foil', 16.00, 15.20],
+  ['mh2-12', 'normal', 6.00, 6.20], ['mh2-12', 'foil', 9.00, 9.40],
+  ['dka-24', 'normal', 7.50, 7.40], ['dka-24', 'foil', 32.00, 33.00],
+  ['isd-78', 'normal', 9.80, 10.20], ['isd-78', 'foil', 45.00, 46.00],
+  ['con-15', 'normal', 4.20, 4.30], ['con-15', 'foil', 30.00, 29.00],
+  ['2xm-25', 'normal', 2.40, 2.50], ['2xm-25', 'foil', 5.80, 6.00],
+  ['cmr-472', 'normal', 1.80, 1.90], ['cmr-472', 'foil', 6.50, 6.80],
+  ['sta-13', 'normal', 4.10, 4.00], ['sta-13', 'foil', 9.00, 9.30],
+  ['a25-82', 'normal', 0.60, 0.65], ['a25-82', 'foil', 3.00, 3.10],
+  ['dom-168', 'normal', 0.25, 0.30], ['dom-168', 'foil', 1.40, 1.50],
+  ['isd-51', 'normal', 1.60, 1.50], ['isd-51', 'foil', 12.00, 11.50],
+  ['mh1-217', 'normal', 52.00, 50.00], ['mh1-217', 'foil', 80.00, 78.00],
+  ['mh3-197', 'normal', 15.00, 19.20], ['mh3-197', 'foil', 22.00, 23.00],
+  ['mh3-193', 'normal', 6.20, 6.00], ['mh3-193', 'foil', 9.00, 9.80, 3],
+  ['mh3-38', 'normal', 24.00, 23.50], ['mh3-38', 'foil', 30.00, 31.00],
+];
+
+const addDays = (iso, n) => { const d = new Date(iso + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
+// Deterministic wiggle so the curves look like real daily prices.
+const wiggle = (seed, i) => Math.sin(seed * 12.9898 + i * 78.233) * 0.5;
+const round2 = (n) => Math.round(n * 100) / 100;
+
+// 8 snapshots per printing and finish: J-7 … today (one per day).
+const priceSnapshots = [];
+TRENDS.forEach(([printingId, finish, p7, p0, listed], k) => {
+  const days = listed || 8;
+  for (let i = 0; i < 8; i++) {
+    const t = i / 7;
+    const amp = Math.abs(p0 - p7) * 0.18 + p0 * 0.012;
+    let v = p7 + (p0 - p7) * t + (i === 0 || i === 7 ? 0 : wiggle(k + 1, i) * amp);
+    priceSnapshots.push({ printingId, finish, date: addDays(TODAY, i - 7), trend: i < 8 - days ? null : round2(i === 0 ? p7 : i === 7 ? p0 : v) });
+  }
+});
+
+/* ---------------------------------------------------------------- pricing rules */
+
+// 8.13: sale price = Cardmarket trend × coefficient, minus the condition
+// and language discounts, never under the floor. Applied live to every
+// stock line whose priceMode is 'rule'.
+const pricingRules = {
+  coefficient: 1.10,
+  floor: 0.20,
+  conditionDiscounts: { MT: 0, NM: 0, EX: 0.10, GD: 0.20, LP: 0.30, PL: 0.45, PO: 0.60 },
+  languageDiscounts: { EN: 0, FR: 0, DE: 0.05, ES: 0.05, IT: 0.05, PT: 0.10, JA: 0, KO: 0.10, RU: 0.15, ZHS: 0.10, ZHT: 0.10, PH: 0 },
+  updatedAt: '2026-11-28T09:30:00',
+  updatedBy: 'u-lea',
+};
+
+/* -------------------------------------------------------------------- people */
+
+const staff = [
+  { id: 'u-lea', name: 'Léa Martin', initials: 'LM', role: 'admin' },
+  { id: 'u-hugo', name: 'Hugo Petit', initials: 'HP', role: 'staff' },
+];
+
+const customers = [
+  { id: 'c-camille', firstName: 'Camille', lastName: 'Martin', email: 'camille.martin@exemple.fr', emailVerified: true, phone: '06 12 45 78 90', createdAt: '2025-09-14' },
+  { id: 'c-julien', firstName: 'Julien', lastName: 'Lefèvre', email: 'julien.lefevre@exemple.fr', emailVerified: true, phone: '06 22 31 08 44', createdAt: '2025-11-02' },
+  { id: 'c-sarah', firstName: 'Sarah', lastName: 'Benali', email: 'sarah.benali@exemple.fr', emailVerified: false, phone: '07 61 23 55 10', createdAt: '2026-12-06' },
+  { id: 'c-thomas', firstName: 'Thomas', lastName: 'Garnier', email: 'thomas.garnier@exemple.fr', emailVerified: true, phone: '06 74 90 12 33', createdAt: '2026-02-20' },
+  { id: 'c-manon', firstName: 'Manon', lastName: 'Roux', email: 'manon.roux@exemple.fr', emailVerified: true, phone: '06 03 88 47 21', createdAt: '2026-05-11' },
+  { id: 'c-kevin', firstName: 'Kévin', lastName: 'Morel', email: 'kevin.morel@exemple.fr', emailVerified: true, phone: '06 59 14 72 06', createdAt: '2026-07-30' },
+  { id: 'c-ines', firstName: 'Inès', lastName: 'Fontaine', email: 'ines.fontaine@exemple.fr', emailVerified: false, phone: '07 45 66 19 82', createdAt: '2026-12-08' },
+  { id: 'c-antoine', firstName: 'Antoine', lastName: 'Dubois', email: 'antoine.dubois@exemple.fr', emailVerified: true, phone: '06 38 27 51 64', createdAt: '2025-12-19' },
+];
+
+/* --------------------------------------------------------------------- stock */
+
+// Stock lines (glossary): printing + condition + language + finish, with a
+// quantity, a price and a date added. price null + priceMode 'rule' = the
+// pricing rules price (computed live); priceMode 'manual' = override.
+// sessionId: the entry session that created it, when there is one.
+let lineSeq = 0;
+const S = (printingId, finish, condition, language, quantity, addedAt, extra) => Object.assign({
+  id: 'sl-' + String(++lineSeq).padStart(3, '0'), printingId, condition, language, finish, quantity,
+  price: null, priceMode: 'rule', addedAt, addedBy: 'u-lea', sessionId: null,
+}, extra || {});
+const stockLines = [
+  // Older stock (entered before the open session).
+  S('mh2-138', 'normal', 'NM', 'EN', 1, '2026-11-12T10:20:00'),
+  S('mh2-138', 'foil', 'NM', 'FR', 1, '2026-11-12T10:21:00'),
+  S('mh2-315', 'normal', 'EX', 'EN', 1, '2026-10-30T16:05:00'),
+  S('mul-21', 'normal', 'NM', 'JA', 1, '2026-11-20T11:40:00'),
+  S('2x2-117', 'normal', 'NM', 'EN', 9, '2026-09-03T15:00:00'),
+  S('a25-141', 'normal', 'EX', 'FR', 3, '2026-08-21T14:10:00'),
+  S('sta-42', 'foil', 'NM', 'JA', 1, '2026-11-05T17:30:00', { price: 24.90, priceMode: 'manual' }),
+  S('mh2-267', 'normal', 'NM', 'EN', 6, '2026-09-10T09:50:00'),
+  S('2xm-107', 'normal', 'NM', 'FR', 2, '2026-10-02T13:15:00'),
+  S('ltr-246', 'normal', 'NM', 'FR', 1, '2026-11-25T10:00:00'),
+  S('ltr-103', 'normal', 'NM', 'FR', 2, '2026-11-18T18:20:00'),
+  S('one-196', 'foil', 'NM', 'EN', 1, '2026-10-11T12:00:00'),
+  S('neo-141', 'normal', 'NM', 'FR', 2, '2026-10-21T15:45:00'),
+  S('mh2-32', 'normal', 'NM', 'EN', 2, '2026-09-27T11:00:00'),
+  S('mh2-126', 'normal', 'NM', 'FR', 1, '2026-11-29T16:30:00'),
+  S('mh2-88', 'normal', 'NM', 'EN', 3, '2026-09-27T11:05:00'),
+  S('mh2-171', 'foil', 'EX', 'EN', 1, '2026-09-27T11:06:00'),
+  S('mh2-259', 'normal', 'NM', 'FR', 2, '2026-11-08T10:30:00'),
+  S('2xm-270', 'normal', 'EX', 'EN', 1, '2026-07-15T17:00:00', { price: 199.00, priceMode: 'manual' }),
+  S('3ed-282', 'normal', 'LP', 'EN', 1, '2026-06-02T14:00:00'),
+  S('3ed-290', 'normal', 'GD', 'FR', 1, '2026-06-02T14:02:00'),
+  S('arn-29', 'normal', 'PL', 'EN', 1, '2026-05-18T11:20:00', { price: 950.00, priceMode: 'manual' }),
+  S('mh2-130', 'normal', 'NM', 'FR', 7, '2026-08-30T10:10:00'),
+  S('mh2-52', 'normal', 'NM', 'EN', 2, '2026-09-27T11:10:00'),
+  S('dka-24', 'normal', 'EX', 'FR', 1, '2026-10-05T16:00:00'),
+  S('isd-78', 'normal', 'NM', 'EN', 2, '2026-10-05T16:05:00'),
+  S('con-15', 'normal', 'LP', 'FR', 3, '2026-08-12T13:00:00'),
+  S('cmr-472', 'normal', 'NM', 'FR', 8, '2026-09-18T10:00:00'),
+  S('sta-13', 'normal', 'NM', 'JA', 2, '2026-11-05T17:35:00'),
+  S('dom-168', 'normal', 'NM', 'FR', 12, '2026-07-01T09:00:00'),
+  S('mh1-217', 'normal', 'EX', 'EN', 1, '2026-10-14T15:20:00'),
+  S('mh3-197', 'normal', 'NM', 'FR', 2, '2026-12-08T11:00:00'),
+  S('mh3-38', 'foil', 'NM', 'EN', 1, '2026-12-08T11:02:00'),
+  // Sold out: kept at quantity 0 so the storefront can show "Épuisé".
+  S('dmu-107', 'normal', 'NM', 'EN', 0, '2026-09-12T10:00:00'),
+];
+
+/* ------------------------------------------------------------- entry sessions */
+
+// The open session of Léa (the resume-session state of 8.9). Lines are
+// stored oldest first; the page shows them newest first. kind 'add' =
+// a copy entered in stock (stockLineId), kind 'aside' = a set-aside card
+// ("À résoudre", outside the stock). status: 'ok' | 'failed' (8.9 "Échec").
+const sessionLines = [];
+// Undo stack of the session (newest last): what "Annuler" / Ctrl+Z reverts.
+const sessionUndo = [];
+let seq = 0;
+function sessionAdd(printingId, finish, condition, language, quantity, at, status) {
+  const line = { id: 'el-' + String(++seq).padStart(3, '0'), kind: 'add', printingId, finish, condition, language, quantity, at, status: status || 'ok', stockLineId: null, price: null };
+  if (line.status === 'ok') {
+    const sl = S(printingId, finish, condition, language, quantity, at, { sessionId: 'es-1202' });
+    stockLines.push(sl);
+    line.stockLineId = sl.id;
+    sessionUndo.push({ kind: 'add', lineId: line.id, stockLineId: sl.id, qty: quantity, createdLine: true, createdStock: true, prevAt: null, prevPrice: { price: null, priceMode: 'rule' } });
+  }
+  sessionLines.push(line);
+}
+function sessionAside(text, note, at) {
+  const id = 'el-' + String(++seq).padStart(3, '0');
+  sessionLines.push({ id, kind: 'aside', text, note, at, status: 'ok' });
+  sessionUndo.push({ kind: 'aside', lineId: id });
+}
+sessionAdd('snc-46', 'normal', 'NM', 'FR', 2, '2026-12-02T14:07:00');
+sessionAdd('mh2-32', 'etched', 'LP', 'FR', 1, '2026-12-02T14:19:00');
+sessionAdd('mh2-267', 'normal', 'GD', 'FR', 3, '2026-12-02T14:33:00');
+sessionAside('jace voile', 'texte illisible, à vérifier', '2026-12-02T15:02:00');
+sessionAdd('ltr-103', 'foil', 'NM', 'EN', 1, '2026-12-02T15:20:00');
+sessionAdd('2xm-107', 'normal', 'EX', 'EN', 1, '2026-12-02T15:48:00');
+sessionAdd('mh2-138', 'normal', 'NM', 'FR', 2, '2026-12-02T16:10:00');
+sessionAdd('one-196', 'normal', 'NM', 'FR', 1, '2026-12-02T16:41:00');
+sessionAside('liliana voile', 'bord abîmé', '2026-12-02T17:05:00');
+sessionAside('ragvan japonais', 'promo, texte en japonais', '2026-12-02T17:30:00');
+sessionAdd('ltr-246', 'normal', 'NM', 'EN', 1, '2026-12-02T17:58:00');
+sessionAdd('neo-141', 'foil', 'EX', 'FR', 1, '2026-12-02T18:12:00', 'failed');
+sessionAdd('2x2-117', 'normal', 'NM', 'FR', 4, '2026-12-02T18:31:00');
+sessionAdd('dmu-107', 'foil', 'NM', 'FR', 1, '2026-12-02T18:42:00');
+
+const entrySessions = [
+  {
+    id: 'es-1125', staffId: 'u-lea', startedAt: '2026-11-25T09:40:00', lastAddAt: '2026-11-25T12:15:00', endedAt: '2026-11-25T12:20:00',
+    setLock: null, stickyCondition: 'NM', stickyLanguage: 'FR', lines: [], undo: [],
+  },
+  {
+    id: 'es-1202', staffId: 'u-lea', startedAt: '2026-12-02T14:05:00', lastAddAt: '2026-12-02T18:42:00', endedAt: null,
+    // setLock: id of a setLockGroups entry, or null.
+    setLock: null, stickyCondition: 'NM', stickyLanguage: 'FR', lines: sessionLines, undo: sessionUndo,
+  },
+];
+
+/* ------------------------------------------------------- cart, orders, sales */
+
+const byKey = (p, f, c, l) => stockLines.find((s) => s.printingId === p && s.finish === f && s.condition === c && s.language === l);
+
+// Cart of the signed-in customer (8.5). Lines hold stock line ids.
+const cart = {
+  customerId: 'c-camille',
+  lines: [
+    { stockLineId: byKey('mh2-259', 'normal', 'NM', 'FR').id, quantity: 1 },
+    { stockLineId: byKey('2x2-117', 'normal', 'NM', 'EN').id, quantity: 4 },
+  ],
+};
+
+// Orders (8.6, 8.11, 8.12). status: 'received' (« Reçue ») | 'ready'
+// (« Prête à retirer ») | 'collected' (« Retirée ») | 'cancelled'
+// (« Annulée »). history: one timestamp per status change. Lines copy the
+// copy attributes and unit price at reservation time; received and ready
+// orders hold their copies (available quantity = quantity − held).
+const O = (id, number, customerId, history, lineSpecs) => ({
+  id, number, customerId, createdAt: history[0].at,
+  status: history[history.length - 1].status,
+  history,
+  lines: lineSpecs.map(([p, f, c, l, q, unitPrice], i) => ({ id: id + '-l' + (i + 1), stockLineId: (byKey(p, f, c, l) || {}).id || null, printingId: p, finish: f, condition: c, language: l, quantity: q, unitPrice, picked: false, missing: false })),
+});
+const orders = [
+  O('o-4f7k', '4F7K', 'c-julien', [{ status: 'received', at: '2026-12-08T19:12:00' }], [
+    ['mh2-138', 'normal', 'NM', 'EN', 1, 33.90], ['mh2-267', 'normal', 'NM', 'EN', 2, 0.94], ['ltr-103', 'normal', 'NM', 'FR', 1, 48.40],
+  ]),
+  O('o-9c2m', '9C2M', 'c-sarah', [{ status: 'received', at: '2026-12-09T08:47:00' }], [
+    ['2x2-117', 'normal', 'NM', 'EN', 4, 1.20], ['cmr-472', 'normal', 'NM', 'FR', 1, 2.09],
+  ]),
+  O('o-h3tq', 'H3TQ', 'c-thomas', [{ status: 'received', at: '2026-12-09T21:30:00' }], [
+    ['mh2-259', 'normal', 'NM', 'FR', 1, 37.40], ['mh3-197', 'normal', 'NM', 'FR', 1, 21.12],
+  ]),
+  O('o-r8wd', 'R8WD', 'c-ines', [{ status: 'received', at: '2026-12-10T09:05:00' }], [
+    ['neo-141', 'normal', 'NM', 'FR', 1, 15.51],
+  ]),
+  O('o-k5nb', 'K5NB', 'c-manon', [{ status: 'received', at: '2026-12-06T14:20:00' }, { status: 'ready', at: '2026-12-06T17:02:00', by: 'u-hugo' }], [
+    ['mh2-32', 'normal', 'NM', 'EN', 1, 23.98], ['dom-168', 'normal', 'NM', 'FR', 4, 0.33],
+  ]),
+  O('o-p2vx', 'P2VX', 'c-kevin', [{ status: 'received', at: '2026-12-04T10:00:00' }, { status: 'ready', at: '2026-12-04T15:41:00', by: 'u-lea' }], [
+    ['isd-78', 'normal', 'NM', 'EN', 1, 11.22],
+  ]),
+  O('o-t6hj', 'T6HJ', 'c-camille', [{ status: 'received', at: '2026-11-27T18:00:00' }, { status: 'ready', at: '2026-11-28T10:12:00', by: 'u-lea' }, { status: 'collected', at: '2026-11-29T16:45:00', by: 'u-hugo' }], [
+    ['mh2-88', 'normal', 'NM', 'EN', 1, 9.46], ['mh2-52', 'normal', 'NM', 'EN', 1, 10.34],
+  ]),
+  O('o-b7lz', 'B7LZ', 'c-antoine', [{ status: 'received', at: '2026-12-01T12:30:00' }, { status: 'ready', at: '2026-12-01T16:00:00', by: 'u-hugo' }, { status: 'collected', at: '2026-12-03T11:20:00', by: 'u-lea' }], [
+    ['3ed-282', 'normal', 'LP', 'EN', 1, 131.67],
+  ]),
+  O('o-z1qa', 'Z1QA', 'c-julien', [{ status: 'received', at: '2026-11-20T20:10:00' }, { status: 'cancelled', at: '2026-11-30T10:00:00', by: 'u-lea' }], [
+    ['con-15', 'normal', 'LP', 'FR', 2, 3.31],
+  ]),
+];
+
+// Sales = money taken at the counter, one per collected order (8.18 revenue).
+const sales = [
+  { id: 'sa-1', orderId: 'o-t6hj', at: '2026-11-29T16:45:00', total: 19.80, staffId: 'u-hugo' },
+  { id: 'sa-2', orderId: 'o-b7lz', at: '2026-12-03T11:20:00', total: 131.67, staffId: 'u-lea' },
+];
+
+// Audit log ("Journal", 8.10). type: 'stock.add' | 'stock.undo' |
+// 'stock.edit' | 'session.start' | 'session.end' | 'order.status' | …
+const auditLog = [
+  { id: 'au-1', at: '2026-12-02T14:05:00', staffId: 'u-lea', type: 'session.start', detail: 'Session de saisie ouverte' },
+  { id: 'au-2', at: '2026-12-06T17:02:00', staffId: 'u-hugo', type: 'order.status', detail: 'Commande K5NB : prête à retirer' },
+];
+
+/* -------------------------------------------------------------------- export */
+
+window.SITE_DATA = {
+  world: { today: TODAY },
+  shop: { name: 'TNT', address: '14 rue de la Monnaie, 35000 Rennes', phone: '02 99 31 42 87', hours: 'Mardi au samedi, 11 h – 19 h' },
+
+  // Who is browsing. staffId: the signed-in staff member of the
+  // back-office (role read from staff[]); customerId: the signed-in
+  // customer of the storefront, null = visitor. The mock bar switches staffId.
+  session: { staffId: 'u-lea', customerId: 'c-camille' },
+
+  conditions, languages, finishes,
+  sets, setLockGroups, cards, printings, priceSnapshots, pricingRules,
+  staff, customers,
+  stockLines, entrySessions,
+  cart, orders, sales, auditLog,
+};
+
+})();
