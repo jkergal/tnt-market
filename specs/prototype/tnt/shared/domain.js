@@ -69,7 +69,7 @@ const isNumberToken = (t) => /^\d+[a-z★]*$/.test(t);
 
 /* search(s, query, { lockCodes }) →
    { kind: 'empty' }
-   { kind: 'printings', printings, why: 'number' | 'code-number' }   exact printings
+   { kind: 'printings', printings, exact, why: 'number' | 'code-number' }   exact then partial numbers
    { kind: 'cards', results: [{ card, lang, rank }] }                 best first
    { kind: 'none' }
    rank: 0 exact name, 1 name prefix, 2 name words, 3 other fields (4.1). */
@@ -80,16 +80,24 @@ function search(s, query, opts) {
   const toks = q.split(' ');
   const I = idx(s);
 
+  // Collector numbers match exactly or by their start ("13" finds #13, then
+  // #130, #138…): exact first, then by number. `exact` counts exact hits.
+  const byNumber = (list, tok) => {
+    const ex = list.filter((p) => norm(p.number) === tok);
+    const pre = list.filter((p) => norm(p.number) !== tok && norm(p.number).startsWith(tok))
+      .sort((a, b) => (parseInt(a.number, 10) || 0) - (parseInt(b.number, 10) || 0) || a.number.localeCompare(b.number) || a.setCode.localeCompare(b.setCode));
+    return { printings: ex.concat(pre), exact: ex.length };
+  };
   // A bare number with a set lock: looked up locally in the locked sets.
   if (lockCodes && toks.length === 1 && isNumberToken(toks[0])) {
-    const hits = s.printings.filter((p) => lockCodes.includes(p.setCode) && norm(p.number) === toks[0]);
-    return hits.length ? { kind: 'printings', printings: hits, why: 'number' } : { kind: 'none' };
+    const r = byNumber(s.printings.filter((p) => lockCodes.includes(p.setCode)), toks[0]);
+    return r.printings.length ? { kind: 'printings', printings: r.printings, exact: r.exact, why: 'number' } : { kind: 'none' };
   }
   // Set code + collector number: the exact printing first (4.1).
   if (toks.length === 2 && I.set.has(toks[0].toUpperCase()) && isNumberToken(toks[1])) {
     const code = toks[0].toUpperCase();
-    const hits = s.printings.filter((p) => p.setCode === code && norm(p.number) === toks[1]);
-    if (hits.length) return { kind: 'printings', printings: hits, why: 'code-number' };
+    const r = byNumber(s.printings.filter((p) => p.setCode === code), toks[1]);
+    if (r.printings.length) return { kind: 'printings', printings: r.printings, exact: r.exact, why: 'code-number' };
   }
 
   const results = [];

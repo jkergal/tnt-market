@@ -755,6 +755,46 @@ button.se-setlock:hover { background: var(--tnt-color-bg-raised); }
   }
   .se-suggest { left: 0; }
 }
+
+/* Selected card glow: the colour of the card, with the colours and logic of
+   specs/mockup/tnt/search-results/consolidated/ (data-mana-glow): one colour
+   → its glow, several colours or colourless → no glow. The stage keeps its
+   gradient geometry; both stops use the card colour (46 % then 16 %). */
+.se-stage { --se-glow: transparent; background: radial-gradient(70% 48% at 30% 34%, color-mix(in srgb, var(--se-glow) 46%, transparent), color-mix(in srgb, var(--se-glow) 16%, transparent) 55%, transparent 78%), var(--tnt-panel-bg); }
+.se-stage[data-glow="w"] { --se-glow: var(--tnt-sf-glow-w); }
+.se-stage[data-glow="u"] { --se-glow: var(--tnt-sf-glow-u); }
+.se-stage[data-glow="b"] { --se-glow: var(--tnt-sf-glow-b); }
+.se-stage[data-glow="r"] { --se-glow: var(--tnt-sf-glow-r); }
+.se-stage[data-glow="g"] { --se-glow: var(--tnt-sf-glow-g); }
+.se-stage-card { box-shadow: 0 0 70px 6px color-mix(in srgb, var(--se-glow) 55%, transparent), 0 1.75rem 2.5rem -1.125rem var(--tnt-color-bg-sunken), 0 0 0 1px color-mix(in srgb, var(--tnt-color-text-primary) 8%, transparent); }
+.fx-ghost { box-shadow: 0 0 70px 6px color-mix(in srgb, var(--se-glow, transparent) 55%, transparent); }
+
+/* Stage placeholder (no image yet): same box as the card image at every
+   width. On desktop the image is sized from its own height (it shrinks with
+   the stage), so the placeholder gets the image's height from the card
+   column and its width from the card ratio. */
+@media (min-width: 80rem) {
+  .se-lcol .se-card-ph.se-stage-card { width: auto; height: calc(var(--se-card-col) / (63 / 88)); aspect-ratio: var(--tnt-card-ratio); }
+}
+
+/* État / Langue lock dropdowns: one control. The hit button covers the badge
+   and the chevron; only the clear cross sits above it. */
+.se-dd { position: relative; cursor: pointer; }
+.se-dd-hit { position: absolute; inset: 0; z-index: 1; width: 100%; padding: 0; border: 0; border-radius: var(--tnt-radius-sm); background: none; cursor: pointer; }
+.se-dd-hit:focus-visible { box-shadow: var(--tnt-focus-ring); }
+.se-dd .se-tag-x { position: relative; z-index: 2; }
+.se-tag-value { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.se-dd:hover .se-tag, .se-dd.is-open .se-tag { border-color: var(--tnt-color-text-secondary); }
+.se-dd:hover .se-tag--cond, .se-dd.is-open .se-tag--cond { border-color: var(--se-cond-color); }
+.se-dd:hover .se-tag--empty, .se-dd.is-open .se-tag--empty { background: var(--tnt-color-bg-raised); color: var(--tnt-color-text-secondary); }
+.se-dd:hover .se-chev, .se-dd.is-open .se-chev { color: var(--tnt-color-text-primary); background: var(--tnt-color-bg-raised); }
+
+/* Set lock list: right under its button, at every width (not the bottom
+   sheet of the tile popover, not the bottom of the left column). */
+.se-popover.se-popover--setlock {
+  position: absolute; z-index: 25; top: calc(var(--tnt-size-search) + var(--tnt-spacing-1)); bottom: auto; left: 0; right: auto;
+  width: min(26rem, 100%); max-height: min(24rem, 60dvh); overflow: auto;
+}
 </style>
 </head>
 <body class="se-root" data-frame="backoffice" data-page="stock-entry">

@@ -135,6 +135,13 @@
   --tnt-line-success-tint: color-mix(in srgb, var(--tnt-color-status-success) 13%, var(--tnt-color-bg-elevated));
   --tnt-glow-card-selected: 0 0 70px 6px color-mix(in srgb, var(--tnt-primitive-garnet-glow) 55%, transparent);
   --tnt-glow-stage: radial-gradient(70% 48% at 30% 34%, color-mix(in srgb, var(--tnt-primitive-garnet-glow-deep) 46%, transparent), color-mix(in srgb, var(--tnt-color-accent) 16%, transparent) 55%, transparent 78%);
+  /* Colour glows, copied from specs/mockup/tnt/search-results/consolidated/results.html
+     (storefront page glow); the stock-entry stage uses them for the selected card */
+  --tnt-sf-glow-w: #e8d98a;
+  --tnt-sf-glow-u: #2e8fe0;
+  --tnt-sf-glow-b: #8a4fc8;
+  --tnt-sf-glow-r: var(--tnt-primitive-garnet-glow);
+  --tnt-sf-glow-g: #2f9e5a;
   --tnt-button-primary-bg: var(--tnt-color-accent);
   --tnt-button-primary-bg-hover: var(--tnt-color-accent-hover);
   --tnt-button-primary-fg: var(--tnt-color-accent-foreground);

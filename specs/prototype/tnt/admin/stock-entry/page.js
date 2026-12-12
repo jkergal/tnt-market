@@ -117,7 +117,11 @@ function model(s, sess) {
   const res = W.search(s, ui.query, { lockCodes });
   const m = { kind: res.kind, lockCodes, group, suggestions: [], printings: [], others: [], card: null, single: false, why: res.why };
   if (res.kind === 'printings') {
-    m.printings = res.printings.slice().sort(byRecency(s));
+    // Number search: kept in the search order (exact number, then the
+    // numbers that start with the typed digits); the first is preselected.
+    m.printings = res.printings.slice();
+    m.exact = res.exact;
+    m.mixed = new Set(m.printings.map((p) => p.cardId)).size > 1;
     m.card = W.card(s, m.printings[0].cardId);
     m.single = m.printings.length === 1;
   } else if (res.kind === 'cards') {
@@ -133,7 +137,7 @@ function model(s, sess) {
     } else m.printings = all;
   }
   if (m.printings.length) {
-    const pre = preselect(s, sess, m.printings, lockCodes);
+    const pre = m.kind === 'printings' ? m.printings[0] : preselect(s, sess, m.printings, lockCodes);
     m.pre = pre;
     m.printings = [pre].concat(m.printings.filter((p) => p !== pre));
     const every = m.printings.concat(m.others);
@@ -142,6 +146,14 @@ function model(s, sess) {
   } else m.count = 0;
   return m;
 }
+
+// The suggestions list stays open while typing, even for a single matching
+// card: the card is loaded only once it is chosen (Entrée or a click).
+const suggestOpen = (m) => ui.suggest.open && m.kind === 'cards' && m.suggestions.length > 0;
+
+// Selected card glow: same colours and logic as the search-results colour
+// glow (one colour → its glow; several colours or colourless → no glow).
+const glowKey = (card) => (card && card.colors && card.colors.length === 1 && card.colors[0] !== 'C' ? card.colors[0].toLowerCase() : null);
 
 /* ----------------------------------------------------------- formatting */
 
@@ -279,11 +291,13 @@ function setLockSlot(s, sess) {
 function floats(s, sess, m) {
   let html = '';
   // Suggestions (4.1 combobox): only when several cards match.
-  const showSuggest = ui.suggest.open && m.kind === 'cards' && m.suggestions.length > 1;
+  const showSuggest = suggestOpen(m);
   if (showSuggest) {
     html += `<div class="se-suggest" id="se-suggest" role="listbox" aria-label="Cartes trouvées">
       ${ui.suggest.hi >= 0 ? '<span class="se-suggest-ind" aria-hidden="true"></span>' : ''}
-      <p class="se-suggest-head">${m.suggestions.length} cartes correspondent · <kbd class="se-kbd se-kbd--mini">↓</kbd> puis Entrée pour en choisir une</p>
+      <p class="se-suggest-head">${m.suggestions.length === 1
+        ? '1 carte correspond · <kbd class="se-kbd se-kbd--mini">Entrée</kbd> pour la choisir'
+        : `${m.suggestions.length} cartes correspondent · <kbd class="se-kbd se-kbd--mini">↓</kbd> pour parcourir, Entrée pour choisir`}</p>
       ${m.suggestions.map((r, i) => {
         const shown = r.card.names[r.lang] || r.card.names.en;
         const alt = r.card.names.fr && r.lang !== 'fr' ? r.card.names.fr : (r.lang === 'fr' ? r.card.names.en : '');
@@ -315,11 +329,16 @@ function lockbar(s, sess) {
     const v = isCond ? sess.stickyCondition : sess.stickyLanguage;
     const label = isCond ? 'État' : 'Langue';
     const key = isCond ? 'Alt+1…7' : 'Alt+L';
-    const open = ui.pop && ui.pop.type === kind;
+    const open = !!(ui.pop && ui.pop.type === kind);
     const name = v ? (isCond ? W.condName(s, v) : W.langName(s, v)) : '';
+    // The whole control is one dropdown: a hit button covers the badge and
+    // the chevron (hover and click anywhere open the list); the badge is
+    // display only. Only the clear cross sits above the hit button.
+    const hit = `<button class="se-dd-hit" type="button" data-act="pop-${kind}" data-fk="dd-${kind}" aria-haspopup="dialog" aria-expanded="${open}" aria-labelledby="se-l-${kind} se-v-${kind}"></button>`;
+    const chev = `<span class="se-chev" aria-hidden="true">${icon('chevron')}</span>`;
     const ctl = v
-      ? `<div class="se-lockcell-ctl" data-testid="sticky-${isCond ? 'condition' : 'language'}"><span class="se-tag${isCond ? ' se-tag--cond se-cond--' + v.toLowerCase() : ''}" id="se-v-${kind}" title="${esc(name)}"><b>${v}</b><span class="se-tag-name">· ${esc(name)}</span><button class="se-tag-x" type="button" data-act="unlock-${kind}" data-fk="unlock-${kind}" aria-label="Déverrouiller ${isCond ? "l'état" : 'la langue'} (${esc(isCond ? v : name)})">${icon('x')}</button></span><button class="se-chev" type="button" data-act="pop-${kind}" data-fk="chev-${kind}" aria-haspopup="listbox" aria-expanded="${open}" aria-labelledby="se-l-${kind} se-v-${kind}" aria-label="Changer ${isCond ? "l'état verrouillé" : 'la langue verrouillée'}">${icon('chevron')}</button></div>`
-      : `<div class="se-lockcell-ctl"><button class="se-tag se-tag--empty" type="button" data-act="pop-${kind}" data-fk="empty-${kind}" aria-haspopup="listbox" aria-expanded="${open}" aria-labelledby="se-l-${kind} se-v-${kind}" data-testid="sticky-${isCond ? 'condition' : 'language'}"><span id="se-v-${kind}">À chaque ajout</span></button><button class="se-chev" type="button" data-act="pop-${kind}" data-fk="chev-${kind}" aria-label="Choisir ${isCond ? "l'état verrouillé" : 'la langue verrouillée'}">${icon('chevron')}</button></div>`;
+      ? `<div class="se-lockcell-ctl se-dd${open ? ' is-open' : ''}" data-testid="sticky-${isCond ? 'condition' : 'language'}">${hit}<span class="se-tag${isCond ? ' se-tag--cond se-cond--' + v.toLowerCase() : ''}" title="${esc(name)}"><span class="se-tag-value" id="se-v-${kind}"><b>${v}</b><span class="se-tag-name"> · ${esc(name)}</span></span><button class="se-tag-x" type="button" data-act="unlock-${kind}" data-fk="unlock-${kind}" aria-label="Déverrouiller ${isCond ? "l'état" : 'la langue'} (${esc(isCond ? v : name)})">${icon('x')}</button></span>${chev}</div>`
+      : `<div class="se-lockcell-ctl se-dd${open ? ' is-open' : ''}" data-testid="sticky-${isCond ? 'condition' : 'language'}">${hit}<span class="se-tag se-tag--empty"><span class="se-tag-value" id="se-v-${kind}">À chaque ajout</span></span>${chev}</div>`;
     const list = isCond ? s.conditions : s.languages;
     const pop = open ? `<div class="se-popover se-popover--down" role="dialog" aria-label="${label} verrouillé${isCond ? '' : 'e'}" data-pop>
       <div class="se-pop-group"><span class="se-pop-label" id="se-pl-${kind}">${isCond ? 'Verrouiller l’état' : 'Verrouiller la langue'}</span>
@@ -508,7 +527,7 @@ function tile(s, sess, m, p) {
       ${cardImg(s, p)}${sel ? `<span class="se-selected-tag" title="Sélectionnée">${icon('check')}</span>` : ''}
     </button><button class="se-peek" type="button" data-act="peek" data-id="${p.id}" data-fk="peek-${p.id}" aria-haspopup="dialog" aria-label="Voir la fiche : ${esc(desc)}">${icon('eye')}</button></div>
     <p class="se-print-caption">${setcode(p.setCode)}<span class="se-print-num">#${esc(p.number)}</span></p>
-    <p class="se-treatment">${esc(p.treatment)}</p>
+    <p class="se-treatment"${m.mixed ? ` title="${esc(cardName(s, p))}"` : ''}>${esc(m.mixed ? cardName(s, p) + (p.treatment ? ' · ' + p.treatment : '') : p.treatment)}</p>
     ${actions}
   </li>`;
 }
@@ -518,7 +537,7 @@ const FORMS = `<div class="se-forms">
     <ul class="se-forms-list">
       <li>Un nom ou son début, dans l'une des 5 langues : <span class="se-code">foudre</span> <span class="se-code">light bolt</span></li>
       <li>Un set suivi d'un nom : <span class="se-code">MH2 ragavan</span></li>
-      <li>Un code de set et un numéro : <span class="se-code">MH2 138</span></li>
+      <li>Un code de set et un numéro, ou son début : <span class="se-code">MH2 138</span> <span class="se-code">MH2 13</span></li>
     </ul>
     <p>Les fautes de frappe ne sont pas corrigées : vérifiez l'orthographe du nom.</p>
   </div>`;
@@ -535,11 +554,16 @@ const pickerHead = (m) => `<h2 class="se-panel-title" id="se-picker-title">Versi
 function pickerItems(s, sess, m) {
   const g = m.group;
   let notes = '';
+  const num = m.kind === 'printings' ? ui.query.trim().split(/\s+/).pop() : '';
+  let top = '';
   if (m.single && m.why === 'number' && g) notes = `<li class="se-picker-notes" data-key="note-single"><p>Seule version n° ${esc(m.printings[0].number)} dans ${esc(g.label)}. Entrée l'ajoute directement.</p></li>`;
   else if (m.single) notes = `<li class="se-picker-notes" data-key="note-single"><p>Une seule version correspond. Entrée l'ajoute directement.</p></li>`;
+  else if (m.kind === 'printings' && m.exact === 1) notes = `<li class="se-picker-notes" data-key="note-partial"><p>Le n° ${esc(num)} exact est en premier : Entrée l'ajoute. Les autres numéros commençant par ${esc(num)} suivent.</p></li>`;
+  else if (m.kind === 'printings' && !m.exact) top = `<li class="se-picker-notes se-picker-notes--top" data-key="note-partial"><p>Aucun n° ${esc(num)} exact : numéros commençant par ${esc(num)}. Choisissez la version (Entrée puis flèches).</p></li>`;
+  else if (m.kind === 'printings') top = `<li class="se-picker-notes se-picker-notes--top" data-key="note-partial"><p>Plusieurs versions n° ${esc(num)} : choisissez la bonne (Entrée puis flèches).</p></li>`;
   const noneInLock = m.noneInLock ? `<li class="se-picker-notes se-picker-notes--top" data-key="note-none"><p>Aucune version dans ${esc(g.label)} : versions des autres sets.</p></li>` : '';
   const others = m.others.length ? `<li class="se-picker-notes" data-key="note-others"><p>Hors set verrouillé (${esc(g.label)})</p></li>${m.others.map((p) => tile(s, sess, m, p)).join('')}` : '';
-  return noneInLock + m.printings.map((p) => tile(s, sess, m, p)).join('') + notes + others;
+  return noneInLock + top + m.printings.map((p) => tile(s, sess, m, p)).join('') + notes + others;
 }
 
 function sessionLine(s, l, latest) {
@@ -645,7 +669,7 @@ function render() {
   const input = $('#se-entry');
   if (input.value !== ui.query) input.value = ui.query;
   input.placeholder = m.lockCodes ? 'N° de collection (ou nom)…' : 'Nom ou code + numéro (ex. MH3 123)';
-  const sugOpen = ui.suggest.open && m.kind === 'cards' && m.suggestions.length > 1;
+  const sugOpen = suggestOpen(m);
   input.setAttribute('aria-expanded', String(sugOpen));
   if (sugOpen && ui.suggest.hi >= 0) input.setAttribute('aria-activedescendant', 'se-sg-' + ui.suggest.hi); else input.removeAttribute('aria-activedescendant');
   if (m.kind === 'none') input.setAttribute('aria-describedby', 'se-notfound-title'); else input.removeAttribute('aria-describedby');
@@ -658,6 +682,8 @@ function render() {
 
   const st = $('#se-stage');
   const open = st.classList.contains('is-open');
+  const glow = m.selected ? glowKey(W.card(s, m.selected.cardId)) : null;
+  if (glow) st.dataset.glow = glow; else delete st.dataset.glow;
   if (m.selected) {
     const r = stage(s, sess, m);
     st.className = 'se-panel se-stage' + (r.big ? ' se-stage--large' : '') + (open ? ' is-open' : '');
@@ -675,7 +701,7 @@ function render() {
     if (!pk.querySelector(':scope > .se-picker-grid')) pk.innerHTML = '<div class="se-panel-head"></div><ul class="se-picker-grid" id="se-picker-list"></ul>';
     patch(pk.querySelector('.se-panel-head'), pickerHead(m));
     const ul = pk.querySelector('.se-picker-grid');
-    ul.setAttribute('aria-label', 'Versions de ' + m.card.names.en);
+    ul.setAttribute('aria-label', m.mixed ? 'Versions dont le numéro commence par ' + ui.query.trim().split(/\s+/).pop() : 'Versions de ' + m.card.names.en);
     addedTiles = keyedPatch(ul, pickerItems(s, sess, m), false);
     if (m.card.id !== ui.lastCardId) ul.scrollTop = 0;
   } else patch(pk, pickerEmpty(m));
@@ -819,6 +845,8 @@ function captureSource(sourceEl, printingId, finish) {
     btnRect: visible(btn) ? btn.getBoundingClientRect() : null,
     imgRect: visible(img) ? img.getBoundingClientRect() : null,
     img: visible(img) ? img.cloneNode(true) : null,
+    // The flying card keeps the colour glow of the stage.
+    glow: getComputedStyle(document.querySelector('#se-stage') || document.body).getPropertyValue('--se-glow'),
   };
 }
 
@@ -855,6 +883,7 @@ function fly(src, target) {
   g.setAttribute('aria-hidden', 'true');
   if (g.tagName === 'IMG') g.alt = '';
   Object.assign(g.style, { left: f.left + 'px', top: f.top + 'px', width: f.width + 'px', height: f.height + 'px' });
+  if (src.glow) g.style.setProperty('--se-glow', src.glow);
   document.body.appendChild(g);
   const dx = to.left + to.width / 2 - (f.left + f.width / 2);
   const dy = to.top + to.height / 2 - (f.top + f.height / 2);
@@ -1162,20 +1191,32 @@ function afterB(snap, m, addedTiles) {
 
 const focusEntry = () => { const i = $('#se-entry'); if (i) i.focus({ preventScroll: true }); };
 
-function afterAdd(msg) {
-  ui.query = '';
-  ui.chosenCardId = null;
-  ui.selectedId = null;
-  ui.priceOverride = null;
+// After an add the card stays selected (query, chosen card, version, manual
+// price and the open fiche are kept) so the same card can be added again at
+// once. When the add came from the field, its text is selected: typing the
+// next card replaces it. A set aside (`keep` false) still clears the field.
+function afterAdd(msg, keep, printingId) {
+  const fromField = !document.activeElement || document.activeElement === document.body || document.activeElement.id === 'se-entry';
+  if (keep) {
+    const m = ui.m;
+    if (printingId && m && m.printings.concat(m.others).some((p) => p.id === printingId)) ui.selectedId = printingId;
+  } else {
+    ui.query = '';
+    ui.chosenCardId = null;
+    ui.selectedId = null;
+    ui.priceOverride = null;
+    closeModal(false);
+  }
   ui.editingPrice = false;
   ui.multi.qty = 1;
   ui.suggest = { open: false, hi: -1 };
   ui.pop = null;
   ui.announce = msg;
-  closeModal(false);
   syncAddFromLocks(openSession(S()), true);
   render();
-  focusEntry();
+  if (!keep || fromField) { focusEntry(); const i = $('#se-entry'); if (i && keep) i.select(); }
+  // The control used is gone (tile popover closed): focus the selected version.
+  else if (!document.activeElement || document.activeElement === document.body) focusVersions();
 }
 
 // One add (8.9 "Adding"): the copy enters the stock at once; the same
@@ -1201,7 +1242,7 @@ function addCopies(printingId, finish, qty, cond, lang, opts) {
       se.lines.push({ id, kind: 'add', printingId, finish, condition: cond, language: lang, quantity: qty, at, status: 'failed', stockLineId: null, price: override });
       ui.fx = { type: 'add', failed: true, lineId: id };
     });
-    afterAdd('Échec de l’ajout : ' + label + '. La ligne reste dans la session avec « Réessayer ».');
+    afterAdd('Échec de l’ajout : ' + label + '. La ligne reste dans la session avec « Réessayer ».', true, printingId);
     return;
   }
   SITE.update((st) => {
@@ -1227,7 +1268,7 @@ function addCopies(printingId, finish, qty, cond, lang, opts) {
     se.lastAddAt = at;
     st.auditLog.push({ id: W.uid('au'), at, staffId: st.session.staffId, type: 'stock.add', detail: 'Ajout : ' + label, stockLineId: sl.id, sessionId: se.id });
   });
-  afterAdd('Ajouté : ' + label);
+  afterAdd('Ajouté : ' + label, true, printingId);
 }
 
 function undoLast() {
@@ -1513,7 +1554,7 @@ function moveSelection(d) {
 
 function onEntryKey(e) {
   const m = ui.m || {};
-  const sugOpen = ui.suggest.open && m.kind === 'cards' && m.suggestions.length > 1;
+  const sugOpen = suggestOpen(m);
   if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
     e.preventDefault();
     const d = e.key === 'ArrowDown' ? 1 : -1;
@@ -1528,22 +1569,46 @@ function onEntryKey(e) {
   if (e.key === 'Enter') {
     e.preventDefault();
     if (m.kind === 'none') { if (e.ctrlKey || e.metaKey) setAside(); return; }
-    if (sugOpen && ui.suggest.hi >= 0) { chooseCard(m.suggestions[ui.suggest.hi].card.id); return; }
-    if (!m.selected) return;
-    const p = m.selected;
-    const f = e.shiftKey ? specialFinish(p) : mainFinish(p);
-    if (!f) { ui.announce = 'Cette version n’existe pas dans cette finition.'; render(); return; }
-    if (!ui.add.cond || !ui.add.lang) { ui.announce = 'Choisissez un état et une langue pour ajouter.'; render(); return; }
-    addCopies(p.id, f, 1, ui.add.cond, ui.add.lang);
+    // Autocomplete: Entrée loads the highlighted card (or the only / first
+    // one) and moves focus to the Versions; it never adds. Once the card is
+    // chosen, Entrée in the field adds the stage version as before. An exact
+    // code + number (kind 'printings') is not an autocomplete: Entrée adds.
+    if (sugOpen) { chooseCard(m.suggestions[Math.max(0, ui.suggest.hi)].card.id); return; }
+    if (m.kind === 'cards' && m.card && ui.chosenCardId !== m.card.id) { chooseCard(m.card.id); return; }
+    // Number search: Entrée adds at once only for one exact number (the fast
+    // set-lock loop) or a version already picked; partial numbers only →
+    // focus goes to the Versions to pick one.
+    if (m.kind === 'printings' && m.exact !== 1 && !ui.selectedId && !m.single) { focusVersions(); return; }
+    addFromKey(m.selected, e.shiftKey);
   }
 }
 
+// Entrée / Maj+Entrée: +1 (or Foil +1) of a version with the "Pour cet
+// ajout" values, from the field or from a focused tile of the Versions.
+function addFromKey(p, shift) {
+  if (!p) return;
+  const f = shift ? specialFinish(p) : mainFinish(p);
+  if (!f) { ui.announce = 'Cette version n’existe pas dans cette finition.'; render(); return; }
+  if (!ui.add.cond || !ui.add.lang) { ui.announce = 'Choisissez un état et une langue pour ajouter.'; render(); return; }
+  addCopies(p.id, f, 1, ui.add.cond, ui.add.lang);
+}
+
+// The chosen card is loaded (not added); focus goes to its selected version
+// in the Versions grid so the arrows work at once.
 function chooseCard(id) {
   ui.chosenCardId = id;
   ui.selectedId = null;
   ui.suggest = { open: false, hi: -1 };
   render();
-  focusEntry();
+  focusVersions();
+}
+
+function focusVersions() {
+  const m = ui.m;
+  const b = m && m.selected && $(`[data-fk="sel-${CSS.escape(m.selected.id)}"]`);
+  if (!b) { focusEntry(); return; }
+  b.focus({ preventScroll: true });
+  b.scrollIntoView({ block: 'nearest' });
 }
 
 // Arrow keys inside the Versions grid (roving focus over the preview buttons).
@@ -1685,6 +1750,11 @@ document.addEventListener('keydown', (e) => {
   if (ui.view === 'resume' && e.key === 'Enter' && !inText && !e.target.closest('button, a')) { e.preventDefault(); $('[data-act="resume"]').click(); return; }
   if (ui.view === 'summary' && e.key === 'Enter' && !e.target.closest('button, a')) { e.preventDefault(); $('[data-act="start-after-summary"]').click(); return; }
   if (ui.view !== 'entry' || !sess) return;
+  // Entrée / Maj+Entrée on a focused version adds it (the keys shown on the
+  // stage targets), so the loop stays on the keyboard: type, Entrée, arrows,
+  // Entrée. While a session line is edited, Entrée only selects the tile.
+  const tileBtn = e.key === 'Enter' && !ui.editLineId && e.target.closest && e.target.closest('.se-print-select');
+  if (tileBtn) { e.preventDefault(); ui.selectedId = tileBtn.dataset.id; addFromKey(W.printing(s, tileBtn.dataset.id), e.shiftKey); return; }
   onGridKey(e);
   if (e.key === 'Escape') {
     if (ui.pop) { const back = ui.pop; ui.pop = null; render(); const f = $(back.type === 'tile' ? `[data-fk="trigger-${CSS.escape(back.id)}"]` : back.type === 'setlock' ? '[data-act="pop-setlock"]' : `[data-act="pop-${back.type}"]`); if (f) f.focus(); e.preventDefault(); return; }
@@ -1705,7 +1775,7 @@ document.addEventListener('keydown', (e) => {
 });
 
 function showHelp() {
-  toast('Raccourcis : Entrée +1 · Maj+Entrée Foil +1 · ↑↓←→ versions · Alt+S set · Alt+1…7 état · Alt+L langue · Ctrl+Z annuler · Ctrl+Entrée mettre de côté');
+  toast('Raccourcis : Entrée choisir la carte, puis Entrée +1 sur la version · Maj+Entrée Foil +1 · ↑↓←→ versions · Alt+S set · Alt+1…7 état · Alt+L langue · Ctrl+Z annuler · Ctrl+Entrée mettre de côté');
 }
 SITE.on('help', showHelp);
 
