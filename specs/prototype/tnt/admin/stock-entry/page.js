@@ -87,11 +87,24 @@ function newSession(prev) {
   return openSession(S()) || s;
 }
 
-function syncAddFromLocks(sess, keepUnlocked) {
+// "Pour cet ajout" values given by the locks: a locked value wins; an
+// unlocked one keeps the current choice (or the last add's, 4.5).
+function lockVals(sess, keepUnlocked) {
   const last = lastOk(sess);
-  ui.add.cond = sess.stickyCondition || (keepUnlocked ? ui.add.cond : null) || (last ? last.condition : null);
-  ui.add.lang = sess.stickyLanguage || (keepUnlocked ? ui.add.lang : null) || (last ? last.language : null);
+  return {
+    cond: sess.stickyCondition || (keepUnlocked ? ui.add.cond : null) || (last ? last.condition : null),
+    lang: sess.stickyLanguage || (keepUnlocked ? ui.add.lang : null) || (last ? last.language : null),
+  };
 }
+function syncAddFromLocks(sess, keepUnlocked) {
+  Object.assign(ui.add, lockVals(sess, keepUnlocked));
+}
+// A value changed on the stage (état, langue) overrides the lock for the
+// printing on the stage only: it stays for every add of that printing in a
+// row, and the locks apply again once another version or card is shown
+// (render() resets ui.add when the stage printing changes). Any other
+// printing (a tile's +1, Entrée on a tile) adds with the lock values.
+const addVals = (printingId) => (printingId && printingId === ui.addFor ? ui.add : lockVals(openSession(S()), true));
 
 /* ------------------------------------------------------- search → model */
 
@@ -195,7 +208,7 @@ function viewResume(s, sess) {
       <span class="se-setlock se-setlock--inert" aria-hidden="true">${icon('unlock')}<span class="se-setlock-label">Verrouiller un set</span><kbd class="se-kbd se-kbd--label">Alt+S</kbd>${icon('chevron')}</span>
       <div class="se-search-field">
         ${icon('search')}
-        <input class="se-input" type="text" placeholder="Nom ou code + numéro (ex. MH3 123)" aria-label="Carte" autocomplete="off" disabled data-testid="stock-entry-field">
+        <input class="se-input" type="text" placeholder="Nom, numéro ou code + numéro (ex. MH3 123)" aria-label="Carte" autocomplete="off" disabled data-testid="stock-entry-field">
       </div>
     </section>
     <div class="se-resume-wrap">
@@ -264,7 +277,7 @@ function entryShell() {
       <span class="se-slot" id="r-setlock"></span>
       <div class="se-search-field">
         ${icon('search')}
-        <input id="se-entry" class="se-input" type="text" placeholder="Nom ou code + numéro (ex. MH3 123)" aria-label="Carte" autocomplete="off" spellcheck="false"
+        <input id="se-entry" class="se-input" type="text" placeholder="Nom, numéro ou code + numéro (ex. MH3 123)" aria-label="Carte" autocomplete="off" spellcheck="false"
           role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="se-suggest" data-testid="stock-entry-field">
         <span class="se-search-count" id="r-count" aria-live="polite"></span>
       </div>
@@ -290,7 +303,7 @@ function setLockSlot(s, sess) {
 
 function floats(s, sess, m) {
   let html = '';
-  // Suggestions (4.1 combobox): only when several cards match.
+  // Suggestions (4.1 combobox): open as soon as one card matches (D38).
   const showSuggest = suggestOpen(m);
   if (showSuggest) {
     html += `<div class="se-suggest" id="se-suggest" role="listbox" aria-label="Cartes trouvées">
@@ -338,12 +351,12 @@ function lockbar(s, sess) {
     const chev = `<span class="se-chev" aria-hidden="true">${icon('chevron')}</span>`;
     const ctl = v
       ? `<div class="se-lockcell-ctl se-dd${open ? ' is-open' : ''}" data-testid="sticky-${isCond ? 'condition' : 'language'}">${hit}<span class="se-tag${isCond ? ' se-tag--cond se-cond--' + v.toLowerCase() : ''}" title="${esc(name)}"><span class="se-tag-value" id="se-v-${kind}"><b>${v}</b><span class="se-tag-name"> · ${esc(name)}</span></span><button class="se-tag-x" type="button" data-act="unlock-${kind}" data-fk="unlock-${kind}" aria-label="Déverrouiller ${isCond ? "l'état" : 'la langue'} (${esc(isCond ? v : name)})">${icon('x')}</button></span>${chev}</div>`
-      : `<div class="se-lockcell-ctl se-dd${open ? ' is-open' : ''}" data-testid="sticky-${isCond ? 'condition' : 'language'}">${hit}<span class="se-tag se-tag--empty"><span class="se-tag-value" id="se-v-${kind}">À chaque ajout</span></span>${chev}</div>`;
+      : `<div class="se-lockcell-ctl se-dd${open ? ' is-open' : ''}" data-testid="sticky-${isCond ? 'condition' : 'language'}">${hit}<span class="se-tag se-tag--empty"><span class="se-tag-value" id="se-v-${kind}">Non verrouillé</span></span>${chev}</div>`;
     const list = isCond ? s.conditions : s.languages;
     const pop = open ? `<div class="se-popover se-popover--down" role="dialog" aria-label="${label} verrouillé${isCond ? '' : 'e'}" data-pop>
       <div class="se-pop-group"><span class="se-pop-label" id="se-pl-${kind}">${isCond ? 'Verrouiller l’état' : 'Verrouiller la langue'}</span>
       <div class="se-chipgrid${isCond ? '' : ' se-chipgrid--lang'}" role="radiogroup" aria-labelledby="se-pl-${kind}">${list.map((x) => `<button class="se-chip${isCond ? ' se-cond--' + x.code.toLowerCase() : ''}" type="button" role="radio" aria-checked="${v === x.code}" title="${esc(x.name)}" data-act="lock-${kind}" data-v="${x.code}" data-fk="lock-${kind}-${x.code}">${x.code}</button>`).join('')}</div></div>
-      ${v ? `<button class="se-btn-secondary" type="button" data-act="unlock-${kind}">À chaque ajout (déverrouiller)</button>` : ''}
+      ${v ? `<button class="se-btn-secondary" type="button" data-act="unlock-${kind}">Déverrouiller</button>` : ''}
     </div>` : '';
     return `<div class="se-lockcell se-lockcell--anchor"><span class="se-control-label" id="se-l-${kind}">${icon(v ? 'lock' : 'unlock')}${label} <kbd class="se-kbd se-kbd--label">${key}</kbd></span>${ctl}${pop}</div>`;
   };
@@ -402,12 +415,13 @@ function stageEmpty(s, sess, m) {
         <button class="se-add-primary" type="button" data-act="set-aside" data-testid="set-aside" data-fk="set-aside"><span class="se-add-text"><span class="se-add-big">Mettre de côté</span><span class="se-add-sub">Texte saisi : « ${esc(ui.query.trim())} »</span></span><kbd class="se-kbd">Ctrl+Entrée</kbd></button>
       </div>`;
   }
-  // Prototype addition: the empty field (after every add the field is
-  // cleared, 8.9) reuses the not-found block layout.
+  // Prototype addition: the empty field (start, after a set aside or once
+  // the user clears it; an add keeps the card, D37) reuses the not-found
+  // block layout.
   const g = lockGroup(s, sess);
   return `<div class="se-notfound">
       <h2 class="se-notfound-title" id="se-notfound-title">Carte suivante</h2>
-      <p class="se-notfound-text">${g ? `Set verrouillé : ${esc(g.label)}. Tapez le numéro de collection (ou un nom), puis Entrée.` : 'Tapez quelques lettres du nom (dans l’une des 5 langues) ou un code de set et un numéro, puis cliquez « +1 » sur la bonne version ou appuyez sur Entrée.'}</p>
+      <p class="se-notfound-text">${g ? `Set verrouillé : ${esc(g.label)}. Tapez le numéro de collection (ou un nom), puis Entrée.` : 'Tapez quelques lettres du nom (dans l’une des 5 langues), un numéro de collection ou un code de set et un numéro, puis cliquez « +1 » sur la bonne version ou appuyez sur Entrée.'}</p>
     </div>`;
 }
 
@@ -423,11 +437,13 @@ function stage(s, sess, m) {
   const locked = { cond: sess.stickyCondition, lang: sess.stickyLanguage };
   const ready = !!(vals.cond && vals.lang);
   const big = m.single && !editing;
+  const overridden = !editing && ((locked.cond && vals.cond !== locked.cond) || (locked.lang && vals.lang !== locked.lang));
 
   let sub;
   if (editing) sub = 'Modification de la ligne de la session : état, langue, finition, quantité et prix.';
-  else if (locked.cond && locked.lang) sub = `Modifiable à la volée. Le verrou (${locked.cond} · ${locked.lang}) reste actif pour les suivants.`;
-  else if (locked.cond || locked.lang) sub = `Modifiable à la volée. Le verrou (${locked.cond || locked.lang}) reste actif pour les suivants ; ${locked.cond ? 'la langue' : "l'état"} se choisit à chaque ajout.`;
+  else if (overridden) sub = `Différent du verrou (${[locked.cond, locked.lang].filter(Boolean).join(' · ')}) : gardé pour les ajouts suivants de cette version. Le verrou revient dès que vous changez de version ou de carte.`;
+  else if (locked.cond && locked.lang) sub = `Modifiable à la volée : le changement reste pour les ajouts suivants de cette version. Le verrou (${locked.cond} · ${locked.lang}) revient à la version ou carte suivante.`;
+  else if (locked.cond || locked.lang) sub = `Modifiable à la volée : le changement reste pour les ajouts suivants de cette version, puis le verrou (${locked.cond || locked.lang}) revient ; ${locked.cond ? 'la langue' : "l'état"} se choisit à chaque ajout.`;
   else if (ready) sub = `Rien n'est verrouillé : valeurs reprises du dernier ajout (${vals.cond} · ${vals.lang}), à confirmer à chaque ajout.`;
   else sub = "Rien n'est verrouillé : l'état et la langue se choisissent à chaque ajout.";
   const missing = !vals.cond && !vals.lang ? 'un état et une langue' : !vals.cond ? 'un état' : 'une langue';
@@ -505,7 +521,7 @@ function tile(s, sess, m, p) {
   const sel = m.selected && m.selected.id === p.id;
   const pre = m.pre && m.pre.id === p.id;
   const fullyLocked = sess.stickyCondition && sess.stickyLanguage;
-  const v = ui.add;
+  const v = addVals(p.id);
   const desc = `${p.setCode} #${p.number}${p.treatment ? ' ' + p.treatment : ''}${pre ? ', version présélectionnée' : ''}`;
   let actions;
   if (fullyLocked) {
@@ -538,6 +554,7 @@ const FORMS = `<div class="se-forms">
       <li>Un nom ou son début, dans l'une des 5 langues : <span class="se-code">foudre</span> <span class="se-code">light bolt</span></li>
       <li>Un set suivi d'un nom : <span class="se-code">MH2 ragavan</span></li>
       <li>Un code de set et un numéro, ou son début : <span class="se-code">MH2 138</span> <span class="se-code">MH2 13</span></li>
+      <li>Un numéro de collection ou son début, dans tous les sets : <span class="se-code">138</span> <span class="se-code">13</span></li>
     </ul>
     <p>Les fautes de frappe ne sont pas corrigées : vérifiez l'orthographe du nom.</p>
   </div>`;
@@ -558,6 +575,7 @@ function pickerItems(s, sess, m) {
   let top = '';
   if (m.single && m.why === 'number' && g) notes = `<li class="se-picker-notes" data-key="note-single"><p>Seule version n° ${esc(m.printings[0].number)} dans ${esc(g.label)}. Entrée l'ajoute directement.</p></li>`;
   else if (m.single) notes = `<li class="se-picker-notes" data-key="note-single"><p>Une seule version correspond. Entrée l'ajoute directement.</p></li>`;
+  else if (m.why === 'number-all') top = `<li class="se-picker-notes se-picker-notes--top" data-key="note-partial"><p>Tous les sets : ${m.exact ? `n° ${esc(num)} exact en premier, puis les numéros` : 'numéros'} commençant par ${esc(num)}. Choisissez la version (Entrée puis flèches) ou verrouillez un set (Alt+S).</p></li>`;
   else if (m.kind === 'printings' && m.exact === 1) notes = `<li class="se-picker-notes" data-key="note-partial"><p>Le n° ${esc(num)} exact est en premier : Entrée l'ajoute. Les autres numéros commençant par ${esc(num)} suivent.</p></li>`;
   else if (m.kind === 'printings' && !m.exact) top = `<li class="se-picker-notes se-picker-notes--top" data-key="note-partial"><p>Aucun n° ${esc(num)} exact : numéros commençant par ${esc(num)}. Choisissez la version (Entrée puis flèches).</p></li>`;
   else if (m.kind === 'printings') top = `<li class="se-picker-notes se-picker-notes--top" data-key="note-partial"><p>Plusieurs versions n° ${esc(num)} : choisissez la bonne (Entrée puis flèches).</p></li>`;
@@ -665,10 +683,15 @@ function render() {
   const editLine = ui.editLineId && sess.lines.find((l) => l.id === ui.editLineId);
   if (editLine) { m.selected = W.printing(s, editLine.printingId); m.single = false; }
   else if (ui.editLineId) { ui.editLineId = null; ui.edit = null; }
+  // Another version or card on the stage: the locks apply again.
+  if (!editLine) {
+    const shown = m.selected ? m.selected.id : null;
+    if (shown !== ui.addFor) { if (ui.addFor !== undefined) syncAddFromLocks(sess, true); ui.addFor = shown; }
+  }
   ui.m = m;
   const input = $('#se-entry');
   if (input.value !== ui.query) input.value = ui.query;
-  input.placeholder = m.lockCodes ? 'N° de collection (ou nom)…' : 'Nom ou code + numéro (ex. MH3 123)';
+  input.placeholder = m.lockCodes ? 'N° de collection (ou nom)…' : 'Nom, numéro ou code + numéro (ex. MH3 123)';
   const sugOpen = suggestOpen(m);
   input.setAttribute('aria-expanded', String(sugOpen));
   if (sugOpen && ui.suggest.hi >= 0) input.setAttribute('aria-activedescendant', 'se-sg-' + ui.suggest.hi); else input.removeAttribute('aria-activedescendant');
@@ -871,9 +894,9 @@ function burst(rect, label) {
 
 // The card flies to its session line (or to the « Session » button below
 // 1024px, where the session is a drawer); the thumbnail lands with a pop.
-function fly(src, target) {
+function fly(src, target, toRect) {
   if (!src || !src.img || !src.imgRect || !target || !target.isConnected) return;
-  const to = target.getBoundingClientRect();
+  const to = toRect || target.getBoundingClientRect();
   if (!to.width) return;
   const T = SITE.tok();
   const f = src.imgRect;
@@ -936,6 +959,21 @@ function runFx(fx, now) {
     if (fx.merged) { const q = li.querySelector('.se-line-qty'); if (q) q.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.35)' }, { transform: 'scale(1)' }], { duration: T.slow, easing: T.easeOut }); }
     if (list.scrollTop > 0) list.scrollTo({ top: 0, behavior: 'smooth' });
   }
+  // Where the thumbnail lands: a line merged from far down the list is
+  // still sliding from its old place (FLIP transform, maybe below the
+  // visible part) and the list is scrolling back to the top, so aim at the
+  // line's final place (layout position, list at the top), not its
+  // current rect.
+  let toRect = null;
+  if (li && !mqOne.matches) {
+    const thumb = li.querySelector('.se-line-thumb');
+    if (thumb) {
+      const lr = list.getBoundingClientRect();
+      const tr = thumb.getBoundingClientRect();
+      const dy = lr.top + list.clientTop + li.offsetTop - li.getBoundingClientRect().top;
+      toRect = { left: tr.left, top: tr.top + dy, width: tr.width, height: tr.height };
+    }
+  }
   if (li && fx.failed) {
     // Failed add: the line shakes once and its « Échec » badge pops (batch C).
     li.animate([{ transform: 'none' }, { transform: 'translateX(-6px)' }, { transform: 'translateX(5px)' }, { transform: 'translateX(-3px)' }, { transform: 'translateX(2px)' }, { transform: 'none' }], { duration: T.slow + 60, delay: T.slow - 40, easing: T.easeOut });
@@ -945,7 +983,7 @@ function runFx(fx, now) {
   if (fx.type === 'add' && !fx.failed && fx.src) {
     burst(fx.src.btnRect, fx.label);
     const target = mqOne.matches ? $('#se-last .se-session-open') : li && li.querySelector('.se-line-thumb');
-    fly(fx.src, target);
+    fly(fx.src, target, mqOne.matches ? null : toRect);
   }
   if (fx.type === 'aside' && fx.src) burst(fx.src.btnRect, 'Mis de côté');
   tweenKpis(ui.prevTotals, now);
@@ -1212,7 +1250,8 @@ function afterAdd(msg, keep, printingId) {
   ui.suggest = { open: false, hi: -1 };
   ui.pop = null;
   ui.announce = msg;
-  syncAddFromLocks(openSession(S()), true);
+  // The "Pour cet ajout" values are kept: the same printing can be added
+  // again with them; render() puts the locks back for another printing.
   render();
   if (!keep || fromField) { focusEntry(); const i = $('#se-entry'); if (i && keep) i.select(); }
   // The control used is gone (tile popover closed): focus the selected version.
@@ -1578,7 +1617,9 @@ function onEntryKey(e) {
     // Number search: Entrée adds at once only for one exact number (the fast
     // set-lock loop) or a version already picked; partial numbers only →
     // focus goes to the Versions to pick one.
-    if (m.kind === 'printings' && m.exact !== 1 && !ui.selectedId && !m.single) { focusVersions(); return; }
+    // A bare number without a set lock searches every set: Entrée never
+    // guesses the set, it adds only a single matching version.
+    if (m.kind === 'printings' && (m.exact !== 1 || m.why === 'number-all') && !ui.selectedId && !m.single) { focusVersions(); return; }
     addFromKey(m.selected, e.shiftKey);
   }
 }
@@ -1589,8 +1630,9 @@ function addFromKey(p, shift) {
   if (!p) return;
   const f = shift ? specialFinish(p) : mainFinish(p);
   if (!f) { ui.announce = 'Cette version n’existe pas dans cette finition.'; render(); return; }
-  if (!ui.add.cond || !ui.add.lang) { ui.announce = 'Choisissez un état et une langue pour ajouter.'; render(); return; }
-  addCopies(p.id, f, 1, ui.add.cond, ui.add.lang);
+  const v = addVals(p.id);
+  if (!v.cond || !v.lang) { ui.announce = 'Choisissez un état et une langue pour ajouter.'; render(); return; }
+  addCopies(p.id, f, 1, v.cond, v.lang);
 }
 
 // The chosen card is loaded (not added); focus goes to its selected version
@@ -1670,7 +1712,8 @@ document.addEventListener('click', (e) => {
     case 'open-session': if (ui.modal === 'session') closeModal(true); else openModal('session', t); break;
     case 'add': {
       const qty = Number(t.dataset.qty) || 1;
-      addCopies(id, t.dataset.finish, qty, ui.add.cond, ui.add.lang, { source: t });
+      const v = addVals(id);
+      addCopies(id, t.dataset.finish, qty, v.cond, v.lang, { source: t });
       break;
     }
     case 'add-val': ui.add[t.dataset.kind] = t.dataset.v; render(); break;
@@ -1686,15 +1729,17 @@ document.addEventListener('click', (e) => {
     }
     case 'pop-tile':
       if (ui.pop && ui.pop.type === 'tile' && ui.pop.id === id) ui.pop = null;
-      else { ui.pop = { type: 'tile', id }; ui.popVals = { cond: ui.add.cond, lang: ui.add.lang }; }
+      else { ui.pop = { type: 'tile', id }; ui.popVals = Object.assign({}, addVals(id)); }
       render();
       if (ui.pop) { const c = $('[data-pop] [aria-checked="true"], [data-pop] .se-chip'); if (c) c.focus(); }
       break;
     case 'pop-val': ui.popVals[t.dataset.kind] = t.dataset.v; render(); break;
     case 'pop-add': {
       const v = ui.popVals;
+      // The popover values become the stage values of that printing, kept
+      // for its next adds like a change made on the stage.
       ui.add.cond = v.cond; ui.add.lang = v.lang;
-      ui.selectedId = id;
+      ui.selectedId = id; ui.addFor = id;
       addCopies(id, t.dataset.finish, 1, v.cond, v.lang, { source: t });
       break;
     }

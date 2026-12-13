@@ -104,6 +104,7 @@ const SPRITE = `
   <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
   <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3 2 21h20L12 3z"/><path d="M12 10v5M12 18h.01"/></symbol>
   <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></symbol>
+  <symbol id="i-keyboard" viewBox="0 0 24 24"><rect x="2.5" y="6" width="19" height="12" rx="2"/><path d="M6.5 10h.01M10 10h.01M14 10h.01M17.5 10h.01M8 14h8"/></symbol>
   <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17h.01"/></symbol>
   <symbol id="i-trend-up" viewBox="0 0 24 24"><path d="M3.5 17l6-6 4 4 7-8"/><path d="M15 7h5.5v5.5"/></symbol>
   <symbol id="i-trend-down" viewBox="0 0 24 24"><path d="M3.5 7l6 6 4-4 7 8"/><path d="M15 17h5.5v-5.5"/></symbol>
@@ -143,7 +144,7 @@ const FRAMES = {
     <button class="se-palette-btn" type="button" data-testid="command-palette-trigger" aria-label="Rechercher ou agir (Ctrl+K)" data-palette>
       ${icon('search')}<span class="se-palette-label">Rechercher ou agir…</span><kbd class="se-kbd">Ctrl K</kbd>
     </button>
-    <button class="se-tool-btn se-help-btn" type="button" aria-label="Raccourcis clavier (?)" data-help>${icon('help')}<span class="se-tool-label">Raccourcis</span><kbd class="se-kbd">?</kbd></button>
+    <button class="se-tool-btn se-help-btn" type="button" aria-label="Raccourcis clavier (?)" data-help>${icon('keyboard')}<span class="se-tool-label">Raccourcis</span><kbd class="se-kbd">?</kbd></button>
     <button class="se-tool-btn" type="button" aria-label="Menu utilisateur : ${esc(me.name)}, ${isAdmin ? 'admin' : 'équipe'}" data-user><span class="se-avatar" aria-hidden="true">${esc(me.initials)}</span><span class="se-user-name">${esc(me.name)}</span><span class="se-role">${isAdmin ? 'Admin' : 'Équipe'}</span></button>
   </div>
 </header>`;

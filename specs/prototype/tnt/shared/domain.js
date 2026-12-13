@@ -69,7 +69,7 @@ const isNumberToken = (t) => /^\d+[a-z★]*$/.test(t);
 
 /* search(s, query, { lockCodes }) →
    { kind: 'empty' }
-   { kind: 'printings', printings, exact, why: 'number' | 'code-number' }   exact then partial numbers
+   { kind: 'printings', printings, exact, why: 'number' | 'number-all' | 'code-number' }   exact then partial numbers
    { kind: 'cards', results: [{ card, lang, rank }] }                 best first
    { kind: 'none' }
    rank: 0 exact name, 1 name prefix, 2 name words, 3 other fields (4.1). */
@@ -92,6 +92,13 @@ function search(s, query, opts) {
   if (lockCodes && toks.length === 1 && isNumberToken(toks[0])) {
     const r = byNumber(s.printings.filter((p) => lockCodes.includes(p.setCode)), toks[0]);
     return r.printings.length ? { kind: 'printings', printings: r.printings, exact: r.exact, why: 'number' } : { kind: 'none' };
+  }
+  // A bare number without a set lock: every set (prototype extension of
+  // 4.1), exact numbers first (most recent set first), then by number.
+  if (!lockCodes && toks.length === 1 && isNumberToken(toks[0])) {
+    const rel = (p) => (I.set.get(p.setCode) || {}).releasedAt || '';
+    const r = byNumber(s.printings.slice().sort((a, b) => rel(b).localeCompare(rel(a))), toks[0]);
+    if (r.printings.length) return { kind: 'printings', printings: r.printings, exact: r.exact, why: 'number-all' };
   }
   // Set code + collector number: the exact printing first (4.1).
   if (toks.length === 2 && I.set.has(toks[0].toUpperCase()) && isNumberToken(toks[1])) {
@@ -193,14 +200,33 @@ const dayFmt = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'short'
 const timeFmt = new Intl.DateTimeFormat('fr-FR', { hour: '2-digit', minute: '2-digit' });
 const dayShort = (iso) => dayFmt.format(new Date(iso));
 const dayTime = (iso) => dayFmt.format(new Date(iso)) + ' à ' + timeFmt.format(new Date(iso));
-// "Now" of the fake world: today's date at the real time of day, so new
-// adds sort after the seed and dates stay consistent with the snapshots.
+// "Now" of the fake world: the fake today (world.today) at the real time
+// of day, so new adds sort after the seed and dates stay consistent with
+// the snapshots. The fake day never changes while the real clock goes on
+// (an add made yesterday at 22:15 is stored as today 22:15), so the clock
+// is kept monotonic: a time not after the latest stamp of the world (or
+// the last one issued) becomes that stamp + 1 ms. Milliseconds also break
+// ties between adds within the same second. Seed stamps have no
+// milliseconds; "…:00" < "…:00.001" as strings, so sorting stays right.
+let lastIssued = '';
+const pad = (n, w) => String(n).padStart(w || 2, '0');
+const stampOf = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}.${pad(d.getMilliseconds(), 3)}`;
+function latestStamp(s) {
+  let max = lastIssued;
+  const see = (x) => { if (x && x > max) max = x; };
+  s.entrySessions.forEach((se) => { see(se.startedAt); see(se.lastAddAt); see(se.endedAt); se.lines.forEach((l) => see(l.at)); });
+  s.stockLines.forEach((sl) => see(sl.addedAt));
+  s.auditLog.forEach((a) => see(a.at));
+  return max;
+}
 function nowIso() {
+  const s = SITE.state();
   const t = new Date();
-  const hh = String(t.getHours()).padStart(2, '0');
-  const mm = String(t.getMinutes()).padStart(2, '0');
-  const ss = String(t.getSeconds()).padStart(2, '0');
-  return SITE.state().world.today + 'T' + hh + ':' + mm + ':' + ss;
+  let iso = s.world.today + 'T' + stampOf(t).slice(11);
+  const floor = latestStamp(s);
+  if (floor && iso <= floor) iso = stampOf(new Date(new Date(floor).getTime() + 1));
+  lastIssued = iso;
+  return iso;
 }
 const uid = (prefix) => prefix + '-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 
