@@ -1,6 +1,6 @@
 # TNT Market — UX
 
-Status: v1.4, aligned with the consolidated mockups of `specs/mockup/tnt/` (the mockups are the source of truth for the screens they cover), with the roadmap (`.project/roadmap.md`) and with the constitution v2.1.0 (mouse-first back-office; no two-factor authentication and no login rate limiting in the MVP; `customer`, `staff` and `admin` roles, pricing rules reserved to admins; audit log scoped to stock lines and their price). v1.4 realigns the screens on the eight consolidated mockups and adds the back-office dashboard (8.18), the price trend (4.12) and the card zoom (4.13). The document was first written before any mockup; it will still be completed with the answers of the shop interview (section 10.3).
+Status: v1.5, aligned with the consolidated mockups of `specs/mockup/tnt/` (the mockups are the source of truth for the screens they cover), with the interaction prototype of `specs/prototype/tnt/` (the source of truth for the interaction behaviour of the screens it covers: stock entry so far), with the roadmap (`.project/roadmap.md`) and with the constitution v2.1.0 (mouse-first back-office; no two-factor authentication and no login rate limiting in the MVP; `customer`, `staff` and `admin` roles, pricing rules reserved to admins; audit log scoped to stock lines and their price). v1.4 realigns the screens on the eight consolidated mockups and adds the back-office dashboard (8.18), the price trend (4.12) and the card zoom (4.13). v1.5 realigns stock entry (8.9 and the patterns it uses) with the behaviour validated in the prototype (D37 to D53). The document was first written before any mockup; it will still be completed with the answers of the shop interview (section 10.3).
 
 The key words MUST, MUST NOT, SHOULD, SHOULD NOT and MAY are used as described in RFC 2119.
 
@@ -79,7 +79,7 @@ Mockups: the storefront frame is defined by `specs/mockup/tnt/search-results/con
 - **Storefront footer:** the shop address (with a route link, "Itinéraire"), opening hours, contact, the condition guide (the seven condition badges and the link "Comprendre les états des cartes", 8.8) and the language switch (FR / EN).
 - **Back-office top bar:** slim, no side navigation (the stock entry screen needs the full width).
   - The logo leads to the dashboard. Sections, in order: "Accueil" (8.18), "Saisie", "Stock", "Commandes" (with the count of orders waiting for preparation), "Règles de prix" (shown to admins only), "Journal". The current section is marked in text (and with "· <section>" next to the logo), not only by color.
-  - Then the "Rechercher ou agir…" field that opens the command palette (with its `Ctrl K` key cap), help ("Raccourcis", `?`) and the user menu (name and role, sign out).
+  - Then the "Rechercher ou agir…" field that opens the command palette (with its `Ctrl K` key cap), help (a keyboard icon, "Raccourcis" and its `?` key cap) and the user menu (name and role, sign out).
   - Below 768 px: `[menu] [logo] [« Rechercher ou agir… » field taking the remaining width] [avatar]`; the sections are in the menu.
   - Between 768 and 1279 px the bar keeps every section with shorter chrome: the search field truncates its placeholder instead of collapsing to an icon, and secondary labels ("Back-office" tag, the "TNT" word and the `Ctrl K` key cap below 1024 px) are hidden. The labels come back from 1280 px.
 
@@ -105,13 +105,14 @@ Applies to the storefront search bar, the stock entry field, the stock managemen
   - From 768 px the highlighted row shows the "Entrée" key cap. The highlight is marked by shape and background, not by color alone.
 - Arrow keys move the highlight; Escape closes the list without clearing the text. Mouse: click opens. The list follows the ARIA combobox pattern. While the list is open, the page under it is dimmed and inert.
 - While new suggestions load, the previous ones stay visible (no flicker, no empty list between keystrokes).
+- The stock entry field uses the same matching and order with its own choice rules (8.9, D38, D39): the list opens as soon as one card matches; choosing a row loads the card on the screen instead of opening a page, and Enter with no highlighted row chooses the first row; the screen under the list is not dimmed, since the stage and "Versions" already preview the best card; a `set code + number` or a bare number is not an autocomplete, collector numbers also match by their start (`MH2 13`), and a bare number without a set lock searches every set (D51).
 
 ### 4.2 Printing picker (stock entry only)
 
 The visual printing picker exists only in stock entry: the "Versions" panel of 8.9. Search result tiles have no picker (8.2, D11) and the card page replaces the gallery with the "Autres versions en stock" rail (8.3, D27).
 
 - Each printing tile shows the illustration, the set code and collector number, a reserved line for a short treatment label when relevant ("Borderless", "Showcase", "Timeshifts", "Retro frame", "Promo prerelease", "Serialized"…), and the add buttons of 8.9.
-- Order: the most likely printing first (8.9), then by release date, newest first.
+- Order: the most likely printing first (8.9), then by release date, newest first. With a set lock, the printings of the locked sets come first. For a collector number search: the exact number first (most recent set first), then the numbers that start with the typed digits in numeric order; when these belong to several cards, each tile shows the card name on its label line (8.9).
 - The picker is a grid, MUST be operable with arrow keys (hint "↑↓←→ naviguer" in its header) and MUST expose the preselected printing to assistive technology ("version présélectionnée").
 
 ### 4.3 Badges and prices
@@ -140,17 +141,23 @@ Mockup: `specs/mockup/tnt/stock-management/consolidated/command-palette.html` (e
 Mockup: `specs/mockup/tnt/stock-entry/consolidated/` (`mixed-batch`, `unlocked`, `unlocked-center`).
 
 - In stock entry, only the condition and the language can be locked ("Valeurs verrouillées"): a locked value is kept from one card to the next. The finish is never sticky: it is chosen at each add ("+1" adds Normal, "Foil +1" adds Foil, D25).
-- The lock bar sits above the "Versions" panel: "État" and "Langue", each with its value as a removable badge and a chevron to change it, or "À chaque ajout" when not locked. Changing a lock is one click or one shortcut (8.9).
+- The lock bar sits above the "Versions" panel: "État" and "Langue", each with its value as a removable badge and a chevron to change it, or "Non verrouillé" when not locked (D52). Changing a lock is one click or one shortcut (8.9).
+  - Each half is one dropdown (D42): hovering anywhere on it (badge or chevron) highlights the whole control, and a click anywhere on it opens the list of values. The badge only displays the value; its cross is the only part that clears the lock. When a value is locked, the list also offers "Déverrouiller".
+  - Choosing or clearing a value closes the list and returns focus to the entry field; Escape closes it and returns focus to the control.
 - The set lock lives in the search bar (8.9, `Alt+S`).
 - The "Pour cet ajout" choices of the stage (the seven conditions and twelve languages) set the values of the current add:
-  - when a value is locked, they override it for this add only and the lock stays for the next ones ("Modifiable à la volée. Le verrou (NM · FR) reste actif pour les suivants.");
-  - when it is not locked, they are where it is chosen, preselected from the last add ("valeurs reprises du dernier ajout (NM · FR), à confirmer à chaque ajout");
-  - when nothing is locked and nothing was chosen yet, the add buttons stay disabled and say "à préciser", with the prompt "Choisissez un état et une langue pour ajouter."
+  - when a value is locked, a change overrides the lock for the printing shown on the stage only (D53): the changed value stays for every add of that printing in a row (Enter in the field, the stage add buttons, "Ajouter ×N"), and the lock values come back as soon as another version or card is shown on the stage, including when the first printing is shown again later;
+  - the stage says how this works: "Modifiable à la volée : le changement reste pour les ajouts suivants de cette version. Le verrou (NM · FR) revient à la version ou carte suivante."; while a value differs from the lock, "Différent du verrou (NM · FR) : gardé pour les ajouts suivants de cette version. Le verrou revient dès que vous changez de version ou de carte.";
+  - when only one value is locked, the stage also says which value is chosen at each add ("Modifiable à la volée : le changement reste pour les ajouts suivants de cette version, puis le verrou (NM) revient ; la langue se choisit à chaque ajout.");
+  - when it is not locked, they are where it is chosen, preselected from the last add ("valeurs reprises du dernier ajout (NM · FR), à confirmer à chaque ajout"); a value chosen for one add stays chosen for the next ones until it is changed;
+  - when nothing is locked and nothing was chosen yet, the add buttons stay disabled and say "à préciser", with a prompt that names what is missing ("Choisissez un état et une langue pour ajouter.", "Choisissez une langue pour ajouter.").
+- Another printing added from its tile ("+1", Enter on the tile) uses the lock values. Values chosen in a tile's "Ajouter" popover stay for that printing's next adds, like a change on the stage. Changing a lock in the lock bar applies at once to the current add.
+- Unlocking a value hands it to the "Pour cet ajout" choices: it takes the value of the last add, or stays "à préciser" when the session has no add yet (`unlocked-center`).
 - Changing a value never changes lines already added. Locks and the set lock are restored when a session is resumed.
 
 ### 4.6 Undo and confirmations
 
-- Back-office actions (add, edit, remove, bulk edits, status changes, cancelling an order) apply at once and offer "Annuler" for at least 10 seconds through a toast that names what changed and shows the `Ctrl Z` key cap (order preparation, stock management, dashboard), or inline on the affected line (stock entry uses its "Dernier ajout" footer and session lines instead of toasts, section 8.9). `Ctrl+Z` undoes the last action when focus is not in a text field.
+- Back-office actions (add, edit, remove, bulk edits, status changes, cancelling an order) apply at once and offer "Annuler" for at least 10 seconds through a toast that names what changed and shows the `Ctrl Z` key cap (order preparation, stock management, dashboard), or inline on the affected line (stock entry uses its "Dernier ajout" footer and session lines instead of toasts, section 8.9). `Ctrl+Z` undoes the last action when focus is not in a text field (stock entry also accepts it in its entry field when the field is empty, 8.9).
 - Confirmation steps are allowed only where the user needs to see the consequences before acting, for example the impact preview of a pricing rules change (section 8.13). Storefront actions that commit the customer (confirming a reservation) use an explicit summary step instead of a dialog.
 - Undo MUST restore exactly the previous state and append an audit entry recording the undo.
 
@@ -159,11 +166,12 @@ Mockup: `specs/mockup/tnt/stock-entry/consolidated/` (`mixed-batch`, `unlocked`,
 - Every action gets visible feedback within 100 ms: optimistic change on screen, then a quiet reconciliation. A server failure turns the optimistic change into an error state on the affected element with "Réessayer"; it never silently reverts.
 - Success messages are short and name the object ("Ajouté : Ragavan, Nimble Pilferer · MH2 #138 · NM · FR · Foil").
 - Status changes are announced to screen readers through a polite live region.
+- Motion confirms an action, it never delays it (D48): the change (data, list, focus) is complete before any animation starts, and the next action is possible at once. Animations start only after an action, never while the user is typing quickly. Things move by position and opacity, never by reflowing the layout. Under `prefers-reduced-motion` every animation is off and the end state appears at once. The stock entry add loop is the reference (8.9, "Motion").
 
 ### 4.8 Focus management
 
 - Dialogs and drawers move focus inside on open and back to their trigger on close.
-- In stock entry, focus returns to the entry field after every add, edit or undo done with the mouse or the keyboard, so typing can continue at once.
+- In stock entry, focus follows the loop so the next action needs no extra click or key (8.9 "Focus", D40): choosing a card moves focus to its selected version in "Versions"; after an add, focus stays on the control used (a version, an add button), or on the entry field with its text selected when the add came from the field; after a set aside, an undo or a line edit, it returns to the entry field.
 - After a filter change, focus stays on the filter control; after a page change, focus moves to the top of the results with the result count announced.
 - A "skip to content" link opens every page; in the storefront, `/` focuses the search bar from anywhere.
 
@@ -171,8 +179,8 @@ Mockup: `specs/mockup/tnt/stock-entry/consolidated/` (`mixed-batch`, `unlocked`,
 
 - Navigation MUST render the target layout immediately with skeletons, never a blank page or a full-screen spinner.
 - Links and suggestions likely to be opened next SHOULD be prefetched (the highlighted suggestion, cards in view, the next results page).
-- Card images have fixed dimensions (ratio 63:88) so nothing shifts when they load; below-the-fold images load lazily.
-- In set-lock entry, the images and data of the locked sets MUST be preloaded so the preview appears without a network round trip.
+- Card images have fixed dimensions (ratio 63:88) so nothing shifts when they load; below-the-fold images load lazily. While an image loads, its box shimmers, then the image fades in (no shimmer and no fade under `prefers-reduced-motion`).
+- In set-lock entry, the images and data of the locked sets MUST be preloaded so the preview appears without a network round trip. The lock chip shows the preload as a thin progress bar (announced to screen readers) while the field stays usable.
 
 ### 4.10 Interactive components
 
@@ -257,7 +265,7 @@ Each key screen in section 8 lists its specific states.
 - Every icon-only control has an accessible name. Every input has a visible label (placeholders are hints, not labels).
 - Color is never the only signal: stock, condition, finish, mana colors and order statuses always carry text or a symbol.
 - Contrast: 4.5:1 for text, 3:1 for large text and UI boundaries.
-- Motion: every animation (skeleton shimmer, any foil animation) stops under `prefers-reduced-motion`.
+- Motion: every animation (skeleton shimmer, any foil animation, the stock entry add feedback, panels opening and closing) stops under `prefers-reduced-motion` (4.7).
 - Targets: at least 44×44 px on touch layouts; at least 24×24 px elsewhere; the main stock entry actions ("+1", "Foil +1", multi-add) are much larger, sized for repeated mouse use.
 - Shortcuts MUST NOT override browser-reserved ones (`Ctrl+F`, `Ctrl+L`, `Ctrl+T`, `Ctrl+W`, `Ctrl+digit`, `Alt+D`, `Alt+E`, `Alt+F`, `F5`…). Single-letter shortcuts MUST NOT fire while a text field has focus.
 - A back-office "Raccourcis" panel (opened with `?` outside text fields and from a visible help button) lists every shortcut.
@@ -270,7 +278,7 @@ Each key screen in section 8 lists its specific states.
   - Stock entry at 1366×650 and above: the page does not scroll; the "Versions" grid, the stage and the session list scroll inside their own panels. At 1366×650 the "Plusieurs exemplaires" row can sit below the fold of the stage until it is scrolled (known and accepted, 8.9).
   - Data screens (stock management) follow an app shell from 768×576: the page never scrolls and only one region scrolls at a time (the table, or the side panel). On phones and short windows the page scrolls and tables keep only their horizontal scroll.
   - Every back-office screen MUST also define a minimal version, checked at 320 (or 390) and 768 px: panels stack, wide tables scroll inside their own container, and stock entry stays usable, even if slower. Screens used away from the desk (8.11, 8.12, A11) are designed for mobile as well.
-- **Below 1024 px** (both areas): a detail pane becomes a modal (centred on tablet, full screen on mobile), a side panel becomes a drawer from the right with a scrim, and a popover becomes a bottom sheet. Mobile targets are at least 44 px (section 6).
+- **Below 1024 px** (both areas): a detail pane becomes a modal (centred on tablet, full screen on mobile), a side panel becomes a drawer from the right with a scrim, and a popover becomes a bottom sheet (exception: the stock entry set lock list stays under its button at every width, 8.9, D43). Mobile targets are at least 44 px (section 6).
 
 ## 8. Key screens
 
@@ -468,6 +476,7 @@ Every screen uses the patterns of sections 4 to 7; the "Applies" line of each sc
 The most important screen of the product. It serves both entry cases on **one screen**: a mixed batch (cards from many sets) and new set mode, which is the same screen with a set lock.
 
 - **Mockup:** `specs/mockup/tnt/stock-entry/consolidated/` (`mixed-batch`, `set-lock`, `not-found`, `unlocked`, `unlocked-center`, `resume-session`). Read its README in full before specifying this screen.
+- **Prototype:** `specs/prototype/tnt/` (page "Saisie du stock") is the source of truth for the interaction behaviour of this screen; the rules below describe what it validated (D37 to D50). Its simulated failures, simulated slow images and sample data are not part of the behaviour.
 - **Goal:** add hundreds to thousands of cards per session, each in a few keystrokes or one or two clicks, without leaving the screen.
 - **Primary user:** a staff member at the shop's desktop computer, mostly using the mouse, facing a pile of cards.
 - **Content priority:** 1. the search bar (entry field and set lock); 2. the stage: the large card with its title, price, "Pour cet ajout" choices and add controls; 3. the lock bar (condition, language); 4. the "Versions" panel when the query matches several printings; 5. the "Dernier ajout" footer; 6. the session column (totals and lines); 7. the "Évolution du prix" card.
@@ -475,7 +484,7 @@ The most important screen of the product. It serves both entry cases on **one sc
 
   ```text
   ┌─────────────────────────────────────────────────────────────────┬────────────────────┐
-  │ [Verrouiller un set Alt+S ▾│ Nom ou code + numéro (ex. MH3 123)  5 versions] │ Session            │
+  │ [Verrouiller un set ▾│ Nom, numéro ou code + numéro… 5 versions]│ Session            │
   ├────────────────────────┬────────────────────────────────────────┤ 412     318   2 140│
   │ État NM × │ Langue FR × │ ┌──────────┐ Ragavan, Nimble Pilferer  │ cartes lignes  €   │
   ├────────────────────────┤ │          │ MH2 · #138 · Mythique     │ À résoudre : 3     │
@@ -494,64 +503,109 @@ The most important screen of the product. It serves both entry cases on **one sc
   The session column runs on the right from the top of the page down to the footer. On the left: the search bar, then the lock bar above the "Versions" panel, and the stage. When the query matches a single printing (always the case for a set and number), the "Versions" panel shrinks to that tile and the card grows (`set-lock`).
 
   - **1024 to 1279 px:** the session column stays on the right (sticky); the left side is stacked (search bar, lock bar, stage, "Versions"); the page scrolls.
-  - **Below 1024 px ("versions first"):** one column. The search bar and the lock bar stay put; the "Versions" panel fills the rest of the screen and scrolls inside itself. Each tile has an eye button ("Voir la fiche : …"), and its thumbnail, which open the stage as a modal ("Carte sélectionnée"): centred on tablet, full screen on mobile. A "Session" button with the card count, in the sticky footer, opens the session as a drawer from the right. The tile popover is a bottom sheet.
-  - **Below 768 px:** the set lock collapses to an icon button; the lock bar halves sit side by side without key caps; "Versions" in 2 columns with 44 px actions; the modal shows the card and title, then "Pour cet ajout", then "+1" / "Foil +1", the multi-add row and the price evolution last. The footer shows only the "Session" button: the last add's "Annuler" is not reachable on mobile in the mockup (open point).
+  - **Below 1024 px ("versions first"):** one column. The search bar and the lock bar stay put; the "Versions" panel fills the rest of the screen and scrolls inside itself. Each tile has an eye button ("Voir la fiche : …"), and its thumbnail, which open the stage as a modal ("Carte sélectionnée"): centred on tablet, full screen on mobile. A "Session" button with the card count, in the sticky footer, opens the session as a drawer from the right. The tile popover is a bottom sheet; the set lock list still opens under its button (D43).
+    - The modal opens with focus on its close button; « Fermer », Escape and the scrim close it and return focus to the trigger. The drawer behaves the same way. Both close by themselves when the window grows to 1024 px or more.
+    - The modal stays open after an add made from it (the card stays selected, D37) and closes after a set aside or when a line edit is saved or closed.
+    - Clicking a session line in the drawer closes the drawer and opens that line in the modal, in edit mode.
+  - **Below 768 px:** the set lock collapses to an icon button; the lock bar halves sit side by side without key caps; "Versions" in 2 columns with 44 px actions; the modal shows the card and title, then "Pour cet ajout", then "+1" / "Foil +1", the multi-add row and the price evolution last. The footer shows the "Session" button and, next to it, a 44 px "Annuler le dernier ajout" icon button, so the last add can be undone on mobile too (D47).
 
 - **Search bar:**
   - One bar: the set lock slot on the left ("Verrouiller un set", `Alt+S`; with a lock, a chip such as "MH2 + H2R" with its × and a chevron to change it), the entry field (accessible name "Carte"), and the number of matching printings ("5 versions").
-  - The field accepts a name in any of the five languages or `set code + number`. When a set is locked it accepts anything: a bare number is looked up locally and instantly in the locked sets; a name lists the printings of the locked sets first, then the other printings, visibly separated, so a stray card in the pile never requires removing the lock (that case is not frozen in a mockup).
-  - The placeholder suggests the fastest input for the current mode: "Nom ou code + numéro (ex. MH3 123)" without a lock, "N° de collection (ou nom)…" with a lock.
-  - After every add, the field is cleared and keeps focus.
-- **Set lock:** set from the search bar slot (`Alt+S`) or from the command palette ("Verrouiller le set…"). It accepts one or several sets, and SHOULD propose the related sets of a release (main set, bonus sheets such as Special Guests, commander products) so a booster opening can be entered without unlocking. One click on × removes it. With a single matching printing, a note under the tile says so ("Seule version n° 138 dans MH2 + H2R. Entrée l'ajoute directement.").
-- **Lock bar and "Pour cet ajout":** condition and language only, as defined in 4.5. Condition defaults to NM for a new session, language to French (A8). Shortcuts are shown next to them: `Alt+1…7` for the condition (MT…PO), `Alt+L` for the language.
-- **Printing selection:** never automatic. The preselected printing is the most likely one: a printing of the locked sets, else the printing last chosen for that name in the session, else the most recent regular printing. Clicking a tile previews it on the stage. When only one printing matches, Enter adds it directly.
-- **"Versions" panel:** "Versions (n)" with the hint "↑↓←→ naviguer · clic : aperçu" (or "œil : fiche" below 1024 px), then a grid of printing tiles (4.2), 3 columns on desktop.
-  - Each tile carries two add buttons: "+1" (Normal) and "Foil +1" (Foil), with the condition and language of the current add.
+  - The field accepts a name in any of the five languages, a collector number, or `set code + number` (a number or its start, see "Collector numbers"). When a set is locked it accepts anything: a bare number, or its start, is looked up locally and instantly in the locked sets; a name lists the printings of the locked sets first, then the other printings under the note "Hors set verrouillé (MH2 + H2R)", so a stray card in the pile never requires removing the lock (that case is not frozen in a mockup). When the card has no printing in the locked sets, the note "Aucune version dans MH2 + H2R : versions des autres sets." sits above its tiles.
+  - The placeholder suggests the fastest input for the current mode: "Nom, numéro ou code + numéro (ex. MH3 123)" without a lock, "N° de collection (ou nom)…" with a lock.
+  - After an add, the field keeps its text and the card stays selected (see "After an add", D37). After a set aside, the field is cleared and keeps focus.
+- **Suggestions (card names, D38):** the entry field is a combobox (4.1).
+  - As soon as at least one card matches, a single match included, a list opens under the field: one row per card, best first (4.1), with the name in the matched language, then the French name (or the English name when the French one matched), the number of versions ("5 versions") and "affichée" on the card the stage currently shows. Its header says what Enter does: "1 carte correspond · Entrée pour la choisir", or "3 cartes correspondent · ↓ pour parcourir, Entrée pour choisir".
+  - While the list is open, the stage and the "Versions" panel already preview the best card; the screen stays usable and is not dimmed.
+  - Choosing a card loads it and never adds it: Enter loads the highlighted row, or the first row when none is highlighted; a click on a row does the same. The list closes and focus moves to the selected version in the "Versions" grid, so the arrow keys work at once.
+  - `↑` / `↓` move the highlight; the highlighted row shows the "Entrée" key cap. Escape closes the list and keeps the text; Enter then loads the card the stage previews. A click outside also closes it.
+  - Once a card is chosen, Enter in the field adds the stage version (see "Adding"); with the list closed, `↑` / `↓` in the field move the preview through the versions without leaving the field.
+  - A `set code + number` or a bare number is not an autocomplete: no list opens, the matching versions show at once and Enter can add (see "Collector numbers", D39).
+- **Collector numbers (D39):**
+  - A number matches exactly or by its start. A bare number (`13`) searches the locked sets under a set lock, and every set without one (D51); `MH2 13` searches that set only.
+  - The exact number comes first (most recent set first), then the numbers that start with the typed digits, in numeric order: without a lock, `13` lists STA #13, MH2 #130, MH2 #138, PMH2 #138s. When the matches belong to several cards, each tile shows the card name on its label line.
+  - Enter adds at once only when it cannot pick the wrong card: a single matching printing, a single printing with the exact number within one set (set lock or set code: the fast set-lock loop), or a version already picked with the arrow keys. A bare number across every set never guesses the set. Otherwise Enter moves focus to the "Versions" grid to pick one.
+  - A note says which case applies. Under the tiles: "Seule version n° 138 dans MH2 + H2R. Entrée l'ajoute directement.", "Une seule version correspond. Entrée l'ajoute directement." or "Le n° 13 exact est en premier : Entrée l'ajoute. Les autres numéros commençant par 13 suivent." Above them: "Aucun n° 13 exact : numéros commençant par 13. Choisissez la version (Entrée puis flèches)." or "Plusieurs versions n° 13 : choisissez la bonne (Entrée puis flèches)."; across every set, "Tous les sets : n° 13 exact en premier, puis les numéros commençant par 13. Choisissez la version (Entrée puis flèches) ou verrouillez un set (Alt+S)." (or "Tous les sets : numéros commençant par 13. …" when no number is exact)
+- **Set lock:** set from the search bar slot (`Alt+S`) or from the command palette ("Verrouiller le set…"). It accepts one or several sets, and SHOULD propose the related sets of a release (main set, bonus sheets such as Special Guests, commander products) so a booster opening can be entered without unlocking. One click on × removes it.
+  - The list ("Sets d'une même sortie, verrouillés ensemble": each group with its label and a short note) opens right under its button at every width; it is not a bottom sheet below 1024 px (D43). With a lock, it marks the current group, the chevron next to the chip reopens it, and it offers "Retirer le verrou".
+  - Choosing or removing a lock closes the list, resets the preview to the preselected version and returns focus to the entry field. Escape closes the list and returns focus to its button.
+- **Lock bar and "Pour cet ajout":** condition and language only, as defined in 4.5. Condition defaults to NM for a new session, language to French (A8). Shortcuts are shown next to them: `Alt+1…7` for the condition (MT…PO), `Alt+L` for the language. `Alt+1…7` locks that condition at once (announced); `Alt+L` opens the language list and `Alt+S` the set lock list, with focus on the current value.
+- **Printing selection:** never automatic. The preselected printing is the most likely one: a printing of the locked sets, else the printing last chosen for that name in the session, else the most recent regular printing; for a collector number, the first one in the order above. Clicking a tile previews it on the stage. With a name, the first Enter chooses the card (see "Suggestions"); with a collector number, Enter follows "Collector numbers".
+- **"Versions" panel:** "Versions (n)" with the hint "↑↓←→ naviguer · clic : aperçu" (or "œil : fiche" below 1024 px), then a grid of printing tiles (4.2), 3 columns on desktop. When the card changes, the grid scrolls back to its top.
+  - When both the condition and the language are locked, each tile carries two add buttons: "+1" (Normal) and "Foil +1" (Foil), with the condition and language of the current add.
   - A finish that does not exist for the printing shows no button: only the existing one, at full width, with no disabled button and no explanatory text (D26; for example PMH2 #138s shows only "Foil +1").
-  - When nothing is locked, a tile shows a single "Ajouter" button that opens a popover with the condition and language choices and the "+1" / "Foil +1" buttons, since a tile cannot see the stage's choices (`unlocked`).
+  - Otherwise (nothing locked, or only one of the two values locked), a tile shows a single "Ajouter" button that opens a popover with the condition and language choices, preset with the values of the current add, and the "+1" / "Foil +1" buttons, disabled until both values are chosen, since a tile cannot see the stage's choices (`unlocked`, D45). The values used in the popover become the values of the current add and stay for that printing's next adds, like a change on the stage (4.5, D53). Escape closes the popover and returns focus to its "Ajouter" button; after an add from it, focus goes to the tile's version.
   - One click both selects the printing and adds it.
+  - Keyboard: all four arrow keys move between tiles and the stage follows. Enter on a focused version adds "+1" and `Maj+Entrée` adds "Foil +1", with the "Pour cet ajout" values (the keys shown on the stage buttons; another version than the stage one adds with the lock values, 4.5); focus stays on the tile (D40). While a session line is edited, Enter on a tile previews that version and leaves the line edit, without adding.
 - **Stage:**
-  - The large card; the title, the printing line (set code, set name, number, rarity) and the price.
+  - The large card; the title, the printing line (set code, set name, number, rarity, treatment) and the price.
+  - Behind the card, a glow in the card's colour, with the colours and the rule of the colour glow of the search results mockup: a single-colour card gets the glow of its colour; a multicolour or colourless card gets none (D44).
   - The "Pour cet ajout" choices: seven conditions, twelve languages (EN, FR, DE, ES, IT, PT, JA, KO, RU, ZHS, ZHT, PH) with the full language name on hover.
   - The two add buttons side by side, each with its caption and key: "+1" ("Normal · NM · FR", Entrée) and "Foil +1" ("Foil · NM · FR", Maj+Entrée).
-  - Under them, "Plusieurs exemplaires": a Normal / Foil segmented control, a stepper and "Ajouter ×N" ("Normal · NM · FR").
-  - The "Évolution du prix" card ("7 derniers jours"): a line chart of the daily price snapshots from J−7 to today, the two end prices, and a sentence with the trend level and the change (4.12).
+  - Under them, "Plusieurs exemplaires": a segmented control with every finish of the printing (Normal, Foil, Etched), a stepper (1 to 99) and "Ajouter ×N" ("Normal · NM · FR").
+  - The "Évolution du prix" card ("7 derniers jours", with the finish): a line chart of the daily price snapshots from J−7 to today, the two end prices, and a sentence with the trend level and the change, for example "Hausse : +2,42 € (+9 %) les 7 derniers jours." (4.12). Without a J−7 snapshot: "Tendance indisponible : prix foil relevé depuis moins de 7 jours." A nearly flat price is drawn nearly flat, not stretched to the chart height.
+  - The price and the trend follow the finish chosen in "Plusieurs exemplaires" (Normal by default) and the condition and language of the current add.
   - When nothing is locked and nothing is chosen yet, the add buttons are disabled and say "à préciser" (`unlocked-center`, 4.5).
+  - With an empty field, the stage shows "Carte suivante" and how to enter the next card: "Tapez quelques lettres du nom (dans l'une des 5 langues), un numéro de collection ou un code de set et un numéro, puis cliquez « +1 » sur la bonne version ou appuyez sur Entrée.", or with a set lock "Set verrouillé : MH2 + H2R. Tapez le numéro de collection (ou un nom), puis Entrée." The "Versions (0)" panel lists the recognised query forms (see "Card not found").
 - **Adding:**
   - The finish is chosen at each add (D25): "+1" adds a Normal copy, "Foil +1" a Foil copy, both with the condition and language of the current add. There is no finish selector and no finish shortcut.
-  - Keyboard: Enter adds the preselected printing as Normal; `Shift+Enter` adds it as Foil; arrow keys move in the "Versions" grid.
+  - Keyboard (D40): once the card is chosen, or for a collector number (see "Collector numbers"), Enter adds the stage version as Normal and `Maj+Entrée` as Foil, from the field or from a focused version tile; arrow keys move in the "Versions" grid. The loop stays on the keyboard: type, Enter, arrows, Enter.
+  - A printing without a Normal finish gets its only finish on Enter; `Maj+Entrée` adds Foil, else Etched, and does nothing (announced) when the printing has neither. Enter while the condition or the language is still "à préciser" adds nothing and says "Choisissez un état et une langue pour ajouter."
   - Entering the same printing with the same attributes again increments the existing session line ("×3") instead of creating a new one.
-  - Etched is not covered by the mockup (open point below).
-- **Price:** each card shows the sale price computed by the pricing rules, marked "règle". Clicking it allows a manual override for that line, marked "(manuel)". Price checking is not a mandatory step of the loop (A9).
+  - Etched: when a printing has Etched but no Foil, the second add button is "Etched +1"; a printing with Normal, Foil and Etched reaches Etched through the multi-add finish control. This is the proposed default of the open point below, applied in the prototype (10.2).
+- **After an add (D37):** the card stays selected, so the same card can be added several times in a row.
+  - Kept: the query, the chosen card, the added version (it becomes the previewed one), a manual price and the open fiche (below 1024 px).
+  - Reset: the "Plusieurs exemplaires" quantity goes back to 1 and an open price field closes.
+  - Focus stays on the control used (a version tile, a stage add button). When the add came from the field, focus stays in the field with its text selected, so typing the next card replaces it.
+  - A set aside still clears the field and returns focus to it ("Carte suivante").
+  - This replaces the earlier rule "after every add, the field is cleared and keeps focus".
+- **Focus (D40):** choosing a card → the selected version in "Versions"; an add → see "After an add"; a set aside, an undo (footer, `Ctrl+Z`, line) or saving or closing a line edit → the entry field; choosing or removing a lock or a set lock → the entry field; Escape in a popover or list → its trigger; closing the modal or the drawer → its trigger; Enter or Escape in the price field → the entry field; Escape in the entry field → closes the suggestions and stays in the field.
+- **Price:** each card shows the sale price computed by the pricing rules for the finish, condition and language of the current add, marked "règle". Clicking "règle" turns the price into a field: Enter or leaving the field applies the amount, Escape cancels, an empty or invalid amount is ignored. The price is then marked "(manuel)", with "revenir à la règle".
+  - A manual price applies to the next adds of the previewed version (it survives an add, D37) until another version or finish is chosen or a new search starts. It becomes the price of the stock line the copies land on (D49).
+  - In a line edit, the price field changes the price of that line's stock line.
+  - Price checking is not a mandatory step of the loop (A9).
 - **Card not found** (`not-found`):
-  - The stage is replaced by a "Mettre de côté" block: "Aucune carte pour « ragvan »", a sentence ("Mettez la carte de côté pour continuer la pile. Elle n'entre pas dans le stock et rejoint les lignes « À résoudre » de la session."), an optional note, and the "Mettre de côté" button that recalls the typed text (`Ctrl+Entrée`).
-  - The "Versions (0)" panel lists the recognised query forms and says that typos are not corrected.
+  - The stage is replaced by a "Mettre de côté" block: "Aucune carte pour « ragvan »", a sentence ("Mettez la carte de côté pour continuer la pile. Elle n'entre pas dans le stock et rejoint les lignes « À résoudre » de la session."), an optional note, and the "Mettre de côté" button that recalls the typed text (`Ctrl+Entrée`, from the field or the note).
+  - The "Versions (0)" panel lists the recognised query forms (a name or its start in one of the five languages, a set followed by a name, a set code and a number or the start of the number, a collector number or its start in every set) and says that typos are not corrected.
   - The set-aside line joins the session as "À résoudre", outside the stock. The counter "À résoudre : 3" stays visible and opens these lines for later resolution.
 - **Stock effect:** each added card enters the stock at once and becomes visible to customers. The session remains an editable view: a line can be corrected (attributes, quantity, price) or undone at any time during the session.
 - **Feedback and undo:**
-  - The "Dernier ajout" footer, full width, shows the last added copy in full (name, set code, number, condition, language, finish, quantity) so it can be checked against the physical card at a glance, with "Annuler" (`Ctrl Z`).
-  - Each session line has its own undo control ("Annuler l'ajout : …"); `Ctrl+Z` outside the field undoes the last add. No toast per add.
-  - A failed add stays in the session list marked "Échec" with "Réessayer"; the loop is not blocked.
+  - The "Dernier ajout" footer, full width, shows the last added copy in full (name, set code, number, condition, language, finish, quantity) so it can be checked against the physical card at a glance, with "Annuler" (`Ctrl Z`). Before the first add it says "Aucun ajout dans cette session"; "Annuler" is disabled when there is nothing to undo.
+  - Undo (D41): the footer "Annuler" and `Ctrl+Z` undo the last action step by step: an add, a multi-add or a set aside. Undoing an add that was merged into a line brings the line back to its previous quantity and place. `Ctrl+Z` works outside text fields and in the entry field when it is empty.
+  - Each session line has its own control ("Annuler l'ajout : …") that removes the whole line, all its copies, from the session and the stock; on a set-aside line it removes the line ("Retirer la ligne à résoudre : …").
+  - No toast per add: each add, failure and undo is announced in the polite live region ("Ajouté : …", "Ajout annulé : …").
+  - A failed add stays in the session list marked "Échec" (no price) with "Réessayer"; it counts as a line to resolve and the loop is not blocked. "Réessayer" sends the same add again; the new line replaces the failed one.
+- **Motion (D48, 4.7):** the add confirms itself where the eye already is, and nothing waits for it.
+  - A short "✓ +1" ("✓ ×3", "✓ Foil +1") rises from the control used (the stage button for Enter and `Maj+Entrée`).
+  - A copy of the card image flies to its session line, aimed at the place where the line lands at the top of the list (the list scrolls back to the top), or to the "Session" button below 1024 px, whose count bumps. No flight for a retry or a failed add.
+  - The new line slides in at the top while the others move down; a merged line slides up from its old place to the top and its quantity pops; the latest line starts with a stronger highlight that settles to the normal "latest" tint; an undone line slides out and the others close the gap. The totals count to their new value; the footer swaps the old last add for the new one (in reverse for an undo).
+  - A failed line shakes once and its "Échec" badge appears; "Réessayer" makes the failed line leave while the new line enters.
+  - Around the loop: the suggestions open and close softly, the versions of a new card come in one after the other, the stage card cross-fades to the new version, the price trend draws itself, popovers and panels grow from their trigger, a new lock value and the set lock chip appear in place, and the add buttons brighten when "à préciser" becomes ready.
+  - The stock, the session, the field and the focus are ready before any animation starts (target: ready for the next card within 100 ms, principle 2.1). While the user types quickly, the search side does not animate. Under `prefers-reduced-motion` all of it is off.
 - **Session column:**
-  - Three figures at the top ("cartes", "lignes", "estimés"), the "À résoudre : n" counter and "Terminer la session".
-  - Then the lines, newest first, the latest highlighted. Each line: name, price, set code and number, condition, language, finish, quantity, undo. A set-aside line shows the typed text and its note, with a remove control.
-  - Clicking a line loads it on the stage to edit it (focus returns to the field afterwards).
+  - Three figures at the top ("cartes", "lignes", "estimés", from the successful adds), the "À résoudre : n" counter and "Terminer la session".
+  - The "À résoudre : n" counter appears with the first line to resolve (set aside or failed). Clicking it filters the list to these lines and turns into "Toutes les lignes", which brings the full list back; an empty filter says "Aucune ligne à résoudre." (D46).
+  - Then the lines, newest first, the latest highlighted. An add merged into an existing line updates its time, so that line always moves to the top. Each line: name, price, set code and number, condition, language, finish, quantity, undo. A set-aside line shows the typed text and its note ("Note : …" or "Sans note"), with a remove control. Before the first add: "Aucune carte ajoutée pour l'instant. Les ajouts apparaissent ici, le plus récent en premier."
+  - Clicking a line (except a failed one) opens it on the stage in edit mode ("Ligne de la session"): condition, language, finish (segmented control), quantity (stepper) and price, with "Enregistrer la ligne" and "Fermer sans modifier"; the line is marked in the list while it is edited. Saving moves the copies to the stock line that matches the new attributes, a manual price following them. Typing in the entry field leaves the edit. Focus returns to the field afterwards.
 - **Session persistence:**
   - The session is saved on the server with every add. It survives a reload, a closed browser or the next day.
-  - Opening the screen with an unfinished session shows the resume screen (`resume-session`): "Une session de saisie est en cours", when it started and when the last add happened, its cards, lines, estimated value, lines to resolve, set lock, locked values and last add, then "Reprendre la session du 2 déc. (412 cartes)" (Entrée) and "Nouvelle session", with the note "Une nouvelle session termine celle du 2 déc. Les cartes déjà ajoutées restent en stock et ses lignes à résoudre restent consultables." The search bar and lock bar are inert; there is no session column and no footer.
-  - The set lock and locked values are restored. "Terminer la session" shows a summary (cards, lines, value, lines left to resolve). Each session belongs to the staff member who started it (A10).
-- **Mouse path (mixed batch), typical card:** type a few letters of the name → click "+1" (or "Foil +1") on the right tile. Two actions, no other click when the locked values match the card.
-- **Keyboard path (new set mode), typical card:** type `138` → Enter. Foil: `138` → `Shift+Enter`.
-- **Accessibility:** each add is announced in a polite live region ("Ajouté : …"); the "Versions" grid exposes its preselected printing; all controls have visible labels or accessible names.
-- **States:** loading a locked set: progress shown on the lock chip, the field already usable (results arrive when ready); no match: the "Mettre de côté" block above; image not loaded yet: the 63:88 placeholder with name and number in text, so entry can continue; server unreachable: banner "Connexion perdue, les ajouts sont en attente" and pending lines marked as such (see 9.2 for offline queuing).
+  - Opening the screen with an unfinished session shows the resume screen (`resume-session`): "Une session de saisie est en cours", when it started and when the last add happened, its cards, lines, estimated value, lines to resolve, set lock, locked values and last add, then "Reprendre la session du 2 déc. (412 cartes)" (Entrée, focused on open) and "Nouvelle session", with the note "Une nouvelle session termine celle du 2 déc. Les cartes déjà ajoutées restent en stock et ses lignes à résoudre restent consultables." The search bar and lock bar are inert; there is no session column and no footer.
+  - The set lock and locked values are restored on resume; focus goes to the entry field.
+  - "Terminer la session" shows a summary, "Session terminée" (D50; no mockup): when it started and ended, a sentence saying the cards are already in stock and visible to customers, cards, lines, estimated value and lines left to resolve, then "Nouvelle session" (Entrée) and "Voir le stock". Focus goes to the summary title.
+  - A new session starts with NM and FR locked (A8) and no set lock. Each session belongs to the staff member who started it (A10).
+- **Mouse path (mixed batch), typical card:** type a few letters of the name → click "+1" (or "Foil +1") on the right tile. Two actions, no other click when the locked values match the card. Another copy of the same card: one more click (D37).
+- **Keyboard path (mixed batch), typical card:** type a few letters → Enter (chooses the card, focus on its preselected version) → arrow keys if needed → Enter ("+1") or `Maj+Entrée` ("Foil +1"). Another copy: Enter again.
+- **Keyboard path (new set mode), typical card:** type `138` → Enter. Foil: `138` → `Shift+Enter`. The next number replaces the selected text.
+- **Accessibility:** the entry field is an ARIA combobox (4.1); each add, failure and undo is announced in a polite live region ("Ajouté : …"); the "Versions" grid exposes its preselected printing; all controls have visible labels or accessible names.
+- **States:** loading a locked set: a thin progress bar on the lock chip (announced to screen readers), the field already usable (results arrive when ready); no match: the "Mettre de côté" block above; image not loaded yet: the tile and the stage card shimmer, then the image fades in; without an image, the labelled 63:88 placeholder (name, set code and number in text) takes exactly the box of the card image at every width, so nothing moves and entry can continue; server unreachable: banner "Connexion perdue, les ajouts sont en attente" and pending lines marked as such (see 9.2 for offline queuing).
 - **Open points:**
-  - Etched: not covered by the mockup. Proposed default: when a printing exists in etched, the second button becomes "Etched +1" (and the multi-add control offers it).
+  - Etched: not covered by the mockup. Proposed default, applied in the prototype: when a printing has Etched but no Foil, the second button becomes "Etched +1"; the multi-add control offers every finish (10.2).
   - Exact shortcut mapping (`Alt+1…7`, `Alt+L`, `Alt+S` shown in the mockup; to validate with staff).
-  - Desktop keyboard order: lock bar, stage, then "Versions", while "Versions" sits visually left of the stage; believed acceptable since arrow keys drive the grid, to confirm.
-  - "Annuler" of the last add is not reachable below 768 px.
+  - Desktop keyboard order: lock bar, stage, then "Versions", while "Versions" sits visually left of the stage; believed acceptable since arrow keys drive the grid and choosing a card moves focus to "Versions", to confirm.
   - At 1366×650 the "Plusieurs exemplaires" row is below the fold of the stage until it is scrolled (accepted for now).
   - The mockup's price sentence ("En nette hausse : +2,70 € (+8,7 %)") predates the five levels of 4.12; 4.12 applies (that example is "Hausse").
-  - Related-set grouping rules; how many printings the grid shows before scrolling inside its panel.
+  - Related-set grouping rules (the prototype offers a fixed list of release groups, with no way to pick a single set or search a set); how many printings the grid shows before scrolling inside its panel.
+  - Line edit undo, failed lines and the price of a stock line (10.2).
 - **Applies:** 2.1, 2.5, 4.1, 4.2, 4.5, 4.6, 4.7, 4.8, 4.9, 4.12, 6, 7.
 
 ### 8.10 Stock management (back-office)
@@ -772,6 +826,23 @@ The most important screen of the product. It serves both entry cases on **one sc
 | D34 | Revenue is compared at the same point of the previous period: "Jour" with the last open day, "Semaine" with last week, "Mois" with the same date and hour of last month. Opening hours are a constant in the MVP. |
 | D35 | Orders "Prête à retirer" for 7 days or more are listed as "À relancer", and as "À annuler" from 14 days; the follow-up is manual. |
 | D36 | The "En vitrine" spotlight of the home mockup is postponed after the MVP (9.2). |
+| D37 | Stock entry: after an add the card stays selected (query, chosen card, added version, manual price, open fiche below 1024 px); the quantity resets; when the add came from the field, its text is selected so the next card replaces it; a set aside still clears the field. Reverses "after every add, the field is cleared". Why: piles often hold several copies of the same card in a row. |
+| D38 | Stock entry suggestions: the list opens from a single match; choosing a row (Enter or click) loads the card without adding it and moves focus to its version in "Versions"; Enter with no highlighted row chooses the first row; the screen is not dimmed. Differs from the storefront (D10, Enter alone opens results). Why: a name never adds a card by accident, and the arrow keys continue the loop at once. |
+| D39 | Stock entry: a `set code + number` (or a number under a set lock) is not an autocomplete; collector numbers also match by their start (`13`, `MH2 13`), exact number first, then numeric order; Enter adds at once only for a single match, a single exact number or a version already picked, otherwise it moves focus to "Versions". Why: the set-lock loop stays one Enter per card while a partial number never adds the wrong card. Amended by D51 (a bare number without a set lock searches every set). |
+| D40 | Stock entry keyboard loop: Enter / `Maj+Entrée` on a focused version adds "+1" / "Foil +1"; `↑`/`↓` in the field move the highlight, or the preview when the list is closed; focus stays on the control used after an add and returns to the field after a set aside, an undo or a line edit (8.9 "Focus"). Why: type, Enter, arrows, Enter without touching the mouse, and repeated clicks on the same target. |
+| D41 | Stock entry undo: the footer "Annuler" and `Ctrl+Z` undo the last action step by step (add, multi-add, set aside), `Ctrl+Z` also in the empty entry field; a line's own control removes the whole line. Why: the footer undoes mistakes in order, the line control fixes one line seen later. |
+| D42 | Stock entry lock bar: each of "État" and "Langue" is one dropdown opened by a click anywhere on it; only the badge's cross clears the value. Why: a larger target, and no accidental unlock when opening the list. |
+| D43 | Stock entry set lock list: it opens right under its button at every width, never as a bottom sheet. Why: it is a short list tied to the field it scopes. |
+| D44 | Stock entry stage glow: the glow behind the selected card takes the card's colour with the search results rule (one colour → its glow; several colours or colourless → none), replacing the fixed garnet glow of the mockup. Why: the same visual language as the storefront, and the card's colour helps recognise it. |
+| D45 | Stock entry tiles: the direct "+1" / "Foil +1" buttons appear only when both condition and language are locked; otherwise the tile's "Ajouter" popover is used, preset with the current values, and its values become the current add values. Why: a tile cannot show which value is still missing. |
+| D46 | Stock entry "À résoudre : n" counter filters the session to set-aside and failed lines ("Toutes les lignes" to come back). Why: lines to resolve are found in one click at the end of a long session. |
+| D47 | Stock entry below 768 px: the last add keeps an "Annuler le dernier ajout" icon button (44 px) next to "Session". Closes the mockup's open point. Why: undo is the safety net of one-click adds (D3) and must exist at every width. |
+| D48 | Motion confirms an action and never delays it: the change and the focus are ready before any animation, nothing animates during fast typing, only position and opacity move, and everything is off under `prefers-reduced-motion` (4.7, 8.9). Why: feedback where the eye is during long sessions without costing the 100 ms target. |
+| D49 | Stock entry manual price: it applies to the next adds of the previewed version until another version, finish or search, and becomes the price of the stock line the copies land on ("(manuel)", "revenir à la règle"). Why: several copies of a card priced by hand are entered in a row (D37). |
+| D50 | Stock entry "Terminer la session" shows a "Session terminée" summary (cards, lines, value, lines to resolve) with "Nouvelle session" (Entrée) and "Voir le stock". Why: a clear end to the session and a direct path to checking the stock (A9). |
+| D51 | Stock entry: a bare collector number without a set lock searches every set (exact numbers first, most recent set first, then the numbers starting with the typed digits); Enter adds at once only when a single printing matches and never guesses the set, and a note suggests locking a set (`Alt+S`). Under a set lock or with a set code nothing changes. Why: a single card from any set is found by the number printed on it, without locking a set, and never lands in the wrong set. |
+| D52 | Stock entry lock bar: an unlocked "État" or "Langue" reads "Non verrouillé", and the list's clear action reads "Déverrouiller", replacing the mockup's "À chaque ajout". Why: "À chaque ajout" was unclear, and no longer exact since a change on the stage stays for the next adds of that printing (D53). |
+| D53 | Stock entry "Pour cet ajout": a condition or language changed on the stage overrides the lock for the printing shown on the stage only and stays for its next adds; the lock values come back as soon as another version or card is shown; a tile's "+1" for another printing uses the lock values; values chosen in a tile popover stay for that printing's next adds. Replaces "for this add only". Why: several copies of one printing in another condition or language are added in a row without changing the value at each add, while the lock is never lost for the rest of the pile. |
 
 ### 9.2 Proposals under consideration
 
@@ -779,7 +850,7 @@ Not decided. They MUST NOT be built until decided.
 
 - **Short syntax in the entry field.** _Problem:_ keyboard users leave the field to set quantity or finish. _Proposal:_ an optional leading quantity and a trailing finish letter (`3 138 f` adds three foil copies of number 138; `e` for etched), recognised only as a standalone last word. _Cost:_ a small parser, a hint to display, a risk of confusion with card names. _Recommendation:_ adopt a minimal version after the stock entry prototype.
 - **Dividers in the session.** _Problem:_ in a session of thousands of cards, staff lose track of which box or binder they are in. _Proposal:_ insert named dividers ("Boîte 3") in the session list. _Cost:_ one more concept. _Recommendation:_ decide after the shop interview.
-- **Repeat the last add.** _Problem:_ adding the same card with another condition or language takes a full new search. _Proposal:_ Enter on an empty field, or a "Encore" button on the banner, re-adds the last printing with the current sticky values. _Cost:_ an accidental Enter adds a card (undo covers it). _Recommendation:_ test in the prototype.
+- **Repeat the last add.** _Problem:_ adding the same card with another condition or language takes a full new search. _Proposal:_ Enter on an empty field, or a "Encore" button on the banner, re-adds the last printing with the current sticky values. _Cost:_ an accidental Enter adds a card (undo covers it). _Recommendation:_ test in the prototype. _Update after the prototype:_ the card now stays selected after an add (D37), so another condition or language of the same card is one chip and one click; what is left is re-adding after the field was cleared (set aside, new search).
 - **Audio feedback on add.** _Problem:_ eyes stay on the physical pile; a silent add can go unnoticed. _Proposal:_ an optional short sound on add and a distinct one on failure, as card scanning apps do. _Cost:_ can be annoying in a shared room; off by default. _Recommendation:_ optional setting, later.
 - **Offline queuing in stock entry.** _Problem:_ a network drop during a long session. _Proposal:_ keep adding locally and send when the connection returns. _Cost:_ conflict handling. _Recommendation:_ decide after measuring how reliable the shop's connection is.
 - **Scryfall-like query syntax** (`t:creature c:r mv<=3`) in the storefront search: a later improvement, not MVP.
@@ -812,7 +883,12 @@ Not decided. They MUST NOT be built until decided.
 
 ### 10.2 Open questions
 
-- Etched copies in stock entry: the mockup covers Normal and Foil only (proposed default in 8.9: "Etched +1" when the printing exists in etched). How Cardmarket exposes etched printings (separate product or not) is checked in feature 001.
+- Etched copies in stock entry: the mockup covers Normal and Foil only. The prototype applies the proposed default of 8.9: "Etched +1" replaces "Foil +1" when a printing has Etched but no Foil, `Maj+Entrée` adds Foil, else Etched, and a printing with Normal, Foil and Etched reaches Etched only through the multi-add finish control. To confirm with the shop (is the multi-add path enough for the rare three-finish printings?). How Cardmarket exposes etched printings (separate product or not) is checked in feature 001.
+- Collector number prefix matching (`MH2 13` finds #13, #130, #138) and bare numbers in every set (`13`): validated for stock entry (D39, D51). Should the storefront search (4.1, 8.2), the stock management search (8.10) and the command palette match bare numbers and numbers by their start too?
+- Undo of a stock entry line edit: in the prototype, saving a line edit cannot be undone (the footer and `Ctrl+Z` skip it), while 4.6 asks for undo on edits. Also, a manual price typed during a line edit applies at once, before "Enregistrer la ligne", and "Fermer sans modifier" does not revert it. Decide whether a line edit is one undoable step that applies only on save.
+- Failed stock entry lines: the prototype offers only "Réessayer"; a failed line cannot be removed. Decide whether it gets a remove control.
+- Manual price on a stock entry add: it becomes the price of the whole stock line, so copies already in stock with the same printing, condition, language and finish take that price too (D49). Confirm with the shop, or split the stock line.
+- Motion of stock entry: the interaction rules are decided (D48); the durations and easings are a proposal to set in the design system (feature 002), and whether the add feedback (rising "✓ +1", flying card) stays pleasant over sessions of thousands of cards is to check with staff.
 - Exact order status labels and number format, to align with the shop's current site.
 - Buylist (buying cards from customers): not covered by this document; it would add its own screens.
 - Migration of the existing stock from the current website: may require an import screen not described here.

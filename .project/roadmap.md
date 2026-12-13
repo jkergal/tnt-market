@@ -72,9 +72,10 @@ Feature numbers follow the delivery order and become the spec prefix (`001-...`)
 - Depends on: 004, 006.
 - Notes: locked condition and language (the finish is chosen at each add: "+1" Normal, "Foil +1" Foil), running session view, optimistic updates, undo instead of confirmation. The "Évolution du prix" card reads the price snapshots of 001. Parked: CSV import from scanning apps, camera recognition.
 - Open before specify:
-  - the shop's real entry workflow (volumes, sorting order, hardware). Starting from the assumptions of `.project/ux.md` (section 10.1): bursty sessions of hundreds to thousands of cards, one desktop computer with a single reasonably sized screen, keyboard and mouse, no scanner; the UX phase and a quick HTML/CSS/JS prototype come first;
+  - the shop's real entry workflow (volumes, sorting order, hardware). Starting from the assumptions of `.project/ux.md` (section 10.1): bursty sessions of hundreds to thousands of cards, one desktop computer with a single reasonably sized screen, keyboard and mouse, no scanner; the UX phase and the HTML/CSS/JS prototype (`specs/prototype/tnt/admin/stock-entry/`) are done, and `.project/ux.md` 8.9 follows the prototype;
   - sale price of a card with no Cardmarket reference price (frequent in new set mode, same question as 005);
-  - etched copies: not covered by the mockup (proposed default: "Etched +1" when the printing exists in etched).
+  - etched copies: the prototype applies the proposed default ("Etched +1" when a printing has Etched but no Foil, other finishes through multi-add), to confirm with the shop (`.project/ux.md` 10.2);
+  - the open points of `.project/ux.md` 8.9 and 10.2 for stock entry (collector number prefix matching scope, line edit undo and manual price before save, removal of a failed line, motion durations).
 
 ### 008. Card page
 
