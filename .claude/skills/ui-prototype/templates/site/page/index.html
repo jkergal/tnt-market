@@ -27,11 +27,12 @@
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <!-- Order matters (async = false): the seed, then the store, then the
-     helpers and frame, then this page. Cache-busted on every load. -->
+     helpers and frame, the motion helpers, then this page. Cache-busted on
+     every load. -->
 <script>
 (function () {
   var v = Date.now();
-  ['/shared/data.js', '/shared/store.js', '/shared/frame.js', 'page.js'].forEach(function (f) {
+  ['/shared/data.js', '/shared/store.js', '/shared/frame.js', '/shared/fx.js', 'page.js'].forEach(function (f) {
     var s = document.createElement('script');
     s.src = f + '?v=' + v;
     s.async = false;

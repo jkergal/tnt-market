@@ -48,6 +48,32 @@ function toast(msg, action) {
   toastT = setTimeout(() => t.classList.remove('on'), action ? 5000 : 2200);
 }
 
+/* -------------------------------------------------------------- motion */
+
+// Animations run unless the system asks for reduced motion or the viewer
+// turned them off in the mock bar (per browser, localStorage: a viewer
+// convenience, not part of the shared world). Pages ask SITE.motion()
+// before animating; SITE.fx (fx.js) already does.
+const MOTION_KEY = '{{SHOP}}-proto-motion';
+const reducedMq = window.matchMedia('(prefers-reduced-motion: reduce)');
+function motionPref() { try { return localStorage.getItem(MOTION_KEY) !== 'off'; } catch (_) { return true; } }
+function applyMotion() { document.documentElement.dataset.motion = motionPref() ? 'on' : 'off'; }
+const motion = () => motionPref() && !reducedMq.matches;
+// Motion tokens of base.css, read once, for the Web Animations API.
+let TOK = null;
+function tok() {
+  if (TOK) return TOK;
+  const cs = getComputedStyle(document.documentElement);
+  const ms = (n, d) => parseFloat(cs.getPropertyValue(n)) || d;
+  const v = (n, d) => cs.getPropertyValue(n).trim() || d;
+  TOK = {
+    fast: ms('--duration-fast', 120), base: ms('--duration-base', 180), slow: ms('--duration-slow', 320), settle: ms('--duration-settle', 1600),
+    easeOut: v('--ease-out', 'ease-out'), easeIn: v('--ease-in', 'ease-in'), easeInOut: v('--ease-in-out', 'ease-in-out'),
+  };
+  return TOK;
+}
+applyMotion();
+
 /* -------------------------------------------------------------- frames */
 
 // One function per frame, returning the frame's header/nav markup copied
@@ -74,7 +100,7 @@ function renderFrame() {
 /* ------------------------------------------------------------ mock bar */
 
 // Prototype-only controls, outside the designed UI: back to the site map,
-// reset. Add a role switch here when pages depend on SITE.state().session.role.
+// the « Animations » switch, reset. Add a role switch here when pages depend on SITE.state().session.role.
 // If this bar grows into a collapsible panel (a « Proto » tab), the open
 // panel must keep a visible « Fermer » button, and Escape and a click
 // outside must close it too (see SKILL.md, Constraints).
@@ -83,15 +109,22 @@ function renderMock() {
   if (!slot) return;
   slot.innerHTML = `
     <a href="/">Plan du site</a>
+    <button type="button" data-motion-toggle aria-pressed="${motionPref()}">Animations : ${motionPref() ? 'activées' : 'désactivées'}${reducedMq.matches ? ' (réduites par le système)' : ''}</button>
     <button type="button" data-reset>Réinitialiser</button>
   `;
+  $('[data-motion-toggle]', slot).addEventListener('click', () => {
+    try { localStorage.setItem(MOTION_KEY, motionPref() ? 'off' : 'on'); } catch (_) {}
+    applyMotion();
+    renderMock();
+    toast(motionPref() ? 'Animations activées' : 'Animations désactivées');
+  });
   $('[data-reset]', slot).addEventListener('click', () => {
     SITE.reset();
     toast('Prototype réinitialisé');
   });
 }
 
-Object.assign(SITE, { $, $$, el, esc, param, link, euro, date, toast, renderFrame });
+Object.assign(SITE, { $, $$, el, esc, param, link, euro, date, toast, renderFrame, motion, tok });
 
 renderFrame();
 renderMock();

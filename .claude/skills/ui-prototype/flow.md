@@ -74,6 +74,7 @@ Start-Process specs/prototype/<flow-name>/index.html
 
 - Walk through every scoped state/transition once (click through, trigger the drag/drop or submission, watch loading/error paths). Fix anything that doesn't fire or render: a prototype that doesn't demonstrate the interaction has failed at its one job.
 - If the level is not `desktop-only`, walk through the flow **again at ~390px** (browser resize, or `pnpm dlx playwright screenshot --viewport-size=390,844 …` with throw-away images in the throw-away folder of `SKILL.md`, Constraints, "Verification leaves nothing behind"; delete that folder once verification is done): no horizontal overflow, every transition reachable by tap, nothing hover-only.
+- **Motion pass** (`SKILL.md`, Constraints, "Motion is part of every page"): walk through the states once more watching only the transitions. Every state change animates (press, content after loading, layers opening and closing, changed values, success and error feedback), typing never replays an entrance, and with `prefers-reduced-motion` emulated everything still works without motion. Add what is missing before handing back.
 - Every custom classname used has a matching rule (no orphan classes).
 - Visible copy is French; the flow matches Step 1 (states, order, faked-vs-real split).
 

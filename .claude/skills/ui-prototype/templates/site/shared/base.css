@@ -6,6 +6,22 @@
 :root{
   --sans:-apple-system,'Segoe UI',Helvetica,Arial,sans-serif;
 }
+/* Motion tokens (read by SITE.tok() and SITE.fx). Map them onto the
+   mockup's durations and easings when it defines some (verbatim values);
+   otherwise these defaults are a proposal, named as such in the README. */
+:root{
+  --duration-fast:120ms;
+  --duration-base:180ms;
+  --duration-slow:320ms;
+  --duration-settle:1600ms;
+  --ease-out:cubic-bezier(.2,.8,.2,1);
+  --ease-in:cubic-bezier(.4,0,1,1);
+  --ease-in-out:cubic-bezier(.45,0,.2,1);
+  --fresh-bg:color-mix(in srgb,#2e9e6a 22%,#fff); /* success tint of a changed value (SITE.fx.flash) */
+}
+/* Motion off: the system setting or the « Animations » switch of the mock bar. */
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+:root[data-motion="off"] *,:root[data-motion="off"] *::before,:root[data-motion="off"] *::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}
 *{box-sizing:border-box}
 html,body{margin:0;padding:0}
 body{font-family:var(--sans);-webkit-font-smoothing:antialiased}
@@ -21,7 +37,6 @@ body{font-family:var(--sans);-webkit-font-smoothing:antialiased}
 .toast button{font:inherit;color:inherit;background:none;border:none;padding:0;text-decoration:underline;cursor:pointer}
 .mock{position:fixed;right:14px;bottom:14px;display:flex;align-items:center;gap:8px;z-index:50}
 .mock a,.mock button{display:inline-flex;align-items:center;height:28px;padding:0 11px;border:1px solid #ddd;border-radius:14px;background:#fff;font:inherit;font-size:11px;color:#888;text-decoration:none;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.06)}
-@media (prefers-reduced-motion:reduce){.toast{transition:none}}
 
 /* Site map (root index.html). */
 .sitemap{max-width:880px;margin:0 auto;padding:40px 16px}
