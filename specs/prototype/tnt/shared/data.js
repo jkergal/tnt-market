@@ -311,7 +311,7 @@ const S = (printingId, finish, condition, language, quantity, addedAt, extra) =>
 const stockLines = [
   // Older stock (entered before the open session).
   S('mh2-138', 'normal', 'NM', 'EN', 1, '2026-11-12T10:20:00'),
-  S('mh2-138', 'foil', 'NM', 'FR', 1, '2026-11-12T10:21:00'),
+  S('mh2-138', 'foil', 'NM', 'FR', 2, '2026-11-12T10:21:00', { price: 44.90, priceMode: 'manual' }),
   S('mh2-315', 'normal', 'EX', 'EN', 1, '2026-10-30T16:05:00'),
   S('mul-21', 'normal', 'NM', 'JA', 1, '2026-11-20T11:40:00'),
   S('2x2-117', 'normal', 'NM', 'EN', 9, '2026-09-03T15:00:00'),
@@ -459,12 +459,83 @@ const sales = [
   { id: 'sa-2', orderId: 'o-b7lz', at: '2026-12-03T11:20:00', total: 131.67, staffId: 'u-lea' },
 ];
 
-// Audit log ("Journal", 8.10). type: 'stock.add' | 'stock.undo' |
-// 'stock.edit' | 'session.start' | 'session.end' | 'order.status' | …
+// Audit log. Two families:
+// - stock line changes ("Journal" and line history, 8.10, constitution
+//   IV): kind 'add' | 'qty' | 'attr' | 'remove' | 'price' | 'undo', with
+//   stockLineId, line (attributes), before, after (only the touched fields:
+//   qty = available copies, or copies added for an add; price + priceMode;
+//   condition, language, finish, printingId; null = no line) and note.
+//   Shape and display: shared/domain.js (audit, auditValue);
+// - other events (type 'session.start' | 'session.end' | 'order.status'),
+//   with a detail text only; the Journal leaves them out.
 const auditLog = [
   { id: 'au-1', at: '2026-12-02T14:05:00', staffId: 'u-lea', type: 'session.start', detail: 'Session de saisie ouverte' },
   { id: 'au-2', at: '2026-12-06T17:02:00', staffId: 'u-hugo', type: 'order.status', detail: 'Commande K5NB : prête à retirer' },
 ];
+
+// Sale price by the pricing rules from today's trend, to stamp past
+// entries with a realistic "(règle)" price (same formula as domain.js).
+const P0 = new Map(TRENDS.map(([p, f, , p0]) => [p + '|' + f, p0]));
+function rulePrice(sl) {
+  const v = P0.get(sl.printingId + '|' + sl.finish);
+  if (v == null) return null;
+  const R = pricingRules;
+  return Math.max(R.floor, round2(v * R.coefficient * (1 - (R.conditionDiscounts[sl.condition] || 0)) * (1 - (R.languageDiscounts[sl.language] || 0))));
+}
+let auSeq = 0;
+const A = (at, staffId, kind, sl, before, after, note, extra) => auditLog.push(Object.assign({
+  id: 'au-s' + String(++auSeq).padStart(3, '0'), at, staffId, type: 'stock.' + kind, kind, stockLineId: sl.id,
+  line: { printingId: sl.printingId, condition: sl.condition, language: sl.language, finish: sl.finish }, before, after, note: note || '',
+}, extra || {}));
+const localPlus = (iso, n) => { const [d, t] = iso.split('T'); const [h, m] = t.split(':').map(Number); const tot = h * 60 + m + n; return `${d}T${String(Math.floor(tot / 60)).padStart(2, '0')}:${String(tot % 60).padStart(2, '0')}:00`; };
+const line = (id) => stockLines.find((x) => x.id === id);
+const lineOf = (p, f, c, l) => byKey(p, f, c, l);
+
+// Who entered the older lines: Léa and Hugo take turns.
+stockLines.forEach((sl, i) => { if (!sl.sessionId && i % 3 === 1) sl.addedBy = 'u-hugo'; });
+
+// One "Ajout" per line, at its date added (session lines name their session).
+const sessionDay = 'Session de saisie du 2 déc.';
+stockLines.forEach((sl) => {
+  const special = { 'sl-002': 2, 'sl-030': 15 };   // quantity at creation when it changed since
+  const qty = special[sl.id] != null ? special[sl.id] : sl.quantity;
+  A(sl.addedAt, sl.addedBy, 'add', sl, null, { qty, price: rulePrice(sl), priceMode: 'rule' }, sl.sessionId ? sessionDay : '', sl.sessionId ? { sessionId: sl.sessionId } : null);
+});
+// Manual prices set a few minutes after the add (single edits).
+['sl-007', 'sl-019', 'sl-022'].forEach((id) => {
+  const sl = line(id);
+  A(localPlus(sl.addedAt, 6), sl.addedBy, 'price', sl, { price: rulePrice(sl), priceMode: 'rule' }, { price: sl.price, priceMode: 'manual' });
+});
+
+// Ragavan MH2 #138 NM FR Foil (sl-002): the line-history mockup story.
+{
+  const sl = line('sl-002');
+  A('2026-12-09T09:47:00', 'u-hugo', 'qty', sl, { qty: 2 }, { qty: 3 });
+  A('2026-12-09T09:49:00', 'u-hugo', 'undo', sl, { qty: 3 }, { qty: 2 }, 'Annule « Quantité 2 → 3 » de 9 h 47', { undoOf: 'au-s' + String(auSeq).padStart(3, '0') });
+  A('2026-12-10T10:12:00', 'u-lea', 'price', sl, { price: rulePrice(sl), priceMode: 'rule' }, { price: 44.90, priceMode: 'manual' });
+}
+
+// Bulk price edit: three lines −5 %, marked manual (9 déc. 11 h 42).
+{
+  const ids = [lineOf('mh2-315', 'normal', 'EX', 'EN'), lineOf('2x2-117', 'normal', 'NM', 'EN'), lineOf('mh2-130', 'normal', 'NM', 'FR')];
+  ids.forEach((sl) => {
+    const before = rulePrice(sl);
+    sl.price = round2(before * 0.95); sl.priceMode = 'manual';
+    A('2026-12-09T11:42:00', 'u-lea', 'price', sl, { price: before, priceMode: 'rule' }, { price: sl.price, priceMode: 'manual' }, 'Modification en bloc · 3 lignes, −5 %', { bulkId: 'bk-1209' });
+  });
+}
+
+// Thoughtseize 2XM #107 (sl-009): condition corrected after a check.
+A('2026-12-08T17:28:00', 'u-lea', 'attr', line('sl-009'), { condition: 'EX' }, { condition: 'NM' }, 'Correction après contrôle de la carte');
+// Llanowar Elves DOM #168 (sl-030): count after an inventory (15 → 12 in
+// the box; 4 are held by order K5NB, so the available figure is 11 → 8).
+A('2026-12-07T16:10:00', 'u-hugo', 'qty', line('sl-030'), { qty: 11 }, { qty: 8 }, 'Inventaire du lundi');
+// A line removed from stock (no longer in stockLines).
+{
+  const gone = { id: 'sl-r01', printingId: 'ltr-103', condition: 'LP', language: 'FR', finish: 'normal' };
+  A('2026-11-20T15:30:00', 'u-hugo', 'add', gone, null, { qty: 1, price: rulePrice(gone), priceMode: 'rule' });
+  A('2026-12-09T11:05:00', 'u-hugo', 'remove', gone, { qty: 1 }, null, 'Carte abîmée, retirée de la vente');
+}
 
 /* -------------------------------------------------------------------- export */
 

@@ -22,10 +22,11 @@ Then open `http://localhost:4173/` (site map). Never open the files directly: th
 | `/card/` | storefront | `card-page` | — | planned | — |
 | `/cart/` | storefront | `cart` | — | planned | — |
 | `/admin/` | backoffice | `dashboard` | — | planned | — |
-| `/admin/stock/` | backoffice | `stock-management` | — | planned | — |
+| `/admin/stock/` | backoffice | `specs/mockup/tnt/stock-management/consolidated/` (`table`, `filters-panel`, `bulk-selection`, `stock-sheet`, `line-history`) | desktop+mobile (768px, 1024px, 1280px) | built | table from the world (search, four quick filters, « Tous les filtres » panel / bottom sheet, chips, sort, pager, URL state), price and available quantity edited in place, stock sheet (version, état, langue, finition, quantity, price, back to the rule, remove), line history, selection (row, Shift+click range, page, all results) and bulk price / quantity / remove, undo toast + `Ctrl+Z`, field focus on the border, light motion (`sm-fx.js`), sheet draft kept across the line history, empty, loading skeleton and error + retry states |
+| `/admin/stock/journal/` | backoffice | `specs/mockup/tnt/stock-management/consolidated/journal.html` | desktop+mobile (768px, 1024px, 1280px) | built | every stock line change newest first, grouped by day; search, member, date and type filters, chips, line filter (`?line=`), pager, empty state, live updates |
 | `/admin/orders/` | backoffice | `order-preparation` (+ orders list, no mockup) | — | planned | — |
 
-"Règles de prix" and "Journal" (back-office nav) are outside the prototype scope; their links lead to the site map entry `#p-out`. Links to planned pages resolve to their site map entry (`PAGES` registry in `shared/frame.js`: flip `built` when a page is added).
+"Règles de prix" (back-office nav) is outside the prototype scope; its link leads to the site map entry `#p-out`. The Journal lives at `/admin/stock/journal/` (it shares the stock-management mockup and CSS). Links to planned pages resolve to their site map entry (`PAGES` registry in `shared/frame.js`: flip `built` when a page is added).
 
 ## Frames
 
@@ -34,13 +35,15 @@ Then open `http://localhost:4173/` (site map). Never open the files directly: th
 | backoffice | `specs/mockup/tnt/dashboard/consolidated/default.html` (top bar = the one of `stock-management/consolidated/` with its fixed "Rechercher ou agir…" field, plus "Accueil" first and the 768–1279px fit) | `shared/frames/backoffice.css` |
 | storefront | not built yet (to copy from `search-results/consolidated/`, `.project/ux.md` section 3) | — |
 
+The sprite of `shared/frame.js` also carries the icons of the stock-management mockup (pencil, history, sliders, filter, sort, sort-desc, tag, stack, trash) plus `i-sort-asc` (no anchor: the mockup only freezes a descending sort).
+
 Frame additions (no anchor): the « Raccourcis » button shows a keyboard icon instead of the mockup's circled « ? » (the `?` key cap already says it), mobile section menu open state, focus rings on nav links, logo link 44px tall below 768px (known defect #6). The command palette, shortcuts panel and user menu are not built: their triggers show a toast (`Ctrl+K` too); `?` and « Raccourcis » list the stock entry shortcuts on that page.
 
 `shared/base.css` also holds the motion tokens (prototype addition, see "Motion") and the rules that turn every transition and animation off under `prefers-reduced-motion` or `:root[data-motion="off"]`. `shared/base.css` holds the first `:root` block (identical in all eight consolidated mockups), the base rules, the atoms (badges, key caps, count, card image), a labelled 63:88 card placeholder and the prototype chrome (toast, « Proto » panel, site map). Fonts come from Google Fonts (`@import`, as in the mockups).
 
 ## Data model
 
-`STORE_VERSION`: 1 (`shared/store.js`, key `tnt-site-v1`). Seed: `shared/data.js`. Read helpers shared by every page: `shared/domain.js` (`SITE.world`): search (4.1), sale price (8.13 rules), price trend (4.12, five levels), held and available quantities, French formatting. The fake "today" is `world.today` = 2026-12-10. New stamps (`W.nowIso()`) are that day at the real time of day, kept monotonic: a time not after the latest stamp of the world becomes that stamp + 1 ms (the fake day never changes, so an add made on an earlier real day at a later hour would otherwise sort first), with milliseconds to separate adds within the same second.
+`STORE_VERSION`: 2 (`shared/store.js`, key `tnt-site-v2`; 2 = structured audit log and the seed stock edits behind the Journal). Seed: `shared/data.js`. Read helpers shared by every page: `shared/domain.js` (`SITE.world`): search (4.1), sale price (8.13 rules), price trend (4.12, five levels), held and available quantities, French formatting. The fake "today" is `world.today` = 2026-12-10. New stamps (`W.nowIso()`) are that day at the real time of day, kept monotonic: a time not after the latest stamp of the world becomes that stamp + 1 ms (the fake day never changes, so an add made on an earlier real day at a later hour would otherwise sort first), with milliseconds to separate adds within the same second.
 
 | Entity | Fields | Read by | Written by |
 | --- | --- | --- | --- |
@@ -54,20 +57,25 @@ Frame additions (no anchor): the « Raccourcis » button shows a keyboard icon i
 | `printings` | `id ("mh2-138"), cardId, setCode, number, rarity, finishes[], treatment, image` (45; `image: null` → placeholder) | stock entry | — |
 | `priceSnapshots` | `printingId, finish, date, trend` — 8 per printing and finish (J-7 … today); `trend: null` = not listed yet (Nadu MH3 #193 foil → "Tendance indisponible") | stock entry (stage chart, sale price) | — |
 | `pricingRules` | `coefficient, floor, conditionDiscounts{}, languageDiscounts{}, updatedAt, updatedBy` | stock entry (prices) | — |
-| `staff` | `id, name, initials, role ('admin' \| 'staff')` | frame, stock entry | — |
+| `staff` | `id, name, initials, role ('admin' \| 'staff')` | frame, stock entry, stock (history), journal | — |
 | `customers` | `id, firstName, lastName, email, emailVerified, phone, createdAt` (8) | — | — |
-| `stockLines` | `id, printingId, condition, language, finish, quantity, price (null = rule), priceMode ('rule' \| 'manual'), addedAt, addedBy, sessionId` | stock entry (merge on add, line prices) | stock entry (add, undo, edit, manual price) |
+| `stockLines` | `id, printingId, condition, language, finish, quantity, price (null = rule), priceMode ('rule' \| 'manual'), addedAt, addedBy, sessionId`. `quantity` includes the copies held by orders; available = quantity − held. A line emptied by « Retirer du stock » leaves the array (its history stays in the audit log). Seed: Ragavan MH2 #138 NM FR Foil (`sl-002`) has 2 copies at 44,90 € (manuel); three lines carry the −5 % bulk price of 9 déc. | stock entry (merge on add, line prices), stock, journal (« Voir la ligne ») | stock entry (add, undo, edit, manual price), stock (edits in place, sheet, bulk, remove, undo) |
 | `entrySessions` | `id, staffId, startedAt, lastAddAt, endedAt, setLock (group id), stickyCondition, stickyLanguage, lines[], undo[]`; line: `id, kind ('add' \| 'aside'), printingId, finish, condition, language, quantity, at, status ('ok' \| 'failed'), stockLineId, price` or `text, note` for an aside; undo entry: `kind, lineId, stockLineId, qty, createdLine, createdStock, prevAt, prevPrice` | stock entry | stock entry |
 | `cart` | `customerId, lines[{stockLineId, quantity}]` | — | — |
-| `orders` | `id, number ("4F7K"), customerId, createdAt, status ('received' \| 'ready' \| 'collected' \| 'cancelled'), history[{status, at, by}]` (one timestamp per status change), `lines[{id, stockLineId, printingId, finish, condition, language, quantity, unitPrice, picked, missing}]` (9 orders) | frame (count of `received`), `domain.held` | — |
+| `orders` | `id, number ("4F7K"), customerId, createdAt, status ('received' \| 'ready' \| 'collected' \| 'cancelled'), history[{status, at, by}]` (one timestamp per status change), `lines[{id, stockLineId, printingId, finish, condition, language, quantity, unitPrice, picked, missing}]` (9 orders) | frame (count of `received`), `domain.held` / `domain.heldBy` (stock: « réservée / dispo. », sheet and history notes) | stock (a sheet save that merges two lines moves the order lines to the kept line) |
 | `sales` | `id, orderId, at, total, staffId` (one per collected order) | — | — |
-| `auditLog` | `id, at, staffId, type ('stock.add' \| 'stock.undo' \| 'stock.edit' \| 'session.start' \| 'session.end' \| 'order.status'), detail, …` | — | stock entry |
+| `auditLog` | Two families. Stock line changes (Journal, line history, constitution IV): `id, at, staffId, type ('stock.' + kind), kind ('add' \| 'qty' \| 'attr' \| 'remove' \| 'price' \| 'undo'), stockLineId, line {printingId, condition, language, finish}, before, after, note` (+ `sessionId`, `bulkId`, `undoOf`, `detail` when relevant). `before` / `after` hold only the touched fields: `qty` (available copies), `price` + `priceMode`, `condition`, `language`, `finish`, `printingId`; `null` = no line (before an add, after a full removal). Built by `W.audit`, shown by `W.auditValue` (`shared/domain.js`). Other events (`session.start`, `session.end`, `order.status`) keep `type` + `detail` only and stay out of the Journal. Seed: one « Ajout » per stock line at its date added, the manual prices of three lines, the `line-history` story of `sl-002` (quantity 2 → 3 by Hugo, its « Annulation », price 45,76 € (règle) → 44,90 € (manuel) by Léa), a bulk −5 % on three lines, an « Attributs » fix, an inventory count and a removed line (Orcish Bowmasters LTR #103 LP FR, `sl-r01`). | stock (line history), journal | stock entry (add, undo, line edit, manual price of a line), stock (every change and its undo) |
 
 Seed of the open session (Léa Martin, started 2 déc. 14:05, last add 18:42): the lines of the `mixed-batch` mockup (11 adds, one failed, three set-aside lines), so the resume screen opens first. KPIs are computed from the lines (17 cards), not the mockup's frozen 412.
 
 ## Cross-page effects
 
-- Stock entry add / multi-add / retry → a stock line is created or its quantity grows (same printing, condition, language and finish), with `addedBy` and `sessionId`; an audit entry is written. Will show in `/admin/stock/`, `/search/`, `/card/` and the arrivals of `/home/` when built.
+- Stock: a price or available quantity edited in place, a stock sheet save, « Retirer du stock », a bulk edit and every undo change the stock line (or remove it) and write one audit entry per line; the Journal and the line history show them at once (also in another open tab), and stock entry sees the new quantities and prices.
+- Stock sheet save to the attributes of another existing line → the two lines merge (copies added up, held copies and the order lines that hold them move to the kept line).
+- Journal « Voir la ligne » → `/admin/stock/?line=<id>&panel=history` (the line history opens); line history « Voir tout le Journal » → `/admin/stock/journal/?line=<id>` (the Journal filtered on that line, as a removable chip).
+- Stock entry add / undo / line edit / manual price → Journal entries (« Ajout » with the session, « Annulation », « Attributs » or « Quantité », « Prix »).
+
+- Stock entry add / multi-add / retry → a stock line is created or its quantity grows (same printing, condition, language and finish), with `addedBy` and `sessionId`; an audit entry is written. Shows in `/admin/stock/` and the Journal; will show in `/search/`, `/card/` and the arrivals of `/home/` when built.
 - Stock entry undo (footer, `Ctrl+Z`, line) → the stock quantity goes back; a line created by the session at 0 is removed; audit entry.
 - Stock entry line edit → copies move to the stock line of the new attributes; audit entry.
 - Stock entry manual price → the stock line gets `priceMode: 'manual'` and the price.
@@ -83,7 +91,10 @@ Seed of the open session (Léa Martin, started 2 déc. 14:05, last add 18:42): t
 - Resume screen: whether a session was resumed is kept per browser tab (`sessionStorage`), so every new tab or reload in a new tab shows it first, as the spec asks for an unfinished session.
 - Prices: Cardmarket trends are invented, snapshots generated deterministically between a J-7 and a today value (`data.js`, `TRENDS`); sale prices come from the invented pricing rules.
 - Card images: 21 real images copied from the consolidated mockups; the three wrong samples of `stock-entry/assets` (Dragon's Rage Channeler, Grief, Endurance: known defect #1) are not used, those printings and the others without image show the labelled 63:88 placeholder.
-- Command palette, shortcuts panel, user menu: toast only.
+- Command palette, shortcuts panel, user menu: toast only. On the stock page, `?` and « Raccourcis » list the few page keys (Shift+click, `Ctrl+Z`, Entrée, Échap) in the prototype toast.
+- Stock and Journal loading: everything is local and instant. « Simuler un chargement lent (bascule) » (« Proto » panel, stock page) shows 8 skeleton rows and « Mise à jour… » for 700 ms after each search, filter, sort or page change; « Simuler une erreur au prochain chargement » makes the next one fail with « Réessayer » (`admin/stock/page.js`, `refresh`).
+- Stock undo: the « Annuler » toast and `Ctrl+Z` undo the last action of this tab only (the stack lives in the page, not in the world); the undo restores the exact snapshot of the touched lines, even if another tab changed them since.
+- Journal times: new entries are stamped with the fake today (`W.nowIso`), so they all sort as « Aujourd’hui ».
 
 ## Stock entry decisions taken in the prototype (to validate)
 
@@ -106,6 +117,22 @@ Seed of the open session (Léa Martin, started 2 déc. 14:05, last add 18:42): t
 - Manual price applies to the next adds of the previewed printing and becomes the stock line's price (`(manuel)`, "revenir à la règle").
 - Clicking a session line opens it on the stage in edit mode (état, langue, finition, quantité, prix; "Enregistrer la ligne"). A manual price typed during a line edit is applied to the stock line at once, before "Enregistrer la ligne"; saving drops the undo entries of that line, so a line edit cannot be undone (open point in ux.md 10.2).
 - "Terminer la session" shows a summary (no mockup) with "Nouvelle session" and "Voir le stock".
+
+## Stock and Journal decisions taken in the prototype (to validate)
+
+- Behaviour source: no real page exists; behaviour comes from `.project/ux.md` 8.10, 4.6, 4.8 and 5 and the mockup README. Styles: `admin/stock/sm.css` = the CSS of `stock-management/consolidated/table.html` copied verbatim (the Journal links the same file), plus a "Prototype additions" block at the end.
+- Quantities in the audit log are **available** copies (what staff edit); reserved copies never appear there (they are not changes of the line). An « Ajout » that merges into an existing line shows « Quantité 1 → Quantité 2 »; a new line shows « 2 ex. · 23,10 € (règle) ».
+- In-place edit (price, available quantity): the popover of the mockup floats over the cell; Entrée validates, Échap or a click outside cancels; an invalid value keeps the popover open and the hint says what to type. The quantity popover (not frozen) shows the reserved count instead of the rule price.
+- « Prix » edited anywhere becomes manual; « Revenir au prix de la règle » (sheet) or the bulk « Prix de la règle » mode clears it.
+- Bulk editors (open point of the mockup): « Modifier le prix » opens inline under the selection bar actions with three modes (Pourcentage, Valeur fixe, Prix de la règle), a value and an example on the first selected line; « Modifier la quantité » has « Fixer à » and « Ajouter ou retirer ». Applying keeps the selection. « Retirer du stock » applies at once (no confirmation, 4.6) and only takes available copies.
+- Stock sheet: « Version » is a list pre-filled with the line's version (set, number, set name, treatment), ready to change (no « Changer de version » step; disabled when the card has one version); finishes that the version does not have are disabled; unsaved changes are named in the footer status; « Enregistrer » stays disabled without a valid change; « Annuler », ×, Échap or the scrim discard the draft. « Historique de la ligne » from the sheet keeps the draft: the history footer says how many changes wait and « Retour à la fiche stock » brings them back (page memory only, lost on reload). Saving to the attributes of another line merges the two lines (no anchor). Each save logs one entry per kind (« Attributs », « Quantité », « Prix »).
+- « Retirer du stock » on a line with reserved copies keeps the line at its reserved quantity with « Quantité 0 » after; an emptied line leaves the table and its history stays reachable from the Journal.
+- Selection: kept across pages and sorts; lines that stop matching the search or filters drop out of it. Shift+click selects a range on the page.
+- No row keyboard navigation (removed: ↑ ↓ / Entrée / Espace on rows were not reliable and not useful on this screen). Rows are not focusable; Tab reaches the check box, the card name (opens the sheet), the editable cells and the history button of each row.
+- Field focus (inputs and selects, both pages): the border turns to the focus colour and thickens by 1px; a composite field (search box, quick filter « Label + select ») shows one ring around the whole field. The global two-ring focus stays on buttons.
+- Side panels: opening the sheet or the history moves focus to its title; closing returns it to the control that opened it (card name, history button). The line and the panel type live in the URL (`?line=sl-002&panel=sheet`), so a panel survives a reload and can be linked.
+- Journal: the mockup's older filter grid is kept as frozen (design-components open question); the type filter is multi-select (« Tous » clears it); 16 changes per page; « Voir la ligne » in « Détail » while the line exists; `?line=` filters on one line. Session starts, session ends and order status changes are not shown (constitution IV: stock lines and their price only).
+- Not built on these pages: the command palette (frame toast), the card image hover preview (as in the mockup), a date range picker (« Période… » left out).
 
 ## Motion
 
@@ -144,6 +171,20 @@ No anchor: the consolidated mockups only define `--tnt-duration-fast` (120ms, pr
 - **Stepper** (« Plusieurs exemplaires »): the new value rises from below (+) or drops from above (−).
 - **Foil sheen**: on « Foil +1 » / « Etched +1 » (stage targets and tile buttons), a light band crosses the foil surface on hover (mouse only), on keyboard focus and on press.
 - **Focus ring**: grows in over 120 ms instead of snapping on (every focusable element of the page and the frame).
+
+### Stock and Journal motion (lighter than stock entry)
+
+`admin/stock/sm-fx.js` (`SITE.fx`, loaded by both pages). The pages re-render with `innerHTML`, so each render snapshots the DOM first and animates only what changed (typing in the search never replays an entrance). Opacity, `translate` and `scale` only (individual properties, they compose with the mockup's transforms), except the changed-row tint (background colour). Off under reduced motion or the « Animations » switch.
+
+- **Press feedback** (CSS, `sm.css`): every button, toggle, chip cross, stepper button and check box shrinks slightly while pressed (`scale` 0.96, primary 0.98); hover and state colours ease over 180 ms; row hover eases in.
+- **Rows**: arriving rows (first load, search, filter, page, skeleton → rows) slide up 6px one after the other (18 ms apart, 10 at most); a new sort moves them all. A row whose stored values changed (save, in-place edit, bulk edit, undo, another tab) starts success-tinted and fades back over 1.6 s, and its changed numbers (quantity, price) rise into place.
+- **Toggles and check boxes**: a box or a toggle (finish, bulk mode, Journal type) taking a new state pops (0.86 → 1.08 → 1).
+- **Filters**: a new chip and the « Filtres » count grow in; the result count fades to its new text; « Tous les filtres » drops 6px from its button (rises 2rem as a bottom sheet below 768px); the Journal filter grid drops in below 768px.
+- **Selection**: the selection bar slides in with the first selected line, its number rises when it changes; a bulk editor slides in under the actions.
+- **In-place edit**: the popover grows in from 94%; an invalid value shakes it.
+- **Side panels**: the sheet or the history slides in 1.5rem from the right (scrim fades in below 1024px); sheet ↔ history of the same line crossfades; the history entries come one after the other. In the sheet, a « modifié · avant » note slides in, the quantity value rises or drops with + / −, « Enregistrer » pops when it becomes available, an invalid value shakes the footer message.
+- **Undo toast**: rises 0.75rem when it appears, pops when it is replaced, slides down when it times out.
+- **Closing** (every layer that opens plays the reverse, a little faster, with an ease-in): « Tous les filtres » lifts back to its button (drops as a bottom sheet below 768px), whether closed by its button, « Afficher », Échap or a click outside; the sheet or the history slides out to the right and the scrim fades (×, « Annuler », Échap, scrim) — from 1024px it is a grid column: its track shrinks to 0 (grows from 0 on opening) so the table widens or narrows with it, the panel keeping its width and being clipped at the edge (`columnFx` in `admin/stock/page.js`; the opening waits for the first painted frame of the render); the bulk editor and the selection bar lift and fade; the in-place edit popover shrinks back to 94% (validated, cancelled or click outside); the Journal filter grid lifts below 768px. The render has already thrown the layer away, so `SITE.fx.leave` replays it as a ghost: the old node pinned where it stood, inert, ids and test ids stripped, removed when the exit ends. The layout under the other layers settles at once.
 
 ## Reminder
 

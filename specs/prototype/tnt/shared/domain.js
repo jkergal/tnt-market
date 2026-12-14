@@ -189,6 +189,68 @@ function inStockCount(s, cardId) {
 }
 const ordersToPrepare = (s) => s.orders.filter((o) => o.status === 'received').length;
 
+/* ------------------------------------------------------------ audit log */
+
+// Stock line changes (constitution IV, 8.10 "Journal" and line history):
+// kind 'add' | 'qty' | 'attr' | 'remove' | 'price' | 'undo'. before /
+// after hold only the fields the change touched: qty (available copies;
+// copies added for an add), price + priceMode, condition, language,
+// finish, printingId; null = no line (before an add, after a removal).
+// line: the attributes of the line when the change was made.
+const KIND_LABEL = { add: 'Ajout', qty: 'Quantité', attr: 'Attributs', remove: 'Retrait', price: 'Prix', undo: 'Annulation' };
+const lineSnap = (sl) => ({ printingId: sl.printingId, condition: sl.condition, language: sl.language, finish: sl.finish });
+function audit(st, sl, kind, before, after, extra) {
+  return Object.assign({ id: uid('au'), at: nowIso(), staffId: st.session.staffId, type: 'stock.' + kind, kind, stockLineId: sl.id, line: lineSnap(sl), before, after, note: '' }, extra || {});
+}
+// Only stock line changes, newest first (session starts and order status
+// changes are not part of the Journal).
+const stockAudit = (s) => s.auditLog.filter((e) => e.kind).sort((a, b) => b.at.localeCompare(a.at));
+// HTML of one side of an entry ("Quantité 4", "4 ex. · 45,76 € (règle)",
+// "État NM · Langue FR"…). Every interpolated value is escaped.
+const escH = (x) => String(x ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+function auditValue(s, e, side) {
+  const v = e[side];
+  if (!v) return side === 'before' ? 'Aucune ligne' : 'Ligne retirée';
+  const parts = [];
+  if (v.printingId) { const p = printing(s, v.printingId); parts.push(`Version <b>${escH(p ? p.setCode + ' #' + p.number : v.printingId)}</b>`); }
+  if (v.condition) parts.push(`État <b>${escH(v.condition)}</b>`);
+  if (v.language) parts.push(`Langue <b>${escH(v.language)}</b>`);
+  if (v.finish) parts.push(`Finition <b>${escH(finishLabel(s, v.finish))}</b>`);
+  const hasPrice = v.priceMode != null;
+  if (v.qty != null) parts.push(hasPrice ? `<span class="se-num">${v.qty}</span> ex.` : `Quantité <span class="se-num">${v.qty}</span>`);
+  if (hasPrice) parts.push(`<span class="se-num">${escH(euro(v.price))}</span> <span class="se-muted">(${v.priceMode === 'manual' ? 'manuel' : 'règle'})</span>`);
+  return parts.join(' · ') || '—';
+}
+// Drops the fields a change left as they were (price and priceMode go
+// together); keeps qty when nothing else is left.
+function trimSame(b, a) {
+  if (!b || !a) return [b, a];
+  const B = Object.assign({}, b), A = Object.assign({}, a);
+  if (B.price === A.price && B.priceMode === A.priceMode) { delete B.price; delete B.priceMode; delete A.price; delete A.priceMode; }
+  ['qty', 'condition', 'language', 'finish', 'printingId'].forEach((k) => { if (k in B && B[k] === A[k]) { delete B[k]; delete A[k]; } });
+  if (!Object.keys(B).length && !Object.keys(A).length) { B.qty = b.qty; A.qty = a.qty; }
+  return [B, A];
+}
+// Plain text of a change, for undo notes: "Quantité 2 → 3".
+function auditSummary(s, e) {
+  const txt = (side) => auditValue(s, e, side).replace(/<[^>]+>/g, '');
+  return `${KIND_LABEL[e.kind]} ${txt('before')} → ${txt('after')}`;
+}
+
+/* ------------------------------------------------------- stock helpers */
+
+// Orders holding copies of a stock line: [{ number, quantity }].
+function heldBy(s, stockLineId) {
+  const out = [];
+  s.orders.forEach((o) => {
+    if (!HOLDING.includes(o.status)) return;
+    const q = o.lines.reduce((n, l) => n + (l.stockLineId === stockLineId && !l.missing ? l.quantity : 0), 0);
+    if (q) out.push({ number: o.number, quantity: q });
+  });
+  return out;
+}
+const condIndex = (s, code) => s.conditions.findIndex((c) => c.code === code);
+
 /* ------------------------------------------------------------- formatting */
 
 const euroFmt = new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR' });
@@ -200,6 +262,25 @@ const dayFmt = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'short'
 const timeFmt = new Intl.DateTimeFormat('fr-FR', { hour: '2-digit', minute: '2-digit' });
 const dayShort = (iso) => dayFmt.format(new Date(iso));
 const dayTime = (iso) => dayFmt.format(new Date(iso)) + ' à ' + timeFmt.format(new Date(iso));
+// "11 h 42" (8.10 Journal and line history).
+const hm = (iso) => { const d = new Date(iso); return d.getHours() + ' h ' + pad(d.getMinutes()); };
+// Day headings of the Journal and line history: "Aujourd’hui · 10 déc.
+// 2026", "Hier · 9 déc. 2026", "Lundi 7 déc. 2026" (relative to world.today).
+const fullFmt = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' });
+const wdFmt = new Intl.DateTimeFormat('fr-FR', { weekday: 'long' });
+function dayHeading(s, iso) {
+  const day = iso.slice(0, 10);
+  const d = new Date(day + 'T12:00:00');
+  const t = new Date(s.world.today + 'T12:00:00');
+  const diff = Math.round((t - d) / 86400000);
+  const full = fullFmt.format(d);
+  if (diff === 0) return 'Aujourd’hui · ' + full;
+  if (diff === 1) return 'Hier · ' + full;
+  const wd = wdFmt.format(d);
+  return wd.charAt(0).toUpperCase() + wd.slice(1) + ' ' + full;
+}
+// Days between a stamp and world.today (0 = today).
+const daysAgo = (s, iso) => Math.round((new Date(s.world.today + 'T12:00:00') - new Date(iso.slice(0, 10) + 'T12:00:00')) / 86400000);
 // "Now" of the fake world: the fake today (world.today) at the real time
 // of day, so new adds sort after the seed and dates stay consistent with
 // the snapshots. The fake day never changes while the real clock goes on
@@ -234,6 +315,7 @@ SITE.world = {
   norm, search, condName, langName, finishLabel, card, printing, setOf, printingsOf, nameIn,
   staffMember, currentStaff, snapshots, trend, salePrice, linePrice, held, available, inStockCount,
   ordersToPrepare, euro, signedEuro, signedPct, dayShort, dayTime, nowIso, uid,
+  KIND_LABEL, lineSnap, audit, trimSame, stockAudit, auditValue, auditSummary, heldBy, condIndex, hm, dayHeading, daysAgo,
 };
 
 })();

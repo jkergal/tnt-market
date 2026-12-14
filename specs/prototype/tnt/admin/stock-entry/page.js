@@ -1305,7 +1305,11 @@ function addCopies(printingId, finish, qty, cond, lang, opts) {
     se.undo.push({ kind: 'add', lineId: line.id, stockLineId: sl.id, qty, createdLine, createdStock, prevAt, prevPrice });
     ui.fx = { type: 'add', lineId: line.id, merged: !createdLine, src, label: fxLabel };
     se.lastAddAt = at;
-    st.auditLog.push({ id: W.uid('au'), at, staffId: st.session.staffId, type: 'stock.add', detail: 'Ajout : ' + label, stockLineId: sl.id, sessionId: se.id });
+    // Journal entry (8.10): available copies before / after, price after.
+    const availAfter = W.available(st, sl);
+    // A new line shows its price; a merge shows the available count only.
+    st.auditLog.push(W.audit(st, sl, 'add', createdStock ? null : { qty: availAfter - qty }, createdStock || override != null ? { qty: availAfter, price: W.linePrice(st, sl), priceMode: sl.priceMode } : { qty: availAfter },
+      { at, detail: 'Ajout : ' + label, sessionId: se.id, note: 'Session de saisie du ' + W.dayShort(se.startedAt) }));
   });
   afterAdd('Ajouté : ' + label, true, printingId);
 }
@@ -1327,10 +1331,14 @@ function undoLast() {
     } else {
       const line = se.lines.find((l) => l.id === u.lineId);
       const sl = st.stockLines.find((x) => x.id === u.stockLineId);
+      let ent = null;
       if (sl) {
+        const before = { qty: W.available(st, sl), price: W.linePrice(st, sl), priceMode: sl.priceMode };
         sl.quantity = Math.max(0, sl.quantity - u.qty);
         sl.price = u.prevPrice.price; sl.priceMode = u.prevPrice.priceMode;
-        if (u.createdStock && sl.quantity === 0) st.stockLines = st.stockLines.filter((x) => x !== sl);
+        const gone = u.createdStock && sl.quantity === 0;
+        if (gone) st.stockLines = st.stockLines.filter((x) => x !== sl);
+        ent = [sl].concat(W.trimSame(before, gone ? null : { qty: W.available(st, sl), price: W.linePrice(st, sl), priceMode: sl.priceMode }));
       }
       if (line) {
         const p = W.printing(st, line.printingId);
@@ -1339,7 +1347,7 @@ function undoLast() {
         if (u.createdLine || line.quantity <= 0) se.lines = se.lines.filter((l) => l !== line);
         else line.at = u.prevAt || line.at;
       }
-      st.auditLog.push({ id: W.uid('au'), at, staffId: st.session.staffId, type: 'stock.undo', detail: msg });
+      if (ent) st.auditLog.push(W.audit(st, ent[0], 'undo', ent[1], ent[2], { at, detail: msg, note: msg + ' (saisie)' }));
     }
   });
   ui.announce = msg;
@@ -1361,8 +1369,13 @@ function removeLine(id) {
       const p = W.printing(st, line.printingId);
       msg = `Ajout annulé : ${cardName(st, p)} · ${p.setCode} #${p.number} ×${line.quantity}`;
       const sl = st.stockLines.find((x) => x.id === line.stockLineId);
-      if (sl) { sl.quantity = Math.max(0, sl.quantity - line.quantity); if (sl.quantity === 0 && sl.sessionId === se.id) st.stockLines = st.stockLines.filter((x) => x !== sl); }
-      st.auditLog.push({ id: W.uid('au'), at: W.nowIso(), staffId: st.session.staffId, type: 'stock.undo', detail: msg });
+      if (sl) {
+        const before = W.available(st, sl);
+        sl.quantity = Math.max(0, sl.quantity - line.quantity);
+        const gone = sl.quantity === 0 && sl.sessionId === se.id;
+        if (gone) st.stockLines = st.stockLines.filter((x) => x !== sl);
+        st.auditLog.push(W.audit(st, sl, 'undo', { qty: before }, gone ? null : { qty: W.available(st, sl) }, { detail: msg, note: msg + ' (saisie)' }));
+      }
     }
     se.lines = se.lines.filter((l) => l !== line);
     se.undo = (se.undo || []).filter((u) => u.lineId !== id);
@@ -1425,6 +1438,7 @@ function saveEdit() {
     const line = se.lines.find((l) => l.id === id);
     if (!line) return;
     const old = st.stockLines.find((x) => x.id === line.stockLineId);
+    const was = { condition: line.condition, language: line.language, finish: line.finish, qty: line.quantity };
     if (old) old.quantity = Math.max(0, old.quantity - line.quantity);
     let sl = st.stockLines.find((x) => x.printingId === line.printingId && x.finish === e.finish && x.condition === e.cond && x.language === e.lang);
     if (!sl) { sl = { id: W.uid('sl'), printingId: line.printingId, condition: e.cond, language: e.lang, finish: e.finish, quantity: 0, price: null, priceMode: 'rule', addedAt: W.nowIso(), addedBy: st.session.staffId, sessionId: se.id }; st.stockLines.push(sl); }
@@ -1434,7 +1448,12 @@ function saveEdit() {
     Object.assign(line, { condition: e.cond, language: e.lang, finish: e.finish, quantity: e.qty, stockLineId: sl.id });
     se.undo = (se.undo || []).filter((u) => u.lineId !== id);
     const p = W.printing(st, line.printingId);
-    st.auditLog.push({ id: W.uid('au'), at: W.nowIso(), staffId: st.session.staffId, type: 'stock.edit', detail: `Ligne corrigée : ${cardName(st, p)} · ${p.setCode} #${p.number} · ${e.cond} · ${e.lang} · ${W.finishLabel(st, e.finish)} ×${e.qty}` });
+    // Journal entry (8.10): "Attributs" when état, langue or finition
+    // changed (copies counted in the note), else "Quantité".
+    const [b, a] = W.trimSame(was, { condition: e.cond, language: e.lang, finish: e.finish, qty: e.qty });
+    const attr = ['condition', 'language', 'finish'].some((k) => k in a);
+    if (attr) { delete b.qty; delete a.qty; }
+    st.auditLog.push(W.audit(st, sl, attr ? 'attr' : 'qty', b, a, { detail: `Ligne corrigée : ${cardName(st, p)} · ${p.setCode} #${p.number} · ${e.cond} · ${e.lang} · ${W.finishLabel(st, e.finish)} ×${e.qty}`, note: `Correction d’une ligne de la session de saisie (×${e.qty})` }));
   });
   ui.editLineId = null; ui.edit = null;
   ui.announce = 'Ligne enregistrée.';
@@ -1450,7 +1469,13 @@ function setPrice(raw) {
   const price = Math.round(v * 100) / 100;
   if (ui.editLineId) {
     const line = openSession(S()).lines.find((l) => l.id === ui.editLineId);
-    SITE.update((st) => { const sl = st.stockLines.find((x) => x.id === line.stockLineId); if (sl) { sl.price = price; sl.priceMode = 'manual'; } });
+    SITE.update((st) => {
+      const sl = st.stockLines.find((x) => x.id === line.stockLineId);
+      if (!sl) return;
+      const before = { price: W.linePrice(st, sl), priceMode: sl.priceMode };
+      sl.price = price; sl.priceMode = 'manual';
+      st.auditLog.push(W.audit(st, sl, 'price', before, { price, priceMode: 'manual' }, { note: 'Prix manuel saisi pendant la session de saisie' }));
+    });
   } else ui.priceOverride = price;
   render();
 }

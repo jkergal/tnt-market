@@ -28,11 +28,11 @@ const PAGES = {
   cart: { path: '/cart/', built: false },
   dashboard: { path: '/admin/', built: false },
   'stock-entry': { path: '/admin/stock-entry/', built: true },
-  stock: { path: '/admin/stock/', built: false },
+  stock: { path: '/admin/stock/', built: true },
   orders: { path: '/admin/orders/', built: false },
-  // Back-office sections outside the prototype scope for now.
+  journal: { path: '/admin/stock/journal/', built: true },
+  // Back-office section outside the prototype scope for now.
   'pricing-rules': { path: '/admin/pricing-rules/', built: false, anchor: 'p-out' },
-  journal: { path: '/admin/journal/', built: false, anchor: 'p-out' },
 };
 
 // link('/card/', { id: 'mh2-130' }) -> '/card/?id=mh2-130'. A planned
@@ -111,6 +111,16 @@ const SPRITE = `
   <symbol id="i-trend-flat" viewBox="0 0 24 24"><path d="M4 12h16"/><path d="M16 8l4 4-4 4"/></symbol>
   <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></symbol>
   <symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></symbol>
+  <symbol id="i-pencil" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="m13.5 6.5 4 4"/></symbol>
+  <symbol id="i-history" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></symbol>
+  <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></symbol>
+  <symbol id="i-filter" viewBox="0 0 24 24"><path d="M4 5h16l-6 7.5V19l-4 2v-8.5L4 5z"/></symbol>
+  <symbol id="i-sort" viewBox="0 0 24 24"><path d="m8 9 4-4 4 4M8 15l4 4 4-4"/></symbol>
+  <symbol id="i-sort-desc" viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></symbol>
+  <symbol id="i-sort-asc" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></symbol>
+  <symbol id="i-tag" viewBox="0 0 24 24"><path d="M3 12V4h8l10 10-8 8L3 12z"/><circle cx="7.5" cy="8.5" r="1"/></symbol>
+  <symbol id="i-stack" viewBox="0 0 24 24"><path d="M12 3 3 8l9 5 9-5-9-5zM3 13l9 5 9-5"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></symbol>
 </svg>`;
 const icon = (id, cls) => `<svg class="se-icon${cls ? ' ' + cls : ''}" aria-hidden="true"><use href="#i-${id}"/></svg>`;
 
@@ -138,7 +148,7 @@ const FRAMES = {
     <a class="se-nav-link" href="${link('/admin/stock/')}" data-nav="stock">Stock</a>
     <a class="se-nav-link" href="${link('/admin/orders/')}" data-nav="orders">Commandes${n ? ` <span class="se-count" aria-label="${n} commande${n > 1 ? 's' : ''} à préparer" data-testid="orders-to-prepare-count">${n}</span>` : ''}</a>
     ${isAdmin ? `<a class="se-nav-link" href="${link('/admin/pricing-rules/')}" data-nav="pricing-rules">Règles de prix</a>` : ''}
-    <a class="se-nav-link" href="${link('/admin/journal/')}" data-nav="journal">Journal</a>
+    <a class="se-nav-link" href="${link('/admin/stock/journal/')}" data-nav="journal">Journal</a>
   </nav>
   <div class="se-topbar-actions">
     <button class="se-palette-btn" type="button" data-testid="command-palette-trigger" aria-label="Rechercher ou agir (Ctrl+K)" data-palette>
