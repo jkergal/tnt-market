@@ -423,12 +423,27 @@ const entrySessions = [
 
 const byKey = (p, f, c, l) => stockLines.find((s) => s.printingId === p && s.finish === f && s.condition === c && s.language === l);
 
-// Cart of the signed-in customer (8.5). Lines hold stock line ids.
+// Cart of this browser (8.5). Lines hold stock line ids. customerId: the
+// signed-in customer it belongs to, null while the visitor is anonymous
+// (the cart works without an account, D13). Seed: the three lines of the
+// cart mockup (Ragavan MH2 #138 Foil, Fable NEO #141, Sheoldred DMU #107).
 const cart = {
-  customerId: 'c-camille',
+  customerId: null,
   lines: [
+    { stockLineId: byKey('mh2-138', 'foil', 'NM', 'FR').id, quantity: 1 },
+    { stockLineId: byKey('neo-141', 'normal', 'EX', 'EN').id, quantity: 2 },
+    { stockLineId: byKey('dmu-107', 'foil', 'NM', 'EN').id, quantity: 1 },
+  ],
+};
+// Carts kept with a customer account (8.14 "Cart merge"): the cart a
+// customer left while signed in. On sign-in its lines join the browser
+// cart (same stock line merged, quantity capped at the available copies).
+// Seed: Camille's previous cart (two new cards + Ragavan ×2, capped to 2).
+const accountCarts = {
+  'c-camille': [
+    { stockLineId: byKey('mh2-138', 'foil', 'NM', 'FR').id, quantity: 2 },
+    { stockLineId: byKey('2x2-117', 'normal', 'NM', 'EN').id, quantity: 1 },
     { stockLineId: byKey('mh2-259', 'normal', 'NM', 'FR').id, quantity: 1 },
-    { stockLineId: byKey('2x2-117', 'normal', 'NM', 'EN').id, quantity: 4 },
   ],
 };
 
@@ -642,14 +657,15 @@ window.SITE_DATA = {
 
   // Who is browsing. staffId: the signed-in staff member of the
   // back-office (role read from staff[]); customerId: the signed-in
-  // customer of the storefront, null = visitor. The mock bar switches staffId.
-  session: { staffId: 'u-lea', customerId: 'c-camille' },
+  // customer of the storefront, null = visitor (the cart page signs one in,
+  // the « Proto » panel signs them out). The mock bar switches staffId.
+  session: { staffId: 'u-lea', customerId: null },
 
   conditions, languages, finishes,
   sets, setLockGroups, cards, printings, priceSnapshots, pricingRules,
   staff, customers,
   stockLines, entrySessions,
-  cart, orders, sales, auditLog,
+  cart, accountCarts, orders, sales, auditLog,
 };
 
 })();

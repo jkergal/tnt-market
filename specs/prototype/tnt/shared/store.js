@@ -9,7 +9,7 @@
 // Bump when the stored shape changes incompatibly (a renamed or removed
 // field, a changed type). Added fields do not need a bump: stored state is
 // merged over the seed. Every older "tnt-site-v*" key is purged.
-const STORE_VERSION = 4;   // 2: structured audit log (Journal), seed stock edits; 3: storefront card, set, condition and shop fields; 4: seed arrivals of today and yesterday (home)
+const STORE_VERSION = 5;   // 2: structured audit log (Journal), seed stock edits; 3: storefront card, set, condition and shop fields; 4: seed arrivals of today and yesterday (home); 5: visitor session, cart of the cart mockup, account carts (cart page)
 const PREFIX = 'tnt-site-v';
 const STORE_KEY = PREFIX + STORE_VERSION;
 

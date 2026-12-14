@@ -25,7 +25,7 @@ const PAGES = {
   home: { path: '/home/', built: true },
   search: { path: '/search/', built: true },
   card: { path: '/card/', built: true },
-  cart: { path: '/cart/', built: false },
+  cart: { path: '/cart/', built: true },
   dashboard: { path: '/admin/', built: false },
   'stock-entry': { path: '/admin/stock-entry/', built: true },
   stock: { path: '/admin/stock/', built: true },
@@ -37,6 +37,8 @@ const PAGES = {
   arrivals: { path: '/arrivals/', built: false },
   account: { path: '/account/', built: false },
   'condition-guide': { path: '/conditions/', built: false },
+  // « Mes commandes » (8.6, no mockup): linked from the order confirmation.
+  'my-orders': { path: '/account/orders/', built: false },
 };
 
 // link('/card/', { id: 'mh2-130' }) -> '/card/?id=mh2-130'. A planned
@@ -414,12 +416,14 @@ function renderMock() {
   const slot = $('#mock');
   if (!slot) return;
   const s = SITE.state();
+  const customer = s.session.customerId ? s.customers.find((c) => c.id === s.session.customerId) : null;
   slot.innerHTML = `
     <button class="mock-toggle" type="button" aria-expanded="${slot.classList.contains('mock--open')}" aria-controls="mock-panel">Proto</button>
     <div class="mock-panel" id="mock-panel">
       <div class="mock-head"><p>Contrôles du prototype, hors interface.</p><button type="button" class="mock-close" data-mock-close aria-label="Fermer le panneau Proto">Fermer</button></div>
       <a href="/">Plan du site</a>
-      ${document.body.dataset.frame === 'storefront' ? `<button type="button" data-cart-empty>Vider le panier (${s.cart.lines.length} ligne${s.cart.lines.length > 1 ? 's' : ''})</button>` : `<label>Équipe connectée
+      ${document.body.dataset.frame === 'storefront' ? `<button type="button" data-cart-empty>Vider le panier (${s.cart.lines.length} ligne${s.cart.lines.length > 1 ? 's' : ''})</button>
+      ${customer ? `<button type="button" data-customer-out>Déconnecter le client (${esc(customer.firstName + ' ' + customer.lastName)})</button>` : '<p>Client : visiteur (non connecté)</p>'}` : `<label>Équipe connectée
         <select data-staff>${s.staff.map((u) => `<option value="${u.id}"${u.id === s.session.staffId ? ' selected' : ''}>${esc(u.name)} (${u.role === 'admin' ? 'admin' : 'équipe'})</option>`).join('')}</select>
       </label>`}
       <button type="button" data-motion-toggle aria-pressed="${motionPref()}">Animations : ${motionPref() ? 'activées' : 'désactivées'}${reducedMq.matches ? ' (réduites par le système)' : ''}</button>
@@ -432,6 +436,20 @@ function renderMock() {
   $('[data-mock-close]', slot).addEventListener('click', () => setMockOpen(false, true));
   const empty = $('[data-cart-empty]', slot);
   if (empty) empty.addEventListener('click', () => { SITE.update((st) => { st.cart.lines = []; }); toast('Panier vidé'); });
+  // Faked sign-out (storefront): the cart goes back to the customer's
+  // account (accountCarts) and the visitor starts with an empty cart, so the
+  // sign-in merge of the cart page can be tried again.
+  const out = $('[data-customer-out]', slot);
+  if (out) out.addEventListener('click', () => {
+    SITE.update((st) => {
+      const id = st.session.customerId;
+      st.accountCarts = st.accountCarts || {};
+      if (id) st.accountCarts[id] = st.cart.lines;
+      st.cart = { customerId: null, lines: [] };
+      st.session.customerId = null;
+    });
+    toast('Client déconnecté : son panier reste sur son compte');
+  });
   const staffSel = $('[data-staff]', slot);
   if (staffSel) staffSel.addEventListener('change', (e) => {
     SITE.update((st) => { st.session.staffId = e.target.value; });
