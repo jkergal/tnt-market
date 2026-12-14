@@ -22,7 +22,7 @@ const param = (name) => new URLSearchParams(location.search).get(name);
 // Pages of the site. built: false = planned (« à venir »): links to it
 // lead to its site map entry (#p-<id>). Flip to true when a call builds it.
 const PAGES = {
-  home: { path: '/home/', built: false },
+  home: { path: '/home/', built: true },
   search: { path: '/search/', built: true },
   card: { path: '/card/', built: true },
   cart: { path: '/cart/', built: false },
@@ -137,6 +137,7 @@ const SPRITE = `
   <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11a7 7 0 0 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></symbol>
   <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></symbol>
   <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.5-5.8"/><path d="M20 4v5h-5"/></symbol>
+  <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
   <symbol id="i-flip" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.5-5.8"/><path d="M20 4v5h-5"/></symbol>
   <symbol id="m-w" viewBox="0 0 32 32"><circle cx="16" cy="16" r="16" style="fill:var(--sf-mana-bg)"/><circle cx="16" cy="16" r="4.5" style="fill:var(--tnt-sf-mana-ink)"/><path d="M16 5.5v3.5M16 23v3.5M5.5 16H9M23 16h3.5M8.600 8.600l2.500 2.500M20.900 20.900l2.500 2.500M23.400 8.600l-2.500 2.500M11.100 20.900l-2.500 2.500" fill="none" stroke="var(--tnt-sf-mana-ink)" stroke-width="2" stroke-linecap="round"/></symbol>
   <symbol id="m-u" viewBox="0 0 32 32"><circle cx="16" cy="16" r="16" style="fill:var(--sf-mana-bg)"/><path d="M16 5.500S9 13.700 9 18.300a7 7 0 0 0 14 0C23 13.700 16 5.500 16 5.500z" style="fill:var(--tnt-sf-mana-ink)"/></symbol>
@@ -187,15 +188,21 @@ const FRAMES = {
   // (DOM order menu, brand, search, nav, actions, as in that mockup). Live
   // parts: the query of /search/ in the field (clear button only when it
   // has text), the cart badge (count of cart lines, ux.md 3).
+  // Home (8.1, specs/mockup/tnt/home/consolidated/): one row without the
+  // search, which is the centre of the page (sf-header--home).
+  // The search form sits in .sf-combo (prototype addition), which also
+  // holds the suggestion list of shared/autocomplete.js (4.1).
   storefront(s) {
+    const home = document.body.dataset.page === 'home';
     const q = document.body.dataset.page === 'search' ? (param('q') || '') : '';
     const n = s.cart.lines.length;
     return `
 <a class="se-skip" href="#sf-main">Aller au contenu</a>
-<header class="sf-header">
+<header class="sf-header${home ? ' sf-header--home' : ''}">
   <div class="sf-header-inner">
     <button class="sf-iconbtn sf-menu-btn" type="button" aria-expanded="false" aria-controls="sf-nav" aria-label="Ouvrir le menu" data-sf-menu>${icon('menu')}</button>
-    <a class="sf-brand" href="${link('/home/')}"><img class="sf-brand-logo" src="/shared/assets/logo.png" alt="" width="1315" height="1197"><span>TNT</span></a>
+    <a class="sf-brand" href="${link('/home/')}"${home ? ' aria-current="page"' : ''}><img class="sf-brand-logo" src="/shared/assets/logo.png" alt="" width="1315" height="1197"><span>TNT</span></a>
+    ${home ? '' : `<div class="sf-combo" data-sf-combo>
     <form class="sf-search" role="search" action="/search/" data-sf-search>
       ${icon('search')}
       <label class="se-visually-hidden" for="sf-q">Rechercher une carte</label>
@@ -204,6 +211,7 @@ const FRAMES = {
       <kbd class="se-kbd" aria-hidden="true">/</kbd>
       <button class="sf-search-submit" type="submit" aria-label="Rechercher">${icon('search')}<span>Rechercher</span></button>
     </form>
+    </div>`}
     <nav id="sf-nav" class="sf-nav" aria-label="Navigation principale"><a class="sf-link" href="${link('/arrivals/')}" data-nav="arrivals">Arrivages</a></nav>
     <div class="sf-actions">
       <a class="sf-link" href="${link('/account/')}" data-testid="account-link" data-nav="account">${icon('user')}<span class="sf-link-label">Compte</span></a>
@@ -260,22 +268,31 @@ function setSfMenu(header, on) {
   btn.setAttribute('aria-expanded', String(on));
   btn.setAttribute('aria-label', on ? 'Fermer le menu' : 'Ouvrir le menu');
 }
+// Opens the results of a query: in place on /search/ (searchHandler),
+// else /search/?q=… (header field, home field, « Voir tous les résultats »).
+function openResults(q) {
+  if (SITE.searchHandler) SITE.searchHandler(q);
+  else location.href = link('/search/', q ? { q } : {});
+}
+// A storefront search form (header or home): clear button shown only with
+// text; clearing fires `input` so the suggestion list follows.
+function wireSearchForm(form) {
+  const input = $('input[type="search"]', form);
+  const clear = $('[data-sf-clear]', form);
+  input.addEventListener('input', () => { clear.hidden = !input.value; });
+  clear.addEventListener('click', () => { input.value = ''; clear.hidden = true; input.focus(); input.dispatchEvent(new Event('input', { bubbles: true })); });
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    openResults(input.value.trim());
+  });
+}
 function wireStorefront(slot) {
   const header = $('.sf-header', slot);
   if (!header) return;
-  const form = $('[data-sf-search]', header);
-  const input = $('#sf-q', header);
-  const clear = $('[data-sf-clear]', header);
   const menu = $('[data-sf-menu]', header);
   menu.addEventListener('click', () => setSfMenu(header, menu.getAttribute('aria-expanded') !== 'true'));
-  input.addEventListener('input', () => { clear.hidden = !input.value; });
-  clear.addEventListener('click', () => { input.value = ''; clear.hidden = true; input.focus(); });
-  form.addEventListener('submit', (e) => {
-    e.preventDefault();
-    const q = input.value.trim();
-    if (SITE.searchHandler) SITE.searchHandler(q);
-    else location.href = link('/search/', q ? { q } : {});
-  });
+  const form = $('[data-sf-search]', header);
+  if (form) wireSearchForm(form);
 }
 function wireStorefrontFooter(slot) {
   const en = $('[data-sf-en]', slot);
@@ -288,7 +305,7 @@ document.addEventListener('keydown', (e) => {
   const typing = t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName));
   // « / » focuses the search (the key cap of the field, ux.md 3).
   if (e.key === '/' && !typing && !e.ctrlKey && !e.metaKey && !e.altKey) {
-    const input = $('#sf-q');
+    const input = $('#sf-q') || $('#hm-q');
     if (input) { e.preventDefault(); input.focus(); input.select(); }
   }
   if (e.key === 'Escape') {
@@ -457,7 +474,7 @@ const bus = {};
 function on(name, fn) { (bus[name] = bus[name] || []).push(fn); }
 function emit(name, data) { (bus[name] || []).forEach((fn) => fn(data)); }
 
-Object.assign(SITE, { $, $$, el, esc, param, link, toast, icon, renderFrame, addMock, on, emit, PAGES, motion, tok });
+Object.assign(SITE, { $, $$, el, esc, param, link, toast, icon, renderFrame, addMock, on, emit, PAGES, motion, tok, openResults, wireSearchForm });
 
 if (!document.getElementById('i-search')) document.body.insertAdjacentHTML('afterbegin', SPRITE);
 renderFrame();

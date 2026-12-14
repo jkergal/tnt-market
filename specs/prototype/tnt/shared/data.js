@@ -387,6 +387,26 @@ sessionAdd('neo-141', 'foil', 'EX', 'FR', 1, '2026-12-02T18:12:00', 'failed');
 sessionAdd('2x2-117', 'normal', 'NM', 'FR', 4, '2026-12-02T18:31:00');
 sessionAdd('dmu-107', 'foil', 'NM', 'FR', 1, '2026-12-02T18:42:00');
 
+// Latest arrivals (home 8.1 "Ajoutés au stock aujourd'hui et hier"):
+// lines entered today (world.today) and yesterday, outside the open
+// session. Pushed after the session lines so earlier line ids stay stable.
+[
+  ['dmu-107', 'foil', 'NM', 'EN', 1, '2026-12-10T11:42:00'],
+  ['2x2-117', 'normal', 'EX', 'FR', 8, '2026-12-10T11:30:00'],
+  ['mh2-315', 'foil', 'NM', 'EN', 1, '2026-12-10T11:18:00'],
+  ['ltr-246', 'normal', 'EX', 'EN', 2, '2026-12-10T10:55:00'],
+  ['neo-141', 'normal', 'EX', 'EN', 4, '2026-12-10T10:31:00'],
+  ['ltr-103', 'foil', 'NM', 'FR', 1, '2026-12-10T10:12:00'],
+  ['h2r-11', 'foil', 'NM', 'EN', 1, '2026-12-10T09:58:00'],
+  ['mh2-267', 'normal', 'NM', 'FR', 12, '2026-12-09T17:40:00'],
+  ['mh2-32', 'normal', 'LP', 'EN', 3, '2026-12-09T17:22:00'],
+  ['snc-46', 'foil', 'NM', 'EN', 5, '2026-12-09T16:05:00'],
+  ['one-196', 'foil', 'EX', 'EN', 1, '2026-12-09T15:47:00'],
+  ['2xm-107', 'foil', 'NM', 'EN', 2, '2026-12-09T15:10:00'],
+  ['mh2-259', 'normal', 'EX', 'EN', 2, '2026-12-09T14:36:00'],
+  ['mh2-126', 'foil', 'NM', 'FR', 1, '2026-12-09T11:20:00'],
+].forEach(([p, f, c, l, q, at]) => stockLines.push(S(p, f, c, l, q, at)));
+
 const entrySessions = [
   {
     id: 'es-1125', staffId: 'u-lea', startedAt: '2026-11-25T09:40:00', lastAddAt: '2026-11-25T12:15:00', endedAt: '2026-11-25T12:20:00',

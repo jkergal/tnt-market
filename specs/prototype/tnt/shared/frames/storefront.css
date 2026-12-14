@@ -229,3 +229,54 @@ body.sf-root[data-mana-glow] > #frame-top > .sf-header { position: relative; }
 .sf-btn:active:not(:disabled), .sf-iconbtn:active, .sf-link:active, .sf-search-clear:active { scale: 0.96; }
 .sf-btn--primary:active:not(:disabled), .sf-search-submit:active { scale: 0.98; }
 @media (hover: hover) and (min-width: 48rem) { .sf-tile:not(.sf-tile--sk):hover { translate: 0 -2px; } }
+
+/* ===== Search autocomplete (ux.md 4.1), shared by every storefront search field =====
+   Copied verbatim from specs/mockup/tnt/home/consolidated/autocomplete-open.html
+   (tokens of its third :root block, "Autocomplete list"); rendered by
+   shared/autocomplete.js on the home field and the header field. */
+:root {
+  --tnt-sf-thumb-width: 2.5rem;
+  --tnt-sf-suggest-shadow: 0 1.25rem 2rem -1rem var(--tnt-color-bg-sunken);
+}
+.hm-suggest { margin-top: var(--tnt-spacing-1); overflow: hidden; background: var(--tnt-color-bg-elevated); border: 1px solid var(--tnt-color-border-control); border-radius: var(--tnt-radius-lg); box-shadow: var(--tnt-sf-suggest-shadow), var(--tnt-panel-edge); }
+.hm-opt { display: grid; grid-template-columns: var(--tnt-sf-thumb-width) minmax(0, 1fr) auto; align-items: center; gap: var(--tnt-spacing-3); min-height: 4.5rem; padding: var(--tnt-spacing-2) var(--tnt-spacing-3) var(--tnt-spacing-2) calc(var(--tnt-spacing-3) - 3px); border-left: 3px solid transparent; border-top: 1px solid var(--tnt-color-border-subtle); cursor: pointer; }
+.hm-opt:first-child { border-top: 0; }
+.hm-opt:hover { background: var(--tnt-color-bg-raised); }
+.hm-opt[aria-selected="true"] { background: var(--tnt-color-bg-raised); border-left-color: var(--tnt-color-accent-text); }
+.hm-opt-thumb .se-card-img { box-shadow: 0 0 0 1px var(--tnt-color-border-subtle); }
+.hm-opt-ph { display: grid; place-items: center; aspect-ratio: var(--tnt-card-ratio); border: 1px dashed var(--tnt-color-border-control); border-radius: 4.75% / 3.4%; background: var(--tnt-color-card-frame); color: var(--tnt-color-text-muted); font-size: var(--tnt-type-2xs); font-weight: 600; letter-spacing: var(--tnt-tracking-caps); }
+.hm-opt-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.hm-opt-name { font-family: var(--tnt-font-display); font-optical-sizing: auto; font-size: var(--tnt-type-md); font-weight: 500; line-height: 1.25; color: var(--tnt-color-text-secondary); overflow-wrap: anywhere; }
+.hm-match { font-weight: 700; color: var(--tnt-color-text-primary); }
+.hm-opt-print { display: flex; flex-wrap: wrap; align-items: center; gap: var(--tnt-spacing-1) var(--tnt-spacing-2); font-size: var(--tnt-type-sm); color: var(--tnt-color-text-secondary); }
+.hm-opt-print .se-setcode { height: 1.5rem; font-size: var(--tnt-type-sm); padding-inline: 0.375rem; }
+.hm-opt-meta { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--tnt-spacing-2); font-size: var(--tnt-type-sm); color: var(--tnt-color-text-muted); }
+.hm-opt-meta b { font-weight: 600; color: var(--tnt-color-text-primary); }
+.hm-opt-count { font-weight: 600; color: var(--tnt-color-text-secondary); white-space: nowrap; }
+.hm-opt .se-kbd { display: none; }
+.hm-opt--all { grid-template-columns: auto minmax(0, 1fr) auto; min-height: var(--tnt-control-height-lg); color: var(--tnt-color-text-secondary); font-weight: 500; }
+@media (min-width: 48rem) {
+  .hm-opt .se-kbd { display: inline-flex; }
+}
+
+/* ===== Home header (8.1): one row, no search (home mockup header rules) ===== */
+.sf-header--home .sf-header-inner { padding: var(--tnt-spacing-2) var(--tnt-sf-gutter); grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "menu brand actions"; }
+@media (min-width: 48rem) {
+  .sf-header--home .sf-header-inner { grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "brand nav actions"; gap: var(--tnt-spacing-3) var(--tnt-spacing-4); padding-block: var(--tnt-spacing-3); }
+  .sf-header--home .sf-nav { justify-self: start; }
+}
+
+/* ===== Prototype additions for the autocomplete (no anchor) ===== */
+/* The header form sits in .sf-combo, which takes its grid area and width; the list floats under the field (the mockup lets it push the page down) */
+.sf-combo { grid-area: search; position: relative; min-width: 0; }
+@media (min-width: 48rem) { .sf-combo { width: 100%; max-width: 40rem; justify-self: center; } }
+.sf-combo > .hm-suggest, .hm-combo > .hm-suggest { position: absolute; left: 0; right: 0; top: 100%; z-index: 25; max-height: min(30rem, calc(100dvh - 9rem)); overflow-y: auto; overscroll-behavior: contain; }
+.hm-suggest[hidden] { display: none; }
+/* Row that is not an option: no suggestion for the query (not frozen) */
+.hm-none { display: flex; align-items: center; gap: var(--tnt-spacing-2); min-height: var(--tnt-control-height-lg); padding: var(--tnt-spacing-2) var(--tnt-spacing-3); color: var(--tnt-color-text-muted); font-size: var(--tnt-type-sm); }
+/* The page under an open list: dimmed and inert (= .hm-under of the home mockup, on a class the list toggles) */
+.sf-under { transition: opacity var(--tnt-duration-base) var(--tnt-ease-out); }
+.sf-under.is-under { opacity: 0.35; pointer-events: none; }
+/* Motion: the highlight eases between rows; a row shrinks a little while pressed */
+.hm-opt { transition: background-color var(--tnt-duration-fast) var(--tnt-ease-out), border-color var(--tnt-duration-fast) var(--tnt-ease-out), scale var(--tnt-duration-fast) var(--tnt-ease-out); }
+.hm-opt:active { scale: 0.99; }
