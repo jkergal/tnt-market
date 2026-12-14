@@ -23,8 +23,8 @@ const param = (name) => new URLSearchParams(location.search).get(name);
 // lead to its site map entry (#p-<id>). Flip to true when a call builds it.
 const PAGES = {
   home: { path: '/home/', built: false },
-  search: { path: '/search/', built: false },
-  card: { path: '/card/', built: false },
+  search: { path: '/search/', built: true },
+  card: { path: '/card/', built: true },
   cart: { path: '/cart/', built: false },
   dashboard: { path: '/admin/', built: false },
   'stock-entry': { path: '/admin/stock-entry/', built: true },
@@ -33,6 +33,10 @@ const PAGES = {
   journal: { path: '/admin/stock/journal/', built: true },
   // Back-office section outside the prototype scope for now.
   'pricing-rules': { path: '/admin/pricing-rules/', built: false, anchor: 'p-out' },
+  // Storefront pages linked from the frame, not built yet.
+  arrivals: { path: '/arrivals/', built: false },
+  account: { path: '/account/', built: false },
+  'condition-guide': { path: '/conditions/', built: false },
 };
 
 // link('/card/', { id: 'mh2-130' }) -> '/card/?id=mh2-130'. A planned
@@ -121,6 +125,25 @@ const SPRITE = `
   <symbol id="i-tag" viewBox="0 0 24 24"><path d="M3 12V4h8l10 10-8 8L3 12z"/><circle cx="7.5" cy="8.5" r="1"/></symbol>
   <symbol id="i-stack" viewBox="0 0 24 24"><path d="M12 3 3 8l9 5 9-5-9-5zM3 13l9 5 9-5"/></symbol>
   <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></symbol>
+  <!-- Storefront icons: specs/mockup/tnt/search-results/consolidated/results.html and card-page/consolidated/in-stock.html.
+       The storefront "sliders" icon is renamed i-sf-sliders (i-sliders is the back-office one). -->
+  <symbol id="i-search-x" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5M8.5 8.5l5 5M13.5 8.5l-5 5"/></symbol>
+  <symbol id="i-chevron-left" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></symbol>
+  <symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></symbol>
+  <symbol id="i-cart" viewBox="0 0 24 24"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.7 12.4a1 1 0 0 0 1 .8h8.7a1 1 0 0 0 1-.8L20 7H6"/></symbol>
+  <symbol id="i-sf-sliders" viewBox="0 0 24 24"><path d="M4 6h8M18 6h2M4 12h2M12 12h8M4 18h10M20 18h0"/><circle cx="15" cy="6" r="2.5"/><circle cx="9" cy="12" r="2.5"/><circle cx="17" cy="18" r="2.5"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11a7 7 0 0 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></symbol>
+  <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.5-5.8"/><path d="M20 4v5h-5"/></symbol>
+  <symbol id="i-flip" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.5-5.8"/><path d="M20 4v5h-5"/></symbol>
+  <symbol id="m-w" viewBox="0 0 32 32"><circle cx="16" cy="16" r="16" style="fill:var(--sf-mana-bg)"/><circle cx="16" cy="16" r="4.5" style="fill:var(--tnt-sf-mana-ink)"/><path d="M16 5.5v3.5M16 23v3.5M5.5 16H9M23 16h3.5M8.600 8.600l2.500 2.500M20.900 20.900l2.500 2.500M23.400 8.600l-2.500 2.500M11.100 20.900l-2.500 2.500" fill="none" stroke="var(--tnt-sf-mana-ink)" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="m-u" viewBox="0 0 32 32"><circle cx="16" cy="16" r="16" style="fill:var(--sf-mana-bg)"/><path d="M16 5.500S9 13.700 9 18.300a7 7 0 0 0 14 0C23 13.700 16 5.500 16 5.500z" style="fill:var(--tnt-sf-mana-ink)"/></symbol>
+  <symbol id="m-b" viewBox="0 0 32 32"><circle cx="16" cy="16" r="16" style="fill:var(--sf-mana-bg)"/><path d="M16 5.500a8 8 0 0 0-8 8c0 2.700 1.300 5 3.300 6.400V25h2.400v-2.300h4.600V25h2.400v-5.100c2-1.400 3.300-3.700 3.300-6.400a8 8 0 0 0-8-8z" style="fill:var(--tnt-sf-mana-ink)"/><circle cx="12.5" cy="14" r="2.3" style="fill:var(--sf-mana-bg)"/><circle cx="19.5" cy="14" r="2.3" style="fill:var(--sf-mana-bg)"/></symbol>
+  <symbol id="m-r" viewBox="0 0 32 32"><circle cx="16" cy="16" r="16" style="fill:var(--sf-mana-bg)"/><path d="M17 5c.4 4.200 6 6.800 6 12.500a7 7 0 0 1-14 0c0-2.800 1.300-4.600 2.800-6 .1 1.800.9 3 2.100 3.400.2-3.900.3-6.900 3.100-9.900z" style="fill:var(--tnt-sf-mana-ink)"/></symbol>
+  <symbol id="m-g" viewBox="0 0 32 32"><circle cx="16" cy="16" r="16" style="fill:var(--sf-mana-bg)"/><g style="fill:var(--tnt-sf-mana-ink)"><circle cx="16" cy="11" r="5.200"/><circle cx="11" cy="17" r="4.800"/><circle cx="21" cy="17" r="4.800"/><rect x="14.800" y="16" width="2.400" height="10"/></g></symbol>
+  <symbol id="m-c" viewBox="0 0 32 32"><circle cx="16" cy="16" r="16" style="fill:var(--sf-mana-bg)"/><path d="M16 6 25 16 16 26 7 16z" style="fill:var(--tnt-sf-mana-ink)"/></symbol>
 </svg>`;
 const icon = (id, cls) => `<svg class="se-icon${cls ? ' ' + cls : ''}" aria-hidden="true"><use href="#i-${id}"/></svg>`;
 
@@ -159,7 +182,135 @@ const FRAMES = {
   </div>
 </header>`;
   },
+
+  // Storefront header: specs/mockup/tnt/search-results/consolidated/results.html
+  // (DOM order menu, brand, search, nav, actions, as in that mockup). Live
+  // parts: the query of /search/ in the field (clear button only when it
+  // has text), the cart badge (count of cart lines, ux.md 3).
+  storefront(s) {
+    const q = document.body.dataset.page === 'search' ? (param('q') || '') : '';
+    const n = s.cart.lines.length;
+    return `
+<a class="se-skip" href="#sf-main">Aller au contenu</a>
+<header class="sf-header">
+  <div class="sf-header-inner">
+    <button class="sf-iconbtn sf-menu-btn" type="button" aria-expanded="false" aria-controls="sf-nav" aria-label="Ouvrir le menu" data-sf-menu>${icon('menu')}</button>
+    <a class="sf-brand" href="${link('/home/')}"><img class="sf-brand-logo" src="/shared/assets/logo.png" alt="" width="1315" height="1197"><span>TNT</span></a>
+    <form class="sf-search" role="search" action="/search/" data-sf-search>
+      ${icon('search')}
+      <label class="se-visually-hidden" for="sf-q">Rechercher une carte</label>
+      <input class="sf-search-input" id="sf-q" type="search" name="q" value="${esc(q)}" placeholder="Rechercher une carte, un set…" autocomplete="off" enterkeyhint="search" data-testid="search-field">
+      <button class="sf-search-clear" type="button" aria-label="Effacer la recherche" data-sf-clear${q ? '' : ' hidden'}>${icon('x')}</button>
+      <kbd class="se-kbd" aria-hidden="true">/</kbd>
+      <button class="sf-search-submit" type="submit" aria-label="Rechercher">${icon('search')}<span>Rechercher</span></button>
+    </form>
+    <nav id="sf-nav" class="sf-nav" aria-label="Navigation principale"><a class="sf-link" href="${link('/arrivals/')}" data-nav="arrivals">Arrivages</a></nav>
+    <div class="sf-actions">
+      <a class="sf-link" href="${link('/account/')}" data-testid="account-link" data-nav="account">${icon('user')}<span class="sf-link-label">Compte</span></a>
+      <a class="sf-link" href="${link('/cart/')}" data-testid="cart-link" data-nav="cart" aria-label="Panier, ${n} article${n > 1 ? 's' : ''}" data-sf-cart>${icon('cart')}<span class="sf-link-label">Panier</span>${n ? `<span class="se-count" aria-hidden="true">${n}</span>` : ''}</a>
+    </div>
+  </div>
+</header>`;
+  },
 };
+
+// Footers, rendered into #frame-bottom. Storefront: search-results'
+// footer; address, hours and contact come from the world (shop).
+const FOOTERS = {
+  storefront(s) {
+    const shop = s.shop;
+    const [street, city] = shop.address.split(', ');
+    const conds = s.conditions.map((c) => `<span class="se-cond se-cond--${c.code.toLowerCase()}">${c.code}</span>`).join('');
+    return `
+<footer class="sf-footer">
+  <div class="sf-footer-inner">
+    <section aria-labelledby="sf-f-addr">
+      <h2 id="sf-f-addr">Adresse</h2>
+      <address>${esc(shop.name)}<br>${esc(street)}<br>${esc(city)}</address>
+      <a class="sf-footer-link" href="https://www.openstreetmap.org/search?query=${encodeURIComponent(shop.address)}" target="_blank" rel="noopener">${icon('pin')}Itinéraire</a>
+    </section>
+    <section aria-labelledby="sf-f-hours">
+      <h2 id="sf-f-hours">Horaires</h2>
+      <dl>
+        ${shop.hoursTable.map(([d, h]) => `<dt>${esc(d)}</dt><dd>${esc(h)}</dd>`).join('\n        ')}
+      </dl>
+    </section>
+    <section aria-labelledby="sf-f-contact">
+      <h2 id="sf-f-contact">Contact</h2>
+      <p>${esc(shop.phone)}</p>
+      <a class="sf-footer-link" href="mailto:${esc(shop.email)}">${icon('mail')}${esc(shop.email)}</a>
+    </section>
+    <section aria-labelledby="sf-f-guide">
+      <h2 id="sf-f-guide">Guide des états</h2>
+      <div class="sf-conds" aria-hidden="true">${conds}</div>
+      <a class="sf-footer-link" href="${link('/conditions/')}">Comprendre les états des cartes</a>
+      <div class="sf-lang" role="radiogroup" aria-label="Langue du site" data-testid="language-switch"><button type="button" role="radio" aria-checked="true">FR</button><button type="button" role="radio" aria-checked="false" data-sf-en>EN</button></div>
+    </section>
+    <p class="sf-footer-note">Réservation en ligne, paiement et retrait en boutique.</p>
+  </div>
+</footer>`;
+  },
+};
+
+// Storefront wiring. The search form goes to /search/?q=… unless the page
+// registered SITE.searchHandler (the search page refines in place).
+function setSfMenu(header, on) {
+  const btn = $('[data-sf-menu]', header);
+  header.classList.toggle('is-menu-open', on);
+  btn.setAttribute('aria-expanded', String(on));
+  btn.setAttribute('aria-label', on ? 'Fermer le menu' : 'Ouvrir le menu');
+}
+function wireStorefront(slot) {
+  const header = $('.sf-header', slot);
+  if (!header) return;
+  const form = $('[data-sf-search]', header);
+  const input = $('#sf-q', header);
+  const clear = $('[data-sf-clear]', header);
+  const menu = $('[data-sf-menu]', header);
+  menu.addEventListener('click', () => setSfMenu(header, menu.getAttribute('aria-expanded') !== 'true'));
+  input.addEventListener('input', () => { clear.hidden = !input.value; });
+  clear.addEventListener('click', () => { input.value = ''; clear.hidden = true; input.focus(); });
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const q = input.value.trim();
+    if (SITE.searchHandler) SITE.searchHandler(q);
+    else location.href = link('/search/', q ? { q } : {});
+  });
+}
+function wireStorefrontFooter(slot) {
+  const en = $('[data-sf-en]', slot);
+  // Faked: the English version is not part of the prototype.
+  if (en) en.addEventListener('click', () => toast('Version anglaise : à venir dans le prototype.'));
+}
+document.addEventListener('keydown', (e) => {
+  if (document.body.dataset.frame !== 'storefront') return;
+  const t = e.target;
+  const typing = t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName));
+  // « / » focuses the search (the key cap of the field, ux.md 3).
+  if (e.key === '/' && !typing && !e.ctrlKey && !e.metaKey && !e.altKey) {
+    const input = $('#sf-q');
+    if (input) { e.preventDefault(); input.focus(); input.select(); }
+  }
+  if (e.key === 'Escape') {
+    const header = $('.sf-header.is-menu-open');
+    if (header) { setSfMenu(header, false); $('[data-sf-menu]', header).focus(); }
+  }
+});
+// Live parts of the storefront header without re-rendering it (the field
+// keeps its text and focus): the cart badge, bumped when it grows.
+let lastCart = null;
+function syncStorefront(s) {
+  const a = $('[data-sf-cart]');
+  if (!a) return;
+  const n = s.cart.lines.length;
+  a.setAttribute('aria-label', `Panier, ${n} article${n > 1 ? 's' : ''}`);
+  let badge = $('.se-count', a);
+  if (!n) { if (badge) badge.remove(); lastCart = n; return; }
+  if (!badge) { badge = el('<span class="se-count" aria-hidden="true"></span>'); a.append(badge); }
+  badge.textContent = n;
+  if (lastCart != null && n > lastCart && motion()) { badge.classList.remove('is-bump'); void badge.offsetWidth; badge.classList.add('is-bump'); }
+  lastCart = n;
+}
 
 // Mobile section menu (< 768px). Motion (batch C): the list drops in with
 // its links one after the other; on close it fades up, keeping
@@ -212,7 +363,16 @@ function renderFrame() {
   const name = document.body.dataset.frame;
   const slot = $('#frame-top');
   if (!name || !slot || !FRAMES[name]) return;
+  const bottom = $('#frame-bottom');
+  if (name === 'storefront' && $('.sf-header', slot)) {
+    // Already rendered: only the live parts change (keeps the typed query).
+    syncStorefront(SITE.state());
+    if (bottom && FOOTERS[name]) { bottom.innerHTML = FOOTERS[name](SITE.state()); wireStorefrontFooter(bottom); }
+    return;
+  }
+  if (bottom && FOOTERS[name]) { bottom.innerHTML = FOOTERS[name](SITE.state()); wireStorefrontFooter(bottom); }
   slot.innerHTML = FRAMES[name](SITE.state());
+  if (name === 'storefront') { wireStorefront(slot); lastCart = SITE.state().cart.lines.length; }
   const page = document.body.dataset.page;
   $$('[data-nav]', slot).forEach((a) => {
     if (a.dataset.nav === page) a.setAttribute('aria-current', 'page');
@@ -236,9 +396,9 @@ function renderMock() {
     <div class="mock-panel" id="mock-panel">
       <div class="mock-head"><p>Contrôles du prototype, hors interface.</p><button type="button" class="mock-close" data-mock-close aria-label="Fermer le panneau Proto">Fermer</button></div>
       <a href="/">Plan du site</a>
-      <label>Équipe connectée
+      ${document.body.dataset.frame === 'storefront' ? `<button type="button" data-cart-empty>Vider le panier (${s.cart.lines.length} ligne${s.cart.lines.length > 1 ? 's' : ''})</button>` : `<label>Équipe connectée
         <select data-staff>${s.staff.map((u) => `<option value="${u.id}"${u.id === s.session.staffId ? ' selected' : ''}>${esc(u.name)} (${u.role === 'admin' ? 'admin' : 'équipe'})</option>`).join('')}</select>
-      </label>
+      </label>`}
       <button type="button" data-motion-toggle aria-pressed="${motionPref()}">Animations : ${motionPref() ? 'activées' : 'désactivées'}${reducedMq.matches ? ' (réduites par le système)' : ''}</button>
       ${pageMocks.map((m, i) => `<button type="button" data-mock="${i}">${esc(m.label)}</button>`).join('')}
       <button type="button" data-reset>Réinitialiser les données</button>
@@ -247,7 +407,10 @@ function renderMock() {
   toggle.addEventListener('click', () => setMockOpen(!slot.classList.contains('mock--open')));
   // Always closable: the « Fermer » button, Escape and a click outside.
   $('[data-mock-close]', slot).addEventListener('click', () => setMockOpen(false, true));
-  $('[data-staff]', slot).addEventListener('change', (e) => {
+  const empty = $('[data-cart-empty]', slot);
+  if (empty) empty.addEventListener('click', () => { SITE.update((st) => { st.cart.lines = []; }); toast('Panier vidé'); });
+  const staffSel = $('[data-staff]', slot);
+  if (staffSel) staffSel.addEventListener('change', (e) => {
     SITE.update((st) => { st.session.staffId = e.target.value; });
     toast('Connecté en tant que ' + W.currentStaff(SITE.state()).name);
   });

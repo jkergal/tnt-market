@@ -189,6 +189,45 @@ function inStockCount(s, cardId) {
 }
 const ordersToPrepare = (s) => s.orders.filter((o) => o.status === 'received').length;
 
+/* ------------------------------------------------------------- storefront */
+
+// Mana value from a cost ("{3}{G}{W}" → 5; X counts 0; a double-faced
+// card uses its front cost).
+function manaValue(c) {
+  return (String(c.manaCost || '').match(/\{([^}]+)\}/g) || []).reduce((n, t) => {
+    const v = t.slice(1, -1);
+    return n + (/^\d+$/.test(v) ? Number(v) : v === 'X' ? 0 : 1);
+  }, 0);
+}
+// Copies a customer can reserve: stock lines with available copies.
+// pred: optional extra test on the line (copy filters of the search).
+const sellable = (s, printingId, pred) => s.stockLines.filter((sl) => sl.printingId === printingId && available(s, sl) > 0 && (!pred || pred(sl)));
+const availableOf = (s, printingId, pred) => sellable(s, printingId, pred).reduce((n, sl) => n + available(s, sl), 0);
+// Lowest sale price among the copies of a printing (null = none).
+function fromPrice(s, printingId, pred) {
+  const prices = sellable(s, printingId, pred).map((sl) => linePrice(s, sl)).filter((p) => p != null);
+  return prices.length ? Math.min(...prices) : null;
+}
+// Cardmarket reference (today's trend) of a printing: Normal first, else
+// its first finish (4.3: shown only on sold-out search tiles).
+function refPrice(s, p) {
+  for (const f of ['normal'].concat(p.finishes)) {
+    const series = snapshots(s, p.id, f);
+    const v = series.length ? series[series.length - 1].trend : null;
+    if (v != null) return v;
+  }
+  return null;
+}
+// Storefront stock wording (4.3): tiles say "Version en stock", rails and
+// suggestions "En stock · 12", lines "3 disponibles"; 1 → "Plus que 1".
+function stockLabel(n, kind) {
+  if (n <= 0) return { cls: 'out', text: 'Épuisé' };
+  if (n === 1) return { cls: 'low', text: 'Plus que 1' };
+  return { cls: 'in', text: kind === 'tile' ? 'Version en stock' : kind === 'line' ? n + ' disponibles' : 'En stock · ' + n };
+}
+// Cart (8.5): lines hold stock line ids; the header badge counts lines.
+const cartQty = (s, stockLineId) => s.cart.lines.reduce((n, l) => n + (l.stockLineId === stockLineId ? l.quantity : 0), 0);
+
 /* ------------------------------------------------------------ audit log */
 
 // Stock line changes (constitution IV, 8.10 "Journal" and line history):
@@ -315,6 +354,7 @@ SITE.world = {
   norm, search, condName, langName, finishLabel, card, printing, setOf, printingsOf, nameIn,
   staffMember, currentStaff, snapshots, trend, salePrice, linePrice, held, available, inStockCount,
   ordersToPrepare, euro, signedEuro, signedPct, dayShort, dayTime, nowIso, uid,
+  manaValue, sellable, availableOf, fromPrice, refPrice, stockLabel, cartQty,
   KIND_LABEL, lineSnap, audit, trimSame, stockAudit, auditValue, auditSummary, heldBy, condIndex, hm, dayHeading, daysAgo,
 };
 

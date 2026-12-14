@@ -537,11 +537,88 @@ A('2026-12-07T16:10:00', 'u-hugo', 'qty', line('sl-030'), { qty: 11 }, { qty: 8 
   A('2026-12-09T11:05:00', 'u-hugo', 'remove', gone, { qty: 1 }, null, 'Carte abîmée, retirée de la vente');
 }
 
+/* ------------------------------------------------- storefront card details */
+
+// Storefront fields (card page "Détails de la carte", search filters 8.2).
+// Added for /search/ and /card/; nothing else reads them. Per card:
+// typeFr (French type line), text (French rules text, paraphrased), pt
+// (power / toughness or null), legal (format → 'legal' | 'banned';
+// a missing format = not legal), faces (double-faced cards: one entry
+// per face with name, typeFr, manaCost, text, pt).
+const L5 = { Modern: 'legal', Legacy: 'legal', Vintage: 'legal', Commander: 'legal' };
+const ALL = Object.assign({ Pioneer: 'legal' }, L5);
+const CARD_INFO = {
+  ragavan: ['Créature légendaire — Singe pirate', 'Chaque fois que Ragavan inflige des blessures de combat à un joueur, créez un jeton Trésor, puis exilez la carte du dessus de la bibliothèque de ce joueur. Jusqu’à la fin du tour, vous pouvez lancer cette carte. Ruée {1}{R}.', '2 / 1', Object.assign({}, L5, { Modern: 'banned' })],
+  'lightning-bolt': ['Éphémère', 'La Foudre inflige 3 blessures à n’importe quelle cible.', null, L5],
+  counterspell: ['Éphémère', 'Contrecarrez le sort ciblé.', null, L5],
+  thoughtseize: ['Rituel', 'Le joueur ciblé révèle sa main. Vous y choisissez une carte non-terrain. Ce joueur se défausse de cette carte. Vous perdez 2 points de vie.', null, ALL],
+  sheoldred: ['Créature légendaire — Praetor phyrexian', 'Contact mortel. Chaque fois que vous piochez une carte, vous gagnez 2 points de vie. Chaque fois qu’un adversaire pioche une carte, il perd 2 points de vie.', '4 / 5', ALL],
+  'the-one-ring': ['Artefact légendaire', 'Indestructible. Quand l’Anneau Unique arrive, si vous l’avez lancé, vous gagnez la protection contre tout jusqu’à votre prochain tour. Au début de votre entretien, vous perdez 1 point de vie par marqueur de fardeau. {T} : mettez un marqueur de fardeau, puis piochez une carte par marqueur.', null, Object.assign({ Pioneer: 'legal' }, L5)],
+  'orcish-bowmasters': ['Créature — Orc archer', 'Flash. Quand les Maîtres archers orques arrivent et chaque fois qu’un adversaire pioche une carte autre que la première de son étape de pioche, ils infligent 1 blessure à n’importe quelle cible. Puis amassez 1.', '1 / 1', L5],
+  atraxa: ['Créature légendaire — Ange horreur phyrexian', 'Vol, vigilance, lien de vie. Quand Atraxa arrive, révélez les dix cartes du dessus de votre bibliothèque. Pour chaque type de carte, mettez-en une de ce type dans votre main, puis mettez le reste au-dessous.', '7 / 7', ALL],
+  fable: ['Enchantement — Saga', '', null, ALL, [
+    { name: 'Fable of the Mirror-Breaker', typeFr: 'Enchantement — Saga', manaCost: '{2}{R}', text: 'I — Créez un jeton Gobelin chaman 2/2 rouge. II — Défaussez jusqu’à deux cartes, puis piochez autant. III — Exilez cette Saga, puis renvoyez-la transformée.', pt: null },
+    { name: 'Reflection of Kiki-Jiki', typeFr: 'Créature-enchantement — Gobelin chaman', manaCost: '', text: '{1}, {T} : créez un jeton qui est une copie d’une autre créature non légendaire ciblée que vous contrôlez, sauf qu’il a la célérité. Sacrifiez-le au début de l’étape de fin.', pt: '2 / 2' },
+  ]],
+  solitude: ['Créature — Incarnation élémentaire', 'Flash. Lien de vie. Quand Solitude arrive, exilez jusqu’à une autre créature ciblée. Son contrôleur gagne autant de points de vie que sa force. Évocation : exilez une carte blanche de votre main.', '3 / 2', L5],
+  fury: ['Créature — Incarnation élémentaire', 'Double initiative. Quand Fury arrive, elle inflige 4 blessures réparties comme vous le souhaitez entre des créatures ou planeswalkers ciblés. Évocation : exilez une carte rouge de votre main.', '3 / 3', L5],
+  grief: ['Créature — Incarnation élémentaire', 'Menace. Quand Grief arrive, l’adversaire ciblé révèle sa main ; vous y choisissez une carte non-terrain, il s’en défausse. Évocation : exilez une carte noire de votre main.', '3 / 2', Object.assign({}, L5, { Modern: 'banned' })],
+  endurance: ['Créature — Incarnation élémentaire', 'Flash. Portée. Quand Endurance arrive, jusqu’à un joueur ciblé met toutes les cartes de son cimetière au-dessous de sa bibliothèque. Évocation : exilez une carte verte de votre main.', '3 / 4', L5],
+  'urzas-saga': ['Terrain-enchantement — Saga d’Urza', 'I — Ce terrain gagne « {T} : ajoutez {C} ». II — Il gagne « {2}, {T} : créez un jeton Construct ». III — Cherchez un artefact au coût de mana {0} ou {1} et mettez-le sur le champ de bataille.', null, L5],
+  'ledger-shredder': ['Créature — Oiseau conseiller', 'Vol. Chaque fois qu’un joueur lance son deuxième sort à chaque tour, le Broyeur de registres se connive.', '1 / 3', ALL],
+  'mana-crypt': ['Artefact', 'Au début de votre entretien, jouez à pile ou face. Si vous perdez, la Crypte de mana vous inflige 3 blessures. {T} : ajoutez {C}{C}.', null, { Vintage: 'legal', Legacy: 'banned', Commander: 'banned' }],
+  badlands: ['Terrain — Marais et montagne', '({T} : ajoutez {B} ou {R}.)', null, { Legacy: 'legal', Vintage: 'legal', Commander: 'legal' }],
+  'underground-sea': ['Terrain — Île et marais', '({T} : ajoutez {U} ou {B}.)', null, { Legacy: 'legal', Vintage: 'legal', Commander: 'legal' }],
+  'juzam-djinn': ['Créature — Djinn', 'Au début de votre entretien, le Djinn de Juzám vous inflige 1 blessure.', '5 / 5', { Legacy: 'legal', Vintage: 'legal', Commander: 'legal' }],
+  'dragons-rage-channeler': ['Créature — Humain chaman', 'Chaque fois que vous lancez un sort non-créature, surveillez 1. Délire : tant qu’il y a quatre types de cartes dans votre cimetière, il gagne +2/+2 et le vol, et attaque à chaque combat si possible.', '1 / 1', L5],
+  'murktide-regent': ['Créature — Dragon', 'Exploration. Vol. La Régente arrive avec un marqueur +1/+1 par carte d’éphémère et de rituel exilée avec elle. Chaque fois qu’une carte d’éphémère ou de rituel quitte votre cimetière, mettez un marqueur +1/+1 sur elle.', '3 / 3', L5],
+  'esper-sentinel': ['Créature-artefact — Humain soldat', 'Chaque fois qu’un adversaire lance son premier sort non-créature à chaque tour, piochez une carte à moins que ce joueur ne paie {X}, X étant la force de la Sentinelle.', '1 / 1', L5],
+  thalia: ['Créature légendaire — Humain soldat', 'Initiative. Les sorts non-créature coûtent {1} de plus à lancer.', '2 / 1', ALL],
+  'snapcaster-mage': ['Créature — Humain sorcier', 'Flash. Quand le Mage arrive, une carte d’éphémère ou de rituel ciblée dans votre cimetière gagne la rétrospective jusqu’à la fin du tour.', '2 / 1', L5],
+  'path-to-exile': ['Éphémère', 'Exilez la créature ciblée. Son contrôleur peut chercher une carte de terrain de base et la mettre sur le champ de bataille engagée.', null, L5],
+  'sol-ring': ['Artefact', '{T} : ajoutez {C}{C}.', null, { Vintage: 'legal', Commander: 'legal', Legacy: 'banned' }],
+  brainstorm: ['Éphémère', 'Piochez trois cartes, puis mettez deux cartes de votre main au-dessus de votre bibliothèque dans n’importe quel ordre.', null, L5],
+  'dark-ritual': ['Éphémère', 'Ajoutez {B}{B}{B}.', null, { Legacy: 'legal', Vintage: 'legal', Commander: 'legal' }],
+  'llanowar-elves': ['Créature — Elfe druide', '{T} : ajoutez {G}.', '1 / 1', ALL],
+  delver: ['Créature — Humain sorcier', '', null, L5, [
+    { name: 'Delver of Secrets', typeFr: 'Créature — Humain sorcier', manaCost: '{U}', text: 'Au début de votre entretien, regardez la carte du dessus de votre bibliothèque. Vous pouvez la révéler. Si c’est un éphémère ou un rituel, transformez le Fouineur.', pt: '1 / 1' },
+    { name: 'Insectile Aberration', typeFr: 'Créature — Humain insecte', manaCost: '', text: 'Vol.', pt: '3 / 2' },
+  ]],
+  'wrenn-and-six': ['Planeswalker légendaire — Wrenn', '+1 : renvoyez jusqu’à une carte de terrain ciblée de votre cimetière dans votre main. −1 : Wrenn et Six inflige 1 blessure à n’importe quelle cible. −7 : emblème.', null, Object.assign({}, L5, { Legacy: 'banned' })],
+  phlage: ['Créature légendaire — Géant ancien', 'Quand Phlage arrive, sacrifiez-le à moins qu’il n’ait été lancé par évasion. Chaque fois qu’il arrive ou attaque, il inflige 3 blessures à n’importe quelle cible et vous gagnez 3 points de vie. Évasion.', '6 / 6', L5],
+  nadu: ['Créature légendaire — Oiseau sorcier', 'Vol. Les créatures que vous contrôlez ont : « Chaque fois que cette créature devient la cible d’un sort ou d’une capacité, révélez la carte du dessus de votre bibliothèque. »', '3 / 4', Object.assign({}, L5, { Modern: 'banned' })],
+  'ocelot-pride': ['Créature — Chat', 'Initiative, lien de vie. Au début de votre étape de fin, si vous avez gagné des points de vie ce tour, créez un jeton Chat 1/1.', '1 / 1', L5],
+};
+cards.forEach((c) => {
+  const [typeFr, text, pt, legal, faces] = CARD_INFO[c.id] || ['', '', null, {}];
+  Object.assign(c, { typeFr, text, pt, legal, faces: faces || null });
+});
+// Printed set sizes, for "138 / 303" on the card page (invented when the
+// real figure does not matter).
+const SET_TOTALS = { MH3: 303, LTR: 281, MUL: 65, ONE: 271, DMU: 281, '2X2': 331, SNC: 281, NEO: 302, MH2: 303, H2R: 24, PMH2: 30, STA: 63, CMR: 361, '2XM': 332, MH1: 254, DOM: 269, A25: 249, THS: 249, DKA: 158, ISD: 264, M10: 249, CON: 145, '3ED': 306, ARN: 92 };
+sets.forEach((x) => { x.printedTotal = SET_TOTALS[x.code] || null; });
+// Condition descriptions (8.8), following Cardmarket's grading.
+const CONDITION_TEXT = {
+  MT: 'Carte parfaite, comme sortie du booster : aucun défaut, même à la loupe.',
+  NM: 'Carte quasi neuve : aucun défaut visible à plat, tout au plus de très légères marques de manipulation sur les bords ou les coins.',
+  EX: 'Carte très bien conservée : quelques petites marques sur les bords ou les coins, une surface propre, aucun pli.',
+  GD: 'Carte jouée avec soin : bords blanchis par endroits, petites rayures en surface, toujours sans pli.',
+  LP: 'Carte jouée : bords et coins usés, rayures visibles, la carte reste à plat et jouable sous pochette.',
+  PL: 'Carte très jouée : usure marquée, petits plis possibles, encore jouable sous pochette opaque.',
+  PO: 'Carte abîmée : plis, déchirures ou taches importantes. Pour une collection de jeu, pas pour l’échange.',
+};
+conditions.forEach((c) => { c.description = CONDITION_TEXT[c.code]; });
+
 /* -------------------------------------------------------------------- export */
 
 window.SITE_DATA = {
   world: { today: TODAY },
-  shop: { name: 'TNT', address: '14 rue de la Monnaie, 35000 Rennes', phone: '02 99 31 42 87', hours: 'Mardi au samedi, 11 h – 19 h' },
+  // hoursTable, email: storefront footer (rows of search-results' footer).
+  shop: {
+    name: 'TNT', address: '14 rue de la Monnaie, 35000 Rennes', phone: '02 99 31 42 87', hours: 'Mardi au samedi, 11 h – 19 h',
+    email: 'boutique@tnt-market.example',
+    hoursTable: [['Mardi – vendredi', '11 h – 19 h'], ['Samedi', '10 h – 19 h'], ['Dimanche, lundi', 'Fermé']],
+  },
 
   // Who is browsing. staffId: the signed-in staff member of the
   // back-office (role read from staff[]); customerId: the signed-in
