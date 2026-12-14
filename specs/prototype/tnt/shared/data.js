@@ -200,10 +200,14 @@ const printings = [
 // occur. `days listed` < 8 leaves the oldest snapshots empty (trend null):
 // the printing or finish was priced less than 7 days ago, so the trend is
 // "Tendance indisponible".
+// Dashboard (8.18, 2026-12-14): the J-7 value of nine printings in stock
+// was lowered so the « Plus fortes hausses du stock » ranking has 13 rises
+// (6 strong) and 5 falls. Only P7 changed: today's price, so every sale
+// price of the site, is unchanged.
 const TRENDS = [
   ['mh2-138', 'normal', 28.40, 30.82], ['mh2-138', 'foil', 42.00, 41.60],
   ['mh2-315', 'normal', 39.50, 40.10], ['mh2-315', 'foil', 61.00, 58.90],
-  ['h2r-11', 'normal', 30.10, 37.60], ['h2r-11', 'foil', 45.00, 47.00],
+  ['h2r-11', 'normal', 30.10, 37.60], ['h2r-11', 'foil', 39.00, 47.00],
   ['mul-21', 'normal', 21.00, 19.40], ['mul-21', 'foil', 26.00, 25.20],
   ['pmh2-138s', 'foil', 55.00, 54.00],
   ['2x2-117', 'normal', 1.10, 1.09], ['2x2-117', 'foil', 3.20, 3.40],
@@ -212,24 +216,24 @@ const TRENDS = [
   ['m10-146', 'normal', 1.90, 1.95], ['m10-146', 'foil', 9.50, 9.20],
   ['mh2-267', 'normal', 0.80, 0.85], ['mh2-267', 'foil', 2.10, 2.20],
   ['sta-15', 'normal', 5.20, 5.40], ['sta-15', 'foil', 12.00, 12.60],
-  ['2xm-107', 'normal', 10.40, 10.50], ['2xm-107', 'foil', 16.00, 15.70],
+  ['2xm-107', 'normal', 8.20, 10.50], ['2xm-107', 'foil', 12.40, 15.70],
   ['ths-107', 'normal', 12.80, 12.90], ['ths-107', 'foil', 38.00, 37.00],
-  ['dmu-107', 'normal', 72.00, 89.10], ['dmu-107', 'foil', 98.00, 101.00],
+  ['dmu-107', 'normal', 72.00, 89.10], ['dmu-107', 'foil', 82.00, 101.00],
   ['ltr-246', 'normal', 68.00, 56.40], ['ltr-246', 'foil', 92.00, 70.00],
   ['ltr-103', 'normal', 41.80, 44.00], ['ltr-103', 'foil', 58.00, 60.00],
   ['ltr-405', 'normal', 48.00, 49.50], ['ltr-405', 'foil', 70.00, 73.00],
-  ['one-196', 'normal', 26.00, 25.90], ['one-196', 'foil', 34.00, 33.00],
+  ['one-196', 'normal', 20.60, 25.90], ['one-196', 'foil', 34.00, 33.00],
   ['neo-141', 'normal', 18.00, 14.10], ['neo-141', 'foil', 24.00, 22.00],
   ['mh2-32', 'normal', 21.80, 21.80], ['mh2-32', 'foil', 30.00, 31.00], ['mh2-32', 'etched', 26.00, 24.50],
   ['mh2-126', 'normal', 22.00, 21.00], ['mh2-126', 'foil', 31.00, 30.00],
-  ['mh2-88', 'normal', 8.40, 8.60], ['mh2-88', 'foil', 14.00, 15.00],
+  ['mh2-88', 'normal', 7.90, 8.60], ['mh2-88', 'foil', 14.00, 15.00],
   ['mh2-171', 'normal', 14.00, 15.00], ['mh2-171', 'foil', 22.00, 24.00],
-  ['mh2-259', 'normal', 33.00, 34.00], ['mh2-259', 'foil', 52.00, 55.00],
+  ['mh2-259', 'normal', 28.50, 34.00], ['mh2-259', 'foil', 52.00, 55.00],
   ['snc-46', 'normal', 2.90, 2.95], ['snc-46', 'foil', 5.00, 5.40],
-  ['2xm-270', 'normal', 175.00, 182.00], ['2xm-270', 'foil', 240.00, 235.00],
+  ['2xm-270', 'normal', 148.00, 182.00], ['2xm-270', 'foil', 240.00, 235.00],
   ['3ed-282', 'normal', 165.00, 171.00],
   ['3ed-290', 'normal', 640.00, 660.00],
-  ['arn-29', 'normal', 980.00, 1010.00],
+  ['arn-29', 'normal', 950.00, 1010.00],
   ['mh2-130', 'normal', 1.30, 0.70], ['mh2-130', 'foil', 3.10, 2.90],
   ['mh2-52', 'normal', 9.50, 9.40], ['mh2-52', 'foil', 16.00, 15.20],
   ['mh2-12', 'normal', 6.00, 6.20], ['mh2-12', 'foil', 9.00, 9.40],
@@ -295,6 +299,9 @@ const customers = [
   { id: 'c-kevin', firstName: 'Kévin', lastName: 'Morel', email: 'kevin.morel@exemple.fr', emailVerified: true, phone: '06 59 14 72 06', createdAt: '2026-07-30' },
   { id: 'c-ines', firstName: 'Inès', lastName: 'Fontaine', email: 'ines.fontaine@exemple.fr', emailVerified: false, phone: '07 45 66 19 82', createdAt: '2026-12-08' },
   { id: 'c-antoine', firstName: 'Antoine', lastName: 'Dubois', email: 'antoine.dubois@exemple.fr', emailVerified: true, phone: '06 38 27 51 64', createdAt: '2025-12-19' },
+  // Dashboard (8.18): two customers of the « Commandes à relancer » sample.
+  { id: 'c-julienm', firstName: 'Julien', lastName: 'Moreau', email: 'julien.moreau@exemple.fr', emailVerified: true, phone: '06 81 02 36 57', createdAt: '2026-03-02' },
+  { id: 'c-thomasg', firstName: 'Thomas', lastName: 'Girard', email: 'thomas.girard@exemple.fr', emailVerified: false, phone: '07 12 54 90 33', createdAt: '2026-11-28' },
 ];
 
 /* --------------------------------------------------------------------- stock */
@@ -492,11 +499,93 @@ const orders = [
 // three already checked, `partially-picked`).
 orders[0].lines[2].picked = true;
 
+// Dashboard (8.18) « Commandes à relancer »: three orders « Prête à retirer »
+// for 7 days or more (16, 9 and 8 days on 10 Dec.), as in the dashboard
+// mockup (8QZ2 « À annuler », 2MHC and 7TRA « À relancer »). They hold
+// their copies like every ready order.
+orders.push(
+  O('o-8qz2', '8QZ2', 'c-julienm', [{ status: 'received', at: '2026-11-22T21:14:00' }, { status: 'ready', at: '2026-11-24T15:30:00', by: 'u-lea' }], [
+    ['mh2-259', 'normal', 'NM', 'FR', 1, 37.40], ['mh2-88', 'normal', 'NM', 'EN', 1, 9.46], ['mh2-52', 'normal', 'NM', 'EN', 1, 10.34], ['2x2-117', 'normal', 'NM', 'EN', 2, 1.20],
+  ]),
+  O('o-2mhc', '2MHC', 'c-sarah', [{ status: 'received', at: '2026-11-30T18:02:00' }, { status: 'ready', at: '2026-12-01T12:10:00', by: 'u-hugo' }], [
+    ['con-15', 'normal', 'LP', 'FR', 1, 3.31], ['isd-78', 'normal', 'NM', 'EN', 1, 11.22],
+  ]),
+  O('o-7tra', '7TRA', 'c-thomasg', [{ status: 'received', at: '2026-12-01T09:48:00' }, { status: 'ready', at: '2026-12-02T16:25:00', by: 'u-lea' }], [
+    ['mh1-217', 'normal', 'EX', 'EN', 1, 49.50],
+  ]),
+);
+
 // Sales = money taken at the counter, one per collected order (8.18 revenue).
 const sales = [
   { id: 'sa-1', orderId: 'o-t6hj', at: '2026-11-29T16:45:00', total: 19.80, staffId: 'u-hugo' },
   { id: 'sa-2', orderId: 'o-b7lz', at: '2026-12-03T11:20:00', total: 131.67, staffId: 'u-lea' },
 ];
+
+// Opening hours (A16: a constant of the application in the MVP), by
+// weekday (0 = Sunday): [opening hour, closing hour] or null when closed.
+// Same as shop.hoursTable (storefront footer).
+const OPENING = [null, null, [11, 19], [11, 19], [11, 19], [11, 19], [10, 19]];
+
+// Dashboard (8.18) revenue history: collected orders, one sale each, on
+// every open day from 27 Oct. to today, so the « Jour », « Semaine » and
+// « Mois » curves and their comparisons (last open day, last week, last
+// month) come from the world. Deterministic (seeded random): the same
+// history on every reset. Today (Thursday 10 Dec.) has three pick-ups
+// before 15 h, as in the mockup. Lines copy a real printing at its rule
+// price of today; their copies already left the stock.
+(function seedHistory() {
+  let seedN = 20261210;
+  const rnd = () => { seedN = (seedN + 0x6D2B79F5) | 0; let t = seedN; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  const pick = (arr) => arr[Math.floor(rnd() * arr.length)];
+  const pad2 = (n) => String(n).padStart(2, '0');
+  const stamp = (day, hours) => { const h = Math.floor(hours); const m = Math.floor((hours - h) * 60); return `${day}T${pad2(h)}:${pad2(m)}:00`; };
+  const disc = { NM: 0, EX: 0.10, LP: 0.30 };
+  const pool = TRENDS.filter(([, , , p0, listed]) => !listed && p0 >= 2 && p0 <= 120)
+    .map(([p, f, , p0]) => [p, f, p0]);
+  const ALPHA = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  const taken = new Set(orders.map((o) => o.number));
+  const number = () => { let n; do { n = Array.from({ length: 4 }, () => pick(ALPHA)).join(''); } while (taken.has(n)); taken.add(n); return n; };
+  const who = customers.map((c) => c.id);
+  let seq = 0;
+  for (let k = -44; k <= 0; k++) {
+    const day = addDays(TODAY, k);
+    const hours = OPENING[new Date(day + 'T12:00:00Z').getUTCDay()];
+    if (!hours) continue;
+    let times;
+    if (k === 0) times = [11 + 40 / 60, 13 + 20 / 60, 14 + 35 / 60];
+    else {
+      const n = (hours[0] === 10 ? 4 : 2) + Math.floor(rnd() * 3);
+      times = Array.from({ length: n }, () => hours[0] + 0.3 + rnd() * (hours[1] - hours[0] - 0.6)).sort((a, b) => a - b);
+    }
+    times.forEach((t) => {
+      const at = stamp(day, t);
+      const createdDay = addDays(day, -(1 + Math.floor(rnd() * 3)));
+      const createdAt = stamp(createdDay, 8 + rnd() * 14);
+      const readyAt = stamp(addDays(createdDay, 1), 11.2 + rnd() * 2);
+      const staffId = rnd() < 0.5 ? 'u-lea' : 'u-hugo';
+      const nLines = 1 + Math.floor(rnd() * 4);
+      const specs = [];
+      for (let i = 0; i < nLines; i++) {
+        const [p, f, p0] = pick(pool);
+        if (specs.some((x) => x[0] === p && x[1] === f)) continue;
+        const cond = pick(['NM', 'NM', 'NM', 'EX', 'LP']);
+        const lang = pick(['EN', 'EN', 'FR']);
+        const unit = Math.max(pricingRules.floor, round2(p0 * pricingRules.coefficient * (1 - disc[cond])));
+        specs.push([p, f, cond, lang, unit < 3 ? 1 + Math.floor(rnd() * 3) : 1, unit]);
+      }
+      const id = 'o-h' + String(++seq).padStart(3, '0');
+      const o = O(id, number(), pick(who), [
+        { status: 'received', at: createdAt },
+        { status: 'ready', at: readyAt < at ? readyAt : stamp(day, t - 0.2), by: staffId },
+        { status: 'collected', at, by: staffId },
+      ], specs);
+      o.lines.forEach((l) => { l.picked = true; });
+      orders.push(o);
+      const total = round2(o.lines.reduce((sum, l) => sum + l.quantity * l.unitPrice, 0));
+      sales.push({ id: 'sa-h' + String(seq).padStart(3, '0'), orderId: id, at, total, staffId });
+    });
+  }
+})();
 
 // Audit log. Two families:
 // - stock line changes ("Journal" and line history, 8.10, constitution
@@ -651,12 +740,16 @@ conditions.forEach((c) => { c.description = CONDITION_TEXT[c.code]; });
 /* -------------------------------------------------------------------- export */
 
 window.SITE_DATA = {
-  world: { today: TODAY },
+  // pricesAt: time of the daily price snapshot (8.18 « Derniers prix
+  // enregistrés : aujourd’hui à 06:00 »).
+  world: { today: TODAY, pricesAt: '06:00' },
   // hoursTable, email: storefront footer (rows of search-results' footer).
   shop: {
     name: 'TNT', address: '14 rue de la Monnaie, 35000 Rennes', phone: '02 99 31 42 87', hours: 'Mardi au samedi, 11 h – 19 h',
     email: 'boutique@tnt-market.example',
     hoursTable: [['Mardi – vendredi', '11 h – 19 h'], ['Samedi', '10 h – 19 h'], ['Dimanche, lundi', 'Fermé']],
+    // Same hours by weekday (0 = Sunday), for the dashboard revenue (8.18).
+    openingHours: OPENING,
   },
 
   // Who is browsing. staffId: the signed-in staff member of the

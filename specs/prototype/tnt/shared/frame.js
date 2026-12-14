@@ -26,7 +26,7 @@ const PAGES = {
   search: { path: '/search/', built: true },
   card: { path: '/card/', built: true },
   cart: { path: '/cart/', built: true },
-  dashboard: { path: '/admin/', built: false },
+  dashboard: { path: '/admin/', built: true },
   'stock-entry': { path: '/admin/stock-entry/', built: true },
   stock: { path: '/admin/stock/', built: true },
   orders: { path: '/admin/orders/', built: true },
@@ -138,6 +138,11 @@ const SPRITE = `
   <symbol id="i-op-trend-flat" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
   <symbol id="i-op-trend-down" viewBox="0 0 24 24"><path d="M7 7l10 10M17 9v8H9"/></symbol>
   <symbol id="i-op-trend-strong-down" viewBox="0 0 24 24"><path d="m7 6 5 5 5-5M7 12l5 5 5-5"/></symbol>
+  <!-- Dashboard icons: specs/mockup/tnt/dashboard/consolidated/default.html (its arrow is i-arrow-right, its trend arrows the i-op-trend-* above). -->
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-receipt" viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2V3zM9 8h6M9 12h6"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></symbol>
+  <symbol id="i-box" viewBox="0 0 24 24"><path d="M3 7l9-4 9 4v10l-9 4-9-4V7z"/><path d="M3 7l9 4 9-4M12 11v10"/></symbol>
   <!-- Storefront icons: specs/mockup/tnt/search-results/consolidated/results.html and card-page/consolidated/in-stock.html.
        The storefront "sliders" icon is renamed i-sf-sliders (i-sliders is the back-office one). -->
   <symbol id="i-search-x" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5M8.5 8.5l5 5M13.5 8.5l-5 5"/></symbol>
@@ -438,7 +443,7 @@ function renderMock() {
         <select data-staff>${s.staff.map((u) => `<option value="${u.id}"${u.id === s.session.staffId ? ' selected' : ''}>${esc(u.name)} (${u.role === 'admin' ? 'admin' : 'équipe'})</option>`).join('')}</select>
       </label>`}
       <button type="button" data-motion-toggle aria-pressed="${motionPref()}">Animations : ${motionPref() ? 'activées' : 'désactivées'}${reducedMq.matches ? ' (réduites par le système)' : ''}</button>
-      ${pageMocks.map((m, i) => `<button type="button" data-mock="${i}">${esc(m.label)}</button>`).join('')}
+      ${pageMocks.map((m, i) => `<button type="button" data-mock="${i}">${esc(typeof m.label === 'function' ? m.label() : m.label)}</button>`).join('')}
       <button type="button" data-reset>Réinitialiser les données</button>
     </div>`;
   const toggle = $('.mock-toggle', slot);
@@ -502,6 +507,8 @@ document.addEventListener('pointerdown', (e) => {
   const slot = $('#mock');
   if (slot && slot.classList.contains('mock--open') && !slot.contains(e.target)) setMockOpen(false);
 });
+// label: a string, or a function for a label that follows a page state
+// (a switch: « Premiers jours : 4 relevés sur 8 »).
 function addMock(label, fn) { pageMocks.push({ label, fn }); renderMock(); }
 
 // Tiny event bus between the frame and the page (help button…).

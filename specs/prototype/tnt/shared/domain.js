@@ -337,6 +337,10 @@ function latestStamp(s) {
   s.entrySessions.forEach((se) => { see(se.startedAt); see(se.lastAddAt); see(se.endedAt); se.lines.forEach((l) => see(l.at)); });
   s.stockLines.forEach((sl) => see(sl.addedAt));
   s.auditLog.forEach((a) => see(a.at));
+  // Orders and sales too (dashboard: a pick-up is never stamped before the
+  // last one of the seed).
+  s.orders.forEach((o) => o.history.forEach((h) => see(h.at)));
+  s.sales.forEach((x) => see(x.at));
   return max;
 }
 function nowIso() {
