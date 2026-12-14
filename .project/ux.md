@@ -1,6 +1,6 @@
 # TNT Market — UX
 
-Status: v1.6, aligned with the consolidated mockups of `specs/mockup/tnt/` (the mockups are the source of truth for the screens they cover), with the interaction prototype of `specs/prototype/tnt/` (the source of truth for the interaction behaviour of the screens it covers: stock entry, stock management and "Journal" so far), with the roadmap (`.project/roadmap.md`) and with the constitution v2.1.0 (mouse-first back-office; no two-factor authentication and no login rate limiting in the MVP; `customer`, `staff` and `admin` roles, pricing rules reserved to admins; audit log scoped to stock lines and their price). v1.4 realigns the screens on the eight consolidated mockups and adds the back-office dashboard (8.18), the price trend (4.12) and the card zoom (4.13). v1.5 realigns stock entry (8.9 and the patterns it uses) with the behaviour validated in the prototype (D37 to D53). v1.6 realigns stock management and the "Journal" (8.10 and the patterns they use) with the prototype (D54 to D65). The document was first written before any mockup; it will still be completed with the answers of the shop interview (section 10.3).
+Status: v1.7, aligned with the consolidated mockups of `specs/mockup/tnt/` (the mockups are the source of truth for the screens they cover), with the interaction prototype of `specs/prototype/tnt/` (the source of truth for the interaction behaviour of the screens it covers: stock entry, stock management, "Journal", search results and the card page so far), with the roadmap (`.project/roadmap.md`) and with the constitution v2.1.0 (mouse-first back-office; no two-factor authentication and no login rate limiting in the MVP; `customer`, `staff` and `admin` roles, pricing rules reserved to admins; audit log scoped to stock lines and their price). v1.4 realigns the screens on the eight consolidated mockups and adds the back-office dashboard (8.18), the price trend (4.12) and the card zoom (4.13). v1.5 realigns stock entry (8.9 and the patterns it uses) with the behaviour validated in the prototype (D37 to D53). v1.6 realigns stock management and the "Journal" (8.10 and the patterns they use) with the prototype (D54 to D65). v1.7 realigns the storefront frame (3), search results (8.2), the card page (8.3) and the condition description (8.8) with the prototype (D66 to D78). The document was first written before any mockup; it will still be completed with the answers of the shop interview (section 10.3).
 
 The key words MUST, MUST NOT, SHOULD, SHOULD NOT and MAY are used as described in RFC 2119.
 
@@ -70,14 +70,24 @@ The two areas share the same visual language (card images, stock, condition and 
 
 ### Page frames
 
-Mockups: the storefront frame is defined by `specs/mockup/tnt/search-results/consolidated/` and reused by the other storefront mockups; the back-office frame by `specs/mockup/tnt/stock-management/consolidated/` (top bar) and `specs/mockup/tnt/dashboard/consolidated/` ("Accueil" section).
+Mockups: the storefront frame is defined by `specs/mockup/tnt/search-results/consolidated/` and reused by the other storefront mockups; the back-office frame by `specs/mockup/tnt/stock-management/consolidated/` (top bar) and `specs/mockup/tnt/dashboard/consolidated/` ("Accueil" section). Prototype: the storefront frame of the search results and card pages of `specs/prototype/tnt/` (D66) is the reference for its behaviour.
 
 - **Storefront header:**
-  - Below 768 px: row 1 holds the menu button, the logo ("TNT"), "Compte" and "Panier"; row 2 holds the search bar at full width. "Arrivages" lives in the menu.
+  - A skip link, "Aller au contenu", opens the page.
+  - DOM order (keyboard order): menu button, logo, search bar, "Arrivages", "Compte", "Panier", as in the `search-results` mockup (the `card-page` mockup writes it in the mobile visual order; open point of 8.2).
+  - Below 768 px: row 1 holds the menu button, the logo ("TNT"), "Compte" and "Panier"; row 2 holds the search bar at full width. "Arrivages" lives in the menu: the menu button opens it under the search bar at full width; the button, or Escape, closes it.
   - From 768 px: one row with the logo, the search bar (centred), "Arrivages", "Compte" and "Panier". The text labels of "Compte" and "Panier", the `/` key cap and the "Rechercher" label of the submit button appear from 1024 px (icons only before).
-  - The cart badge counts lines, not cards.
+  - The current page is marked on its header link (`aria-current`, underlined), not only by color.
+  - Search bar: placeholder "Rechercher une carte, un set…", visible-to-assistive-technology label "Rechercher une carte". A clear button ("Effacer la recherche") shows only when the field has text, and it is the only cross (the browser's own clear cross is hidden). `/` focuses the field from anywhere. Submitting opens the results page (`/search/?q=…`); on the results page it refines the results in place, keeping the filters and the sort and going back to page 1 (D66). On the results page the field shows the current query.
+  - The cart badge counts lines, not cards. It follows the cart at once on every storefront page (and in other open tabs) and bumps when a line is added.
+  - Header and footer keep their state across updates: only the live parts change (cart badge, contact details), so the search field never loses its text or focus.
   - On the home page the header is one row without the search bar: the search is the centre of the first screen (8.1).
-- **Storefront footer:** the shop address (with a route link, "Itinéraire"), opening hours, contact, the condition guide (the seven condition badges and the link "Comprendre les états des cartes", 8.8) and the language switch (FR / EN).
+- **Storefront footer**, in four blocks (one column below 768 px, two from 768 px, four from 1024 px):
+  - "Adresse": the shop name and address, with a route link, "Itinéraire" (opens a map in a new tab);
+  - "Horaires": the opening hours as a table (days, hours, "Fermé");
+  - "Contact": the phone number and the e-mail address (a `mailto:` link);
+  - "Guide des états": the seven condition badges, the link "Comprendre les états des cartes" (8.8) and the language switch (FR / EN, a radio group named "Langue du site") next to the link, as in `search-results` (the `card-page` mockup stacks it under the link; a later fix, not carried into the frame);
+  - then a note across the whole width: "Réservation en ligne, paiement et retrait en boutique."
 - **Back-office top bar:** slim, no side navigation (the stock entry screen needs the full width).
   - The logo leads to the dashboard. Sections, in order: "Accueil" (8.18), "Saisie", "Stock", "Commandes" (with the count of orders waiting for preparation), "Règles de prix" (shown to admins only), "Journal". The current section is marked in text (and with "· <section>" next to the logo), not only by color. "Journal" lives under stock management (`/admin/stock/journal/`, 8.10) but keeps its own section in the bar.
   - Then the "Rechercher ou agir…" field that opens the command palette (with its `Ctrl K` key cap), help (a keyboard icon, "Raccourcis" and its `?` key cap) and the user menu (name and role, sign out).
@@ -99,6 +109,8 @@ Applies to the storefront search bar, the stock entry field, the stock managemen
   - a name suggestion shows a thumbnail, the names, the number of printings ("47 versions"), the stock ("En stock · 9", "Épuisé") and the lowest price ("dès 1,90 €"); it opens the card page;
   - a `set code + number` suggestion shows the set code and collector number, the set name, the names and "Cette version", with stock and price; it opens the card page on that printing;
   - the last row, "Voir tous les résultats pour « … »", opens the results page, as does the "Rechercher" button.
+- The storefront suggestions are not covered by the prototype yet (they belong to the home mockup): on the results and card pages, Enter or "Rechercher" opens the results (3, "Storefront header").
+- The storefront results page (8.2, D69) uses the same matching for its results, plus the collector numbers of stock entry: a `set code + number` matches that set and the numbers that start with the typed digits (`MH2 13`), a bare number matches the numbers that start with it in every set; the matching cards are listed, each tile restricted to the matching printings. A set code followed by a name (`MH2 ragavan`) restricts the tile to the printings of that set when the card has some. Relevance (sort "Pertinence") follows the order above: exact name, name prefix, name words, then other fields.
 - Highlight and Enter (amends D10):
   - No row is highlighted until the user presses an arrow key or hovers a row with the mouse.
   - Enter with no highlighted row opens the results page. Enter on a highlighted row opens that row's destination (card page, card page on the printing for "Cette version", results page for "Voir tous les résultats").
@@ -122,12 +134,16 @@ The visual printing picker exists only in stock entry: the "Versions" panel of 8
 - Stock, text always present, color as a secondary signal:
   - search result tiles describe the displayed printing without a count: "Version en stock", "Plus que 1", "Épuisé" (8.2);
   - suggestions, arrival tiles and the "Autres versions en stock" rail: "En stock · 12", "Plus que 1", "Épuisé";
+  - the stock summary of the card page: "En stock · 13 exemplaires", "Plus que 1", "Épuisé pour cette version" (other printings in stock) or "Épuisé" (8.3);
   - stock lines of the card page and cart lines: "3 disponibles", "Plus que 1".
+  - Every storefront figure is the available quantity (copies held by orders are not counted): a printing whose last copies are all held by orders reads "Épuisé", and its stock lines are not offered on the card page (D73).
+  - The text always comes with a shape: a filled dot for in stock (success color) and "Plus que 1" (warning color), a hollow ring for "Épuisé" (muted).
 - Condition: the code (NM, EX…) with its full name available on hover, focus or tap (section 8.8), or written next to it on cart and pick list lines ("NM (Near Mint)").
 - Finish: "Normal", "Foil" or "Etched" as text, on every line that carries a price or a quantity of a copy (principle 2.3).
 - Language of a copy: its code (FR, EN, JA…).
 - Prices in euros with cents (`12,50 €`), tabular figures so columns align.
-- The Cardmarket reference price appears in the storefront only on sold-out result tiles, muted and labelled ("Réf. Cardmarket 11,40 €"), never confused with the shop price. The card page does not show it. In the back-office, Cardmarket prices appear through the price trend (4.12) and the pricing rules (8.13).
+- "À partir de" (result tiles, rail) is the lowest sale price among the available copies of that printing, after the copy filters of the search (8.2); it carries no finish (principle 2.3).
+- The Cardmarket reference price appears in the storefront only on sold-out result tiles, muted and labelled ("Réf. Cardmarket 11,40 €"), never confused with the shop price: it is the latest trend price of the displayed printing, Normal first, else its first finish; without one, the tile shows no price (D68). The card page does not show it. In the back-office, Cardmarket prices appear through the price trend (4.12) and the pricing rules (8.13).
 
 ### 4.4 Command palette (back-office)
 
@@ -175,12 +191,16 @@ Mockup: `specs/mockup/tnt/stock-entry/consolidated/` (`mixed-batch`, `unlocked`,
 - Status changes are announced to screen readers through a polite live region.
 - Motion confirms an action, it never delays it (D48): the change (data, list, focus) is complete before any animation starts, and the next action is possible at once. Animations start only after an action, never while the user is typing quickly. Things move by position and opacity, never by reflowing the layout. Under `prefers-reduced-motion` every animation is off and the end state appears at once. The stock entry add loop is the reference (8.9, "Motion").
 - Data screens move less (8.10, "Motion", D65): only what changed animates (arriving rows, a changed row's tint and numbers, new chips, a control taking a new state), so typing in a search never replays an entrance; every layer that opens (panel, drawer, popover, bottom sheet, inline editor, toast) leaves the way it came, a little faster, with focus already back on its trigger. One exception to "position and opacity only": from 1024 px the side panel of 8.10 is a column whose width grows or shrinks so the table follows it instead of jumping.
+- The storefront follows the same rules (8.2 and 8.3 "Motion", D78): controls shrink slightly while pressed; results and stock lines rise one after the other when they replace their skeleton, and only new or changed ones animate afterwards (a live update from another tab tints the changed tile or line and moves its price); the filters drawer, the condition description and the stock notices come in and leave the way they came; an add to cart pops the "Ajouter" button and bumps the cart badge. Pages jump to the top without smooth scrolling.
+- One shared motion vocabulary covers every screen (press, pop, grow, bump, fade, stagger, tint and settle, shake, enter and leave), with the motion tokens of the design system (feature 002); the prototype's catalogue (`specs/prototype/tnt/README.md`, "Motion") is the proposal.
 
 ### 4.8 Focus management
 
 - Dialogs and drawers move focus inside on open and back to their trigger on close.
 - In stock entry, focus follows the loop so the next action needs no extra click or key (8.9 "Focus", D40): choosing a card moves focus to its selected version in "Versions"; after an add, focus stays on the control used (a version, an add button), or on the entry field with its text selected when the add came from the field; after a set aside, an undo or a line edit, it returns to the entry field.
-- After a filter change, focus stays on the filter control; after a page change, focus moves to the top of the results with the result count announced.
+- After a filter change, focus stays on the filter control; after a page change, focus moves to the top of the results with the result count announced (the prototype only jumps to the top; open point in 10.2).
+- In search results (8.2, D72): removing a chip moves focus to the next chip (else the previous one, else "En stock seulement"); "Tout effacer" moves it to the search field; the filters drawer keeps focus inside while it is open and returns it to "Filtres" when it closes.
+- On the card page (8.3, D74, D75): moving to another version moves focus to the card title; after "Ajouter", focus stays on the button; the condition description returns focus to its badge when it closes.
 - In stock management (8.10, D63): a side panel (stock sheet, line history) moves focus to its title on open and back to the control that opened it on close; removing a filter chip returns focus to the search field; an edit in place, a bulk editor or "Tous les filtres" returns focus to its trigger when it closes.
 - A "skip to content" link opens every page; in the storefront, `/` focuses the search bar from anywhere.
 
@@ -202,15 +222,17 @@ The patterns above need generic interactive components. They are built in `src/d
 | Data table (sortable column headers, sticky header and first columns, row check boxes with Shift+click ranges and a page box, day group rows, pager); rows are not focusable and have no row navigation, Tab reaches the controls of each row (D61) | Stock management and "Journal" (8.10), orders list (8.11), dashboard ranking (8.18) |
 | Cells editable in place (floating popover: Enter validates, Escape or a click outside cancels, an invalid value keeps it open with a hint) | Stock management price and quantity (8.10) |
 | Selection grid (roving focus) | Stock entry "Versions" panel (4.2) |
-| Stepper (capped) | Quantities in card page, cart, stock entry and stock sheet (8.3, 8.5, 8.9, 8.10) |
+| Stepper (capped, the cap may be 0) | Quantities in card page, cart, stock entry and stock sheet (8.3, 8.5, 8.9, 8.10) |
 | Segmented control (single choice) | Stock entry multi-add finish (8.9), stock sheet finish and bulk edit modes (8.10), dashboard tabs (8.18) |
-| Toggle group (multi-select with an "all" option) | "Journal" type of change (8.10) |
-| Drawer and side panel | Mobile filters (8.2), stock entry session below 1024 px (8.9), stock sheet and line history (8.10: a column from 1024 px that the table follows, a drawer with a scrim below) |
+| Toggle group (multi-select with an "all" option) | "Journal" type of change (8.10); without the "all" option: search facets (colors, mana value, rarity, language, condition, 8.2) |
+| Collapsible facet (disclosure that opens itself when it holds a value) | Search filters (8.2) |
+| Drawer and side panel | Mobile filters (8.2: a modal drawer with pending changes, applied by its footer button), stock entry session below 1024 px (8.9), stock sheet and line history (8.10: a column from 1024 px that the table follows, a drawer with a scrim below) |
 | Popover and bottom sheet | Condition description (8.8), stock entry tile add (8.9), "Tous les filtres" (8.10), "Tendances" legend (4.12) |
 | Disclosure | "Journal" filters below 768 px, stock management bulk editors (8.10) |
 | Text field and select with the focus on their own border (one ring around a composite field, D62) | Stock management and "Journal" (8.10); to generalise in the design system (feature 002) |
 | Modal dialog | Stock entry card sheet below 1024 px (8.9), dashboard top 20 (8.18) |
-| Horizontal rail | "Autres versions en stock" (8.3) |
+| Horizontal rail (a list of links) | "Autres versions en stock" (8.3) |
+| Pagination (numbered, with gaps) | Search results (8.2) |
 | Sparkline and line chart | "Évolution du prix" (8.9), dashboard ranking and revenue (8.18) |
 | Image zoom overlay | Card zoom (4.13) |
 | Toast with action | "Annuler" and "Réessayer" (4.6, 4.7) |
@@ -257,6 +279,7 @@ Mockups: `specs/mockup/tnt/order-preparation/consolidated/card-zoom.html`, `spec
 
 - In back-office lists where the thumbnail is small (pick list, dashboard ranking), a zoom control opens the card image large, centred over the page, with the background darkened and the page scroll locked. Order preparation uses a magnifier button after the card name ("Agrandir l'image : …"); the dashboard makes the whole thumbnail the trigger.
 - Closing: the cross, a click outside the card, or Escape. Focus returns to the trigger. Opening the zoom never checks a pick line.
+- The storefront has no card zoom: the card page image is already the large view of a printing (capped and centred below 768 px, a sticky column from 768 px), and result tiles and rail cards open the card page. Neither the mockups nor the prototype add one (8.2, 8.3).
 
 ## 5. Async states
 
@@ -264,9 +287,11 @@ Every view that loads data MUST define its three states:
 
 | State   | Rule                                                                                                                                                                                                                                                             |
 | ------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Loading | Skeletons with the footprint of the final content (same boxes, same grid, same rows), with a shimmer that stops under `prefers-reduced-motion`; static titles render at once. Spinners only inside the control that triggered an action. While search results are refined (filter, sort), the results area is replaced by skeleton tiles and the count says "Mise à jour…", while the header, filters, sort and chips stay usable (8.2). Back-office data tables do the same (8.10): skeleton rows replace the rows, the count says "Mise à jour…", the search and filters stay usable. Between keystrokes, previous suggestions stay visible (4.1). |
+| Loading | Skeletons with the footprint of the final content (same boxes, same grid, same rows), with a shimmer that stops under `prefers-reduced-motion`; static titles render at once. Spinners only inside the control that triggered an action. While search results load or are refined (first load, query, filter, sort, page), the results area is replaced by skeleton tiles and the count keeps its last figure followed by "Mise à jour…", while the header, filters, sort and chips stay usable (8.2). On the card page only the stock waits (skeleton lines and summary); the image, title and card details render at once (8.3). Back-office data tables do the same (8.10): skeleton rows replace the rows, the count says "Mise à jour…", the search and filters stay usable. Between keystrokes, previous suggestions stay visible (4.1). |
 | Empty   | A sentence that says why it is empty and what to do next, with the action as a button or link ("Aucune carte ne correspond. Retirer le filtre « En stock seulement »"). Never a blank area.                                                                      |
-| Error   | What failed in plain words, a "Réessayer" action, and the rest of the page still usable. An error in one panel MUST NOT take down the whole screen.                                                                                                              |
+| Error   | What failed in plain words, a "Réessayer" action, and the rest of the page still usable. An error in one panel MUST NOT take down the whole screen. The error replaces only the area that failed, with an alert icon, a title, a sentence that says what is kept ("Vos filtres sont conservés", "Les détails de la carte restent disponibles plus bas.") and "Réessayer" (8.2, 8.3). |
+
+Data changed elsewhere (another tab, another person, the back-office for the storefront) shows up in place, without a skeleton: the stock and prices of search results and of the card page follow every stock change at once, and only what changed is marked (4.7). The prototype does this across tabs of one browser; how the real application gets these changes (on navigation, by polling or pushed) is decided by features 004, 006 and 008 (10.2).
 
 Each key screen in section 8 lists its specific states.
 
@@ -275,7 +300,14 @@ Each key screen in section 8 lists its specific states.
 - Target: WCAG 2.1 AA in both areas.
 - Every interactive element is reachable and operable with the keyboard, in an order that follows the visual order, with a clearly visible focus indicator. Buttons and links show the global focus ring; on the data screens (8.10, D62) text fields and lists show it on their own border, and a composite field (search box, "Label + list" filter) shows one ring around the whole field.
 - Data tables are operated with Tab through the controls of each row (check box, name, editable cells, row actions), not with arrow keys between rows (D61). A click on a row is only a mouse shortcut to a control that the row already holds.
-- Every icon-only control has an accessible name. Every input has a visible label (placeholders are hints, not labels).
+- Every icon-only control has an accessible name. Every input has a visible label (placeholders are hints, not labels). The storefront header search is the one exception allowed by the mockups: its label is visually hidden and the magnifier and placeholder stand for it.
+- Storefront specifics (8.2, 8.3, 8.8):
+  - a result tile is one link to the card page (the name is the link, its target covers the whole tile; the image is not a second tab stop), so Tab moves from tile to tile;
+  - the result count is a polite status, announced when it changes; the results area is `aria-busy` while it loads; a visually hidden heading names the results ("Résultats pour « … »", or "Toutes les cartes");
+  - the color filters are mana symbols with an accessible name ("Rouge") and a pressed state; chips are buttons named after what they remove ("Retirer le filtre Langue : DE");
+  - the filters drawer is a modal dialog (focus kept inside, Escape closes it); the condition description is a non-modal dialog that does not trap focus;
+  - each stock line's stepper is a group named after the copy ("Quantité : NM, FR, Foil") and its "Ajouter" names what it adds ("Ajouter au panier : 2 × NM, FR, Foil, 44,90 €");
+  - the cart link says how many lines the cart holds; additions are announced by the polite toast.
 - Color is never the only signal: stock, condition, finish, mana colors and order statuses always carry text or a symbol.
 - Contrast: 4.5:1 for text, 3:1 for large text and UI boundaries.
 - Motion: every animation (skeleton shimmer, any foil animation, the stock entry add feedback, panels opening and closing) stops under `prefers-reduced-motion` (4.7).
@@ -286,13 +318,17 @@ Each key screen in section 8 lists its specific states.
 ## 7. Responsive
 
 - **Breakpoints:** 768, 1024 and 1280 px in both areas (the mockups use these three; the design system names them).
-- **Storefront:** mobile-first, checked at 320, 390, 768, 1024 and 1440 px. No horizontal page scroll at any width. On small screens the search bar stays reachable at the top, filters move into a drawer opened by a "Filtres (3)" button, and the main action of a page (add to cart, reserve) sits within thumb reach (sticky bottom bar in the cart).
+- **Storefront:** mobile-first, checked at 320, 390, 768, 1024 and 1440 px. No horizontal page scroll at any width (the "Autres versions en stock" rail and the row of active filters below 768 px scroll inside themselves). On small screens the search bar stays reachable at the top, filters move into a drawer opened by a "Filtres (3)" button, and the main action of a page (add to cart, reserve) sits within thumb reach (sticky bottom bar in the cart). The storefront has more air than the back-office (16 px text, 44 px buttons and links); from 1024 px the filter toggles and chips may be smaller (section 6).
+  - Below 768 px: header on two rows (3); result tiles in 2 columns; the card page in one column with each stock line as a card on three rows and a full-width "Ajouter".
+  - From 768 px: header on one row; the result grid fills the width with as many columns as fit (3 at 768 px); pagination shows pages 1 to 3; the card page puts the image in a sticky column next to the content; a result tile or a rail card lifts slightly under a mouse.
+  - From 1024 px: the filters are a sidebar left of the results and apply at once; header labels appear; the condition description is a popover under its badge (a bottom sheet below).
+  - From 1280 px: a stock line of the card page fits on one row.
 - **Back-office:** desktop-first. The main effort goes to the shop's desktop screen (A1).
   - Stock entry at 1366×650 and above: the page does not scroll; the "Versions" grid, the stage and the session list scroll inside their own panels. At 1366×650 the "Plusieurs exemplaires" row can sit below the fold of the stage until it is scrolled (known and accepted, 8.9).
   - Data screens (stock management, "Journal") follow an app shell from 768×576: the page never scrolls and only one region scrolls at a time (the table, or the side panel). On phones and short windows the page scrolls and tables keep only their horizontal scroll.
   - From 1024 px the side panel of a data screen is a column next to the table, which narrows to make room; below 1024 px it is a drawer with a scrim (8.10). Below 768 px the "Journal" filters fold into a "Filtres (n)" disclosure and the bulk editors put their buttons at full width.
   - Every back-office screen MUST also define a minimal version, checked at 320 (or 390) and 768 px: panels stack, wide tables scroll inside their own container, and stock entry stays usable, even if slower. Screens used away from the desk (8.11, 8.12, A11) are designed for mobile as well.
-- **Below 1024 px** (both areas): a detail pane becomes a modal (centred on tablet, full screen on mobile), a side panel becomes a drawer from the right with a scrim, and a popover becomes a bottom sheet (exceptions: the stock entry set lock list stays under its button at every width, 8.9, D43; "Tous les filtres" of stock management stays anchored under its button down to 768 px and becomes a bottom sheet only below, 8.10). Mobile targets are at least 44 px (section 6).
+- **Below 1024 px** (both areas): a detail pane becomes a modal (centred on tablet, full screen on mobile), a side panel becomes a drawer from the right with a scrim (the search filters too, 8.2), and a popover becomes a bottom sheet (the condition description too, 8.8; exceptions: the stock entry set lock list stays under its button at every width, 8.9, D43; "Tous les filtres" of stock management stays anchored under its button down to 768 px and becomes a bottom sheet only below, 8.10). Mobile targets are at least 44 px (section 6).
 
 ## 8. Key screens
 
@@ -327,10 +363,11 @@ Each screen is delivered by one feature of `.project/roadmap.md`. Some parts of 
 | Screen or element | Delivered by | Parts delivered later |
 | --- | --- | --- |
 | FR / EN language switch (footer, 3) | 002 Design system |  |
+| Storefront frame (header, footer, 3) | 004 Search | "Compte" leads to 8.14 / 8.16 once 003 exists; cart badge (010) |
 | Back-office frame (top bar, "Raccourcis") | 003 Accounts and auth. | Order count waiting for preparation (011); content of the "Accueil" section (012) |
 | 8.1 Home | 004 Search | Latest arrivals preview (009) |
-| 8.2 Search results | 004 Search | Stock lines, in-stock first, stock filters (006) |
-| 8.3 Card page | 008 Card page |  |
+| 8.2 Search results | 004 Search | Everything that reads the stock (006): the displayed printing chosen among the printings in stock, "À partir de", the stock line, "Réf. Cardmarket" on sold-out tiles, in-stock first, "En stock seulement", the finish, language, condition and price filters, the sort "Ajouté au stock" |
+| 8.3 Card page | 008 Card page | "Ajouter" writes the cart of 010 (open point of 008 in the roadmap) |
 | 8.4 Stock arrivals | 009 Stock arrivals |  |
 | 8.5 Cart and reservation | 010 Cart | Inline sign-in relies on 003 |
 | 8.6 Order confirmation and my orders | 010 Cart | "Prête à retirer" and "Retirée" statuses set by 011 |
@@ -367,6 +404,7 @@ Every screen uses the patterns of sections 4 to 7; the "Applies" line of each sc
 ### 8.2 Search results (storefront)
 
 - **Mockup:** `specs/mockup/tnt/search-results/consolidated/` (`results`, `empty`, `refining`, `filters-drawer-mobile`).
+- **Prototype:** `specs/prototype/tnt/` (page `/search/`) is the source of truth for the interaction behaviour of this screen; the rules below describe what it validated (D66 to D72, D78). Its simulated latency, slow loading and loading error, and its sample data (paraphrased French rules text, legalities) are not part of the behaviour.
 - **Goal:** find the right card, with stock and price visible before any click.
 - **Primary user:** a player refining a search, on mobile or desktop.
 - **Content priority:** 1. results grouped by card, in-stock first; 2. price from and stock of the displayed printing; 3. filters and sort; 4. result count.
@@ -385,52 +423,100 @@ Every screen uses the patterns of sections 4 to 7; the "Applies" line of each sc
   état, prix       |   ‹ 1 2 3 … 11 ›  Page 1 sur 11
   ```
 
-  There is no visible "Résultats pour « … »" heading; a visually hidden heading carries it for screen readers.
-  - Below 1024 px the filters move into a drawer from the right, opened by "Filtres (n)", with "Tout effacer" and "Voir N résultats".
-  - Below 768 px: 2 columns of tiles; the count and "Filtres (n)" on one row, then the two sort lists, then the sort note; active filters in a row that scrolls inside itself.
+  There is no visible "Résultats pour « … »" heading; a visually hidden heading carries it for screen readers ("Toutes les cartes" without a query). An empty query lists every card of the catalogue.
+  - Below 1024 px the filters move into a drawer from the right, opened by "Filtres" (with the count of applied filters, "Filtres 2"), with "Tout effacer" and "Voir N résultats" (see "Applying filters").
+  - Below 768 px: 2 columns of tiles; the count and "Filtres" on one row, then the two sort lists, then the sort note; active filters in a row that scrolls inside itself.
   - From 768 px the grid fills the width (3 columns at 768 px).
-- **Result tile:** image of the displayed printing (by default the cheapest in-stock one, else the most recent), name on two reserved lines (interface language), type line, full set name on one line (truncated with an ellipsis), "À partir de 41,90 €" (lowest available price, no finish), the stock line "Version en stock", "Plus que 1" or "Épuisé", then the underlined text "+ 7 autres versions" ("+ 1 autre version" in the singular, nothing when the card has a single printing).
+- **Query:** the header search bar (3). On this page submitting it refines the results in place: the filters and the sort are kept, the page goes back to 1 (D66). Matching follows 4.1, collector numbers included (`MH2 13`, a bare `138` in every set). The storefront suggestions (4.1) are not prototyped here.
+- **Result tile (D67, D68):**
+  - The displayed printing: the cheapest printing in stock, counting only the copies that pass the finish, language and condition filters; else, when the card is sold out, the most recent printing. A set filter, or a set code in the query (`MH2 ragavan`, `MH2 138`), restricts it to that set's printings.
+  - Content: image of the displayed printing; the name in the interface language (French) on two reserved lines; the French type line; the full set name on one line (truncated with an ellipsis); "À partir de 41,90 €" (the lowest available price of the displayed printing, no finish, 4.3); the stock line "Version en stock", "Plus que 1" or "Épuisé" (4.3); then the underlined text "+ 7 autres versions" ("+ 1 autre version" in the singular, nothing when the card has a single printing).
+  - Without an image, the labelled 63:88 placeholder (name, set code and number) takes the image box.
   - There is no printing picker, no quick add and no Normal / Foil / Etched badge on tiles (D11).
   - Rows are aligned from tile to tile.
-  - Sold-out tiles dim the image and show the muted Cardmarket reference ("Réf. Cardmarket 11,40 €") in place of the price, or nothing when there is none.
-  - The whole tile opens the card page on the displayed printing.
-- **Filters:** set, colors (mana symbols without text, plus "Incolore"; each symbol has its own shape and accessible name), mana value, type and subtype, rarity, card text ("Texte de la carte"), format, and the finish, language and condition of copies in stock, price range. "En stock seulement" is a toggle next to the active filter chips. Every filter, the sort and the page live in the URL; the back button restores the exact state. Facets apply as soon as they change (no "Apply" button on desktop; the drawer shows "Voir 128 résultats"). When exactly one color is filtered, a soft halo of that color sits behind the page (decorative only).
-- **Sort:** two lists: "Tri" (Pertinence, Nom, Prix, Date de sortie, Ajouté au stock) and the order (Décroissant, Croissant), the order disabled for Pertinence. In-stock first always applies before the chosen sort; the note says so ("Les cartes en stock d'abord").
-- **Pagination:** numbered ("‹ 1 2 3 … 11 ›", "Page 1 sur 11"), in the URL.
+  - Sold-out tiles dim the image and show the muted Cardmarket reference ("Réf. Cardmarket 11,40 €": the latest trend price, Normal first) in place of the price, or nothing when there is none (the price row keeps its height).
+  - The whole tile opens the card page on the displayed printing (`/card/?id=…`).
+- **Filters (D69):**
+  - Facets, in order: "Set" (a list: "Tous les sets", then every set as "Modern Horizons 2 (MH2)"), "Couleurs" (mana symbols without text, plus "Incolore"; each symbol has its own shape and accessible name), "Valeur de mana" (0 to 6, "7 et +"), "Type" (check boxes: Créature, Éphémère, Rituel, Artefact, Enchantement, Terrain) and "Sous-type" (a text field, "Gobelin, Singe…"), "Rareté" (Commune, Peu commune, Rare, Mythique), "Texte de la carte" (a text field, "Célérité, piocher…"), "Format" ("Tous les formats", Modern, Legacy, Vintage, Commander, Pioneer), "Finition" (check boxes: Normal, Foil, Etched), "Langue" (FR, EN, DE, IT, ES, JA), "État" (MT to PO), "Prix" ("Prix min. (€)", "Prix max. (€)").
+  - Each facet is a disclosure. "Couleurs", "Type" and "Finition" are open by default; a facet that holds a value opens itself; the page never closes one.
+  - Several values of one facet add up (Rouge + Bleu: red or blue cards); different facets narrow each other.
+  - "Type", "Couleurs", "Valeur de mana", "Sous-type", "Texte de la carte" and "Format" apply to the card: the subtype matches the start of a word of the French or English subtypes; the card text matches a part of the French rules text (any face of a double-faced card); the format keeps the cards legal in it.
+  - "Set" and "Rareté" apply to the printings: a card stays when one of its printings matches, and its tile shows one of those.
+  - "Finition", "Langue" and "État" apply to the copies in stock: a card stays only when it has an available copy that matches, so they imply "in stock", and "À partir de" and the stock line count only those copies.
+  - "Prix" applies to "À partir de": sold-out cards drop out.
+  - "En stock seulement" is a check box next to the active filter chips. It counts as a filter ("Filtres 3", the empty state) but is not a chip.
+  - Active filters are chips in the facet order, each named after its value ("Rouge" with its symbol, "Créature", "Valeur de mana : 3", "Sous-type : Singe", "Rareté : Rare", "Texte : « piocher »", "Set : MH2", "Format : Modern", "Foil", "Langue : DE", "État : NM", "Prix : 10 – 50 €"), then "Tout effacer" (which also clears "En stock seulement").
+  - When exactly one color is filtered (not "Incolore"), a soft halo of that color sits behind the top of the page (decorative only, same rule as the stock entry stage, D44).
+- **Applying filters (D70):**
+  - From 1024 px every change applies at once; the text fields ("Sous-type", "Texte de la carte", prices) apply after a short pause in typing.
+  - Below 1024 px the drawer keeps its changes pending: its title says the pending state ("Filtres (3)"), the button behind it the applied one ("Filtres 2"); the footer button says what applying would give ("Voir 12 résultats", or "Aucun résultat", disabled, when nothing would match) and applies. ×, Escape and the scrim close the drawer and discard the pending changes; "Tout effacer" in the drawer clears the pending facets (not "En stock seulement"). Focus stays in the drawer while it is open and returns to "Filtres" when it closes. Growing the window to 1024 px closes the drawer and drops what was pending.
+  - "En stock seulement", the chips and the sort always apply at once, drawer or not.
+- **Sort (D71):** two lists: "Tri" (Pertinence, Nom, Prix, Date de sortie, Ajouté au stock) and the order (Décroissant, Croissant), the order disabled for Pertinence.
+  - In-stock first always applies before the chosen sort; the note says so ("Les cartes en stock d'abord").
+  - Choosing a sort picks its natural order (Nom and Prix: Croissant; Date de sortie and Ajouté au stock: Décroissant); the order list can then flip it.
+  - Pertinence follows 4.1: exact name, name prefix, name words, then other fields. Prix sorts on "À partir de", or on the Cardmarket reference of a sold-out card; "Date de sortie" on the set of the displayed printing; "Ajouté au stock" on the latest stock line of the card. Ties are sorted by name.
+- **Pagination:** 12 tiles per page, numbered ("‹ 1 2 3 … 11 ›", "Page 1 sur 11"; page 3 shows only from 768 px, the current page and its neighbours always show). A page change jumps to the top of the page.
+- **URL:** the query, every filter, the sort, the order and the page live in the URL (`?q=ragavan&c=r&t=creature&stock=1&sort=price&dir=asc&page=2`); each change adds one history entry and the back button restores the exact state.
 - **Mouse / touch:** click anywhere on the tile to open the card page.
-- **Keyboard:** Tab reaches filters, then tiles; Enter opens.
+- **Keyboard:** Tab reaches the filters, then the count, sort, "En stock seulement" and chips, then the tiles (one stop per tile) and the pagination; Enter opens. Focus rules in 4.8 (D72).
 - **States:**
-  - loading: skeleton tiles on first load;
-  - refinement (`refining`): the grid and pagination are replaced by skeleton tiles with the same boxes as the real ones, the count says "Mise à jour…", and the header, filters, sort and chips stay usable;
-  - empty (`empty`): "Aucune carte ne correspond à « … »", a sentence that names the number of filters, one button per filter to remove it ("Retirer « Langue : JA »"), "Tout effacer", and the supported query forms;
-  - error (not mocked): message and "Réessayer", filters stay usable.
-- **Open points:** facet counts depend on performance; the header keyboard order differs slightly from the card page's (to unify, see the mockup follow-up).
-- **Applies:** 4.1, 4.3, 4.9, 5, 7.
+  - loading (first load, a new query, a filter, sort or page change): the grid and pagination are replaced by skeleton tiles with the same boxes as the real ones (`refining`), the count keeps its last figure followed by "Mise à jour…", and the header, filters, sort and chips stay usable;
+  - a stock or price change made elsewhere (stock entry, stock management, another tab) updates the shown tiles at once, without skeleton;
+  - empty (`empty`, D72): "Aucune carte ne correspond à « ragavan »" ("à ces filtres" without a query); with filters, "Avec ces 5 filtres, rien n'est trouvé. Retirez-en un pour élargir la recherche." ("ce filtre" for one), one button for each of the last three filters (the most specific) to remove it ("Retirer « Langue : DE »", "Retirer « En stock seulement »"), then "Tout effacer"; without filters, "Aucune carte de la boutique ne porte ce nom. Vérifiez l'orthographe ou essayez une autre forme de recherche."; then "Formes de recherche prises en charge" (a name or part of it, `foudre`, `light bolt`; a set and a name, `MH3 ragavan`; a set and a collector number, `MH3 123`; case, accents and punctuation ignored, typos not corrected);
+  - error (not mocked): in place of the results, "La recherche n'a pas abouti", "Le serveur n'a pas répondu. Vos filtres sont conservés : réessayez dans un instant." and "Réessayer"; the header, filters, sort and chips stay usable.
+- **Motion (D78, 4.7):** tiles rise one after the other when they replace the skeleton (first load, query, filter, sort, page) and when back or forward brings tiles that were not shown; a shown tile whose price or stock changed elsewhere is tinted, then settles, and its price rises or drops into place; the empty and error states come in with their buttons one after the other; the count figure rises or drops and "Mise à jour…" fades in; new chips and "Tout effacer" grow in; a toggle or check box pops when its state changes; "Filtres n" grows in or bumps; in the drawer, its title and "Voir N résultats" fade to their new text; a facet's content drops in when it opens and lifts out before it closes; the drawer slides in from the right with its scrim and every close plays the reverse while the focus, URL and results are already updated; a tile lifts slightly under a mouse from 768 px. Typing in a text facet never replays an entrance.
+- **Open points:** facet counts depend on performance; the header keyboard order differs slightly from the card page mockup's (to unify, see the mockup follow-up); the storefront suggestions are not prototyped (4.1); focus after a page change (4.8, 10.2).
+- **Applies:** 4.1, 4.3, 4.7, 4.8, 4.9, 4.10, 5, 6, 7.
 
 ### 8.3 Card page (storefront)
 
 - **Mockup:** `specs/mockup/tnt/card-page/consolidated/` (`in-stock`, `printing-no-stock`, `double-faced`, `sold-out-everywhere`).
+- **Prototype:** `specs/prototype/tnt/` (page `/card/`) is the source of truth for the interaction behaviour of this screen; the rules below describe what it validated (D73 to D78). Its simulated stock loading, slow loading and loading error, its sample data and the cart it writes before the cart screen exists are not part of the behaviour.
 - **Goal:** pick the exact copy to reserve (condition, language, finish) of the displayed printing and add it to the cart, or move to another printing in stock.
 - **Primary user:** a player who found the card and compares copies.
 - **Content priority:** 1. image of the displayed printing; 2. copies in stock for that printing with price, condition, language, finish, availability, quantity and "Ajouter"; 3. other printings in stock; 4. card details.
-- **Order (DOM and visual, every width):** 1. back link ("Résultats pour « … »"); 2. card image, with a "Recto" / "Verso" control for double-faced cards; 3. name, printing line (set code, set name, collector number, treatment), type line and rarity, stock summary ("En stock · 13 exemplaires", "Épuisé pour cette version", "Épuisé"); 4. the stock table "Exemplaires en stock (n)", or the no-stock notice; 5. "Autres versions en stock" when there is something to show; 6. "Détails de la carte" (type, mana cost, text, power / toughness, set, number, rarity, legalities by format).
+- **URL:** one URL per printing (`/card/?id=mh2-138`); an unknown printing shows "Cette carte n'existe pas" (see "States").
+- **Order (DOM and visual, every width):**
+  1. Back link (D76): "Résultats pour « ragavan »" returns to the last results page of the tab with its filters, sort and page ("Toutes les cartes" when it had no query); without a previous search, it opens a search on the card name.
+  2. Card image, with its caption (set name, set code and number) and a "Recto" / "Verso" control for double-faced cards.
+  3. The name in the interface language (French), then the English name under it when it differs (D67); the printing line (set code, set name, collector number, treatment); the French type line and the rarity; the stock summary.
+  4. The stock table "Exemplaires en stock (n)", or the no-stock or sold-out notice.
+  5. "Autres versions en stock" when there is something to show.
+  6. "Détails de la carte".
 - **Layout:**
   - Below 768 px: one column, image capped and centred; each stock line is a card on three rows (badges and price; availability; stepper and a full-width "Ajouter").
   - From 768 px: the image column (sticky) next to the content; the rail is full width under the top block.
   - From 1280 px: a stock line fits on one row.
-- **Stock table:** one line per stock line of the displayed printing: condition badge (a button that opens its description, 8.8), language, finish, price, availability ("3 disponibles", or "Plus que 1" which locks the stepper at 1), quantity stepper capped at the available quantity, and "Ajouter" on every line. Sorted by finish, then condition (best first). Lines are not selectable: nothing on a line changes the image (D27).
-- **"Autres versions en stock":** a horizontal rail of the other printings that are in stock (the displayed one is excluded): one card per printing with image, set code and number, treatment, "À partir de" price (no finish) and stock ("En stock · 2", "Plus que 1"); the whole card is a link to that printing. It scrolls sideways at every width. When no other printing is in stock, one line says so ("Cette carte n'a pas d'autre version en stock."); when nothing is in stock at all, there is no rail.
+- **Stock summary (D74):** "En stock · 13 exemplaires" (the available copies of this printing), "Plus que 1", "Épuisé pour cette version" when other printings are in stock, else "Épuisé".
+- **Stock table (D73):**
+  - One line per stock line of the displayed printing that has available copies; copies held by orders are never offered (4.3).
+  - Sorted by finish (Normal, Foil, Etched), then condition (best first), then language (FR first, then alphabetical), then price.
+  - Each line: the condition badge (a button that opens its description, 8.8), the language, the finish written, the price, the availability ("3 disponibles", "Plus que 1"), a quantity stepper and "Ajouter".
+  - The stepper starts at 1 and is capped at the available quantity minus the copies of that line already in the cart ("Plus que 1" locks it at 1). Copies already in the cart are named under the line: "Déjà 2 dans votre panier · Voir le panier". When they are all in the cart, the stepper shows 0, "Ajouter" is disabled and the line says "Tous les exemplaires disponibles sont dans votre panier · Voir le panier".
+  - "Ajouter" adds the chosen quantity to the cart line of that stock line (merged when it exists) and shows a non-blocking confirmation that names the copy, "Ajouté au panier : 2 × NM, FR, Foil", with "Voir le panier"; the cart badge updates at once (3). The stepper goes back to 1 and focus stays on "Ajouter". The cart does not hold stock: only an order does (8.5).
+  - Lines are not selectable: nothing on a line changes the image (D27).
+- **"Autres versions en stock" (D74):**
+  - A horizontal rail, "Autres versions en stock (n)", of the other printings with available copies (the displayed one is excluded), the most recent set first: one card per printing with image, set code and number, treatment, "À partir de" price (no finish) and stock ("En stock · 2", "Plus que 1"); the whole card is a link to that printing. It scrolls sideways at every width.
+  - When only the displayed printing is in stock, the content column says it in one line under the stock table: "Autres versions en stock", "Cette carte n'a pas d'autre version en stock."
+  - When nothing is in stock at all, there is no rail.
+  - A click on a rail card shows that printing without a full reload: the URL changes (one history entry), the page jumps to the top and focus moves to the card title; back and forward move between the printings seen. A modified click (new tab) follows the link.
+- **"Détails de la carte":** for each face ("Face avant — Fable of the Mirror-Breaker", "Face arrière — Reflection of Kiki-Jiki" on a double-faced card): "Type", "Coût de mana" with the mana value ("{2}{R} (valeur de mana 3)", "Aucun (valeur de mana 0)"), "Texte" and "Force / Endurance" when there is one; then "Extension" ("Modern Horizons 2 (MH2)"), "Numéro" ("138 / 303"), "Rareté" and "Légalités" by format (Modern, Legacy, Vintage, Commander, Pioneer: "Autorisée", "Bannie" or "Non légale").
+- **Double-faced card (`double-faced`):** "Recto" / "Verso" switches the image; the face shown stays when the stock updates.
+- **Colour glow (D77):** the card's color sets the same soft page halo as a one-color filter of the search results and a halo around the image, with the rule of D44 (one color → its glow; several colors or colorless → none). Decorative only; a proposal, the mockup has none.
 - **Removed by the mockups:** the printing gallery, the Cardmarket reference price, the foil effect on the image and the selection of a stock line (D27).
-- **URL:** each printing has its own URL; moving to another printing updates it without a full reload.
-- **Mouse / touch:** one click on a rail card opens that printing; "Ajouter" adds and shows a non-blocking confirmation with "Voir le panier" (not mocked); the cart count updates at once.
-- **Keyboard:** each stock line's condition badge, stepper and "Ajouter" reachable in order; the rail is a list of links.
+- **Mouse / touch:** one click on a rail card opens that printing; "Ajouter" adds as above.
+- **Keyboard:** each stock line's condition badge, stepper and "Ajouter" reachable in order; the rail is a list of links. Focus rules in 4.8.
 - **States:**
-  - stock skeleton while stock loads (not mocked; same boxes as the real lines, card details render first);
-  - printing with no stock (`printing-no-stock`): "Aucun exemplaire de cette version en stock", a sentence pointing to the other printings in stock, and the rail;
-  - nothing in stock (`sold-out-everywhere`): "Épuisé dans toutes les versions", with "Voir les arrivages" and "Chercher une autre carte", no rail;
+  - stock loading (not mocked): the stock summary and the stock table show skeletons with the same boxes as the real lines (three lines); the image, the title and the card details render at once;
+  - printing with no stock (`printing-no-stock`): "Aucun exemplaire de cette version en stock", "PMH2 #138s n'est pas disponible pour le moment. 2 autres versions de <nom> sont en stock, vous pouvez réserver l'une d'elles." ("1 autre version … est en stock, vous pouvez la réserver"), and the rail;
+  - nothing in stock (`sold-out-everywhere`): "Épuisé dans toutes les versions", "Aucun exemplaire de <nom> n'est disponible pour le moment, quelle que soit la version. Les arrivages sont ajoutés au fil de la semaine.", with "Voir les arrivages" and "Chercher une autre carte" (which focuses the header search bar), no rail;
   - double-faced card (`double-faced`): "Recto" / "Verso" control, details list both faces;
-  - error on stock (not mocked): message and "Réessayer", details remain.
-- **Applies:** 4.3, 4.7, 5, 8.8.
+  - error on stock (not mocked): "Le stock n'a pas pu se charger", "Les exemplaires de cette version n'ont pas pu être récupérés. Les détails de la carte restent disponibles plus bas." and "Réessayer"; the details remain;
+  - unknown printing: "Cette carte n'existe pas", "Le lien est peut-être incomplet. Cherchez la carte par son nom ou par son set et son numéro." and "Voir toutes les cartes";
+  - a stock or price change made elsewhere (stock entry, stock management, another tab) updates the summary, the lines and the rail at once, without skeleton; a line that loses its last available copy leaves the table.
+- **Motion (D78, 4.7):** the stock lines rise one after the other when they replace the skeleton, a new line arrives the same way, and a line whose quantity or price changed elsewhere is tinted, then settles, with its price moving into place; the summary fades to its new text; a notice (no stock, sold out, error) comes in; the stepper value rises (+) or drops (−); "Ajouter" pops on success with the cart badge bump; "Déjà n dans votre panier" slides in, then fades to its new text; moving to another printing brings the image, the content and the sections below in one after the other; the rail cards slide in from the right when the rail appears, a printing newly in stock grows in, and a rail card lifts slightly under a mouse from 768 px; "Recto" / "Verso" turns the face in (half flip). The condition description follows 8.8.
+- **Open points:** what "Ajouter" does when the available quantity changed since the page was shown (the prototype always succeeds); whether moving to another printing shows a stock skeleton (the prototype shows its stock at once); the card color glow (D77) and the English name under the title are proposals with no mockup anchor (10.2).
+- **Applies:** 4.3, 4.7, 4.8, 4.10, 5, 6, 7, 8.8.
 
 ### 8.4 Stock arrivals (storefront)
 
@@ -480,10 +566,18 @@ Every screen uses the patterns of sections 4 to 7; the "Applies" line of each sc
 - **Goal:** let customers understand what each condition means before they reserve.
 - **Content:** the seven conditions in order (MT, NM, EX, GD, LP, PL, PO), each with its name, a short description following Cardmarket's grading, and photo examples once the shop provides them (A7).
 - **Mockup:** condition description only, `specs/mockup/tnt/card-page/consolidated/in-stock.html` (open on the first stock line). The guide page is not mocked.
+- **Prototype:** the condition description of the card page (`/card/`) is the source of truth for its behaviour (D75). The guide page is not built: its links lead to the site map. The prototype's descriptions are sample text.
 - **Entry points:**
-  - On the card page, every condition badge is a button that opens its description: the code and full name ("NM Near Mint"), a short description and the link "Comprendre les états des cartes" to this page, with a close button.
-  - The description is a popover under the badge from 1024 px and a bottom sheet below. It does not trap focus and leaves the page readable.
-  - Elsewhere, the full name is available on hover or focus. In the footer, the seven badges and the same link.
+  - On the card page, every condition badge is a button ("NM, Near Mint : voir la description") that opens its description: the badge and full name ("NM Near Mint"), a short description, the link "Comprendre les états des cartes" to this page, and a close button ("Fermer la description").
+  - In the footer (3), the seven badges and the same link.
+  - Elsewhere, the full name is available on hover or focus.
+- **Condition description on the card page (D75):**
+  - The description is a popover under the badge from 1024 px and a bottom sheet below. It is a non-modal dialog: it does not trap focus and leaves the page readable.
+  - One description is open at a time: opening another badge's description closes the first one.
+  - The badge toggles it; the close button, Escape and a click outside close it, and focus returns to the badge.
+  - On opening, the bottom sheet moves focus to its close button; the popover leaves focus on the badge, so Tab continues along the stock line.
+  - It closes by itself when its stock line leaves the table (sold elsewhere) or when another printing is shown.
+  - Motion (D78): the popover grows from its badge, the bottom sheet rises from the bottom; closing plays the reverse with focus already back on the badge; switching to another badge plays both.
 
 ### 8.9 Stock entry (back-office)
 
@@ -918,6 +1012,19 @@ The most important screen of the product. It serves both entry cases on **one sc
 | D63 | Stock management side panels: opening the stock sheet or the line history moves focus to its title, closing returns it to the control that opened it; the line and the panel type live in the URL (`?line=…&panel=sheet` or `history`). The "Journal" "Voir la ligne" opens the line history on the stock page; "Voir tout le Journal" opens the "Journal" filtered on that line, as a removable chip. Why: a panel survives a reload, can be linked, and the two screens lead to each other on the same line. |
 | D64 | "Journal": at `/admin/stock/journal/` (part of stock management, own section in the top bar); the mockup's filter grid is kept; the type filter is a multi-select toggle group ("Tous" clears it); 16 changes per page under day headings ("Aujourd'hui · 10 déc. 2026"), times as "11 h 42"; "Voir la ligne" in "Détail" while the line exists; `?line=` filters on one line; changes appear live. Why: several types are often read together (a price and its undo), and the day grouping makes a long log readable. |
 | D65 | Stock management motion is lighter than stock entry and follows D48: only what changed animates (arriving rows, a changed row's tint and numbers, new chips, toggles, the selection bar, editors, panels, the toast), every layer leaves the way it came, and from 1024 px the side panel column grows from the edge with the table narrowing with it (the one exception to "position and opacity only"). Why: feedback on what an edit changed, without replaying entrances while typing or letting the table jump. |
+| D66 | Storefront frame: the header follows the DOM order of the `search-results` mockup (menu, logo, search, "Arrivages", "Compte", "Panier"); the search field shows the current query, has one clear button shown only with text, and on the results page refines in place (filters and sort kept, back to page 1); the cart badge counts lines, follows the cart on every page at once and bumps when it grows; header and footer never re-render under the user (the field keeps its text and focus). Why: the search stays where the customer left it while they refine, and the cart confirms an add wherever they are. |
+| D67 | Storefront names: tiles, the card page title and the rail use the name in the interface language (French); the card page adds the English name under the title when it differs. Why: the interface language rule of 4.1 (the mockups show English names only because their sample data had none in French), while the English name, the one most players know, stays visible where the card is identified. |
+| D68 | Displayed printing of a result tile: the cheapest printing in stock, counting only copies that pass the finish, language and condition filters, else the most recent printing; a set filter or a set code in the query restricts it to that set. A sold-out tile shows "Réf. Cardmarket" (latest trend price, Normal first) or no price. Why: the tile shows the copy the customer is most likely to reserve, and always the one their filters asked for. |
+| D69 | Search facets: values of one facet add up (OR), facets narrow each other (AND). Card facets (colors, mana value, type, subtype, card text, format) apply to the card, "Set" and "Rareté" to its printings, "Finition", "Langue" and "État" to the copies in stock (they imply in stock), "Prix" to "À partir de" (sold-out cards drop out). Subtype matches word starts in French or English, card text a part of the French rules text. The results use the collector number matching of stock entry (`MH2 13`, a bare number in every set). Why: each facet filters what it describes, so "Foil" never lists a card with no foil copy to sell. |
+| D70 | Applying search filters: from 1024 px at once (text fields after a short pause); below 1024 px the drawer keeps pending changes ("Filtres (3)" pending in the drawer, "Filtres 2" applied behind it), "Voir N résultats" applies ("Aucun résultat", disabled, when nothing would match), ×, Escape and the scrim discard, focus stays in the drawer; "En stock seulement", the chips and the sort always apply at once; a facet that holds a value opens itself and is never closed by the page. Why: on a phone each change would reload the results behind the drawer, while the count on the button tells what applying will give. |
+| D71 | Search sort and URL: in-stock first always applies first; each sort picks its natural order (Nom and Prix ascending, Date de sortie and Ajouté au stock descending) that the order list can flip; Pertinence follows the ranks of 4.1. The query, filters, sort, order and page live in the URL, one history entry per change; 12 tiles per page. Why: the first result of a sort is the expected one without a second choice, and every state can be shared and restored with the back button. |
+| D72 | Search empty and error states: the empty state names the number of filters ("En stock seulement" counts), offers "Retirer « … »" for the last three filters, then "Tout effacer"; without filters it says the shop has no card of that name; the error state keeps the empty-state layout with an alert icon, "La recherche n'a pas abouti" and "Réessayer", and the filters stay usable. Removing a chip moves focus to the next chip; "Tout effacer" moves it to the search field. Why: the most specific filters are the likeliest culprits, and keyboard users keep their place in the chip row. |
+| D73 | Card page stock table: only stock lines with available copies, sorted by finish, condition, then FR first and price; the stepper is capped at available minus the copies already in the cart; when all are in the cart it shows 0, "Ajouter" is disabled and the line says so with "Voir le panier"; after an add the stepper goes back to 1 and focus stays on "Ajouter"; the confirmation names the copy and offers "Voir le panier". The cart holds no stock. Why: a customer can never put more copies in the cart than the shop can sell, and sees at once what is already there. |
+| D74 | Card page summary and other printings: the summary reads "En stock · n exemplaires", "Plus que 1", "Épuisé pour cette version" or "Épuisé"; the rail lists the other printings with available copies, the most recent set first, with its count; a rail card changes the URL without reload, jumps to the top and focuses the title, and back and forward work; when only this printing is in stock, one line says so in the content column. Why: moving between printings feels instant while each printing keeps a shareable URL, and the customer always knows whether another printing is worth a look. |
+| D75 | Condition description: one open at a time; the badge toggles it; the close button, Escape and a click outside close it and return focus to the badge; the bottom sheet (below 1024 px) moves focus to its close button, the popover leaves it on the badge; no focus trap. Why: it is a help text next to a purchase, read in passing without leaving the stock line. |
+| D76 | Card page back link: "Résultats pour « … »" returns to the last results page of the browser tab with its filters, sort and page; without one, it opens a search on the card name. An unknown printing shows "Cette carte n'existe pas" with "Voir toutes les cartes". Why: comparing several cards from one search is a back-and-forth that must not lose the filters. |
+| D77 | Card page color glow: the card's color sets the page halo of a one-color search filter and a halo around the image, with the rule of D44 (one color, else none). A proposal: the card page mockup has none. Why: the same visual language in the storefront and stock entry, and the color helps recognise the card. |
+| D78 | Storefront motion follows D48 and D65 with the shared catalogue: only what changed animates (tiles and stock lines after their skeleton, changed tiles and lines tinted with their price moving, new chips, toggles, counts), every layer (drawer, facet, condition description, notices) leaves the way it came with focus already in place, "Ajouter" pops and the cart badge bumps, another printing comes in section by section, "Recto" / "Verso" turns the face; nothing animates while typing, pages jump to the top, and everything is off under `prefers-reduced-motion`. Why: the customer sees what their action changed without waiting for it. |
 
 ### 9.2 Proposals under consideration
 
@@ -959,7 +1066,7 @@ Not decided. They MUST NOT be built until decided.
 ### 10.2 Open questions
 
 - Etched copies in stock entry: the mockup covers Normal and Foil only. The prototype applies the proposed default of 8.9: "Etched +1" replaces "Foil +1" when a printing has Etched but no Foil, `Maj+Entrée` adds Foil, else Etched, and a printing with Normal, Foil and Etched reaches Etched only through the multi-add finish control. To confirm with the shop (is the multi-add path enough for the rare three-finish printings?). How Cardmarket exposes etched printings (separate product or not) is checked in feature 001.
-- Collector number prefix matching (`MH2 13` finds #13, #130, #138) and bare numbers in every set (`13`): validated for stock entry (D39, D51), and applied by the prototype to the stock management and "Journal" searches (8.10). Should the storefront search (4.1, 8.2) and the command palette match bare numbers and numbers by their start too?
+- Collector number prefix matching (`MH2 13` finds #13, #130, #138) and bare numbers in every set (`13`): validated for stock entry (D39, D51), and applied by the prototype to the stock management and "Journal" searches (8.10) and to the storefront results (8.2, D69). Should the storefront suggestions (4.1) and the command palette match bare numbers and numbers by their start too? A bare number in the storefront is rarely typed by customers; check that it does not crowd the results of a short name query.
 - Command palette (4.4): not built in the prototype, so its behaviour is only the mockup's. To decide when feature 006 is specified: where a card result leads (the stock table searched on that card is proposed), which entries each screen adds, and how "Annuler la dernière action" maps to the undo of the current screen.
 - Undo in stock management (4.6, 8.10): the prototype keeps the undo steps per browser tab and per screen, loses them on reload, and restores the exact previous state even when someone else changed the line since (overwriting that change). Decide the scope (per user, per screen, for how long) and what happens on such a conflict (refuse the undo, or undo only the fields still unchanged).
 - Line merge on a stock sheet save (D58): no mockup covers it. Confirm with the shop, and decide the price of the kept line (the prototype keeps its own price unless the sheet changed the price) and whether a warning should name the line that will be merged into before saving.
@@ -972,6 +1079,14 @@ Not decided. They MUST NOT be built until decided.
 - Failed stock entry lines: the prototype offers only "Réessayer"; a failed line cannot be removed. Decide whether it gets a remove control.
 - Manual price on a stock entry add: it becomes the price of the whole stock line, so copies already in stock with the same printing, condition, language and finish take that price too (D49). Confirm with the shop, or split the stock line.
 - Motion of stock entry: the interaction rules are decided (D48); the durations and easings are a proposal to set in the design system (feature 002), and whether the add feedback (rising "✓ +1", flying card) stays pleasant over sessions of thousands of cards is to check with staff.
+- Storefront suggestions (4.1): not covered by the search and card page prototype (they belong to the home mockup). To prototype with the home page (8.1), including how they sit in the header of the results and card pages.
+- Focus after a page change of the search results (4.8): the rule asks for focus at the top of the results with the count announced; the prototype only jumps to the top, and focus is lost with the page link that the new pagination replaces. Decide the target (the hidden results heading, or the count).
+- "Ajouter" on the card page when the stock changed since the page was shown (8.3): the prototype always succeeds (no server check). Decide what the customer sees when fewer copies are available than requested (add what is left and say so, or refuse with the new availability), knowing that the cart holds no stock and the reservation adjusts conflicts line by line (8.5, D14).
+- Moving to another printing on the card page (8.3, D74): the prototype shows the new printing's stock at once. In the application the stock of that printing is a new request: decide between the stock skeleton of 8.3 and prefetching the rail's printings (4.9).
+- Live stock in the storefront (5): the prototype updates results and the card page at once when the stock changes in another tab. Decide how the application refreshes them (on navigation only, on focus, by polling, or pushed) in features 004, 006 and 008.
+- Card page proposals without a mockup anchor: the card color glow (D77) and the English name under the French title (D67). Confirm with the product owner.
+- Price filter of the search (D69): it applies to "À partir de", so a card whose cheapest copy is under the minimum drops out even when another of its copies is in the range. Confirm, or match any available copy in the range.
+- Motion of the storefront (D78): durations and easings are the shared proposal of the design system (feature 002); whether the result tiles rising after each filter change stay pleasant on slow phones is to check.
 - Exact order status labels and number format, to align with the shop's current site.
 - Buylist (buying cards from customers): not covered by this document; it would add its own screens.
 - Migration of the existing stock from the current website: may require an import screen not described here.
