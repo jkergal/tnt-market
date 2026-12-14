@@ -275,8 +275,9 @@ function syncControls() {
   const apply = $('[data-drawer-apply]', main);
   apply.textContent = total ? `Voir ${total} résultat${total > 1 ? 's' : ''}` : 'Aucun résultat';
   apply.disabled = !total;
-  // Colour glow: exactly one colour (Incolore has none).
-  const glow = view.F.colors.length === 1 && view.F.colors[0] !== 'c' ? view.F.colors[0] : null;
+  // Colour glow of the colour filter, shared rule (W.glowKey): one colour →
+  // its glow, several → gold, Incolore only → silver, none → no glow.
+  const glow = W.glowKey(view.F.colors);
   if (glow) document.body.dataset.manaGlow = glow; else delete document.body.dataset.manaGlow;
   $('[data-h1]', main).textContent = view.q ? `Résultats pour « ${view.q} »` : 'Toutes les cartes';
   document.title = (view.q ? `« ${view.q} » · ` : '') + 'Résultats de recherche · TNT';
@@ -300,13 +301,16 @@ function tile(s, r) {
   const href = link('/card/', { id: p.id });
   const st = W.stockLabel(r.avail, 'tile');
   const others = r.versions - 1;
+  // Card colour halo on hover / focus (storefront.css `.sf-tile[data-glow]`),
+  // shared rule of every colour halo (W.glowKey).
+  const glow = W.glowKey(card.colors);
   const price = r.stocked
     ? `<p class="sf-tile-price"><span>À partir de</span> <strong class="se-num">${W.euro(r.from)}</strong></p>`
     : r.ref != null
       ? `<p class="sf-tile-price sf-tile-price--ref"><span>Réf. Cardmarket</span> <strong class="se-num">${W.euro(r.ref)}</strong></p>`
       : '<p class="sf-tile-price sf-tile-price--none" aria-hidden="true"><span>À partir de</span> <strong class="se-num">0,00 €</strong></p>';
   return `
-      <li class="sf-tile${r.stocked ? '' : ' sf-tile--soldout'}" data-testid="result-tile" data-key="${card.id}" data-sig="${p.id}|${r.avail}|${r.from}|${r.ref}">
+      <li class="sf-tile${r.stocked ? '' : ' sf-tile--soldout'}" data-testid="result-tile" data-key="${card.id}" data-sig="${p.id}|${r.avail}|${r.from}|${r.ref}"${glow ? ` data-glow="${glow}"` : ''}>
         <a class="sf-tile-media" href="${href}" tabindex="-1" aria-hidden="true">${p.image ? `<img class="se-card-img" src="${p.image}" alt="" width="488" height="680" loading="lazy">` : placeholder(card, p)}</a>
         <div class="sf-tile-body">
           <h3 class="sf-tile-name"><a href="${href}">${esc(nameOf(card))}</a></h3>
@@ -683,11 +687,18 @@ SITE.searchHandler = (q) => {
   if (q === view.q) { refine(); return; }
   commit({ q });
 };
+// The clear button of the header field removes the query: `q` leaves the
+// URL (one history entry, back brings it back) and the results refine
+// without it, filters kept, page 1. Focus stays in the empty field.
+SITE.searchCleared = () => { if (view.q) commit({ q: '' }); };
 window.addEventListener('popstate', () => {
   if (draft) closeDrawer(false);
   view = readUrl();
   phase = 'ready';
   render();
+  // Back after a clear: the field shows the query again, even when focused.
+  const input = $('#sf-q');
+  if (input) { input.value = view.q; const c = $('[data-sf-clear]'); if (c) c.hidden = !view.q; }
 });
 // Another tab (stock entry, stock page, card page) changed the world: the
 // results follow at once, without the skeleton.

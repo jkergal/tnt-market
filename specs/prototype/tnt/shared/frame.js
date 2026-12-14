@@ -275,12 +275,18 @@ function openResults(q) {
   else location.href = link('/search/', q ? { q } : {});
 }
 // A storefront search form (header or home): clear button shown only with
-// text; clearing fires `input` so the suggestion list follows.
+// text; clearing fires `input` so the suggestion list follows, then tells
+// the page (SITE.searchCleared): /search/ drops `q` from the URL and shows
+// the results without it, filters kept.
 function wireSearchForm(form) {
   const input = $('input[type="search"]', form);
   const clear = $('[data-sf-clear]', form);
   input.addEventListener('input', () => { clear.hidden = !input.value; });
-  clear.addEventListener('click', () => { input.value = ''; clear.hidden = true; input.focus(); input.dispatchEvent(new Event('input', { bubbles: true })); });
+  clear.addEventListener('click', () => {
+    input.value = ''; clear.hidden = true; input.focus();
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    if (SITE.searchCleared) SITE.searchCleared();
+  });
   form.addEventListener('submit', (e) => {
     e.preventDefault();
     openResults(input.value.trim());

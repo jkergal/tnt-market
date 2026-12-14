@@ -38,13 +38,9 @@
 body.sf-root { font-size: var(--tnt-type-md); line-height: 1.5; min-height: 100dvh; display: flex; flex-direction: column; }
 body.sf-has-drawer { overflow: hidden; }
 
-/* Colour glow: when exactly one colour is filtered, a soft halo of that colour sits behind the page, under the header (same recipe as the stock-entry stage glow) */
-body.sf-root[data-mana-glow] { position: relative; --sf-glow: transparent; }
-body.sf-root[data-mana-glow="w"] { --sf-glow: var(--tnt-sf-glow-w); }
-body.sf-root[data-mana-glow="u"] { --sf-glow: var(--tnt-sf-glow-u); }
-body.sf-root[data-mana-glow="b"] { --sf-glow: var(--tnt-sf-glow-b); }
-body.sf-root[data-mana-glow="r"] { --sf-glow: var(--tnt-sf-glow-r); }
-body.sf-root[data-mana-glow="g"] { --sf-glow: var(--tnt-sf-glow-g); }
+/* Colour glow: when exactly one colour is filtered, a soft halo of that colour sits behind the page, under the header (same recipe as the stock-entry stage glow)
+   Prototype: the key → colour map is shared (shared/base.css, --tnt-glow) and adds multicolour (m) and colourless (c) */
+body.sf-root[data-mana-glow] { position: relative; --sf-glow: var(--tnt-glow, transparent); }
 body.sf-root[data-mana-glow]::before {
   content: ""; position: absolute; inset: 0 0 auto 0; height: min(44rem, 90vh); pointer-events: none;
   background: radial-gradient(60% 100% at 50% 0, color-mix(in srgb, var(--sf-glow) 46%, transparent), color-mix(in srgb, var(--sf-glow) 16%, transparent) 55%, transparent 80%);
@@ -229,6 +225,24 @@ body.sf-root[data-mana-glow] > #frame-top > .sf-header { position: relative; }
 .sf-btn:active:not(:disabled), .sf-iconbtn:active, .sf-link:active, .sf-search-clear:active { scale: 0.96; }
 .sf-btn--primary:active:not(:disabled), .sf-search-submit:active { scale: 0.98; }
 @media (hover: hover) and (min-width: 48rem) { .sf-tile:not(.sf-tile--sk):hover { translate: 0 -2px; } }
+/* Card colour halo of a tile (prototype addition, no anchor): a tile with
+   data-glow (SITE.world.glowKey) lights up in the card colour on mouse hover
+   or keyboard focus: the tile's background fills with a
+   strong radial glow of the card colour (centred behind the image, reaching
+   down behind the text, plus a soft wash at the bottom), inside the border;
+   no colour edge, no outer halo. One layer under the content fades
+   in (opacity only). Decorative; touch has no hover, so tapping just opens
+   the card. */
+.sf-tile[data-glow] { isolation: isolate; }
+.sf-tile[data-glow]::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; border-radius: calc(var(--tnt-radius-lg) - 1px); pointer-events: none; opacity: 0;
+  background:
+    radial-gradient(110% 70% at 50% 36%, color-mix(in srgb, var(--tnt-glow) 62%, transparent), color-mix(in srgb, var(--tnt-glow) 26%, transparent) 55%, transparent 92%),
+    linear-gradient(to top, color-mix(in srgb, var(--tnt-glow) 18%, transparent), transparent 45%);
+  transition: opacity var(--tnt-duration-base) var(--tnt-ease-in);
+}
+.sf-tile[data-glow]:has(a:focus-visible)::before { opacity: 1; transition: opacity var(--tnt-duration-slow) var(--tnt-ease-out); }
+@media (hover: hover) { .sf-tile[data-glow]:hover::before { opacity: 1; transition: opacity var(--tnt-duration-slow) var(--tnt-ease-out); } }
 
 /* ===== Search autocomplete (ux.md 4.1), shared by every storefront search field =====
    Copied verbatim from specs/mockup/tnt/home/consolidated/autocomplete-open.html

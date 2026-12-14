@@ -757,15 +757,12 @@ button.se-setlock:hover { background: var(--tnt-color-bg-raised); }
 }
 
 /* Selected card glow: the colour of the card, with the colours and logic of
-   specs/mockup/tnt/search-results/consolidated/ (data-mana-glow): one colour
-   → its glow, several colours or colourless → no glow. The stage keeps its
-   gradient geometry; both stops use the card colour (46 % then 16 %). */
-.se-stage { --se-glow: transparent; background: radial-gradient(70% 48% at 30% 34%, color-mix(in srgb, var(--se-glow) 46%, transparent), color-mix(in srgb, var(--se-glow) 16%, transparent) 55%, transparent 78%), var(--tnt-panel-bg); }
-.se-stage[data-glow="w"] { --se-glow: var(--tnt-sf-glow-w); }
-.se-stage[data-glow="u"] { --se-glow: var(--tnt-sf-glow-u); }
-.se-stage[data-glow="b"] { --se-glow: var(--tnt-sf-glow-b); }
-.se-stage[data-glow="r"] { --se-glow: var(--tnt-sf-glow-r); }
-.se-stage[data-glow="g"] { --se-glow: var(--tnt-sf-glow-g); }
+   specs/mockup/tnt/search-results/consolidated/ (data-mana-glow), through the
+   shared key → colour map (shared/base.css, --tnt-glow, key from
+   SITE.world.glowKey): one colour → its glow, several colours → gold,
+   colourless → silver. The stage keeps its gradient geometry; both stops
+   use the card colour (46 % then 16 %). */
+.se-stage { --se-glow: var(--tnt-glow, transparent); background: radial-gradient(70% 48% at 30% 34%, color-mix(in srgb, var(--se-glow) 46%, transparent), color-mix(in srgb, var(--se-glow) 16%, transparent) 55%, transparent 78%), var(--tnt-panel-bg); }
 .se-stage-card { box-shadow: 0 0 70px 6px color-mix(in srgb, var(--se-glow) 55%, transparent), 0 1.75rem 2.5rem -1.125rem var(--tnt-color-bg-sunken), 0 0 0 1px color-mix(in srgb, var(--tnt-color-text-primary) 8%, transparent); }
 .fx-ghost { box-shadow: 0 0 70px 6px color-mix(in srgb, var(--se-glow, transparent) 55%, transparent); }
 

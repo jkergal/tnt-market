@@ -142,6 +142,10 @@
   --tnt-sf-glow-b: #8a4fc8;
   --tnt-sf-glow-r: var(--tnt-primitive-garnet-glow);
   --tnt-sf-glow-g: #2f9e5a;
+  /* Prototype additions (no anchor): multicolour (gold) and colourless (the
+     colourless mana symbol of search-results, --tnt-sf-mana-c) glows */
+  --tnt-sf-glow-m: #d9a441;
+  --tnt-sf-glow-c: #cac5c0;
   --tnt-button-primary-bg: var(--tnt-color-accent);
   --tnt-button-primary-bg-hover: var(--tnt-color-accent-hover);
   --tnt-button-primary-fg: var(--tnt-color-accent-foreground);
@@ -307,3 +311,15 @@ ol, ul { padding: 0; list-style: none; }
 .sitemap li span { color: var(--tnt-color-text-secondary); font-size: var(--tnt-type-sm); }
 .sitemap .soon { color: var(--tnt-color-text-muted); font-weight: 600; }
 .sitemap .soon-tag { margin-left: auto; padding: 0 var(--tnt-spacing-2); border: 1px dashed var(--tnt-color-border-control); border-radius: var(--tnt-radius-sm); font-size: var(--tnt-type-2xs); color: var(--tnt-color-text-muted); }
+
+/* Colour glow map (prototype addition), shared by every halo of the site:
+   the key set by SITE.world.glowKey (shared/domain.js) on `data-mana-glow`
+   (storefront page halo, on <body>) or `data-glow` (an element: home arrival
+   tile, stock entry stage) → --tnt-glow, which each halo reads. */
+[data-mana-glow="w"], [data-glow="w"] { --tnt-glow: var(--tnt-sf-glow-w); }
+[data-mana-glow="u"], [data-glow="u"] { --tnt-glow: var(--tnt-sf-glow-u); }
+[data-mana-glow="b"], [data-glow="b"] { --tnt-glow: var(--tnt-sf-glow-b); }
+[data-mana-glow="r"], [data-glow="r"] { --tnt-glow: var(--tnt-sf-glow-r); }
+[data-mana-glow="g"], [data-glow="g"] { --tnt-glow: var(--tnt-sf-glow-g); }
+[data-mana-glow="m"], [data-glow="m"] { --tnt-glow: var(--tnt-sf-glow-m); }
+[data-mana-glow="c"], [data-glow="c"] { --tnt-glow: var(--tnt-sf-glow-c); }

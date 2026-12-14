@@ -164,9 +164,9 @@ function model(s, sess) {
 // card: the card is loaded only once it is chosen (Entrée or a click).
 const suggestOpen = (m) => ui.suggest.open && m.kind === 'cards' && m.suggestions.length > 0;
 
-// Selected card glow: same colours and logic as the search-results colour
-// glow (one colour → its glow; several colours or colourless → no glow).
-const glowKey = (card) => (card && card.colors && card.colors.length === 1 && card.colors[0] !== 'C' ? card.colors[0].toLowerCase() : null);
+// Selected card glow: the shared rule of every colour halo (W.glowKey: one
+// colour → its glow, several → gold, colourless → silver).
+const glowKey = (card) => (card ? W.glowKey(card.colors) : null);
 
 /* ----------------------------------------------------------- formatting */
 

@@ -75,6 +75,13 @@ function placeholder(name, p) {
   return `<div class="sf-card-placeholder" role="img" aria-label="Illustration non disponible : ${esc(name)}"><b>${esc(name)}</b><span>${esc(p.setCode)} #${esc(p.number)}</span><span>Illustration à venir</span></div>`;
 }
 
+// Card colour halo on hover / focus (storefront.css `.sf-tile[data-glow]`),
+// shared rule of every colour halo (W.glowKey).
+function glowAttr(card) {
+  const g = W.glowKey(card.colors);
+  return g ? ` data-glow="${g}"` : '';
+}
+
 function tile(s, sl) {
   const p = W.printing(s, sl.printingId);
   const card = W.card(s, p.cardId);
@@ -86,7 +93,7 @@ function tile(s, sl) {
   const price = W.linePrice(s, sl);
   const fin = sl.finish === 'normal' ? '' : ' se-finish--' + sl.finish;
   return `
-      <li class="sf-tile" data-testid="arrival-tile" data-key="${sl.id}" data-sig="${avail}|${price}">
+      <li class="sf-tile" data-testid="arrival-tile" data-key="${sl.id}" data-sig="${avail}|${price}"${glowAttr(card)}>
         <a class="sf-tile-media" href="${href}" tabindex="-1" aria-hidden="true">${p.image ? `<img class="se-card-img" src="${p.image}" alt="" width="488" height="680" loading="lazy">` : placeholder(name, p)}</a>
         <div class="sf-tile-body">
           <h3 class="sf-tile-name"><a href="${href}">${esc(name)}</a></h3>

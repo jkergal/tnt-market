@@ -278,9 +278,9 @@ function draw(opts) {
   const card = W.card(s, p.cardId);
   const set = W.setOf(s, p.setCode);
   // Colour glow of the card (page halo + art halo, storefront.css), same
-  // logic as the search glow and the stock-entry stage: exactly one colour
-  // → its glow; several colours or colourless → no glow.
-  const glow = card.colors && card.colors.length === 1 && card.colors[0] !== 'C' ? card.colors[0].toLowerCase() : null;
+  // rule as every colour halo (W.glowKey): one colour → its glow, several
+  // colours → gold, colourless → silver.
+  const glow = W.glowKey(card.colors);
   if (glow) document.body.dataset.manaGlow = glow; else delete document.body.dataset.manaGlow;
   const lines = phase === 'ready' ? rows(s, p) : [];
   const otherList = phase === 'ready' ? others(s, card, p) : [];

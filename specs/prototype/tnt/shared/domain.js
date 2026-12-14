@@ -348,6 +348,20 @@ function nowIso() {
   lastIssued = iso;
   return iso;
 }
+// Colour glow key, the one rule behind every colour halo of the site (search
+// filter page halo, card page, home arrival tiles, stock entry stage):
+// a list of colours (a card's `colors`, W U B R G C, or the search colour
+// filter, w u b r g c) → 'w' | 'u' | 'b' | 'r' | 'g' for one colour, 'm'
+// (multicolour, gold) for several, 'c' (colourless, silver) for colourless
+// only, null for an empty list. The CSS maps the key to a colour
+// (`[data-glow]` / `[data-mana-glow]` → `--tnt-glow`, shared/base.css).
+function glowKey(colors) {
+  const keys = [...new Set((colors || []).map((c) => String(c).toLowerCase()))];
+  if (!keys.length) return null;
+  const hued = keys.filter((k) => k !== 'c');
+  if (!hued.length) return 'c';
+  return hued.length === 1 ? hued[0] : 'm';
+}
 const uid = (prefix) => prefix + '-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 
 SITE.world = {
@@ -355,7 +369,7 @@ SITE.world = {
   staffMember, currentStaff, snapshots, trend, salePrice, linePrice, held, available, inStockCount,
   ordersToPrepare, euro, signedEuro, signedPct, dayShort, dayTime, nowIso, uid,
   manaValue, sellable, availableOf, fromPrice, refPrice, stockLabel, cartQty,
-  KIND_LABEL, lineSnap, audit, trimSame, stockAudit, auditValue, auditSummary, heldBy, condIndex, hm, dayHeading, daysAgo,
+  KIND_LABEL, lineSnap, audit, trimSame, stockAudit, auditValue, auditSummary, heldBy, condIndex, hm, dayHeading, daysAgo, glowKey,
 };
 
 })();
