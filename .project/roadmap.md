@@ -135,10 +135,15 @@ Feature numbers follow the delivery order and become the spec prefix (`001-...`)
 
 - Goal: the staff landing page: actions to do, strongest rises and falls of the stock over 7 days, collected revenue compared with the previous period, orders to follow up, quick access to every section.
 - Depends on: 001, 006, 007, 010, 011.
-- Notes: no Cardmarket call, everything comes from the price snapshots of 001; every staff member sees the revenue, only the "Règles de prix" card is admin-only; opening hours are a constant in the MVP (used to compare "Jour" with the last open day). Mockup: `specs/mockup/tnt/dashboard/consolidated/`; screen `.project/ux.md` 8.18.
-- Open before specify:
-  - trend thresholds and follow-up delays (7 and 14 days) to confirm with the shop;
-  - status timestamps on orders ("prête depuis", "retirée le") to plan from 010 and 011.
+- Notes: no Cardmarket call, everything comes from the price snapshots of 001; every staff member sees the revenue, only the "Règles de prix" card is admin-only; opening hours are a constant in the MVP (used to compare "Jour" with the last open day). Mockup: `specs/mockup/tnt/dashboard/consolidated/`; screen `.project/ux.md` 8.18. The HTML/CSS/JS prototype of the dashboard is done (`specs/prototype/tnt/admin/`) and `.project/ux.md` 8.18 follows it (D101 to D109): "À faire" with four links that land on the oldest order to prepare, the orders to follow up, the strong rises and the member's entry session, each with a zero wording (D101); a ranking line per printing and finish in stock, its stock lines added up, with "Commande", "Lignes" (stock management filtered on set, number and finish) and "Cardmarket" (language filter only for a single language), the tab in the URL (D102); "Voir le top N" only above 5 lines, a modal driven by its button, the card zoom over it (D103); revenue "Jour" / "Semaine" / "Mois" in the URL, axes from opening hours and calendar periods, comparison at the same point of the previous period with rise, fall, "0 %" or "Pas de comparaison" and why (D104, refines D34); tooltips on hover and tap, a hidden value table, no keyboard stop on chart points (D105); "Copier l'email" and "Annuler la commande" on orders to follow up, with the order preparation cancellation, its toast, undo and `Ctrl+Z` (D106); shortcuts whose figures open the matching filter or tab ("Réservées" counts the lines whose every copy is reserved) and the five last Journal changes (D107); loading skeletons, the first-days state, per-block zero states and the `staff` variant (D108); live updates from every other screen and chart draw motion (D109). Also delivers the "Accueil" section of the back-office frame and the landing after staff sign-in (003, 8.17). Not prototyped: the per-block error state, the command palette entries (4.4), the "Règles de prix" page (005), customer notifications (A6).
+- Open before specify (defaults proposed, to confirm in clarify):
+  - trend thresholds (A14) and follow-up delays (7 and 14 days, calendar days in the prototype, A15) to confirm with the shop;
+  - status timestamps on orders ("prête depuis", "retirée le") and one sale per collected order, delivered by 010 and 011;
+  - ranking line per printing and finish (several languages: Cardmarket link on the finish only) and the "Réservées" shortcut counting lines (`.project/ux.md` 10.2);
+  - comparison with the whole previous month when today's date does not exist in it, the "Jour" axis of a closed day, the fall chip and the tap tooltips (no mockup anchor);
+  - where the first-days state gets the shop's start date (first snapshot, first sale);
+  - how the dashboard gets live changes (on navigation, polling or pushed, `.project/ux.md` 5) and the undo scope of a cancellation made from it (shared with 011);
+  - the wording of the per-block error state (not mocked, not prototyped).
 
 ## Open questions for the shop (non-blocking for 001 to 005)
 
