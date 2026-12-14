@@ -29,7 +29,7 @@ const PAGES = {
   dashboard: { path: '/admin/', built: false },
   'stock-entry': { path: '/admin/stock-entry/', built: true },
   stock: { path: '/admin/stock/', built: true },
-  orders: { path: '/admin/orders/', built: false },
+  orders: { path: '/admin/orders/', built: true },
   journal: { path: '/admin/stock/journal/', built: true },
   // Back-office section outside the prototype scope for now.
   'pricing-rules': { path: '/admin/pricing-rules/', built: false, anchor: 'p-out' },
@@ -127,6 +127,17 @@ const SPRITE = `
   <symbol id="i-tag" viewBox="0 0 24 24"><path d="M3 12V4h8l10 10-8 8L3 12z"/><circle cx="7.5" cy="8.5" r="1"/></symbol>
   <symbol id="i-stack" viewBox="0 0 24 24"><path d="M12 3 3 8l9 5 9-5-9-5zM3 13l9 5 9-5"/></symbol>
   <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></symbol>
+  <!-- Order preparation icons: specs/mockup/tnt/order-preparation/consolidated/partially-picked.html.
+       Its trend arrows differ from the stock entry ones above, so they are renamed i-op-trend-*. -->
+  <symbol id="i-zoom" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5M11 8v6M8 11h6"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></symbol>
+  <symbol id="i-print" viewBox="0 0 24 24"><path d="M7 9V4h10v5"/><rect x="5" y="14" width="14" height="7" rx="1"/><path d="M5 17H4a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-1"/></symbol>
+  <symbol id="i-external" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></symbol>
+  <symbol id="i-op-trend-strong-up" viewBox="0 0 24 24"><path d="m7 12 5-5 5 5M7 18l5-5 5 5"/></symbol>
+  <symbol id="i-op-trend-up" viewBox="0 0 24 24"><path d="M7 17 17 7M9 7h8v8"/></symbol>
+  <symbol id="i-op-trend-flat" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-op-trend-down" viewBox="0 0 24 24"><path d="M7 7l10 10M17 9v8H9"/></symbol>
+  <symbol id="i-op-trend-strong-down" viewBox="0 0 24 24"><path d="m7 6 5 5 5-5M7 12l5 5 5-5"/></symbol>
   <!-- Storefront icons: specs/mockup/tnt/search-results/consolidated/results.html and card-page/consolidated/in-stock.html.
        The storefront "sliders" icon is renamed i-sf-sliders (i-sliders is the back-office one). -->
   <symbol id="i-search-x" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5M8.5 8.5l5 5M13.5 8.5l-5 5"/></symbol>

@@ -488,6 +488,10 @@ const orders = [
   ]),
 ];
 
+// 4F7K is half prepared, as in the order-preparation mockup (one line of
+// three already checked, `partially-picked`).
+orders[0].lines[2].picked = true;
+
 // Sales = money taken at the counter, one per collected order (8.18 revenue).
 const sales = [
   { id: 'sa-1', orderId: 'o-t6hj', at: '2026-11-29T16:45:00', total: 19.80, staffId: 'u-hugo' },
