@@ -121,10 +121,15 @@ Feature numbers follow the delivery order and become the spec prefix (`001-...`)
 
 ### 011. Order preparation
 
-- Goal: back-office order list (find by number, filter by status), pick list (set, number, condition, language, finish), status changes, cancellation releasing held stock, completion removing stock for good.
+- Goal: back-office order list (find by number or customer, filter by status), pick list (set, number, condition, language, finish), missing lines, status changes up to the handover at the counter (one sale per collected order), cancellation releasing held stock, completion removing stock for good.
 - Depends on: 010.
-- Notes: statuses Pending, Ready for pickup, Completed, plus Cancelled (hypothesis, to confirm against the shop's current site). Orders not picked up are cancelled manually by staff, no configurable lifetime. "Marquer prête à retirer" is always available, whatever the progress. Each pick line shows the price trend (reads the price snapshots of 001) and a card zoom; the printable pick sheet is a compact A4 page (about 40 lines).
-- Open before specify: none blocking.
+- Notes: statuses "Reçue", "Prête à retirer", "Retirée", plus "Annulée" (A5, to confirm against the shop's current site). Orders not picked up are cancelled manually by staff, no configurable lifetime. "Marquer prête à retirer" is always available, whatever the progress. Each pick line shows the price trend (reads the price snapshots of 001) and a card zoom; the printable pick sheet is a compact A4 page (about 40 lines). The HTML/CSS/JS prototype of the orders list (no mockup, stock management classes) and of order preparation is done (`specs/prototype/tnt/admin/orders/`) and `.project/ux.md` 8.11 and 8.12 follow it (D93 to D100): status tabs with counts on the pending ones, a search on the number and the customer, pending orders oldest first, 16 per page, live new reservations (D93); one URL for the list, the order and its printable sheet (D94); a click anywhere on a pick line checks it, "Marquer prête à retirer" never blocks and says how many lines were not checked (D95); a missing line leaves the order and its copies leave the stock, the storefront availability unchanged (D96); "Prête à retirer" keeps the copies held and offers "Marquer retirée" at the counter, which records one sale and takes the copies out of the stock, and "Annuler la commande" (from "Reçue" or "Prête à retirer") puts them back on sale (D97); every status change applies at once with an undo toast and `Ctrl+Z`, and is recorded in the order history and the audit log, outside the "Journal" (D98); card zoom, "Tendances" legend, "Tendance indisponible" and the printable sheet in the chosen sort (D99). Also delivers the drop of the back-office "Commandes" count (orders "Reçue", D100) and the stock changes of stock management caused by orders (released, collected and missing copies, `.project/ux.md` 8.10). Not prototyped: customer notifications (A6), opening an order from the command palette (4.4), editing an order's lines.
+- Open before specify (defaults proposed, to confirm in clarify):
+  - missing line: whole line only, copies out of the stock, stock change outside the "Journal", what the customer is told (the prototype's choices, `.project/ux.md` 10.2);
+  - cancellation: no reason recorded, no notification, no reversal of a collected order;
+  - orders not picked up: whether the "Prêtes" tab shows "Prête depuis" and flags orders to follow up (D35) or leaves it to the dashboard (012);
+  - undo scope of order actions, and whether undoing "Marquer retirée" may delete the recorded sale;
+  - how the list and the "Commandes" count get new reservations (`.project/ux.md` 5, 10.2).
 
 ### 012. Back-office dashboard
 
