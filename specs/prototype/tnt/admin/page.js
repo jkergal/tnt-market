@@ -535,7 +535,7 @@ function chartHtml(m) {
   return `<figure class="db-chart${dense ? ' db-chart--dense' : ''}" data-testid="revenue-chart" data-chart="${m.period}">
           <div class="db-chart-plot" aria-hidden="true">
             <div class="db-chart-y">${yAxis}</div>
-            <div class="db-chart-area"><svg class="db-chart-svg" viewBox="0 0 1000 100" preserveAspectRatio="none" focusable="false">${lines}${prevPath}${curPath}${nowLine}</svg>${empty ? '' : `<span class="db-now-label" style="--x:${pct(m.nowX)}">${esc(m.nowLabel)}</span>`}${cols}${emptyMsg}</div>
+            <div class="db-chart-area"><svg class="db-chart-svg" viewBox="0 0 1000 100" preserveAspectRatio="none" focusable="false">${lines}</svg><svg class="db-chart-svg db-chart-lines" viewBox="0 0 1000 100" preserveAspectRatio="none" focusable="false">${prevPath}${curPath}${nowLine}</svg>${empty ? '' : `<span class="db-now-label" style="--x:${pct(m.nowX)}" data-x="${m.nowX.toFixed(4)}">${esc(m.nowLabel)}</span>`}<span class="db-hover" aria-hidden="true"></span>${cols}${emptyMsg}</div>
           </div>
           <div class="db-chart-x" aria-hidden="true">${xs}</div>
           <figcaption class="db-chart-legend"><span><i class="db-swatch" aria-hidden="true"></i>${legend[0]}</span><span><i class="db-swatch db-swatch--prev" aria-hidden="true"></i>${legend[1]}</span></figcaption><div class="se-visually-hidden"><table><caption>${capTxt}</caption><thead><tr><th scope="col">${unit}</th><th scope="col">${curH}</th><th scope="col">Commandes</th><th scope="col">${prevH}</th><th scope="col">Commandes</th></tr></thead><tbody>${rows}</tbody></table></div>
@@ -717,17 +717,49 @@ function countKey(x) {
   const f = x.closest('[data-fk]');
   return f ? f.dataset.fk : null;
 }
+// The revenue curves draw from left to right; each dot of the current
+// curve pops when the line reaches it, the « now » label when the line
+// reaches now.
+function chartIn(delay) {
+  const ch = $('[data-chart]', app);
+  if (!ch || !SITE.motion()) return;
+  const area = $('.db-chart-area', ch);
+  const svg = $('.db-chart-lines', ch);
+  if (!area || !svg) return;
+  const dur = FX.draw(svg, { pad: 8, duration: 900, delay });
+  const box = area.getBoundingClientRect();
+  const at = (x) => delay + Math.max(0, Math.min(1, x)) * dur * 0.92;
+  $$('.db-dot', ch).forEach((d) => {
+    if (getComputedStyle(d).opacity === '0') return; // dense month: hover-only dots
+    const r = d.getBoundingClientRect();
+    FX.grow(d, { delay: at((r.left + r.width / 2 - box.left) / (box.width || 1)), fill: 'backwards' });
+  });
+  const now = $('.db-now-label', ch);
+  if (now) FX.enter(now, '0 0.25rem', { delay: at(Number(now.dataset.x)), fill: 'backwards' });
+}
+// The 7-day sparklines draw from left to right, one row after the other;
+// the last price pops at the end of its line.
+function sparksIn(root, delay) {
+  if (!SITE.motion()) return;
+  $$('.db-movers-list > .db-mover .db-sparkline', root).forEach((svg, i) => {
+    const d = (delay || 0) + Math.min(i, 10) * 45;
+    const dur = FX.draw(svg, { pad: 5, duration: 620, delay: d });
+    FX.grow($('.db-spark-last', svg), { delay: d + dur - 80, fill: 'backwards' });
+  });
+}
 function animate(b) {
   if (b.loading) {
     // skeleton → content: every block comes in, one after the other.
     FX.stagger($$('.db-todo-item, .db-movers-list > .db-mover, .db-od, .db-sc-grid > .se-panel, .db-rev-main, .db-chart, .db-kpi', app));
+    sparksIn(app, 120);
+    chartIn(160);
     return;
   }
   $$('[data-row]', app).forEach((x) => {
     if (!b.rows.has(x.dataset.row)) FX.enter(x, '0 0.375rem');
     else if (b.sigs.get(x.dataset.row) !== x.dataset.sig) { FX.flash(x); FX.bump($('.db-stock-qty', x), 1); }
   });
-  if (b.trend && b.trend !== ui.trend) FX.stagger($$('.db-movers-list > .db-mover, .db-movers .db-empty', app));
+  if (b.trend && b.trend !== ui.trend) { FX.stagger($$('.db-movers-list > .db-mover, .db-movers .db-empty', app)); sparksIn(app, 60); }
   // Orders that left the list (cancelled here, collected elsewhere): the
   // row slides out to the right as a ghost.
   b.od.forEach((g, id) => { if (!$(`[data-od="${CSS.escape(id)}"]`, app) && g) FX.leave(g, '1.5rem 0'); else if (g) g.node.remove(); });
@@ -743,9 +775,8 @@ function animate(b) {
   });
   const ch = $('[data-chart]', app);
   if (ch && b.chart && b.chart !== ui.period) {
-    FX.enter($('.db-chart-area', ch), '0 0.25rem');
     FX.fade($('.db-rev-main', app));
-    FX.stagger($$('.db-dot', ch), '0 0.25rem');
+    chartIn(0);
   }
   const pop = $('.op-legend[open] .op-legend-pop', app);
   if (pop && !b.legend) FX.enter(pop, '0 -0.25rem');
@@ -779,6 +810,9 @@ function render() {
   </div>`;
   if (fkWas) { const x = $(`[data-fk="${CSS.escape(fkWas)}"]`, app); if (x) x.focus({ preventScroll: true }); }
   animate(b);
+  // A re-render recreated the chart: put the hover band back where it was.
+  const hv = $('.db-chart-area .db-col:hover', app) || $('.db-chart-area .db-col.is-open', app);
+  if (hv) band(hv.closest('.db-chart-area'), hv);
   if (ui.modal) renderModal(false);
 }
 
@@ -816,6 +850,7 @@ function renderModal(opening) {
   if (opening) {
     FX.run($('.db-modal-backdrop', layer), [{ opacity: 0 }, { opacity: 1 }]);
     FX.run($('.db-modal-dialog', layer), [{ opacity: 0, scale: '0.97', translate: '0 0.5rem' }, { opacity: 1, scale: '1', translate: '0 0' }], { duration: SITE.tok().slow - 60 });
+    sparksIn(layer, 160);
     $('[data-fk="modal-x"]', layer).focus();
   }
 }
@@ -989,7 +1024,36 @@ app.addEventListener('click', (e) => {
   if (cn) { cancelOrder(cn.dataset.cancel); return; }
   // Chart: a tap opens a column's tooltip (hover does it with a mouse).
   const col = t.closest('[data-col]');
-  if (col) { const i = Number(col.dataset.col); ui.openCol = ui.openCol === i ? null : i; $$('.db-col', app).forEach((x) => x.classList.toggle('is-open', Number(x.dataset.col) === ui.openCol)); return; }
+  if (col) {
+    const i = Number(col.dataset.col);
+    ui.openCol = ui.openCol === i ? null : i;
+    $$('.db-col', app).forEach((x) => x.classList.toggle('is-open', Number(x.dataset.col) === ui.openCol));
+    if (ui.openCol != null) band(col.closest('.db-chart-area'), col);
+    else if (e.pointerType && e.pointerType !== 'mouse') band(col.closest('.db-chart-area'), null);
+    return;
+  }
+});
+// Chart hover: one highlight band glides from column to column (transform
+// only) instead of each column switching its own background; the tooltip
+// fades in place and never takes the pointer (db.css), so the column
+// under it keeps the hover.
+function band(area, col) {
+  const h = area && $('.db-hover', area);
+  if (!h) return;
+  if (!col) { h.classList.remove('is-on', 'is-gliding'); return; }
+  const a = area.getBoundingClientRect(), r = col.getBoundingClientRect();
+  h.classList.toggle('is-gliding', h.classList.contains('is-on'));
+  h.style.transform = `translateX(${(r.left - a.left).toFixed(2)}px) scaleX(${r.width.toFixed(2)})`;
+  h.classList.add('is-on');
+}
+app.addEventListener('pointerover', (e) => {
+  const col = e.target.closest('.db-col');
+  if (col) band(col.closest('.db-chart-area'), col);
+});
+app.addEventListener('pointerout', (e) => {
+  const area = e.target.closest('.db-chart-area');
+  if (!area || (e.relatedTarget && area.contains(e.relatedTarget))) return;
+  band(area, ui.openCol != null ? $(`.db-col[data-col="${ui.openCol}"]`, area) : null);
 });
 $('#db-modal-layer').addEventListener('click', (e) => {
   if (e.target.closest('[data-modal-close]')) { closeModal(); return; }
@@ -999,7 +1063,13 @@ $('#db-modal-layer').addEventListener('click', (e) => {
 $('#op-zoom-layer').addEventListener('click', (e) => { if (e.target.closest('[data-zoom-close]')) closeZoom(); });
 document.addEventListener('pointerdown', (e) => {
   if (ui.legend && !e.target.closest('.op-legend') && !e.target.closest('#mock')) { ui.legend = false; render(); }
-  if (ui.openCol != null && !e.target.closest('[data-col]')) { ui.openCol = null; $$('.db-col.is-open', app).forEach((x) => x.classList.remove('is-open')); }
+  if (ui.openCol != null && !e.target.closest('[data-col]')) {
+    ui.openCol = null;
+    $$('.db-col.is-open', app).forEach((x) => x.classList.remove('is-open'));
+    const area = $('.db-chart-area', app);
+    // Touch keeps :hover stuck on the last tapped column: only a mouse still over the chart keeps the band.
+    if (area && (e.pointerType !== 'mouse' || !$('.db-col:hover', area))) band(area, null);
+  }
 });
 const inField = (x) => x && (x.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(x.tagName));
 document.addEventListener('keydown', (e) => {

@@ -76,6 +76,18 @@ const FX = {
       if (a && elapsed) a.currentTime = elapsed;
     });
   },
+  // A chart line arriving: the element (an <svg> holding only the lines) is
+  // revealed from left to right through clip-path (paint only, named in the
+  // README). `pad` (px) keeps strokes and dots that overflow the box
+  // visible. Returns the duration so callers can time what follows the
+  // line (dots, labels) on its progress.
+  draw(el, opts) {
+    const T = SITE.tok();
+    const o = Object.assign({ pad: 0, duration: 760, delay: 0 }, opts);
+    const p = `${o.pad}px`;
+    run(el, [{ clipPath: `inset(-${p} calc(100% + ${p}) -${p} -${p})` }, { clipPath: `inset(-${p} -${p} -${p} -${p})` }], { duration: o.duration, delay: o.delay, easing: T.easeInOut, fill: 'backwards' });
+    return o.duration;
+  },
   // Closing: a render throws the closing element away, so the page keeps
   // the old node (grab, before the render) and leave() plays its exit as a
   // ghost: the same node, pinned to the body where it stood, inert, then
