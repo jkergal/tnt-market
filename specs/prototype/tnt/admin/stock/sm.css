@@ -597,7 +597,7 @@ th[aria-sort] .sm-sort .se-icon { color: var(--tnt-color-accent-text); }
 
 /* ===== Motion (no anchor; tokens in shared/base.css) =====
    Lighter than stock entry: press feedback on every control, colour
-   changes eased, and small entrances played by sm-fx.js after a render
+   changes eased, and small entrances played by SITE.fx (/shared/fx.js) after a render
    (the pages re-render with innerHTML, so CSS entrances would replay on
    every keystroke; the script only animates what really changed).
    Individual transform properties (scale, translate) never fight the
@@ -618,5 +618,3 @@ th[aria-sort] .sm-sort .se-icon { color: var(--tnt-color-accent-text); }
 .sm-table tbody th, .sm-table tbody td { transition: background-color var(--tnt-duration-fast) var(--tnt-ease-out); }
 .sm-cellbtn .se-icon { transition: opacity var(--tnt-duration-fast) var(--tnt-ease-out); }
 .sm-sort .se-icon { transition: color var(--tnt-duration-base) var(--tnt-ease-out); }
-/* The success tint a changed row starts with (sm-fx.js fades it out) */
-:root { --sm-fresh-bg: color-mix(in srgb, var(--tnt-color-status-success) 22%, var(--tnt-panel-bg)); }

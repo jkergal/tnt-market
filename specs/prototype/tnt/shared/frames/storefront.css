@@ -218,3 +218,12 @@ body.sf-root[data-mana-glow] > #frame-top > .sf-header { position: relative; }
 /* Disabled buttons (no frozen state): dimmed, no hover change */
 .sf-btn:disabled { opacity: 0.5; }
 .sf-btn--primary:disabled:hover { background: var(--tnt-button-primary-bg); }
+/* Motion (README « Motion » catalogue; tokens in base.css, off with them):
+   storefront controls shrink while pressed and ease their state colours;
+   a result tile lifts 2px under a mouse from 768px; the focus ring grows in */
+.sf-btn, .sf-iconbtn, .sf-link, .sf-search-clear, .sf-search-submit, .sf-tile {
+  transition: background-color var(--tnt-duration-base) var(--tnt-ease-out), border-color var(--tnt-duration-base) var(--tnt-ease-out), color var(--tnt-duration-base) var(--tnt-ease-out), box-shadow var(--tnt-duration-fast) var(--tnt-ease-out), scale var(--tnt-duration-fast) var(--tnt-ease-out), translate var(--tnt-duration-base) var(--tnt-ease-out);
+}
+.sf-btn:active:not(:disabled), .sf-iconbtn:active, .sf-link:active, .sf-search-clear:active { scale: 0.96; }
+.sf-btn--primary:active:not(:disabled), .sf-search-submit:active { scale: 0.98; }
+@media (hover: hover) and (min-width: 48rem) { .sf-tile:not(.sf-tile--sk):hover { translate: 0 -2px; } }

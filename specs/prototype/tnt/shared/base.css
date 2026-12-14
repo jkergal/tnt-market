@@ -239,6 +239,8 @@ ol, ul { padding: 0; list-style: none; }
   --tnt-ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
   --tnt-ease-in: cubic-bezier(0.4, 0, 1, 1);
   --tnt-ease-in-out: cubic-bezier(0.45, 0, 0.2, 1);
+  /* The success tint a changed value starts with (SITE.fx.flash fades it out) */
+  --tnt-fresh-bg: color-mix(in srgb, var(--tnt-color-status-success) 22%, var(--tnt-panel-bg));
 }
 /* Motion off: the system setting or the « Animations » switch of the « Proto » panel */
 @media (prefers-reduced-motion: reduce) {

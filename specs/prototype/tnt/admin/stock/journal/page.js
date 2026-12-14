@@ -206,7 +206,7 @@ function render() {
   animateDiff(before);
 }
 
-// Motion (no anchor, helpers in /admin/stock/sm-fx.js): only what changed
+// Motion (no anchor, helpers in /shared/fx.js): only what changed
 // across a render animates, so typing in the search never replays entrances.
 function snapFx() {
   return {

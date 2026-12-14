@@ -30,7 +30,7 @@
 <script>
 (function () {
   var v = Date.now();
-  ['/shared/data.js', '/shared/store.js', '/shared/domain.js', '/shared/frame.js', '/admin/stock/sm-fx.js', 'page.js'].forEach(function (f) {
+  ['/shared/data.js', '/shared/store.js', '/shared/domain.js', '/shared/frame.js', '/shared/fx.js', 'page.js'].forEach(function (f) {
     var s = document.createElement('script');
     s.src = f + '?v=' + v;
     s.async = false;

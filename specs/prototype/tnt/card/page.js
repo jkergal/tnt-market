@@ -18,7 +18,7 @@
 
 const SITE = window.SITE;
 const W = SITE.world;
-const { $, esc, icon, link, toast } = SITE;
+const { $, $$, esc, icon, link, toast } = SITE;
 
 const FINISH_ORDER = { normal: 0, foil: 1, etched: 2 };
 const FORMATS = ['Modern', 'Legacy', 'Vintage', 'Commander', 'Pioneer'];
@@ -130,7 +130,7 @@ function row(s, sl) {
   const what = `${sl.condition}, ${sl.language}, ${fin}`;
   const open = openCond === sl.id;
   return `
-        <li class="cp-row" data-testid="stock-row">
+        <li class="cp-row" data-testid="stock-row" data-line="${sl.id}" data-sig="${avail}|${price}">
           <div class="cp-attrs">
             <span class="cp-condwrap"><button class="cp-cond-btn" type="button" data-testid="condition-badge" aria-haspopup="dialog" aria-expanded="${open}" aria-label="${c.code}, ${esc(c.name)} : voir la description"${open ? ' aria-controls="cp-cond-pop"' : ''} data-cond="${sl.id}" data-key="cond-${sl.id}"><span class="se-cond se-cond--${c.code.toLowerCase()}">${c.code}</span></button>${open ? condPop(s, sl) : ''}
             </span>
@@ -255,6 +255,12 @@ function details(s, card, p, set) {
 /* ---------------------------------------------------------------- render */
 
 function render(opts) {
+  const before = snapFx();
+  draw(opts);
+  animateFx(before, opts);
+}
+
+function draw(opts) {
   const s = SITE.state();
   const p = W.printing(s, id);
   if (!p) {
@@ -285,7 +291,7 @@ function render(opts) {
   // the card is sold out everywhere (8.3).
   const alone = phase === 'ready' && lines.length && !otherList.length;
   main.innerHTML = `
-<div class="cp-wrap${opts && opts.swap && SITE.motion() ? ' is-swapping' : ''}">
+<div class="cp-wrap">
   <a class="cp-back" href="${esc(back.href)}" data-testid="back-to-results">${icon('chevron-left')}${esc(back.label)}</a>
   <div class="cp-top">
     ${art(card, p, set)}
@@ -320,6 +326,94 @@ function loadStock() {
   }, slow ? 1600 : 350);
 }
 
+/* ---------------------------------------------------------------- motion */
+
+// README « Motion » catalogue, played by SITE.fx (/shared/fx.js). The page
+// re-renders with innerHTML, so render() snapshots what it compares first
+// and animates only the differences: a live update or a stepper click
+// never replays the entrances.
+const txtIn = (root, sel) => { const n = root && root.querySelector(sel); return n ? n.textContent : null; };
+const priceNum = (t) => parseFloat(String(t).replace(/[^\d,.-]/g, '').replace(',', '.'));
+function snapFx() {
+  const lines = $$('.cp-row[data-line]', main);
+  return {
+    first: !main.childElementCount,
+    skeleton: !!$('.cp-row--sk', main),
+    rows: new Map(lines.map((n) => [n.dataset.line, n.dataset.sig])),
+    qty: new Map(lines.map((n) => [n.dataset.line, txtIn(n, '.cp-stepper-value')])),
+    incart: new Map(lines.map((n) => [n.dataset.line, txtIn(n, '.cp-incart')])),
+    summary: txtIn(main, '.cp-summary'),
+    notice: txtIn(main, '.cp-notice-title'),
+    rail: new Set($$('.cp-version[data-printing]', main).map((n) => n.dataset.printing)),
+    // The open condition description: a render throws it away, so its node
+    // is kept to play its exit (SITE.fx.leave).
+    pop: SITE.fx.grab($('.cp-pop', main)),
+    popFor: openPopFor(),
+  };
+}
+const openPopFor = () => { const b = $('.cp-cond-btn[aria-expanded="true"]', main); return b ? b.dataset.cond : null; };
+const isSheet = () => !window.matchMedia('(min-width: 64rem)').matches;
+function animateFx(b, opts) {
+  const FX = SITE.fx;
+  // Condition description: the old one leaves (shrinks back to its badge,
+  // or the sheet drops), a new one grows from its badge (or the sheet rises).
+  const popFor = openPopFor();
+  if (b.pop && b.popFor !== popFor) FX.leave(b.pop, isSheet() ? '0 1.5rem' : '0 -0.25rem', isSheet() ? {} : { scale: '0.96' });
+  else if (b.pop) b.pop.node.remove();
+  const pop = $('.cp-pop', main);
+  if (pop && popFor !== b.popFor) {
+    if (isSheet()) FX.enter(pop, '0 1.5rem');
+    else FX.run(pop, [{ opacity: 0, translate: '0 -0.25rem', scale: '0.96' }, { opacity: 1, translate: '0 0', scale: '1' }]);
+  }
+  if (b.first) return;
+  // Another version (rail, back / forward): the image, the content and what
+  // is below come in one after the other.
+  if (opts && opts.swap) { FX.stagger($$('.cp-art, .cp-content, .cp-below > *', main), '0 0.375rem'); return; }
+  // Stock rows: after the skeleton they rise one after the other; a new line
+  // (another tab) arrives the same way; a line whose stock or price changed
+  // is tinted and its price rises or drops into place.
+  const rowsNow = $$('.cp-row[data-line]', main);
+  const fresh = b.skeleton ? rowsNow : rowsNow.filter((n) => !b.rows.has(n.dataset.line));
+  if (fresh.length) FX.stagger(fresh);
+  rowsNow.forEach((n) => {
+    const id = n.dataset.line;
+    const was = b.rows.get(id);
+    if (!b.skeleton && was !== undefined && was !== n.dataset.sig) {
+      FX.flash(n);
+      const [, wasPrice] = was.split('|');
+      const price = $('.cp-price', n);
+      if (price && Number(wasPrice) !== Number(n.dataset.sig.split('|')[1])) FX.bump(price, Number(n.dataset.sig.split('|')[1]) < Number(wasPrice) ? -1 : 1);
+    }
+    // Stepper: the new value rises (+) or drops (−).
+    const v = $('.cp-stepper-value', n);
+    const q = b.qty.get(id);
+    if (v && q != null && v.textContent !== q) FX.bump(v, Number(v.textContent) < Number(q) ? -1 : 1);
+    // « Déjà n dans votre panier »: slides in, then fades to its new text.
+    const inCart = $('.cp-incart', n);
+    const had = b.incart.get(id);
+    if (inCart && had == null && b.rows.has(id)) FX.enter(inCart, '0 -0.25rem');
+    else if (inCart && had != null && inCart.textContent !== had) FX.fade(inCart);
+  });
+  // Summary (« En stock · n exemplaires », « Plus que 1 », « Épuisé ») fades
+  // to its new text; a notice (no stock, sold out, error) comes in.
+  const summary = $('.cp-summary', main);
+  if (summary && summary.textContent !== b.summary) FX.fade(summary.firstElementChild);
+  const notice = $('.cp-notice', main);
+  if (notice && txtIn(main, '.cp-notice-title') !== b.notice) FX.enter(notice, '0 0.375rem');
+  // Rail: its versions slide in from the right when it appears, a version
+  // newly in stock grows in.
+  const versions = $$('.cp-version[data-printing]', main);
+  if (versions.length && !b.rail.size) FX.stagger(versions.map((n) => n.parentNode), '0.75rem 0');
+  else versions.forEach((n) => { if (!b.rail.has(n.dataset.printing)) FX.grow(n.parentNode); });
+}
+// Recto / Verso: the face shown turns in (a half flip around its vertical axis).
+main.addEventListener('change', (e) => {
+  if (!e.target.matches('.cp-flip-input')) return;
+  const face = $(e.target.id === 'cp-face-back' ? '.cp-face--back' : '.cp-face--front', main);
+  const T = SITE.tok();
+  SITE.fx.run(face, [{ opacity: 0.4, scale: '0.15 1' }, { opacity: 1, scale: '1 1' }], { duration: T.base + 40 });
+});
+
 /* ---------------------------------------------------------------- actions */
 
 function addToCart(slId) {
@@ -334,6 +428,9 @@ function addToCart(slId) {
     if (line) line.quantity += n; else st.cart.lines.push({ stockLineId: slId, quantity: n });
   });
   qty.delete(slId);
+  // The world update re-rendered the page synchronously: « Ajouter » pops
+  // (the header cart badge bumps, shared/frame.js).
+  SITE.fx.pop(main.querySelector(`[data-key="add-${slId}"]`));
   // Non-blocking confirmation with "Voir le panier" (8.3, 4.7).
   toast(`Ajouté au panier : ${n} × ${sl.condition}, ${sl.language}, ${W.finishLabel(s, sl.finish)}`, { label: 'Voir le panier', onClick: () => { location.href = link('/cart/'); } });
 }

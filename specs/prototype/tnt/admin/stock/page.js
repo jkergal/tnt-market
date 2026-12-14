@@ -348,7 +348,7 @@ function rowView(s, r) {
   const editing = ui.edit && ui.edit.id === id ? ui.edit.field : null;
   const manual = r.sl.priceMode === 'manual';
   const cls = ['sm-row', selected ? 'sm-row--selected' : '', active ? 'sm-row--active' : '', editing ? 'sm-row--editing' : ''].filter(Boolean).join(' ');
-  // What the row shows of the stored line: sm-fx.js flashes a row whose signature changed.
+  // What the row shows of the stored line: SITE.fx flashes a row whose signature changed.
   const sig = [r.sl.printingId, r.sl.condition, r.sl.language, r.sl.finish, r.held, r.avail, r.price, r.sl.priceMode].join('|');
   const qtyBtn = `<button class="sm-cellbtn" type="button"${editing === 'qty' ? ' tabindex="-1" aria-hidden="true"' : ` aria-label="Modifier la quantité disponible : ${esc(refOf(r))}, ${r.avail}" data-act="edit" data-field="qty" data-fk="qty-${id}"`}><b class="se-num">${r.avail}</b>${icon('pencil')}</button>`;
   const priceBtn = `<button class="sm-cellbtn" type="button"${editing === 'price' ? ' tabindex="-1" aria-hidden="true"' : ` aria-label="Modifier le prix : ${esc(refOf(r))}, ${W.euro(r.price)}, ${manual ? 'prix manuel' : 'prix de la règle'}" data-act="edit" data-field="price" data-fk="price-${id}"`}><b class="se-num">${W.euro(r.price)}</b><span class="sm-source${manual ? ' sm-source--manual' : ''}">(${manual ? 'manuel' : 'règle'})</span>${icon('pencil')}</button>`;
@@ -586,7 +586,7 @@ ${ui.panel ? '<button class="sm-scrim" type="button" data-act="close-panel" tabi
 
 /* -------------------------------------------------------------- motion */
 
-// What sm-fx.js compares across a render (see its header): only what
+// What SITE.fx (/shared/fx.js) compares across a render (see its header): only what
 // changed animates, so typing in the search never replays entrances.
 const fkSet = (sel) => new Set($$(sel, app).map((x) => x.dataset.fk));
 const txt = (sel) => { const n = $(sel, app); return n ? n.textContent : null; };
@@ -643,7 +643,7 @@ function animateDiff(b) {
     const id = tr.dataset.id;
     const old = b.sigs.get(id);
     if (old !== undefined && old !== tr.dataset.sig) flashes.set(id, now);
-    if (flashes.has(id)) FX.flashRow(tr, now - flashes.get(id));
+    if (flashes.has(id)) FX.flash(tr, now - flashes.get(id));
   });
   flashes.forEach((t0, id) => { if (now - t0 > SITE.tok().settle) flashes.delete(id); });
   $$('.sm-cellbtn[data-fk] b', app).forEach((n) => {
@@ -1121,7 +1121,7 @@ document.addEventListener('pointerdown', (e) => {
   let changed = false;
   if (ui.fpanel && !e.target.closest('.sm-fpanel, .sm-more-btn, .mock')) {
     ui.fpanel = false;
-    // The panel leaves as a ghost (sm-fx.js); the click's render rebuilds it closed.
+    // The panel leaves as a ghost (SITE.fx.leave); the click's render rebuilds it closed.
     const p = $('.sm-fpanel.is-open', app); if (p) SITE.fx.leave(SITE.fx.grab(p), isPhone() ? '0 2rem' : '0 -0.375rem', { scale: isPhone() ? '1' : '0.98' });
     const b = $('.sm-more-btn', app); if (b) b.setAttribute('aria-expanded', 'false');
     changed = true;

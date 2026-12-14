@@ -165,16 +165,14 @@ body.sf-has-drawer { overflow: hidden; }
 /* ===== Prototype additions (no anchor) ===== */
 /* Error state (not mocked, ux.md 5): the empty-state panel with an alert icon */
 .sf-empty--error .sf-empty-icon { background: color-mix(in srgb, var(--tnt-color-status-danger) 16%, transparent); color: var(--tnt-color-status-danger); }
-/* Drawer: slides in from the right below 1024px (motion off: no slide) */
-@keyframes sf-drawer-in { from { transform: translateX(1.5rem); opacity: 0; } to { transform: none; opacity: 1; } }
-@keyframes sf-fade-in { from { opacity: 0; } to { opacity: 1; } }
-@media (max-width: 63.99rem) {
-  .sf-filters.is-open { animation: sf-drawer-in var(--tnt-duration-base) var(--tnt-ease-out); }
-  .sf-scrim.is-open { animation: sf-fade-in var(--tnt-duration-base) var(--tnt-ease-out); }
+/* Motion (README « Motion » catalogue): entrances and exits are played by
+   SITE.fx from page.js (drawer, scrim, tiles, chips, counts, facets); here
+   only the press feedback and the eased state colours of the page controls */
+.sf-toggle, .sf-chip, .sf-page, .sf-clear, .sf-check-box, .sf-sort {
+  transition: background-color var(--tnt-duration-base) var(--tnt-ease-out), border-color var(--tnt-duration-base) var(--tnt-ease-out), color var(--tnt-duration-base) var(--tnt-ease-out), box-shadow var(--tnt-duration-fast) var(--tnt-ease-out), scale var(--tnt-duration-fast) var(--tnt-ease-out);
 }
-/* Tiles arriving after the skeleton: one after the other, 6px rise */
-@keyframes sf-tile-in { from { transform: translateY(6px); opacity: 0; } to { transform: none; opacity: 1; } }
-.sf-grid.is-arriving > .sf-tile { animation: sf-tile-in var(--tnt-duration-slow) var(--tnt-ease-out) backwards; animation-delay: calc(var(--i, 0) * 18ms); }
+.sf-toggle:active, .sf-chip:active, .sf-page:active, .sf-clear:active { scale: 0.96; }
+.sf-check:active .sf-check-box { scale: 0.88; }
 </style>
 </head>
 <body class="sf-root" data-frame="storefront" data-page="search">
@@ -190,7 +188,7 @@ body.sf-has-drawer { overflow: hidden; }
 <script>
 (function () {
   var v = Date.now();
-  ['/shared/data.js', '/shared/store.js', '/shared/domain.js', '/shared/frame.js', 'page.js'].forEach(function (f) {
+  ['/shared/data.js', '/shared/store.js', '/shared/domain.js', '/shared/frame.js', '/shared/fx.js', 'page.js'].forEach(function (f) {
     var s = document.createElement('script');
     s.src = f + '?v=' + v;
     s.async = false;

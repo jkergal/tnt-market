@@ -1,12 +1,17 @@
-/* Small motion helpers of the stock pages (/admin/stock/ and its Journal).
-   Prototype addition, no anchor. The pages re-render with innerHTML, so a
-   CSS entrance would replay on every keystroke: each page takes a snapshot
-   of its DOM before a render (snap) and, after it, animates only what
-   changed (diff). Web Animations API on opacity, translate and scale only
+/* Motion helpers shared by every page of the site (SITE.fx). Prototype
+   addition, no anchor. Every page uses them for the patterns of the README
+   « Motion » catalogue instead of writing its own; a new pattern is added
+   here and to the catalogue.
+
+   The pages re-render with innerHTML, so a CSS entrance would replay on
+   every keystroke: a page takes a snapshot of its DOM before a render and,
+   after it, animates only what changed (see the « Motion » rules of the
+   README). Web Animations API on opacity, translate and scale only
    (individual properties, so they compose with the transforms the mockup
-   CSS already sets), except the changed-row tint (background-color, paint
-   only). Nothing waits for an animation. Off under reduced motion or the
-   « Animations » switch of the « Proto » panel (SITE.motion()). */
+   CSS already sets), except the changed-value tint (background-color,
+   paint only). Nothing waits for an animation. Off under reduced motion
+   or the « Animations » switch of the « Proto » panel (SITE.motion()).
+   Loaded after frame.js (it needs SITE.motion and SITE.tok). */
 (function () {
 'use strict';
 
@@ -53,16 +58,19 @@ const FX = {
     const T = SITE.tok();
     nodes.forEach((n, i) => run(n, [{ opacity: 0, translate: from || '0 0.375rem' }, { opacity: 1, translate: '0 0' }], { duration: T.base + 60, delay: Math.min(i, 10) * 18, fill: 'backwards' }));
   },
-  // A row whose stored values changed: its cells start success-tinted and
-  // fade back to the row colour. `elapsed` resumes a tint that a later
-  // render cut short (the page re-creates the row on every render).
-  flashRow(tr, elapsed) {
-    if (!tr || !SITE.motion()) return;
+  // An element whose stored values changed (save, edit, undo, another tab):
+  // it starts success-tinted (--tnt-fresh-bg, base.css) and fades back to
+  // its own background over the settle duration. A table row tints its
+  // cells. `elapsed` resumes a tint that a later render cut short (the page
+  // re-creates the element on every render).
+  flash(el, elapsed) {
+    if (!el || !SITE.motion()) return;
     const T = SITE.tok();
     if (elapsed >= T.settle) return;
-    const tint = getComputedStyle(document.documentElement).getPropertyValue('--sm-fresh-bg').trim();
+    const tint = getComputedStyle(document.documentElement).getPropertyValue('--tnt-fresh-bg').trim();
     if (!tint) return;
-    $$(':scope > th, :scope > td', tr).forEach((c) => {
+    const targets = el.tagName === 'TR' ? $$(':scope > th, :scope > td', el) : [el];
+    targets.forEach((c) => {
       const to = getComputedStyle(c).backgroundColor;
       const a = run(c, [{ backgroundColor: tint }, { backgroundColor: to }], { duration: T.settle, easing: T.easeOut });
       if (a && elapsed) a.currentTime = elapsed;

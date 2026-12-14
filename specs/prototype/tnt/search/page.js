@@ -286,7 +286,7 @@ function syncControls() {
 
 function renderChips() {
   const list = active(view.F);
-  $('[data-chips]', main).innerHTML = list.map((f, i) => `<li><button class="sf-chip" type="button" aria-label="${esc(chipAria(f))}" data-chip="${i}">${f.mana ? mana(f.mana, true) : ''}${esc(f.label)}${icon('x')}</button></li>`).join('')
+  $('[data-chips]', main).innerHTML = list.map((f, i) => `<li><button class="sf-chip" type="button" aria-label="${esc(chipAria(f))}" data-chip="${i}" data-key="${esc(f.key + ':' + (f.value || ''))}">${f.mana ? mana(f.mana, true) : ''}${esc(f.label)}${icon('x')}</button></li>`).join('')
     + (list.length || view.F.stock ? '<li><button class="sf-clear" type="button" data-clear-all>Tout effacer</button></li>' : '');
 }
 
@@ -294,7 +294,7 @@ function placeholder(card, p, extra) {
   return `<div class="sf-card-placeholder" role="img" aria-label="Illustration non disponible : ${esc(nameOf(card))}"><b>${esc(nameOf(card))}</b><span>${esc(p.setCode)} #${esc(p.number)}</span><span>${extra || 'Illustration à venir'}</span></div>`;
 }
 
-function tile(s, r, i) {
+function tile(s, r) {
   const { card, printing: p } = r;
   const set = W.setOf(s, p.setCode);
   const href = link('/card/', { id: p.id });
@@ -306,7 +306,7 @@ function tile(s, r, i) {
       ? `<p class="sf-tile-price sf-tile-price--ref"><span>Réf. Cardmarket</span> <strong class="se-num">${W.euro(r.ref)}</strong></p>`
       : '<p class="sf-tile-price sf-tile-price--none" aria-hidden="true"><span>À partir de</span> <strong class="se-num">0,00 €</strong></p>';
   return `
-      <li class="sf-tile${r.stocked ? '' : ' sf-tile--soldout'}" data-testid="result-tile" style="--i:${i}">
+      <li class="sf-tile${r.stocked ? '' : ' sf-tile--soldout'}" data-testid="result-tile" data-key="${card.id}" data-sig="${p.id}|${r.avail}|${r.from}|${r.ref}">
         <a class="sf-tile-media" href="${href}" tabindex="-1" aria-hidden="true">${p.image ? `<img class="se-card-img" src="${p.image}" alt="" width="488" height="680" loading="lazy">` : placeholder(card, p)}</a>
         <div class="sf-tile-body">
           <h3 class="sf-tile-name"><a href="${href}">${esc(nameOf(card))}</a></h3>
@@ -407,7 +407,6 @@ function errorState() {
     </section>`;
 }
 
-let arriving = false;
 function renderBody() {
   const s = SITE.state();
   const body = $('[data-body]', main);
@@ -430,14 +429,15 @@ function renderBody() {
   count.innerHTML = `<b class="se-num">${list.length}</b> carte${list.length > 1 ? 's' : ''}`;
   if (!list.length) { body.innerHTML = emptyState(); return; }
   const slice = list.slice((view.page - 1) * PER_PAGE, view.page * PER_PAGE);
-  body.innerHTML = `<ul class="sf-grid${arriving && SITE.motion() ? ' is-arriving' : ''}" data-testid="result-grid">${slice.map((r, i) => tile(s, r, i)).join('')}</ul>${pagination(view.page, pages)}`;
-  arriving = false;
+  body.innerHTML = `<ul class="sf-grid" data-testid="result-grid">${slice.map((r) => tile(s, r)).join('')}</ul>${pagination(view.page, pages)}`;
 }
 
 function render() {
-  syncControls();
-  renderChips();
-  renderBody();
+  withFx(() => {
+    syncControls();
+    renderChips();
+    renderBody();
+  });
 }
 
 // Faked server round trip: the results area becomes skeleton tiles, the
@@ -448,7 +448,7 @@ function refine() {
   render();
   refineT = setTimeout(() => {
     if (failNext) { failNext = false; phase = 'error'; }
-    else { phase = 'ready'; arriving = true; }
+    else phase = 'ready';
     render();
   }, slow ? 1600 : 380);
 }
@@ -461,11 +461,12 @@ function commit(next, opts) {
   if (!(opts && opts.keepPage)) view.page = next.page || 1;
   history.pushState(null, '', toUrl(view));
   refine();
-  if (opts && opts.top) window.scrollTo({ top: 0, behavior: SITE.motion() ? 'smooth' : 'auto' });
+  // The page jumps to the top (scrolling done by the page is never animated).
+  if (opts && opts.top) window.scrollTo({ top: 0, behavior: 'auto' });
 }
 // A facet changed: in the drawer it stays pending, otherwise it applies.
 function setFilters(F) {
-  if (draft) { draft = F; syncControls(); return; }
+  if (draft) { draft = F; withFx(syncControls); return; }
   commit({ F });
 }
 function toggleValue(key, v) {
@@ -515,6 +516,109 @@ function focusAfterChip(i) {
   (chips[i] || chips[i - 1] || $('[data-stock]', main)).focus();
 }
 
+/* ---------------------------------------------------------------- motion */
+
+// README « Motion » catalogue, played by SITE.fx (/shared/fx.js). The page
+// re-renders the chips and the results with innerHTML, so it snapshots
+// what it compares before a change (withFx) and animates only the
+// differences after it: typing, a live update or a re-render with the
+// same content replays nothing.
+const txt = (sel) => { const n = $(sel, main); return n ? n.textContent : null; };
+const ckKey = (i) => (i.matches('[data-stock]') ? 'stock' : i.dataset.f + ':' + i.dataset.v);
+function snapFx() {
+  const body = $('[data-body]', main);
+  return {
+    tiles: new Map($$('.sf-tile[data-key]', main).map((n) => [n.dataset.key, n.dataset.sig])),
+    skeleton: !!$('[data-testid="result-skeleton"]', main),
+    state: body && body.firstElementChild ? body.firstElementChild.dataset.testid : null,
+    chips: new Set($$('[data-chip]', main).map((n) => n.dataset.key)),
+    clearAll: !!$('.sf-chips [data-clear-all]', main),
+    pressed: new Set($$('button[data-f][aria-pressed="true"]', main).map((n) => n.dataset.f + ':' + n.dataset.v)),
+    checked: new Set($$('input[type="checkbox"]:checked', main).map(ckKey)),
+    count: txt('[data-count] b'),
+    refreshing: !!$('.sf-refreshing', main),
+    badge: txt('[data-drawer-open] .se-count'),
+    title: txt('[data-drawer-title]'),
+    apply: txt('[data-drawer-apply]'),
+  };
+}
+const numOf = (t) => parseFloat(String(t).replace(/[^\d,.-]/g, '').replace(',', '.'));
+function animateFx(b) {
+  const FX = SITE.fx;
+  // Results: skeleton → tiles rise one after the other; a tile that was not
+  // shown arrives the same way; a shown tile whose price or stock changed
+  // (another tab) is tinted and its price rises into place.
+  const tiles = $$('.sf-tile[data-key]', main);
+  const fresh = b.skeleton ? tiles : tiles.filter((n) => !b.tiles.has(n.dataset.key));
+  if (fresh.length) FX.stagger(fresh);
+  tiles.forEach((n) => {
+    const was = b.tiles.get(n.dataset.key);
+    if (b.skeleton || was === undefined || was === n.dataset.sig) return;
+    FX.flash(n);
+    const price = $('.sf-tile-price strong', n);
+    if (price && was.split('|')[2] !== n.dataset.sig.split('|')[2]) FX.bump(price, numOf(price.textContent) < Number(was.split('|')[2]) ? -1 : 1);
+  });
+  // Empty and error states come in; the skeleton itself appears at once.
+  const body = $('[data-body]', main);
+  const state = body && body.firstElementChild ? body.firstElementChild.dataset.testid : null;
+  if (state !== b.state && (state === 'empty-state' || state === 'error-state')) {
+    FX.enter(body.firstElementChild, '0 0.375rem');
+    FX.stagger($$('.sf-empty-actions .sf-btn', body), '0 0.25rem');
+  }
+  // Count: the number rises or drops, « Mise à jour… » fades in.
+  const count = $('[data-count] b', main);
+  if (count && b.count !== null && count.textContent !== b.count) FX.bump(count, numOf(count.textContent) < numOf(b.count) ? -1 : 1);
+  const refreshing = $('.sf-refreshing', main);
+  if (refreshing && !b.refreshing) FX.fade(refreshing);
+  // Chips and « Tout effacer » grow in.
+  $$('[data-chip]', main).forEach((n) => { if (!b.chips.has(n.dataset.key)) FX.grow(n.parentNode); });
+  const clearAll = $('.sf-chips [data-clear-all]', main);
+  if (clearAll && !b.clearAll) FX.grow(clearAll.parentNode);
+  // Toggles and check boxes taking a new state pop.
+  $$('button[data-f]', main).forEach((n) => { if ((n.getAttribute('aria-pressed') === 'true') !== b.pressed.has(n.dataset.f + ':' + n.dataset.v)) FX.pop(n); });
+  $$('input[type="checkbox"]', main).forEach((i) => { if (i.checked !== b.checked.has(ckKey(i))) FX.pop(i.nextElementSibling); });
+  // « Filtres 2 » behind the drawer, « Filtres (3) » and « Voir N résultats » in it.
+  const badge = $('[data-drawer-open] .se-count', main);
+  if (badge && b.badge === null) FX.grow(badge);
+  else if (badge && badge.textContent !== b.badge) FX.bump(badge, Number(badge.textContent) < Number(b.badge) ? -1 : 1);
+  if (draft) {
+    if (txt('[data-drawer-title]') !== b.title) FX.fade($('[data-drawer-title]', main));
+    if (txt('[data-drawer-apply]') !== b.apply) FX.fade($('[data-drawer-apply]', main));
+  }
+}
+function withFx(fn) {
+  const before = snapFx();
+  fn();
+  animateFx(before);
+}
+// A copy of a layer that is about to close in place, for SITE.fx.leave
+// (which plays the exit on the node it is given, pinned where it stood).
+function ghostOf(el) {
+  const g = SITE.motion() ? SITE.fx.grab(el) : null;
+  if (!g) return null;
+  const copy = el.cloneNode(true);
+  const scroller = $('.sf-filters-body', el);
+  g.node = copy;
+  if (scroller) requestAnimationFrame(() => { const c = $('.sf-filters-body', copy); if (c) c.scrollTop = scroller.scrollTop; });
+  return g;
+}
+// Facets (native <details>): the body drops in when one opens and lifts
+// out before it closes. Nothing animates on the first paint.
+let facetsLive = false;
+main.addEventListener('toggle', (e) => {
+  if (facetsLive && e.target.matches('.sf-facet') && e.target.open) SITE.fx.enter($('.sf-facet-body', e.target), '0 -0.25rem');
+}, true);
+main.addEventListener('click', (e) => {
+  const sum = e.target.closest('.sf-facet-sum');
+  const d = sum && sum.parentNode;
+  if (!d || !d.open || !SITE.motion()) return;
+  e.preventDefault();
+  const T = SITE.tok();
+  const a = SITE.fx.run($('.sf-facet-body', d), [{ opacity: 1, translate: '0 0' }, { opacity: 0, translate: '0 -0.25rem' }], { duration: T.base - 40, easing: T.easeIn, fill: 'forwards' });
+  const done = () => { d.open = false; if (a) a.cancel(); };
+  if (a) a.finished.then(done, () => {}); else done();
+});
+
 /* --------------------------------------------------- drawer (< 1024px) */
 
 // Below 1024px the filters are a right-hand dialog: changes stay pending
@@ -530,14 +634,22 @@ function openDrawer() {
   $('[data-scrim]', main).classList.add('is-open');
   document.body.classList.add('sf-has-drawer');
   $('[data-drawer-open]', main).setAttribute('aria-expanded', 'true');
-  syncControls();
+  withFx(syncControls);
   $('[data-drawer-close]', main).focus();
+  // The drawer slides in from the right, the scrim fades in.
+  if (!DESKTOP.matches) {
+    SITE.fx.enter(aside, '1.5rem 0', { duration: SITE.tok().base + 40 });
+    SITE.fx.run($('[data-scrim]', main), [{ opacity: 0 }, { opacity: 1 }]);
+  }
 }
 function closeDrawer(apply) {
   if (!draft) return;
   const F = draft;
   draft = null;
   const aside = $('#sf-filters');
+  // The drawer stays in the page (only its class changes): its exit is played
+  // by a copy, so the state, the focus and the results do not wait for it.
+  const ghosts = DESKTOP.matches ? [] : [ghostOf(aside), ghostOf($('[data-scrim]', main))];
   aside.classList.remove('is-open');
   aside.removeAttribute('role');
   aside.removeAttribute('aria-modal');
@@ -546,8 +658,10 @@ function closeDrawer(apply) {
   const btn = $('[data-drawer-open]', main);
   btn.setAttribute('aria-expanded', 'false');
   if (apply && JSON.stringify(F) !== JSON.stringify(view.F)) commit({ F }, { top: true });
-  else syncControls();
+  else withFx(syncControls);
   if (!DESKTOP.matches) btn.focus();
+  SITE.fx.leave(ghosts[0], '1.5rem 0');
+  SITE.fx.leave(ghosts[1], '0 0');
 }
 document.addEventListener('keydown', (e) => {
   if (!draft) return;
@@ -589,5 +703,6 @@ SITE.addMock('Exemple : 0 résultat avec 5 filtres', () => {
 
 shell();
 refine();   // first load: skeleton tiles, then the results (faked latency)
+setTimeout(() => { facetsLive = true; }, 100);   // after the toggles queued by the first paint
 
 })();

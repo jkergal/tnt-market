@@ -23,7 +23,7 @@ Then open `http://localhost:4173/` (site map). Never open the files directly: th
 | `/arrivals/`, `/account/`, `/conditions/` | storefront | `home` (arrivals), no mockup (account), — (condition guide, 8.8) | — | planned | linked from the storefront header and footer |
 | `/cart/` | storefront | `cart` | — | planned | — |
 | `/admin/` | backoffice | `dashboard` | — | planned | — |
-| `/admin/stock/` | backoffice | `specs/mockup/tnt/stock-management/consolidated/` (`table`, `filters-panel`, `bulk-selection`, `stock-sheet`, `line-history`) | desktop+mobile (768px, 1024px, 1280px) | built | table from the world (search, four quick filters, « Tous les filtres » panel / bottom sheet, chips, sort, pager, URL state), price and available quantity edited in place, stock sheet (version, état, langue, finition, quantity, price, back to the rule, remove), line history, selection (row, Shift+click range, page, all results) and bulk price / quantity / remove, undo toast + `Ctrl+Z`, field focus on the border, light motion (`sm-fx.js`), sheet draft kept across the line history, empty, loading skeleton and error + retry states |
+| `/admin/stock/` | backoffice | `specs/mockup/tnt/stock-management/consolidated/` (`table`, `filters-panel`, `bulk-selection`, `stock-sheet`, `line-history`) | desktop+mobile (768px, 1024px, 1280px) | built | table from the world (search, four quick filters, « Tous les filtres » panel / bottom sheet, chips, sort, pager, URL state), price and available quantity edited in place, stock sheet (version, état, langue, finition, quantity, price, back to the rule, remove), line history, selection (row, Shift+click range, page, all results) and bulk price / quantity / remove, undo toast + `Ctrl+Z`, field focus on the border, light motion (`shared/fx.js`), sheet draft kept across the line history, empty, loading skeleton and error + retry states |
 | `/admin/stock/journal/` | backoffice | `specs/mockup/tnt/stock-management/consolidated/journal.html` | desktop+mobile (768px, 1024px, 1280px) | built | every stock line change newest first, grouped by day; search, member, date and type filters, chips, line filter (`?line=`), pager, empty state, live updates |
 | `/admin/orders/` | backoffice | `order-preparation` (+ orders list, no mockup) | — | planned | — |
 
@@ -163,15 +163,54 @@ Seed of the open session (Léa Martin, started 2 déc. 14:05, last add 18:42): t
 - Condition description (8.8): one open at a time; badge toggles it, « Fermer » (bottom sheet), Escape and a click outside close it, focus back on the badge; the sheet focuses its close button, the popover leaves focus on the badge (no trap).
 - Rail: other versions with available copies, most recent set first; a click changes the URL (`pushState`, no reload), scrolls to the top and focuses the title; back and forward work. A double-faced card keeps the face shown across live updates.
 - Card page summary: « En stock · n exemplaires », « Plus que 1 », « Épuisé pour cette version » (other versions in stock) or « Épuisé ». Unknown `id`: « Cette carte n’existe pas » with « Voir toutes les cartes ». `/card/` without `id` opens MH2 #138.
-- Motion (light, off under reduced motion or the « Animations » switch): tiles rise in one after the other after the skeleton, the drawer slides in from the right and the scrim fades, the condition popover grows from its badge (the sheet rises), a new version fades in, the cart badge bumps.
+- Motion: the catalogue of "Motion" with `SITE.fx`, detailed in "Search and card motion" there.
 
 ## Motion
 
 No anchor: the consolidated mockups only define `--tnt-duration-fast` (120ms, press scale) and remove all motion under `prefers-reduced-motion`. Everything below is a proposal to validate, then to carry into the design system (feature 002).
 
-- **Tokens** (`shared/base.css`): `--tnt-duration-base` 180ms, `--tnt-duration-slow` 320ms, `--tnt-duration-settle` 1600ms, `--tnt-ease-out`, `--tnt-ease-in`, `--tnt-ease-in-out`. JS reads them with `SITE.tok()`.
+This section is the motion reference of the site: every page built or changed applies the catalogue below with the shared helpers, without being asked (`.claude/skills/ui-prototype/site.md`, Step 3b). A page that needs a pattern the catalogue lacks adds it to `shared/fx.js` and to the catalogue in the same call; the per-page sections that follow only record what a page does beyond the catalogue.
+
+- **Tokens** (`shared/base.css`): `--tnt-duration-fast` 120ms, `--tnt-duration-base` 180ms, `--tnt-duration-slow` 320ms, `--tnt-duration-settle` 1600ms, `--tnt-ease-out`, `--tnt-ease-in`, `--tnt-ease-in-out`, `--tnt-fresh-bg` (success tint of a changed value). JS reads them with `SITE.tok()`.
+- **Helpers** (`shared/fx.js`, `SITE.fx`, loaded after `shared/frame.js` by every page): `run`, `enter`, `pop`, `grow`, `bump`, `fade`, `shake`, `stagger`, `flash`, `grab` + `leave` (exit of a layer a render threw away), `exit`. Each one is a no-op when motion is off. Stock entry predates them and keeps its own code (batches A to C); the stock, Journal, search and card pages use them.
 - **Rules**: only `transform` and `opacity` move (Web Animations API or CSS keyframes); nothing on the add path waits for an animation (stock, session, cleared field and focus are done first; measured 22–37 ms per add with motion, 13–20 ms without, target 100 ms); animations start only after an action. During a burst of typing (keys less than 160 ms apart) the search-side effects are skipped. Three exceptions to transform/opacity, all paint only (no layout): the trend line draw animates `stroke-dashoffset`, the stage card's loading sheen animates `background-position`, and the focus ring grows in through `box-shadow` (120 ms).
+- **Only what changed animates**: pages re-render with `innerHTML`, so a page snapshots what it compares before a render (ids of the rows, pressed toggles, chips, counts, open layers) and animates the differences after it. Typing, a live update from another tab or a re-render with the same content never replays an entrance.
 - **Off switch**: system `prefers-reduced-motion`, or « Animations : activées / désactivées » in the « Proto » panel (`shared/frame.js`, stored per browser in `localStorage` key `tnt-proto-motion`, sets `data-motion` on `<html>`). `SITE.motion()` tells pages whether to animate.
+
+### Catalogue (applies to every page)
+
+| When | Motion | How |
+| --- | --- | --- |
+| A control is pressed (button, toggle, chip, stepper, check box) | shrinks while pressed (`scale` 0.96, primary 0.98); hover and state colours ease over 180 ms | CSS `:active` + `transition` in the page or frame CSS |
+| A toggle, check box or segment takes a new state | pops (0.86 → 1.08 → 1) | `fx.pop` |
+| Content replaces its skeleton, or a list changes (first load, search, filter, sort, page) | items rise 6px one after the other (18 ms apart, 10 at most); same items in a new order all move | `fx.stagger` |
+| A small element appears (chip, badge, counter, « Filtres (3) ») | grows in | `fx.grow` |
+| A number changes (quantity, price, count, cart badge) | the new value rises (up) or drops (down) into place | `fx.bump` |
+| A text changes in place (result count, summary, label) | fades to the new text | `fx.fade` |
+| A layer opens (popover, dropdown, panel, drawer, bottom sheet, dialog) | grows from its trigger (popover, 94–96%) or slides in from its edge (panel, drawer, sheet); the scrim fades in | `fx.enter`, `fx.run` |
+| A layer closes (button, Escape, click outside, validation) | the reverse, a little faster, ease-in; focus is already back on the trigger; a layer the render removed plays its exit as an inert ghost | `fx.grab` before the render, `fx.leave` after; `fx.exit` when the page removes it itself |
+| A stored value changed (save, in-place edit, bulk edit, undo, another tab) | the element starts success-tinted and settles over 1.6 s; its changed numbers bump | `fx.flash` + `fx.bump` |
+| An action succeeded (add, save, add to cart) | feedback where the action was made (label, pill or pop on the button) and a bump on its destination (count, badge, list) | `fx.pop` / `fx.grow` + `fx.bump` |
+| A value is refused | the field or its message shakes once | `fx.shake` |
+| The page shows other content without a reload (another version, tab, face, step) | the new content fades or slides in 4–6px; the old one is not kept | `fx.enter` |
+| A toast appears, is replaced, times out | rises 0.75rem / pops / slides down | `shared/base.css` (`.toast`) |
+| Focus moves with the keyboard | the focus ring grows in over 120 ms | CSS (`box-shadow`) |
+
+Never animated: the first paint of static content (titles, frame), anything while the user types, scrolling done by the page (it jumps; `scroll-behavior` stays `auto` when motion is off).
+
+### Storefront frame
+
+`shared/frames/storefront.css` (end): every storefront button, icon button, header link and the search buttons shrink while pressed (0.96, primary 0.98) and ease their state colours; a result tile lifts 2px under a mouse from 768px. The cart badge bumps when a line is added (`.is-bump`, `shared/frame.js`); the mobile menu drops in (see Batch C).
+
+### Search and card motion (`/search/`, `/card/`)
+
+Both pages snapshot before a render and animate the differences after it (`snapFx` / `animateFx` in their `page.js`): a live update from another tab, a stepper click or a re-render with the same content replays nothing.
+
+- **Search results**: skeleton → tiles rise one after the other (first load, query, filter, sort, page); tiles not shown before arrive the same way (back / forward); a shown tile whose price or stock changed in another tab is tinted and its price rises or drops. The empty and error states come in 6px with their buttons one after the other. The count number rises or drops, « Mise à jour… » fades in. Pagination jumps to the top (no smooth scroll).
+- **Search filters**: a new chip and « Tout effacer » grow in; a toggle or a check box (facets, « En stock seulement ») pops when its state changes; « Filtres n » grows in or bumps; in the drawer, « Filtres (3) » and « Voir N résultats » fade to their new text. A facet body drops in 4px when it opens and lifts out before it closes (the `<details>` closes after its exit; nothing animates on the first paint). Below 1024px the drawer slides in 1.5rem from the right and the scrim fades in; every close (×, Escape, scrim, « Voir N résultats ») plays the reverse on a copy of the drawer, while focus, the URL and the results are already updated. Toggles, chips, page links and check boxes shrink while pressed (page CSS).
+- **Card page stock**: skeleton → stock rows rise one after the other, a new line arrives the same way, a line whose quantity or price changed (another tab) is tinted and its price bumps. The summary fades to its new text, a notice (no stock, sold out, error) comes in 6px. Stepper: the value rises (+) or drops (−). « Ajouter » pops on success (with the cart badge bump and the toast); « Déjà n dans votre panier » slides in, then fades to its new text.
+- **Condition description**: the popover grows from its badge (96% → 100%, 4px drop) from 1024px, the bottom sheet rises 1.5rem below; closing (badge, « Fermer », Escape, click outside) shrinks the popover back or drops the sheet, as a ghost, with focus already back on the badge. Switching to another badge plays both.
+- **Versions**: moving to another version (rail, back / forward) brings the image, the content and the sections below in one after the other; the rail's versions slide in from the right when the rail appears (after the stock), a version newly in stock grows in; under a mouse from 768px a version lifts 2px. Recto / Verso: the face shown turns in (half flip, `scale` 0.15 → 1 on x).
 
 ### Batch A — the add loop (`/admin/stock-entry/`, built 2026-12-11)
 
@@ -205,7 +244,7 @@ No anchor: the consolidated mockups only define `--tnt-duration-fast` (120ms, pr
 
 ### Stock and Journal motion (lighter than stock entry)
 
-`admin/stock/sm-fx.js` (`SITE.fx`, loaded by both pages). The pages re-render with `innerHTML`, so each render snapshots the DOM first and animates only what changed (typing in the search never replays an entrance). Opacity, `translate` and `scale` only (individual properties, they compose with the mockup's transforms), except the changed-row tint (background colour). Off under reduced motion or the « Animations » switch.
+The catalogue above, with `SITE.fx` (`shared/fx.js`, where these helpers were first written). Stock-specific details:
 
 - **Press feedback** (CSS, `sm.css`): every button, toggle, chip cross, stepper button and check box shrinks slightly while pressed (`scale` 0.96, primary 0.98); hover and state colours ease over 180 ms; row hover eases in.
 - **Rows**: arriving rows (first load, search, filter, page, skeleton → rows) slide up 6px one after the other (18 ms apart, 10 at most); a new sort moves them all. A row whose stored values changed (save, in-place edit, bulk edit, undo, another tab) starts success-tinted and fades back over 1.6 s, and its changed numbers (quantity, price) rise into place.
