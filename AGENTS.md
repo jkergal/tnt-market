@@ -22,6 +22,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 - Read restrictions: `.agentignore.yml` (generates `.cursorignore`, `.cursorindexingignore` and the `Read` deny rules of `.claude/settings.json`).
 - Feature workflow: Spec Kit (`.specify/`, specs in `specs/`), constitution in `.specify/memory/constitution.md`.
 - Open follow-ups (deferred work, known debt): `.project/follow-up/open/`.
+- UI mockups: `specs/mockup/tnt/<screen>/consolidated/` is the visual source of truth for the screens of `.project/ux.md` (read-only); specify and plan read it.
 - Harness: hooks in `.claude/settings.json` + `.claude/hooks/` (run by Cursor and Claude Code), CI in `.github/workflows/`. Thresholds are never lowered.
 
 ## Language

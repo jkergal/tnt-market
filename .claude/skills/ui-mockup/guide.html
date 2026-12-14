@@ -300,11 +300,20 @@
 <section id="prototype">
   <div class="eyebrow" style="color:var(--proto)">Skill 2</div>
   <h2>/ui-prototype</h2>
-  <p class="lead">Turns one or more mockups into a clickable flow, to validate what it <em>feels</em> like to use the interface. Visible copy is French; the README is English.</p>
+  <p class="lead">Turns one or more mockups into something clickable, to validate what it <em>feels</em> like to use the interface. Visible copy is French; the README is English.</p>
+
+  <h3>Two modes</h3>
+  <div class="cards">
+    <div class="card p"><h3>Flow mode</h3><p>One page holding the states of <strong>one flow</strong> or one rich screen, switched in place. Its own data and assets. Opened as a file.</p></div>
+    <div class="card p"><h3>Site mode</h3><p>Several <strong>linked pages</strong> of one shop, sharing fake data, state, frames (storefront header, back-office bar) and assets. Built up one page per call. Served locally.</p></div>
+  </div>
+  <p>The skill picks the mode from the argument: <code>site &lt;shop&gt;</code> means site mode, anything else flow mode. It then reads only that mode's instructions (<code>flow.md</code> or <code>site.md</code>), so the other mode costs no context.</p>
 
   <h3>How to call it</h3>
 <pre><code>/ui-prototype checkout: cart, delivery, payment, confirmation
-/ui-prototype file upload: idle, dragging, uploading, success, error</code></pre>
+/ui-prototype file upload: idle, dragging, uploading, success, error
+/ui-prototype site tnt — add the stock entry page (mockup stock-entry)
+/ui-prototype site tnt — add the stock page (mockup stock-management)</code></pre>
 
   <h3>Where it gets its information</h3>
   <div class="cards">
@@ -313,7 +322,7 @@
     <div class="card p"><h3>Your instructions alone</h3><p>If nothing exists, the skill relies on your description and says so in the README.</p></div>
   </div>
 
-  <h3>The questions asked (4 at most)</h3>
+  <h3>The questions asked in flow mode (4 at most)</h3>
   <ul class="tight">
     <li><strong>Flow name</strong>: becomes the <code>specs/prototype/&lt;name&gt;/</code> folder.</li>
     <li><strong>States / screens</strong>: the one unskippable question, since it defines what will be interactive.</li>
@@ -322,7 +331,7 @@
   </ul>
   <p>The responsive level is inherited from the source mockup, so it is not asked again (it is only asked when there is no mockup to inherit from). Every state is checked at desktop and mobile width.</p>
 
-  <h3>What you get</h3>
+  <h3>What you get in flow mode</h3>
   <div class="tree">specs/prototype/checkout/
 ├── index.html    <em># Start-Process this file</em>
 ├── data.js       <em># realistic fake data + persistence</em>
@@ -336,6 +345,25 @@
   </div>
   <p>Anything faked (a fake upload success, a timed loader) is flagged by a code comment and named in the README: the prototype never passes off fake behavior as real.</p>
 <pre><code>Start-Process specs/prototype/checkout/index.html</code></pre>
+
+  <h3>Site mode: one shop, linked pages</h3>
+  <p>Every call targets the same folder, <code>specs/prototype/&lt;shop&gt;/</code>. The first call creates the shared layer (complete fake data model, store, frames, assets, site map) and the first page. Each later call reads the site README and <code>shared/</code>, reads the mockup of the page to add, adds the page and updates the README. Continuity lives in the files, not in the chat.</p>
+  <div class="tree">specs/prototype/tnt/
+├── index.html          <em># site map, one link per page</em>
+├── README.md           <em># pages, frames, data model, cross-page effects, faked</em>
+├── shared/
+│   ├── data.js         <em># the fake world, one data model</em>
+│   ├── store.js        <em># one persisted state, reset, cross-tab sync</em>
+│   ├── frame.js        <em># helpers, frame headers, mock bar</em>
+│   ├── base.css · frames/storefront.css · frames/backoffice.css
+│   └── assets/
+├── search/ · card/ · cart/ …       <em># storefront pages: index.html + page.js</em>
+└── admin/ · admin/stock-entry/ …   <em># back-office pages</em></div>
+  <p>An action on one page shows up on the others: a copy added in stock entry appears in the stock table and in search, a validated cart creates an order in the back-office. Keep one page (or a small linked group) per call, so the mockups read in full fit in context.</p>
+  <div class="callout">
+    <strong>Served, not opened as a file</strong>
+    Pages share <code>localStorage</code> and use root-relative URLs, so run <code>pnpm dlx serve specs/prototype/tnt -l 4173</code> and open <code>http://localhost:4173/</code>. Nothing is added to the project.
+  </div>
 </section>
 
 <section id="sync">
@@ -357,6 +385,7 @@
   </div>
   <p>Media queries and breakpoints count as style, so responsive changes are synced too. If the mockup became responsive after the prototype was built, the markup and behavior for the new sizes are not touched: the skill tells you to iterate with <code>/ui-prototype</code>.</p>
   <p>There is no automatic sync: run it when you suspect drift, or before a review session. If the prototype has no source mockup, the skill stops.</p>
+  <p>For a site prototype (<code>/ui-prototype-style-sync site tnt</code>), each frame CSS and each page's <code>&lt;style&gt;</code> is paired with its own mockup through the site README, and synced one pairing at a time.</p>
 </section>
 
 <section id="files">
@@ -375,9 +404,10 @@
 │               ├── design-components.md
 │               └── README.md
 └── prototype/
-    └── checkout/
-        ├── index.html · data.js · app.js · assets/
-        └── README.md</div>
+    ├── checkout/              <em># flow mode</em>
+    │   ├── index.html · data.js · app.js · assets/
+    │   └── README.md
+    └── tnt/                   <em># site mode: shared/ + one folder per page</em></div>
 </section>
 
 <section id="rules">

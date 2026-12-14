@@ -1,0 +1,86 @@
+/* {{SITE_TITLE}} — shared state of the whole prototype site.
+   Everything is fake: no server, localStorage only. Every page reads and
+   writes the same state through window.SITE, so an action on one page
+   shows up on every other page (and live in other open tabs).
+   Loaded after shared/data.js, which defines window.SITE_DATA (the seed). */
+(function () {
+'use strict';
+
+// Bump when the stored shape changes incompatibly (a renamed or removed
+// field, a changed type). Added fields do not need a bump: stored state is
+// merged over the seed. Every older "{{SHOP}}-site-v*" key is purged.
+const STORE_VERSION = 1;
+const PREFIX = '{{SHOP}}-site-v';
+const STORE_KEY = PREFIX + STORE_VERSION;
+
+try {
+  Object.keys(localStorage)
+    .filter((k) => k.startsWith(PREFIX) && k !== STORE_KEY)
+    .forEach((k) => localStorage.removeItem(k));
+} catch (_) {}
+
+// Escape hatch: `?reset` on any page wipes the state and strips itself
+// from the URL (other query parameters are kept).
+try {
+  const params = new URLSearchParams(location.search);
+  if (params.has('reset')) {
+    localStorage.removeItem(STORE_KEY);
+    params.delete('reset');
+    const qs = params.toString();
+    history.replaceState(null, '', location.pathname + (qs ? '?' + qs : '') + location.hash);
+  }
+} catch (_) {}
+
+const seed = () => structuredClone(window.SITE_DATA);
+
+function load() {
+  const base = seed();
+  try {
+    const raw = localStorage.getItem(STORE_KEY);
+    if (raw) {
+      const stored = JSON.parse(raw);
+      // Shallow merge: a top-level entity added to the seed later still
+      // gets its default for a returning visitor.
+      if (stored && typeof stored === 'object') return { ...base, ...stored };
+    }
+  } catch (_) {}
+  return base;
+}
+
+let S = load();
+const listeners = new Set();
+const notify = () => listeners.forEach((fn) => fn(S));
+
+function persist() {
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(S)); } catch (_) {}
+}
+
+// Another tab changed the state: reload it and re-render this page.
+window.addEventListener('storage', (e) => {
+  if (e.key === STORE_KEY || e.key === null) { S = load(); notify(); }
+});
+
+window.SITE = Object.assign(window.SITE || {}, {
+  STORE_KEY,
+  STORE_VERSION,
+  // Read-only by convention: change the world only through update().
+  state: () => S,
+  // update((s) => { s.cart.push(line); }) — mutate the draft, then it is
+  // persisted and every subscriber (this tab and other tabs) re-renders.
+  update(fn) {
+    fn(S);
+    persist();
+    notify();
+  },
+  subscribe(fn) {
+    listeners.add(fn);
+    return () => listeners.delete(fn);
+  },
+  reset() {
+    try { localStorage.removeItem(STORE_KEY); } catch (_) {}
+    S = seed();
+    notify();
+  },
+});
+
+})();

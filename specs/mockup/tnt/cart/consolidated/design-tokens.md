@@ -138,4 +138,4 @@ Responsive level of the mockup: `mobile-first` (README: `768px, 1024px, 1280px`,
 - Fluid title and order number are a second and third clamp beside the home title. Decide whether fluid type becomes a token family.
 - Cart badges are 24px / 13px, the same storefront density as the card page. One size decision covers both.
 - The cart loading skeleton, the confirmation error ("Réessayer"), the "Créer un compte" tab, field errors and the order list are not frozen, so they have no tokens yet.
-- Each variant HTML still has a leftover first `<title>` ("Fiche carte · en stock · TNT") before the real one. Browsers use the first. Not a token, but the consolidated HTML was copied as-is.
+- Each variant HTML still has a leftover first `<title>` ("Fiche carte · en stock · Troc'n'Troll") before the real one. Browsers use the first. Not a token, but the consolidated HTML was copied as-is.

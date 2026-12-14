@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Commandes — Troc'n'Troll</title>
+<link rel="icon" href="/shared/assets/logo.png">
+<script>
+  // Shared CSS, the stock pages CSS (sm.css: the orders list is built in the
+  // back-office style of stock-management) and the order-preparation CSS
+  // (op.css), cache-busted on every load.
+  (function () {
+    var v = Date.now();
+    ['/shared/base.css', '/shared/frames/backoffice.css', '/admin/stock/sm.css', '/admin/orders/op.css'].forEach(function (h) {
+      document.write('<link rel="stylesheet" href="' + h + '?v=' + v + '">');
+    });
+  })();
+</script>
+<!-- Sources: orders list (.project/ux.md 8.11) has no mockup and no anchor:
+     classes of specs/mockup/tnt/stock-management/consolidated/ (sm.css)
+     plus the additions at the end of op.css. Order preparation and the
+     printable sheet: specs/mockup/tnt/order-preparation/consolidated/
+     (partially-picked, all-picked, missing-line, trend-legend, card-zoom,
+     print), CSS copied verbatim into op.css. -->
+</head>
+<body class="se-root" data-frame="backoffice" data-page="orders" data-view="list">
+<div id="frame-top"></div>
+<main id="app" class="se-main"></main>
+
+<!-- Undo toast of missing-line.html (op-toast), and the card zoom layer
+     (card-zoom.html), kept outside #app so a re-render never drops them. -->
+<div class="op-toast" id="op-toast" role="status" data-testid="undo-toast" hidden></div>
+<div id="op-zoom-layer"></div>
+<div class="se-visually-hidden" id="op-live" aria-live="polite"></div>
+
+<div class="mock" id="mock"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<!-- Order matters (async = false): the seed, the store, the world helpers,
+     the frame, the motion helpers, then this page. Cache-busted on every load. -->
+<script>
+(function () {
+  var v = Date.now();
+  ['/shared/data.js', '/shared/store.js', '/shared/domain.js', '/shared/frame.js', '/shared/fx.js', 'page.js'].forEach(function (f) {
+    var s = document.createElement('script');
+    s.src = f + '?v=' + v;
+    s.async = false;
+    document.body.appendChild(s);
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{SITE_TITLE}} — plan du prototype</title>
+<script>
+  // Cache-bust shared CSS on every load (reopened repeatedly during review).
+  document.write('<link rel="stylesheet" href="/shared/base.css?v=' + Date.now() + '">');
+</script>
+</head>
+<body>
+<main class="sitemap">
+  <h1>{{SITE_TITLE}}</h1>
+  <p>Prototype jetable : toutes les données sont fictives et partagées entre les pages. « Réinitialiser » revient aux données de départ.</p>
+
+  <!-- One section per frame. A planned page has no link yet:
+       <li><span class="soon">Saisie du stock</span> <span>à venir</span></li> -->
+  <h2>Vitrine</h2>
+  <ul>
+    <!-- <li><a href="/home/">Accueil</a> <span>recherche centrale, Click &amp; Collect</span></li> -->
+  </ul>
+
+  <h2>Back-office</h2>
+  <ul>
+    <!-- <li><a href="/admin/">Tableau de bord</a> <span>actions à faire, tendances, chiffre d'affaires</span></li> -->
+  </ul>
+</main>
+
+<div class="mock" id="mock"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  var v = Date.now();
+  ['/shared/data.js', '/shared/store.js', '/shared/frame.js'].forEach(function (f) {
+    var s = document.createElement('script');
+    s.src = f + '?v=' + v;
+    s.async = false;
+    document.body.appendChild(s);
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{PAGE_TITLE}} — {{SITE_TITLE}}</title>
+<script>
+  // Shared CSS, cache-busted on every load. {{FRAME}} = storefront | backoffice | …
+  (function () {
+    var v = Date.now();
+    ['/shared/base.css', '/shared/frames/{{FRAME}}.css'].forEach(function (h) {
+      document.write('<link rel="stylesheet" href="' + h + '?v=' + v + '">');
+    });
+  })();
+</script>
+<style>
+/* Page-only rules copied verbatim from this page's source mockup, with
+   their @media rules. Nothing already in base.css or the frame CSS, and
+   never a rule that restyles the frame. */
+</style>
+</head>
+<body data-frame="{{FRAME}}" data-page="{{PAGE_ID}}">
+<div id="frame-top"></div>
+<main id="app"></main>
+
+<div class="mock" id="mock"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<!-- Order matters (async = false): the seed, then the store, then the
+     helpers and frame, the motion helpers, then this page. Cache-busted on
+     every load. -->
+<script>
+(function () {
+  var v = Date.now();
+  ['/shared/data.js', '/shared/store.js', '/shared/frame.js', '/shared/fx.js', 'page.js'].forEach(function (f) {
+    var s = document.createElement('script');
+    s.src = f + '?v=' + v;
+    s.async = false;
+    document.body.appendChild(s);
+  });
+})();
+</script>
+</body>
+</html>

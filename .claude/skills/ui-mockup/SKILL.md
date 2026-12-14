@@ -39,7 +39,7 @@ routing through app state, and without touching real app code.
 
 | Skill | Produces | For |
 |---|---|---|
-| `ui-prototype` | A clickable HTML/CSS/JS flow across several states | Validating **interaction feel** across a flow |
+| `ui-prototype` | A clickable HTML/CSS/JS flow (one page, several states) or site (linked pages, shared data) | Validating **interaction feel** across a flow or across pages |
 | **`ui-mockup` (this one)** | One frozen HTML+CSS snapshot per state | Iterating fast on **visual/UX** decisions for a specific page state |
 
 **What does not change:**

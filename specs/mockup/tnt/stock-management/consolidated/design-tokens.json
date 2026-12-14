@@ -1,0 +1,698 @@
+{
+  "page": "stock-management",
+  "sourceVariant": "specs/mockup/tnt/stock-management/consolidated/table.html",
+  "consolidatedOn": "2026-12-10",
+  "status": "proposal",
+  "existingDesignSystemFound": false,
+  "color": [
+    {
+      "value": "#0e0c0c",
+      "roleObserved": "Page background, drawer shadow, history scrim",
+      "proposedPrimitive": "--tnt-primitive-neutral-950",
+      "proposedSemantic": "--tnt-color-bg-base",
+      "matchesExisting": "anchor (tnt/stock-entry/consolidated)"
+    },
+    {
+      "value": "#161312",
+      "roleObserved": "Panels, table cells, filter panel, palette, toast, sheet footer",
+      "proposedPrimitive": "--tnt-primitive-neutral-900",
+      "proposedSemantic": "--tnt-color-bg-elevated",
+      "matchesExisting": "anchor (tnt/stock-entry/consolidated)"
+    },
+    {
+      "value": "#1d1918",
+      "roleObserved": "Table header, row hover, active and editing rows, control hover",
+      "proposedPrimitive": "--tnt-primitive-neutral-850",
+      "proposedSemantic": "--tnt-color-bg-raised",
+      "matchesExisting": "anchor (tnt/stock-entry/consolidated)"
+    },
+    {
+      "value": "#241f1e",
+      "roleObserved": "Selects, quick filters, chips, Filtres button, stepper, close and undo buttons",
+      "proposedPrimitive": "--tnt-primitive-neutral-800",
+      "proposedSemantic": "--tnt-color-bg-control",
+      "matchesExisting": "anchor (tnt/stock-entry/consolidated)"
+    },
+    {
+      "value": "#0a0808",
+      "roleObserved": "Search box, check box well, edit input, palette footer, scrim base",
+      "proposedPrimitive": "--tnt-primitive-neutral-1000",
+      "proposedSemantic": "--tnt-color-bg-sunken",
+      "matchesExisting": "anchor (tnt/stock-entry/consolidated)"
+    },
+    {
+      "value": "#2b2523",
+      "roleObserved": "Row and section dividers, thumbnail ring",
+      "proposedPrimitive": "--tnt-primitive-neutral-750",
+      "proposedSemantic": "--tnt-color-border-subtle",
+      "matchesExisting": "anchor (tnt/stock-entry/consolidated)"
+    },
+    {
+      "value": "#3a3230",
+      "roleObserved": "After box in history entries, palette icon",
+      "proposedPrimitive": "--tnt-primitive-neutral-700",
+      "proposedSemantic": "--tnt-color-border-default",
+      "matchesExisting": "anchor (tnt/stock-entry/consolidated)"
+    },
+    {
+      "value": "#7d706c",
+      "roleObserved": "Control borders, check box, dotted underline of editable values",
+      "proposedPrimitive": "--tnt-primitive-neutral-500",
+      "proposedSemantic": "--tnt-color-border-control",
+      "matchesExisting": "anchor (tnt/stock-entry/consolidated)"
+    },
+    {
+      "value": "#a39591",
+      "roleObserved": "Muted meta, (règle), sort icons, placeholders",
+      "proposedPrimitive": "--tnt-primitive-neutral-400",
+      "proposedSemantic": "--tnt-color-text-muted",
+      "matchesExisting": "anchor (tnt/stock-entry/consolidated)"
+    },
+    {
+      "value": "#cfc4be",
+      "roleObserved": "Secondary text, table header, select chevron (hardcoded in SVG data URI)",
+      "proposedPrimitive": "--tnt-primitive-neutral-300",
+      "proposedSemantic": "--tnt-color-text-secondary",
+      "matchesExisting": "anchor (tnt/stock-entry/consolidated)"
+    },
+    {
+      "value": "#f4eee7",
+      "roleObserved": "Primary text",
+      "proposedPrimitive": "--tnt-primitive-neutral-50",
+      "proposedSemantic": "--tnt-color-text-primary",
+      "matchesExisting": "anchor (tnt/stock-entry/consolidated)"
+    },
+    {
+      "value": "#a3182f",
+      "roleObserved": "Checked box, validate button, filter count, Enregistrer, selected row mix",
+      "proposedPrimitive": "--tnt-primitive-garnet-700",
+      "proposedSemantic": "--tnt-color-accent",
+      "matchesExisting": "anchor (tnt/stock-entry/consolidated)"
+    },
+    {
+      "value": "#b51f38",
+      "roleObserved": "Validate and primary hover",
+      "proposedPrimitive": "--tnt-primitive-garnet-600",
+      "proposedSemantic": "--tnt-color-accent-hover",
+      "matchesExisting": "anchor (tnt/stock-entry/consolidated)"
+    },
+    {
+      "value": "#e0566a",
+      "roleObserved": "Checked box border, highlighted palette option ring",
+      "proposedPrimitive": "--tnt-primitive-garnet-400",
+      "proposedSemantic": "--tnt-color-accent-edge",
+      "matchesExisting": "anchor (tnt/stock-entry/consolidated)"
+    },
+    {
+      "value": "#f27a8e",
+      "roleObserved": "Active filter outline, (manuel), sort arrow, selection marker, Prix journal type",
+      "proposedPrimitive": "--tnt-primitive-garnet-300",
+      "proposedSemantic": "--tnt-color-accent-text",
+      "matchesExisting": "anchor (tnt/stock-entry/consolidated)"
+    },
+    {
+      "value": "#2a0f14",
+      "roleObserved": "Selection bar, highlighted palette option",
+      "proposedPrimitive": "--tnt-primitive-garnet-950",
+      "proposedSemantic": "--tnt-color-accent-subtle",
+      "matchesExisting": "anchor (tnt/stock-entry/consolidated)"
+    },
+    {
+      "value": "#6ccb8f",
+      "roleObserved": "Toast marker, Ajout journal type",
+      "proposedPrimitive": "--tnt-primitive-jade-300",
+      "proposedSemantic": "--tnt-color-status-success",
+      "matchesExisting": "anchor (tnt/stock-entry/consolidated)"
+    },
+    {
+      "value": "#e9b949",
+      "roleObserved": "Held-cards note icon, Annulation journal type",
+      "proposedPrimitive": "--tnt-primitive-amber-300",
+      "proposedSemantic": "--tnt-color-status-warning",
+      "matchesExisting": "anchor (tnt/stock-entry/consolidated)"
+    },
+    {
+      "value": "#ff9a72",
+      "roleObserved": "Retirer du stock, Retrait journal type",
+      "proposedPrimitive": "--tnt-primitive-coral-300",
+      "proposedSemantic": "--tnt-color-status-danger",
+      "matchesExisting": "anchor (tnt/stock-entry/consolidated)"
+    },
+    {
+      "value": "#9fdc5a",
+      "roleObserved": "NM condition badge (other condition steps also anchor)",
+      "proposedPrimitive": "--tnt-primitive-green-300",
+      "proposedSemantic": "--tnt-color-condition-nm",
+      "matchesExisting": "anchor (tnt/stock-entry/consolidated)"
+    },
+    {
+      "value": "#8ee7f5 #c3b4ff #f1dc9a",
+      "roleObserved": "Foil finish badge gradient",
+      "proposedPrimitive": "--tnt-primitive-foil-*",
+      "proposedSemantic": "--tnt-color-foil-1/2/3",
+      "matchesExisting": "anchor (tnt/stock-entry/consolidated)"
+    },
+    {
+      "value": "#d9d3cc",
+      "roleObserved": "Etched finish badge",
+      "proposedPrimitive": "--tnt-primitive-etched-silver",
+      "proposedSemantic": "--tnt-color-etched",
+      "matchesExisting": "anchor (tnt/stock-entry/consolidated)"
+    },
+    {
+      "value": "color-mix(in srgb, bg-sunken 78%, transparent)",
+      "roleObserved": "Palette and filter bottom sheet veil",
+      "proposedPrimitive": null,
+      "proposedSemantic": "--tnt-color-scrim",
+      "matchesExisting": "name also in tnt/order-preparation/consolidated at 86%"
+    },
+    {
+      "value": "color-mix(in srgb, accent 24%, bg-elevated)",
+      "roleObserved": "Selected table row",
+      "proposedPrimitive": null,
+      "proposedSemantic": "--tnt-color-row-selected",
+      "matchesExisting": null
+    },
+    {
+      "value": "color-mix(in srgb, bg-base 72%, transparent)",
+      "roleObserved": "History and stock sheet drawer veil",
+      "proposedPrimitive": null,
+      "proposedSemantic": "--tnt-color-scrim-drawer (proposed)",
+      "matchesExisting": null
+    },
+    {
+      "value": "color-mix(in srgb, text-primary 7%, bg-elevated)",
+      "roleObserved": "Price edit popover surface",
+      "proposedPrimitive": null,
+      "proposedSemantic": "--tnt-color-bg-popover (proposed)",
+      "matchesExisting": null
+    },
+    {
+      "value": "color-mix(in srgb, text-primary 10%/16%, transparent)",
+      "roleObserved": "Popover cancel button rest / hover",
+      "proposedPrimitive": null,
+      "proposedSemantic": "--tnt-color-bg-tint / --tnt-color-bg-tint-hover (proposed)",
+      "matchesExisting": null
+    },
+    {
+      "value": "color-mix(in srgb, status-danger 8%, bg-elevated)",
+      "roleObserved": "Retirer du stock zone in the stock sheet",
+      "proposedPrimitive": null,
+      "proposedSemantic": "--tnt-color-danger-subtle (proposed)",
+      "matchesExisting": null
+    }
+  ],
+  "typography": {
+    "families": [
+      {
+        "family": "IBM Plex Sans",
+        "usedFor": "body, table, filters, badges, buttons, palette, toast",
+        "weights": [
+          400,
+          500,
+          600,
+          700
+        ]
+      },
+      {
+        "family": "Bricolage Grotesque",
+        "usedFor": "page title, card names, result and selection counts",
+        "weights": [
+          600
+        ]
+      }
+    ],
+    "scale": [
+      {
+        "role": "page title",
+        "fontSizePx": 24,
+        "lineHeightPx": 26.4,
+        "weight": 600,
+        "letterSpacingPx": -0.24,
+        "proposedToken": "--tnt-font-title-page-*"
+      },
+      {
+        "role": "card name in table",
+        "fontSizePx": 14,
+        "lineHeightPx": 17.5,
+        "weight": 600,
+        "letterSpacingPx": 0,
+        "proposedToken": "--tnt-font-title-card-sm-*"
+      },
+      {
+        "role": "result count figure",
+        "fontSizePx": 18,
+        "lineHeightPx": null,
+        "weight": 600,
+        "letterSpacingPx": 0,
+        "proposedToken": "--tnt-font-count-*"
+      },
+      {
+        "role": "selection count figure",
+        "fontSizePx": 22,
+        "lineHeightPx": null,
+        "weight": 600,
+        "letterSpacingPx": 0,
+        "proposedToken": "--tnt-font-qty-*"
+      },
+      {
+        "role": "table body",
+        "fontSizePx": 13,
+        "lineHeightPx": 18.85,
+        "weight": 400,
+        "letterSpacingPx": 0,
+        "proposedToken": "--tnt-font-table-*"
+      },
+      {
+        "role": "table header",
+        "fontSizePx": 12,
+        "lineHeightPx": null,
+        "weight": 600,
+        "letterSpacingPx": 0.18,
+        "proposedToken": "--tnt-font-table-head-*"
+      },
+      {
+        "role": "header sub-line",
+        "fontSizePx": 11,
+        "lineHeightPx": null,
+        "weight": 400,
+        "letterSpacingPx": 0,
+        "proposedToken": "--tnt-font-caption-*"
+      },
+      {
+        "role": "field and quick-filter labels",
+        "fontSizePx": 12,
+        "lineHeightPx": null,
+        "weight": 500,
+        "letterSpacingPx": 0.18,
+        "proposedToken": "--tnt-font-label-*"
+      },
+      {
+        "role": "search and palette field",
+        "fontSizePx": 16,
+        "lineHeightPx": null,
+        "weight": 400,
+        "letterSpacingPx": 0,
+        "proposedToken": "--tnt-font-input-lg-*"
+      },
+      {
+        "role": "selects and inputs (16 below 768px)",
+        "fontSizePx": 13,
+        "lineHeightPx": null,
+        "weight": 400,
+        "letterSpacingPx": 0,
+        "proposedToken": "--tnt-font-input-*"
+      },
+      {
+        "role": "price and quantity in edit fields (16 below 768px)",
+        "fontSizePx": 13,
+        "lineHeightPx": null,
+        "weight": 600,
+        "letterSpacingPx": 0,
+        "proposedToken": "--tnt-font-input-value-*"
+      },
+      {
+        "role": "journal type chip",
+        "fontSizePx": 11,
+        "lineHeightPx": 11,
+        "weight": 600,
+        "letterSpacingPx": 0.165,
+        "proposedToken": "--tnt-font-badge-*"
+      },
+      {
+        "role": "palette order code",
+        "fontSizePx": 13,
+        "lineHeightPx": null,
+        "weight": 700,
+        "letterSpacingPx": 1.04,
+        "proposedToken": "--tnt-font-order-number-*"
+      },
+      {
+        "role": "day separators, panel section titles",
+        "fontSizePx": 12,
+        "lineHeightPx": null,
+        "weight": 600,
+        "letterSpacingPx": 0.18,
+        "proposedToken": "--tnt-font-overline-*"
+      }
+    ]
+  },
+  "spacing": [
+    {
+      "valuePx": 1,
+      "whereObserved": "hairline borders, sticky card-column edge",
+      "proposedPrimitive": "keep as border"
+    },
+    {
+      "valuePx": 2,
+      "whereObserved": "check box border, row selection marker",
+      "proposedPrimitive": "--tnt-line-marker-width"
+    },
+    {
+      "valuePx": 2,
+      "whereObserved": "spacing-0-5: chip gap, edit hint row gap, before/after stack",
+      "proposedPrimitive": "--tnt-primitive-space-0-5"
+    },
+    {
+      "valuePx": 3,
+      "whereObserved": "card text stack gap",
+      "proposedPrimitive": "keep with sm-card-text"
+    },
+    {
+      "valuePx": 4,
+      "whereObserved": "anchor spacing-1",
+      "proposedPrimitive": "anchor --tnt-spacing-1"
+    },
+    {
+      "valuePx": 5,
+      "whereObserved": "filter count and journal chip side padding",
+      "proposedPrimitive": "keep with component"
+    },
+    {
+      "valuePx": 6,
+      "whereObserved": "table cell padding, cell button padding, popover gap",
+      "proposedPrimitive": "--tnt-primitive-space-1-5"
+    },
+    {
+      "valuePx": 8,
+      "whereObserved": "anchor spacing-2",
+      "proposedPrimitive": "anchor --tnt-spacing-2"
+    },
+    {
+      "valuePx": 12,
+      "whereObserved": "anchor spacing-3",
+      "proposedPrimitive": "anchor --tnt-spacing-3"
+    },
+    {
+      "valuePx": 16,
+      "whereObserved": "anchor spacing-4",
+      "proposedPrimitive": "anchor --tnt-spacing-4"
+    },
+    {
+      "valuePx": 24,
+      "whereObserved": "anchor spacing-6",
+      "proposedPrimitive": "anchor --tnt-spacing-6"
+    },
+    {
+      "valuePx": 32,
+      "whereObserved": "cell, icon and name button min height (desktop)",
+      "proposedPrimitive": "--tnt-control-height-xs (proposed)"
+    },
+    {
+      "valuePx": 72,
+      "whereObserved": "stepper value column",
+      "proposedPrimitive": "keep with sm-stepper"
+    },
+    {
+      "valuePx": 104,
+      "whereObserved": "popover price input",
+      "proposedPrimitive": "keep with sm-edit"
+    },
+    {
+      "valuePx": 128,
+      "whereObserved": "quick select max width, sheet price input",
+      "proposedPrimitive": "keep with component"
+    },
+    {
+      "valuePx": 192,
+      "whereObserved": "minimum card column width",
+      "proposedPrimitive": "keep with sm-table"
+    },
+    {
+      "valuePx": 224,
+      "whereObserved": "minimum listing height (app shell)",
+      "proposedPrimitive": "keep with layout"
+    },
+    {
+      "valuePx": 288,
+      "whereObserved": "minimum table scroll height",
+      "proposedPrimitive": "keep with layout"
+    }
+  ],
+  "radiusBorderShadow": [
+    {
+      "type": "radius",
+      "value": "0.1875rem",
+      "whereObserved": "check box, filter count, journal chip, palette icon",
+      "proposedToken": "anchor --tnt-radius-sm"
+    },
+    {
+      "type": "radius",
+      "value": "0.3125rem",
+      "whereObserved": "controls, chips, cell and icon buttons, edit input",
+      "proposedToken": "anchor --tnt-radius-md"
+    },
+    {
+      "type": "radius",
+      "value": "0.5rem",
+      "whereObserved": "filter panel, selection bar top, popover, palette, toast, danger zone",
+      "proposedToken": "anchor --tnt-radius-lg"
+    },
+    {
+      "type": "radius",
+      "value": "50%",
+      "whereObserved": "journal type dot, avatar",
+      "proposedToken": "--tnt-radius-full (proposed)"
+    },
+    {
+      "type": "radius",
+      "value": "4.75% / 3.4%",
+      "whereObserved": "placeholder card thumbnail",
+      "proposedToken": "--tnt-radius-card-image (proposed)"
+    },
+    {
+      "type": "border",
+      "value": "1px subtle / default / control",
+      "whereObserved": "dividers, after box, controls",
+      "proposedToken": "anchor"
+    },
+    {
+      "type": "border",
+      "value": "1px dashed control",
+      "whereObserved": "placeholder thumbnail",
+      "proposedToken": "anchor recipe"
+    },
+    {
+      "type": "border",
+      "value": "1px accent-text + inset 0 0 0 1px accent-text",
+      "whereObserved": "active select, active quick filter, pressed type toggle",
+      "proposedToken": "--tnt-ring-active (proposed)"
+    },
+    {
+      "type": "border",
+      "value": "1px dotted control underline, offset 0.25em",
+      "whereObserved": "editable values in cells",
+      "proposedToken": "component recipe on sm-cellbtn"
+    },
+    {
+      "type": "shadow",
+      "value": "inset 2px 0 0 accent-text / text-primary",
+      "whereObserved": "selected / active row marker, selection bar marker",
+      "proposedToken": "anchor --tnt-line-marker-width"
+    },
+    {
+      "type": "shadow",
+      "value": "-1.25rem 0 2.5rem bg-base 80%",
+      "whereObserved": "history and stock sheet drawer",
+      "proposedToken": "--tnt-shadow-drawer (from --tnt-drawer-shadow)"
+    },
+    {
+      "type": "shadow",
+      "value": "panel-edge, 0 0.25rem 0.75rem sunken 60%, 0 1.5rem 3rem -0.75rem sunken",
+      "whereObserved": "Tous les filtres panel",
+      "proposedToken": "--tnt-shadow-popover-lg (proposed)"
+    },
+    {
+      "type": "shadow",
+      "value": "panel-edge, 0 0.125rem 0.25rem sunken 60%, 0 0.875rem 1.75rem -0.5rem sunken 95%",
+      "whereObserved": "price edit popover",
+      "proposedToken": "--tnt-shadow-popover (proposed)"
+    },
+    {
+      "type": "shadow",
+      "value": "inset 0 1px 3px sunken 90%",
+      "whereObserved": "price edit input",
+      "proposedToken": "--tnt-shadow-inset-field (proposed)"
+    },
+    {
+      "type": "shadow",
+      "value": "0 1px 2px sunken 70%",
+      "whereObserved": "popover buttons",
+      "proposedToken": "--tnt-shadow-raise-xs (proposed)"
+    },
+    {
+      "type": "shadow",
+      "value": "0 -0.75rem 1rem -0.5rem sunken 80%",
+      "whereObserved": "stock sheet sticky footer",
+      "proposedToken": "--tnt-shadow-bar (merge with order-preparation --tnt-bar-shadow)"
+    },
+    {
+      "type": "shadow",
+      "value": "0 0 0 100vmax scrim",
+      "whereObserved": "filter bottom sheet veil below 768px",
+      "proposedToken": "component recipe"
+    },
+    {
+      "type": "shadow",
+      "value": "inset 0 1px 0 text-primary 5%",
+      "whereObserved": "panels, popovers, palette, toast, danger zone",
+      "proposedToken": "anchor --tnt-panel-edge"
+    },
+    {
+      "type": "shadow",
+      "value": "0 1.25rem 2rem -1rem sunken",
+      "whereObserved": "palette, toast",
+      "proposedToken": "anchor --tnt-card-hero-shadow"
+    },
+    {
+      "type": "shadow",
+      "value": "focus double ring",
+      "whereObserved": "search, quick filters, check box, name button, edit input",
+      "proposedToken": "anchor --tnt-focus-ring"
+    }
+  ],
+  "screenTokens": [
+    {
+      "name": "--tnt-size-history-col",
+      "value": "23rem",
+      "role": "side panel column and drawer width",
+      "proposedTier": "component (rename --tnt-size-side-panel)"
+    },
+    {
+      "name": "--tnt-size-stock-table",
+      "value": "60rem",
+      "role": "stock table min width",
+      "proposedTier": "component"
+    },
+    {
+      "name": "--tnt-size-journal-table",
+      "value": "64rem",
+      "role": "journal table min width",
+      "proposedTier": "component"
+    },
+    {
+      "name": "--tnt-size-stock-thumb",
+      "value": "2rem",
+      "role": "row thumbnail",
+      "proposedTier": "component"
+    },
+    {
+      "name": "--tnt-size-palette",
+      "value": "38rem",
+      "role": "command palette width",
+      "proposedTier": "component"
+    },
+    {
+      "name": "--tnt-size-check-hit",
+      "value": "2.75rem",
+      "role": "row check box hit area",
+      "proposedTier": "component"
+    },
+    {
+      "name": "--tnt-color-scrim",
+      "value": "color-mix(in srgb, var(--tnt-color-bg-sunken) 78%, transparent)",
+      "role": "palette and bottom sheet veil",
+      "proposedTier": "semantic"
+    },
+    {
+      "name": "--tnt-color-row-selected",
+      "value": "color-mix(in srgb, var(--tnt-color-accent) 24%, var(--tnt-color-bg-elevated))",
+      "role": "selected row",
+      "proposedTier": "semantic"
+    },
+    {
+      "name": "--tnt-drawer-shadow",
+      "value": "-1.25rem 0 2.5rem color-mix(in srgb, var(--tnt-color-bg-base) 80%, transparent)",
+      "role": "drawer",
+      "proposedTier": "semantic (--tnt-shadow-drawer)"
+    }
+  ],
+  "responsive": {
+    "level": "desktop+mobile",
+    "breakpoints": [
+      {
+        "condition": "(max-width: 89.99rem)",
+        "proposedToken": "anchor top bar",
+        "whatChanges": "role label hidden"
+      },
+      {
+        "condition": "(max-width: 84.99rem)",
+        "proposedToken": "anchor top bar",
+        "whatChanges": "tool labels and user name hidden"
+      },
+      {
+        "condition": "(max-width: 79.99rem)",
+        "proposedToken": "--tnt-breakpoint-xl",
+        "whatChanges": "tighter top bar; search keeps its placeholder at clamp(11rem, 19vw, 15rem)"
+      },
+      {
+        "condition": "(min-width: 64rem)",
+        "proposedToken": "--tnt-breakpoint-lg",
+        "whatChanges": "side panel becomes a 23rem right column; keyboard hint shown; toast docks bottom-left"
+      },
+      {
+        "condition": "(max-width: 63.99rem)",
+        "proposedToken": "--tnt-breakpoint-lg",
+        "whatChanges": "side panel is a fixed right drawer with a scrim"
+      },
+      {
+        "condition": "(min-width: 48rem)",
+        "proposedToken": "--tnt-breakpoint-md",
+        "whatChanges": "controls 36px, chips 28px; selection bar sticky; key caps in toast and palette; palette offset 12dvh"
+      },
+      {
+        "condition": "(max-width: 47.99rem)",
+        "proposedToken": "--tnt-breakpoint-md",
+        "whatChanges": "mobile header; selection actions in 3-column grid; 44px cell/icon/edit buttons; 24px check box; filter panel becomes bottom sheet; Entrée/Échap hints hidden"
+      },
+      {
+        "condition": "(min-width: 48rem) and (min-height: 36rem)",
+        "proposedToken": "--tnt-breakpoint-shell (proposed)",
+        "whatChanges": "app shell: page never scrolls, only table area and side panel scroll"
+      },
+      {
+        "condition": "(min-width: 64rem) and (min-height: 36rem)",
+        "proposedToken": null,
+        "whatChanges": "side panel stretches to listing height, one scroll box"
+      },
+      {
+        "condition": "(max-width: 47.99rem), (max-height: 35.99rem)",
+        "proposedToken": null,
+        "whatChanges": "page scrolls; table keeps horizontal scroll only, full height"
+      },
+      {
+        "condition": "@container sm-filters (max-width: 72rem)",
+        "proposedToken": null,
+        "whatChanges": "Finition quick filter hidden"
+      },
+      {
+        "condition": "@container sm-filters (max-width: 62rem)",
+        "proposedToken": null,
+        "whatChanges": "Langue quick filter hidden"
+      },
+      {
+        "condition": "@container sm-filters (max-width: 52rem)",
+        "proposedToken": null,
+        "whatChanges": "État quick filter hidden"
+      },
+      {
+        "condition": "@container sm-filters (max-width: 42rem)",
+        "proposedToken": null,
+        "whatChanges": "all quick filters hidden"
+      },
+      {
+        "condition": "(prefers-reduced-motion: reduce)",
+        "proposedToken": null,
+        "whatChanges": "transitions, animations and smooth scroll removed"
+      }
+    ]
+  },
+  "openQuestions": [
+    "--tnt-color-scrim is 78% here, 86% in tnt/order-preparation/consolidated, and the drawer scrim is a third recipe (bg-base 72%).",
+    "--tnt-size-history-col sizes both the history and the stock sheet; rename to a side-panel token.",
+    "journal.html still uses the older filter grid, not the one-row bar with the overlay.",
+    "Six variants carry a stale .sm-cell--editing { min-width: 12.5rem; } rule; only table.html freezes an edit.",
+    "Select chevron stroke is hardcoded #cfc4be in a data URI; use currentColor in the real component.",
+    "Anchor glow, picker, session and entry-size tokens are copied but unused here."
+  ]
+}

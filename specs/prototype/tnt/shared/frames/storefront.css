@@ -1,0 +1,297 @@
+/* TNT Market — storefront frame (header, footer, page shell) and the
+   storefront atoms every storefront page reuses (buttons, result tile,
+   stock line, card placeholder, skeleton).
+   Copied verbatim from specs/mockup/tnt/search-results/consolidated/
+   results.html (the mockup that defines the storefront frame, ux.md 3
+   "Page frames"); the skeleton block comes from refining.html of the same
+   folder. Page-only rules (filters, toolbar, card page) stay in the pages.
+   Prototype additions are marked "Prototype addition". */
+
+/* ===== Storefront tokens (added for this screen) ===== */
+:root {
+  --tnt-sf-gutter: clamp(1rem, 4vw, 2rem);
+  --tnt-sf-container: 90rem;
+  --tnt-sf-search-height: 3rem;
+  --tnt-sf-filters-width: 16rem;
+  --tnt-sf-tile-min: 10.25rem;
+  --tnt-sf-drawer-width: min(24rem, calc(100vw - 2.75rem));
+  --tnt-sf-scrim: color-mix(in srgb, var(--tnt-color-bg-sunken) 72%, transparent);
+  --tnt-sf-skeleton-base: var(--tnt-color-bg-control);
+  --tnt-sf-skeleton-shine: var(--tnt-color-border-default);
+  --tnt-sf-skeleton-duration: 1.6s;
+  --tnt-sf-mana-w: #f8f6d8;
+  --tnt-sf-mana-u: #aae0fa;
+  --tnt-sf-mana-b: #b9a3d6;
+  --tnt-sf-mana-r: #f9aa8f;
+  --tnt-sf-mana-g: #9bd3ae;
+  --tnt-sf-mana-c: #cac5c0;
+  --tnt-sf-glow-w: #e8d98a;
+  --tnt-sf-glow-u: #2e8fe0;
+  --tnt-sf-glow-b: #8a4fc8;
+  --tnt-sf-glow-r: var(--tnt-primitive-garnet-glow);
+  --tnt-sf-glow-g: #2f9e5a;
+  --tnt-sf-mana-ink: var(--tnt-primitive-neutral-1000);
+  --tnt-sf-shadow-drawer: -1rem 0 2rem -1rem var(--tnt-color-bg-sunken);
+}
+
+/* ===== Storefront base (more air than the back-office: 16px text, 44px targets) ===== */
+body.sf-root { font-size: var(--tnt-type-md); line-height: 1.5; min-height: 100dvh; display: flex; flex-direction: column; }
+body.sf-has-drawer { overflow: hidden; }
+
+/* Colour glow: when exactly one colour is filtered, a soft halo of that colour sits behind the page, under the header (same recipe as the stock-entry stage glow)
+   Prototype: the key → colour map is shared (shared/base.css, --tnt-glow) and adds multicolour (m) and colourless (c) */
+body.sf-root[data-mana-glow] { position: relative; --sf-glow: var(--tnt-glow, transparent); }
+body.sf-root[data-mana-glow]::before {
+  content: ""; position: absolute; inset: 0 0 auto 0; height: min(44rem, 90vh); pointer-events: none;
+  background: radial-gradient(60% 100% at 50% 0, color-mix(in srgb, var(--sf-glow) 46%, transparent), color-mix(in srgb, var(--sf-glow) 16%, transparent) 55%, transparent 80%);
+}
+body.sf-root[data-mana-glow] > .sf-header, body.sf-root[data-mana-glow] > .sf-main { position: relative; }
+a { color: inherit; }
+select, input { font: inherit; color: inherit; }
+.sf-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--tnt-spacing-2); min-height: var(--tnt-control-height-lg); padding: 0 var(--tnt-spacing-4);
+  border: 1px solid var(--tnt-color-border-control); border-radius: var(--tnt-radius-md); background: var(--tnt-color-bg-control); color: var(--tnt-color-text-primary);
+  font-size: var(--tnt-type-base); font-weight: 600; line-height: 1; white-space: nowrap; text-decoration: none;
+}
+.sf-btn:hover { background: var(--tnt-color-bg-raised); border-color: var(--tnt-color-text-secondary); }
+.sf-btn--primary { border-color: transparent; background: var(--tnt-button-primary-bg); color: var(--tnt-button-primary-fg); box-shadow: var(--tnt-button-primary-edge); }
+.sf-btn--primary:hover { background: var(--tnt-button-primary-bg-hover); border-color: transparent; }
+.sf-btn--primary:focus-visible { box-shadow: var(--tnt-button-primary-edge), var(--tnt-focus-ring); }
+.sf-iconbtn { display: inline-flex; align-items: center; justify-content: center; flex: none; width: var(--tnt-control-height-lg); height: var(--tnt-control-height-lg); border: 1px solid var(--tnt-color-border-control); border-radius: var(--tnt-radius-md); background: none; color: var(--tnt-color-text-primary); }
+.sf-iconbtn:hover { background: var(--tnt-color-bg-raised); }
+
+/* ===== Header: compact bar, search always visible under it ===== */
+.sf-header { background: var(--tnt-color-bg-base); border-top: 2px solid var(--tnt-topbar-rule); border-bottom: 1px solid var(--tnt-color-border-subtle); }
+.sf-header-inner { max-width: var(--tnt-sf-container); margin-inline: auto; padding: var(--tnt-spacing-2) var(--tnt-sf-gutter) var(--tnt-spacing-3); display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "menu brand actions" "search search search"; align-items: center; gap: var(--tnt-spacing-2) var(--tnt-spacing-3); }
+.sf-menu-btn { grid-area: menu; display: inline-flex; }
+.sf-brand { display: inline-flex; align-items: center; gap: var(--tnt-spacing-2); min-height: var(--tnt-control-height-lg); color: var(--tnt-color-text-primary); text-decoration: none; white-space: nowrap; font-family: var(--tnt-font-display); font-size: var(--tnt-type-xl); font-weight: 600; letter-spacing: -0.005em; font-optical-sizing: auto; }
+.sf-brand-logo { display: block; height: 2.5rem; width: auto; flex: none; }
+.sf-brand-wordmark { display: block; height: 2.5rem; width: auto; flex: none; }
+.sf-brand { grid-area: brand; justify-self: start; }
+.sf-nav { display: none; grid-area: nav; }
+.sf-actions { display: flex; align-items: center; gap: var(--tnt-spacing-1); grid-area: actions; justify-self: end; }
+.sf-link { display: inline-flex; align-items: center; gap: var(--tnt-spacing-2); min-width: var(--tnt-control-height-lg); min-height: var(--tnt-control-height-lg); padding-inline: var(--tnt-spacing-3); justify-content: center; border-radius: var(--tnt-radius-md); color: var(--tnt-color-text-secondary); text-decoration: none; font-weight: 500; white-space: nowrap; }
+.sf-link:hover { background: var(--tnt-color-bg-raised); color: var(--tnt-color-text-primary); }
+.sf-link .se-icon { width: 1.25rem; height: 1.25rem; }
+.sf-link-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; margin: -1px; }
+.sf-link .se-count { min-width: 1.375rem; height: 1.375rem; font-size: var(--tnt-type-xs); font-weight: 600; background: var(--tnt-color-accent); border-color: var(--tnt-color-accent-edge); color: var(--tnt-color-accent-foreground); }
+.sf-search {
+  grid-area: search; display: flex; align-items: center; gap: var(--tnt-spacing-1); height: var(--tnt-sf-search-height); padding-left: var(--tnt-spacing-3); overflow: hidden;
+  background: var(--tnt-color-bg-sunken); border: 1px solid var(--tnt-color-border-control); border-radius: var(--tnt-radius-lg);
+}
+.sf-search:focus-within { border-color: var(--tnt-color-accent-text); box-shadow: 0 0 0 4px color-mix(in srgb, var(--tnt-color-accent) 18%, transparent); }
+.sf-search > .se-icon { width: 1.25rem; height: 1.25rem; color: var(--tnt-color-text-muted); }
+.sf-search-input { flex: 1; min-width: 0; height: 100%; border: 0; background: none; outline: none; font-size: var(--tnt-type-md); font-weight: 500; color: var(--tnt-color-text-primary); }
+.sf-search-input:focus-visible { box-shadow: none; }
+.sf-search-input::placeholder { color: var(--tnt-color-text-muted); font-weight: 400; }
+/* type="search" draws a native clear cross in Chromium/Safari next to .sf-search-clear: hide it (one cross only) */
+.sf-search-input::-webkit-search-cancel-button, .sf-search-input::-webkit-search-decoration { -webkit-appearance: none; appearance: none; display: none; }
+.sf-search-clear { display: inline-flex; align-items: center; justify-content: center; flex: none; width: var(--tnt-control-height-lg); height: var(--tnt-control-height-lg); border: 0; border-radius: var(--tnt-radius-md); background: none; color: var(--tnt-color-text-secondary); }
+.sf-search-clear:hover { background: var(--tnt-color-bg-raised); color: var(--tnt-color-text-primary); }
+.sf-search .se-kbd { display: none; }
+.sf-search-submit { flex: none; align-self: stretch; display: inline-flex; align-items: center; justify-content: center; gap: var(--tnt-spacing-2); width: 3.25rem; padding: 0; border: 0; background: var(--tnt-button-primary-bg); color: var(--tnt-button-primary-fg); box-shadow: var(--tnt-button-primary-edge); font-weight: 600; font-size: var(--tnt-type-base); }
+.sf-search-submit:hover { background: var(--tnt-button-primary-bg-hover); }
+.sf-search-submit:focus-visible { box-shadow: inset 0 0 0 2px var(--tnt-color-bg-base), inset 0 0 0 4px var(--tnt-color-border-focus); }
+.sf-search-submit span { display: none; }
+
+/* ===== Page ===== */
+.sf-main { flex: 1; width: 100%; max-width: var(--tnt-sf-container); margin-inline: auto; padding: var(--tnt-spacing-5) var(--tnt-sf-gutter) var(--tnt-spacing-8); min-width: 0; }
+
+/* ===== Result tiles (search results, arrivals, home) ===== */
+.sf-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--tnt-spacing-3); }
+.sf-tile { position: relative; display: flex; flex-direction: column; gap: var(--tnt-spacing-2); min-width: 0; padding: var(--tnt-spacing-2); background: var(--tnt-panel-bg); border: 1px solid var(--tnt-panel-border); border-radius: var(--tnt-radius-lg); box-shadow: var(--tnt-panel-edge); }
+.sf-tile:hover { border-color: var(--tnt-color-border-default); }
+.sf-tile-media { display: block; border-radius: 4.75% / 3.4%; text-decoration: none; }
+.sf-tile-media .se-card-img { box-shadow: 0 0 0 1px var(--tnt-color-border-subtle); }
+.sf-card-placeholder { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--tnt-spacing-1); aspect-ratio: var(--tnt-card-ratio); padding: var(--tnt-spacing-2); border: 1px dashed var(--tnt-color-border-control); border-radius: 4.75% / 3.4%; background: var(--tnt-color-card-frame); color: var(--tnt-color-text-muted); text-align: center; font-size: var(--tnt-type-xs); line-height: 1.3; }
+.sf-card-placeholder b { font-family: var(--tnt-font-display); font-size: var(--tnt-type-base); font-weight: 600; color: var(--tnt-color-text-secondary); text-wrap: balance; }
+.sf-tile-body { display: flex; flex: 1; flex-direction: column; align-items: flex-start; gap: var(--tnt-spacing-1); min-width: 0; width: 100%; }
+.sf-tile-name { font-family: var(--tnt-font-display); font-optical-sizing: auto; font-size: var(--tnt-type-md); font-weight: 600; line-height: 1.2; letter-spacing: -0.005em; overflow-wrap: anywhere; text-wrap: balance; min-height: 2.4em; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
+.sf-tile-name a { text-decoration: none; }
+.sf-tile-name a::after { content: ""; position: absolute; inset: 0; border-radius: var(--tnt-radius-lg); }
+.sf-tile-name a:focus-visible { box-shadow: none; }
+.sf-tile-name a:focus-visible::after { box-shadow: var(--tnt-focus-ring); }
+.sf-tile-name a:hover { text-decoration: underline; text-underline-offset: 0.18em; }
+.sf-tile-type { width: 100%; font-size: var(--tnt-type-xs); color: var(--tnt-color-text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sf-tile-price { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--tnt-spacing-2); margin-top: var(--tnt-spacing-1); }
+.sf-tile-price > span:first-child { flex: 0 0 100%; font-size: var(--tnt-type-xs); color: var(--tnt-color-text-muted); }
+.sf-tile-price strong { font-family: var(--tnt-font-display); font-size: var(--tnt-type-lg); font-weight: 600; letter-spacing: -0.01em; }
+.sf-tile-set { width: 100%; font-size: var(--tnt-type-xs); color: var(--tnt-color-text-secondary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sf-tile-price--none { visibility: hidden; }
+.sf-tile-price--ref strong { color: var(--tnt-color-text-secondary); }
+.sf-versions { font-size: var(--tnt-type-sm); color: var(--tnt-color-text-secondary); text-decoration: underline; text-underline-offset: 0.2em; }
+.sf-stock { display: inline-flex; align-items: center; gap: var(--tnt-spacing-2); font-size: var(--tnt-type-sm); font-weight: 600; color: var(--tnt-color-status-success); }
+.sf-stock::before { content: ""; width: 0.5rem; height: 0.5rem; border-radius: 50%; background: currentColor; flex: none; }
+.sf-stock--in { color: var(--tnt-color-status-success); }
+.sf-stock--low { color: var(--tnt-color-status-warning); }
+.sf-stock--out { color: var(--tnt-color-text-secondary); }
+.sf-stock--out::before { background: none; box-shadow: inset 0 0 0 2px currentColor; }
+.sf-tile--soldout .sf-tile-media { opacity: 0.5; filter: grayscale(0.5); }
+.sf-tile--soldout .sf-card-placeholder { opacity: 0.6; }
+
+/* ===== Skeleton loading (refining.html): same boxes as the real content ===== */
+/* Skeleton placeholders: same boxes as the real tile (same classes, same type scale), only the content is replaced */
+.sk { display: inline-block; width: var(--w, 60%); max-width: 100%; height: 0.8em; vertical-align: middle; border-radius: var(--tnt-radius-sm); }
+.sk-btn { display: block; flex: none; width: var(--w, 4.5rem); min-height: var(--tnt-control-height-lg); border-radius: var(--tnt-radius-md); }
+.sk-shine {
+  background-color: var(--tnt-sf-skeleton-base);
+  background-image: linear-gradient(100deg, transparent 30%, var(--tnt-sf-skeleton-shine) 50%, transparent 70%);
+  background-size: 250% 100%; background-repeat: no-repeat; background-position: -20% 0;
+  animation: sf-shimmer var(--tnt-sf-skeleton-duration) ease-in-out infinite; animation-delay: var(--sk-delay, 0s);
+}
+@keyframes sf-shimmer { from { background-position: -20% 0; } to { background-position: 120% 0; } }
+.sk-card { position: relative; display: block; overflow: hidden; aspect-ratio: var(--tnt-card-ratio); border-radius: 4.75% / 3.4%; box-shadow: 0 0 0 1px var(--tnt-color-border-subtle); }
+.sk-card i { position: absolute; inset-inline: 7%; border-radius: var(--tnt-radius-sm); background: color-mix(in srgb, var(--tnt-color-bg-sunken) 35%, transparent); }
+.sk-card i:nth-child(1) { top: 5%; height: 6%; }
+.sk-card i:nth-child(2) { top: 13%; height: 42%; }
+.sk-card i:nth-child(3) { top: 59%; bottom: 7%; }
+.sf-tile--sk:hover { border-color: var(--tnt-panel-border); }
+.sf-tile--sk .sf-tile-name { display: block; width: 100%; }
+.sf-versions--sk { min-height: 1.5em; text-decoration: none; }
+.sf-stock--sk { min-height: 1.5em; color: var(--tnt-sf-skeleton-base); }
+.sf-pagination .sk-btn { min-width: 0; }
+
+/* ===== Footer ===== */
+.sf-footer { margin-top: auto; background: var(--tnt-color-bg-elevated); border-top: 1px solid var(--tnt-color-border-subtle); }
+.sf-footer-inner { max-width: var(--tnt-sf-container); margin-inline: auto; padding: var(--tnt-spacing-6) var(--tnt-sf-gutter) calc(var(--tnt-spacing-6) + env(safe-area-inset-bottom)); display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--tnt-spacing-6); }
+.sf-footer h2 { margin-bottom: var(--tnt-spacing-2); font-size: var(--tnt-type-sm); font-weight: 600; letter-spacing: var(--tnt-tracking-caps); text-transform: uppercase; color: var(--tnt-color-text-muted); }
+.sf-footer p, .sf-footer dd, .sf-footer address { color: var(--tnt-color-text-secondary); font-style: normal; }
+.sf-footer dl { display: grid; grid-template-columns: auto 1fr; gap: var(--tnt-spacing-1) var(--tnt-spacing-4); }
+.sf-footer dt { color: var(--tnt-color-text-primary); }
+.sf-footer dd { margin: 0; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.sf-footer-link { display: inline-flex; align-items: center; gap: var(--tnt-spacing-2); min-height: var(--tnt-control-height-lg); color: var(--tnt-color-text-primary); text-underline-offset: 0.2em; }
+.sf-footer-link .se-icon { color: var(--tnt-color-text-muted); }
+.sf-conds { display: flex; flex-wrap: wrap; gap: var(--tnt-spacing-1); margin-bottom: var(--tnt-spacing-2); }
+.sf-lang { display: inline-flex; gap: 0; padding: 0; overflow: hidden; border: 1px solid var(--tnt-color-border-control); border-radius: var(--tnt-radius-md); background: var(--tnt-color-bg-sunken); }
+.sf-lang button { min-width: var(--tnt-control-height-lg); min-height: var(--tnt-control-height-lg); padding: 0 var(--tnt-spacing-3); border: 1px solid transparent; border-radius: var(--tnt-radius-sm); background: none; color: var(--tnt-color-text-secondary); font-weight: 500; }
+.sf-lang button[aria-checked="true"] { background: var(--tnt-color-bg-raised); border-color: var(--tnt-color-accent-text); color: var(--tnt-color-text-primary); font-weight: 600; }
+.sf-footer-note { grid-column: 1 / -1; padding-top: var(--tnt-spacing-4); border-top: 1px solid var(--tnt-color-border-subtle); font-size: var(--tnt-type-sm); color: var(--tnt-color-text-muted); }
+
+/* ===== Tablet and up (>= 768px) ===== */
+@media (min-width: 48rem) {
+  .sf-header-inner { grid-template-columns: auto minmax(0, 1fr) auto auto; grid-template-areas: "brand search nav actions"; gap: var(--tnt-spacing-3) var(--tnt-spacing-4); padding-block: var(--tnt-spacing-3); }
+  .sf-menu-btn { display: none; }
+  .sf-nav { display: flex; }
+  .sf-search { width: 100%; max-width: 40rem; justify-self: center; }
+  .sf-grid { grid-template-columns: repeat(auto-fill, minmax(var(--tnt-sf-tile-min), 1fr)); gap: var(--tnt-spacing-4); }
+  .sf-tile { padding: var(--tnt-spacing-3); gap: var(--tnt-spacing-3); }
+  .sf-tile-name { font-size: var(--tnt-type-lg); }
+  .sf-tile-price strong { font-size: var(--tnt-type-xl); }
+  .sf-footer-inner { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--tnt-spacing-6) var(--tnt-spacing-8); }
+}
+
+/* ===== Desktop (>= 1024px): labels shown ===== */
+@media (min-width: 64rem) {
+  .sf-search-submit { width: auto; padding-inline: var(--tnt-spacing-4); }
+  .sf-search-submit span { display: inline; }
+  .sf-search .se-kbd { display: inline-flex; margin-right: var(--tnt-spacing-1); }
+  .sf-link-label { position: static; width: auto; height: auto; overflow: visible; clip: auto; margin: 0; }
+  .sf-link { padding-inline: var(--tnt-spacing-3); }
+  .sf-footer-inner { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+@media (min-width: 80rem) {
+  .sf-tile-name { font-size: var(--tnt-type-md); }
+}
+
+@media (max-width: 22.99rem) {
+  .sf-tile-name { font-size: var(--tnt-type-base); }
+  .sf-brand { font-size: var(--tnt-type-lg); }
+}
+
+/* ===== Prototype additions (no anchor) ===== */
+/* Mobile menu open (< 768px): the mockups keep it closed ("its content is not frozen"); the nav drops under the search, full width */
+@media (max-width: 47.99rem) {
+  .sf-header.is-menu-open .sf-nav { display: flex; flex-direction: column; grid-area: auto; grid-column: 1 / -1; padding-top: var(--tnt-spacing-1); border-top: 1px solid var(--tnt-color-border-subtle); }
+  .sf-header.is-menu-open .sf-nav .sf-link { justify-content: flex-start; }
+}
+.sf-link[aria-current="page"] { color: var(--tnt-color-text-primary); text-decoration: underline; text-underline-offset: 0.3em; }
+/* Cart badge bump when a line is added (motion off: no bump) */
+@keyframes sf-bump { 0% { transform: scale(1); } 40% { transform: scale(1.3); } 100% { transform: scale(1); } }
+.sf-link .se-count.is-bump { animation: sf-bump var(--tnt-duration-slow) var(--tnt-ease-out); }
+/* Frame slots: the header and footer are rendered into #frame-top / #frame-bottom (shared/frame.js); display: contents keeps them in the body's column, as in the mockup */
+body.sf-root > #frame-top, body.sf-root > #frame-bottom { display: contents; }
+body.sf-root[data-mana-glow] > #frame-top > .sf-header { position: relative; }
+/* The clear button shows only when the field has text (the mockup freezes it with a query) */
+.sf-search-clear[hidden] { display: none; }
+/* Disabled buttons (no frozen state): dimmed, no hover change */
+.sf-btn:disabled { opacity: 0.5; }
+.sf-btn--primary:disabled:hover { background: var(--tnt-button-primary-bg); }
+/* Motion (README « Motion » catalogue; tokens in base.css, off with them):
+   storefront controls shrink while pressed and ease their state colours;
+   a result tile lifts 2px under a mouse from 768px; the focus ring grows in */
+.sf-btn, .sf-iconbtn, .sf-link, .sf-search-clear, .sf-search-submit, .sf-tile {
+  transition: background-color var(--tnt-duration-base) var(--tnt-ease-out), border-color var(--tnt-duration-base) var(--tnt-ease-out), color var(--tnt-duration-base) var(--tnt-ease-out), box-shadow var(--tnt-duration-fast) var(--tnt-ease-out), scale var(--tnt-duration-fast) var(--tnt-ease-out), translate var(--tnt-duration-base) var(--tnt-ease-out);
+}
+.sf-btn:active:not(:disabled), .sf-iconbtn:active, .sf-link:active, .sf-search-clear:active { scale: 0.96; }
+.sf-btn--primary:active:not(:disabled), .sf-search-submit:active { scale: 0.98; }
+@media (hover: hover) and (min-width: 48rem) { .sf-tile:not(.sf-tile--sk):hover { translate: 0 -2px; } }
+/* Card colour halo of a tile (prototype addition, no anchor): a tile with
+   data-glow (SITE.world.glowKey) lights up in the card colour on mouse hover
+   or keyboard focus: the tile's background fills with a
+   strong radial glow of the card colour (centred behind the image, reaching
+   down behind the text, plus a soft wash at the bottom), inside the border;
+   no colour edge, no outer halo. One layer under the content fades
+   in (opacity only). Decorative; touch has no hover, so tapping just opens
+   the card. */
+.sf-tile[data-glow] { isolation: isolate; }
+.sf-tile[data-glow]::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; border-radius: calc(var(--tnt-radius-lg) - 1px); pointer-events: none; opacity: 0;
+  background:
+    radial-gradient(110% 70% at 50% 36%, color-mix(in srgb, var(--tnt-glow) 62%, transparent), color-mix(in srgb, var(--tnt-glow) 26%, transparent) 55%, transparent 92%),
+    linear-gradient(to top, color-mix(in srgb, var(--tnt-glow) 18%, transparent), transparent 45%);
+  transition: opacity var(--tnt-duration-base) var(--tnt-ease-in);
+}
+.sf-tile[data-glow]:has(a:focus-visible)::before { opacity: 1; transition: opacity var(--tnt-duration-slow) var(--tnt-ease-out); }
+@media (hover: hover) { .sf-tile[data-glow]:hover::before { opacity: 1; transition: opacity var(--tnt-duration-slow) var(--tnt-ease-out); } }
+
+/* ===== Search autocomplete (ux.md 4.1), shared by every storefront search field =====
+   Copied verbatim from specs/mockup/tnt/home/consolidated/autocomplete-open.html
+   (tokens of its third :root block, "Autocomplete list"); rendered by
+   shared/autocomplete.js on the home field and the header field. */
+:root {
+  --tnt-sf-thumb-width: 2.5rem;
+  --tnt-sf-suggest-shadow: 0 1.25rem 2rem -1rem var(--tnt-color-bg-sunken);
+}
+.hm-suggest { margin-top: var(--tnt-spacing-1); overflow: hidden; background: var(--tnt-color-bg-elevated); border: 1px solid var(--tnt-color-border-control); border-radius: var(--tnt-radius-lg); box-shadow: var(--tnt-sf-suggest-shadow), var(--tnt-panel-edge); }
+.hm-opt { display: grid; grid-template-columns: var(--tnt-sf-thumb-width) minmax(0, 1fr) auto; align-items: center; gap: var(--tnt-spacing-3); min-height: 4.5rem; padding: var(--tnt-spacing-2) var(--tnt-spacing-3) var(--tnt-spacing-2) calc(var(--tnt-spacing-3) - 3px); border-left: 3px solid transparent; border-top: 1px solid var(--tnt-color-border-subtle); cursor: pointer; }
+.hm-opt:first-child { border-top: 0; }
+.hm-opt:hover { background: var(--tnt-color-bg-raised); }
+.hm-opt[aria-selected="true"] { background: var(--tnt-color-bg-raised); border-left-color: var(--tnt-color-accent-text); }
+.hm-opt-thumb .se-card-img { box-shadow: 0 0 0 1px var(--tnt-color-border-subtle); }
+.hm-opt-ph { display: grid; place-items: center; aspect-ratio: var(--tnt-card-ratio); border: 1px dashed var(--tnt-color-border-control); border-radius: 4.75% / 3.4%; background: var(--tnt-color-card-frame); color: var(--tnt-color-text-muted); font-size: var(--tnt-type-2xs); font-weight: 600; letter-spacing: var(--tnt-tracking-caps); }
+.hm-opt-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.hm-opt-name { font-family: var(--tnt-font-display); font-optical-sizing: auto; font-size: var(--tnt-type-md); font-weight: 500; line-height: 1.25; color: var(--tnt-color-text-secondary); overflow-wrap: anywhere; }
+.hm-match { font-weight: 700; color: var(--tnt-color-text-primary); }
+.hm-opt-print { display: flex; flex-wrap: wrap; align-items: center; gap: var(--tnt-spacing-1) var(--tnt-spacing-2); font-size: var(--tnt-type-sm); color: var(--tnt-color-text-secondary); }
+.hm-opt-print .se-setcode { height: 1.5rem; font-size: var(--tnt-type-sm); padding-inline: 0.375rem; }
+.hm-opt-meta { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--tnt-spacing-2); font-size: var(--tnt-type-sm); color: var(--tnt-color-text-muted); }
+.hm-opt-meta b { font-weight: 600; color: var(--tnt-color-text-primary); }
+.hm-opt-count { font-weight: 600; color: var(--tnt-color-text-secondary); white-space: nowrap; }
+.hm-opt .se-kbd { display: none; }
+.hm-opt--all { grid-template-columns: auto minmax(0, 1fr) auto; min-height: var(--tnt-control-height-lg); color: var(--tnt-color-text-secondary); font-weight: 500; }
+@media (min-width: 48rem) {
+  .hm-opt .se-kbd { display: inline-flex; }
+}
+
+/* ===== Home header (8.1): one row, no search (home mockup header rules) ===== */
+.sf-header--home .sf-header-inner { padding: var(--tnt-spacing-2) var(--tnt-sf-gutter); grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "menu brand actions"; }
+@media (min-width: 48rem) {
+  .sf-header--home .sf-header-inner { grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "brand nav actions"; gap: var(--tnt-spacing-3) var(--tnt-spacing-4); padding-block: var(--tnt-spacing-3); }
+  .sf-header--home .sf-nav { justify-self: start; }
+}
+
+/* ===== Prototype additions for the autocomplete (no anchor) ===== */
+/* The header form sits in .sf-combo, which takes its grid area and width; the list floats under the field (the mockup lets it push the page down) */
+.sf-combo { grid-area: search; position: relative; min-width: 0; }
+@media (min-width: 48rem) { .sf-combo { width: 100%; max-width: 40rem; justify-self: center; } }
+.sf-combo > .hm-suggest, .hm-combo > .hm-suggest { position: absolute; left: 0; right: 0; top: 100%; z-index: 25; max-height: min(30rem, calc(100dvh - 9rem)); overflow-y: auto; overscroll-behavior: contain; }
+.hm-suggest[hidden] { display: none; }
+/* Row that is not an option: no suggestion for the query (not frozen) */
+.hm-none { display: flex; align-items: center; gap: var(--tnt-spacing-2); min-height: var(--tnt-control-height-lg); padding: var(--tnt-spacing-2) var(--tnt-spacing-3); color: var(--tnt-color-text-muted); font-size: var(--tnt-type-sm); }
+/* The page under an open list: dimmed and inert (= .hm-under of the home mockup, on a class the list toggles) */
+.sf-under { transition: opacity var(--tnt-duration-base) var(--tnt-ease-out); }
+.sf-under.is-under { opacity: 0.35; pointer-events: none; }
+/* Motion: the highlight eases between rows; a row shrinks a little while pressed */
+.hm-opt { transition: background-color var(--tnt-duration-fast) var(--tnt-ease-out), border-color var(--tnt-duration-fast) var(--tnt-ease-out), scale var(--tnt-duration-fast) var(--tnt-ease-out); }
+.hm-opt:active { scale: 0.99; }

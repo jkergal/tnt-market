@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fiche carte · Troc'n'Troll</title>
+<link rel="icon" href="/shared/assets/logo.png">
+<script>
+  // Shared CSS, cache-busted on every load.
+  (function () {
+    var v = Date.now();
+    ['/shared/base.css', '/shared/frames/storefront.css'].forEach(function (h) {
+      document.write('<link rel="stylesheet" href="' + h + '?v=' + v + '">');
+    });
+  })();
+</script>
+<!-- Source mockup: specs/mockup/tnt/card-page/consolidated/ (in-stock,
+     printing-no-stock, double-faced, sold-out-everywhere). Page-only rules
+     (cp-*) copied verbatim from in-stock.html; frame, tile, stock and
+     skeleton rules live in /shared/frames/storefront.css. -->
+<style>
+/* ===== Card page tokens (added for this screen) ===== */
+:root {
+  --tnt-sf-card-col: clamp(12rem, 28vw, 20rem);
+  --tnt-sf-art-max: 15rem;
+  --tnt-sf-pop-width: 19rem;
+  --tnt-sf-sheet-shadow: 0 -1rem 2rem -1rem var(--tnt-color-bg-sunken);
+}
+
+/* ===== Page ===== */
+.cp-wrap { min-width: 0; }
+.cp-back { display: inline-flex; align-items: center; gap: var(--tnt-spacing-2); min-height: var(--tnt-control-height-lg); margin-bottom: var(--tnt-spacing-2); color: var(--tnt-color-text-secondary); text-decoration: none; font-weight: 500; }
+.cp-back:hover { color: var(--tnt-color-text-primary); text-decoration: underline; text-underline-offset: 0.2em; }
+.cp-top { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--tnt-spacing-5); }
+.cp-content { display: flex; flex-direction: column; gap: var(--tnt-spacing-5); min-width: 0; }
+.cp-below { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--tnt-spacing-5); margin-top: var(--tnt-spacing-8); }
+.cp-section { display: flex; flex-direction: column; gap: var(--tnt-spacing-3); min-width: 0; }
+.cp-content > [data-testid="other-printings"] { margin-block: var(--tnt-spacing-5); }
+.cp-h2 { font-family: var(--tnt-font-display); font-optical-sizing: auto; font-size: var(--tnt-type-lg); font-weight: 600; line-height: 1.2; letter-spacing: -0.005em; }
+.cp-h2 .se-muted { font-family: var(--tnt-font-sans); font-size: var(--tnt-type-md); }
+.cp-panel { min-width: 0; background: var(--tnt-panel-bg); border: 1px solid var(--tnt-panel-border); border-radius: var(--tnt-radius-lg); box-shadow: var(--tnt-panel-edge); }
+.cp-panel-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--tnt-spacing-2); padding: var(--tnt-spacing-3) var(--tnt-spacing-4); border-bottom: 1px solid var(--tnt-color-border-subtle); }
+.cp-panel-body { display: flex; flex-direction: column; gap: var(--tnt-spacing-3); padding: var(--tnt-spacing-4); }
+
+/* Card image */
+.cp-art { display: flex; flex-direction: column; gap: var(--tnt-spacing-3); width: min(100%, var(--tnt-sf-art-max)); margin-inline: auto; }
+.cp-art-frame { position: relative; border-radius: 4.75% / 3.4%; box-shadow: var(--tnt-card-hero-shadow); }
+.cp-art-frame .se-card-img { box-shadow: 0 0 0 1px var(--tnt-color-border-subtle); }
+/* Card colour halo around the art (same recipe as the stock-entry stage card); the page halo comes from body[data-mana-glow] (storefront.css) */
+.sf-root[data-mana-glow] .cp-art-frame { box-shadow: 0 0 70px 6px color-mix(in srgb, var(--sf-glow) 55%, transparent), var(--tnt-card-hero-shadow); }
+.cp-art-caption { font-size: var(--tnt-type-sm); color: var(--tnt-color-text-muted); text-align: center; }
+
+/* Flip control (double-faced cards): native radios, no script */
+.cp-flip-input { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); margin: -1px; }
+.cp-face--back { display: none; }
+.cp-art:has(#cp-face-back:checked) .cp-face--front { display: none; }
+.cp-art:has(#cp-face-back:checked) .cp-face--back { display: block; }
+.cp-flip { display: flex; gap: 2px; padding: 2px; border: 1px solid var(--tnt-color-border-control); border-radius: var(--tnt-radius-md); background: var(--tnt-color-bg-sunken); }
+.cp-flip label { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: var(--tnt-spacing-2); min-height: 2.5rem; padding: 0 var(--tnt-spacing-3); border: 1px solid transparent; border-radius: var(--tnt-radius-sm); color: var(--tnt-color-text-secondary); font-size: var(--tnt-type-base); font-weight: 500; text-align: center; cursor: pointer; }
+.cp-flip label:hover { color: var(--tnt-color-text-primary); }
+.cp-flip-back { transform: scaleX(-1); transform-origin: center; }
+#cp-face-front:checked ~ .cp-flip label[for="cp-face-front"], #cp-face-back:checked ~ .cp-flip label[for="cp-face-back"] { background: var(--tnt-color-bg-raised); border-color: var(--tnt-color-accent-text); color: var(--tnt-color-text-primary); font-weight: 600; }
+.cp-flip-input:focus-visible ~ .cp-flip label[for="cp-face-front"], .cp-flip-input:focus-visible ~ .cp-flip label[for="cp-face-back"] { box-shadow: none; }
+#cp-face-front:focus-visible ~ .cp-flip label[for="cp-face-front"], #cp-face-back:focus-visible ~ .cp-flip label[for="cp-face-back"] { box-shadow: var(--tnt-focus-ring); }
+
+/* Title block */
+.cp-title { font-family: var(--tnt-font-display); font-optical-sizing: auto; font-size: clamp(1.375rem, 1rem + 1.8vw, 2rem); font-weight: 600; line-height: 1.15; letter-spacing: -0.01em; overflow-wrap: anywhere; text-wrap: balance; }
+.cp-head { display: flex; flex-direction: column; gap: var(--tnt-spacing-2); min-width: 0; }
+.cp-printline { display: flex; flex-wrap: wrap; align-items: center; gap: var(--tnt-spacing-1) var(--tnt-spacing-2); color: var(--tnt-color-text-secondary); }
+.cp-printline .se-setcode { height: 1.5rem; font-size: var(--tnt-type-sm); padding-inline: 0.375rem; }
+.cp-typeline { color: var(--tnt-color-text-muted); font-size: var(--tnt-type-base); }
+.cp-summary { display: flex; flex-wrap: wrap; align-items: center; gap: var(--tnt-spacing-1) var(--tnt-spacing-4); }
+
+/* Stock table: one row per stock line (list, so the markup stays a list at every width) */
+.cp-rows { display: flex; flex-direction: column; }
+.cp-row { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "attrs price" "avail avail" "buy buy"; align-items: center; gap: var(--tnt-spacing-1) var(--tnt-spacing-2); padding: var(--tnt-spacing-3) var(--tnt-spacing-4); border-top: 1px solid var(--tnt-color-border-subtle); }
+.cp-row:first-child { border-top: 0; }
+.cp-attrs { grid-area: attrs; display: flex; flex-wrap: wrap; align-items: center; gap: var(--tnt-spacing-1) var(--tnt-spacing-2); min-width: 0; }
+.cp-attrs .se-cond, .cp-attrs .se-lang, .cp-attrs .se-finish { height: 1.5rem; padding-inline: 0.375rem; font-size: var(--tnt-type-sm); }
+.cp-attrs .se-cond::before { width: 0.5rem; height: 0.5rem; }
+.cp-condwrap { position: relative; display: inline-flex; }
+.cp-cond-btn { display: inline-flex; align-items: center; justify-content: flex-start; min-width: var(--tnt-control-height-lg); min-height: var(--tnt-control-height-lg); padding: 0; border: 0; background: none; border-radius: var(--tnt-radius-md); }
+.cp-cond-btn[aria-expanded="true"] .se-cond { border-color: var(--tnt-color-accent-text); }
+.cp-price { grid-area: price; justify-self: end; font-family: var(--tnt-font-display); font-size: var(--tnt-type-lg); font-weight: 600; letter-spacing: -0.01em; white-space: nowrap; }
+.cp-avail { grid-area: avail; }
+.cp-buy { grid-area: buy; display: flex; align-items: center; gap: var(--tnt-spacing-2); margin-top: var(--tnt-spacing-1); }
+.cp-buy .sf-btn { flex: 1; min-height: calc(var(--tnt-control-height-lg) + 6px); }
+.cp-stepper { flex: none; display: flex; align-items: center; padding: 0 2px; border: 1px solid var(--tnt-color-border-control); border-radius: var(--tnt-radius-md); background: var(--tnt-color-bg-sunken); }
+.cp-stepper-btn { display: inline-flex; align-items: center; justify-content: center; width: var(--tnt-control-height-lg); height: var(--tnt-control-height-lg); border: 0; border-radius: var(--tnt-radius-sm); background: none; color: var(--tnt-color-text-secondary); }
+.cp-stepper-btn:hover:not(:disabled) { color: var(--tnt-color-text-primary); background: var(--tnt-color-bg-raised); }
+.cp-stepper-btn:disabled { opacity: 0.4; }
+.cp-stepper-value { min-width: 1.5rem; text-align: center; font-size: var(--tnt-type-md); font-weight: 600; font-variant-numeric: tabular-nums; }
+.cp-cap { font-size: var(--tnt-type-sm); color: var(--tnt-color-text-muted); }
+
+/* Condition description: popover from 1024px, bottom sheet below (4.2 patterns, 8.8) */
+.cp-pop { position: fixed; z-index: 60; inset: auto 0 0 0; display: flex; flex-direction: column; gap: var(--tnt-spacing-2); padding: var(--tnt-spacing-4) var(--tnt-sf-gutter) calc(var(--tnt-spacing-4) + env(safe-area-inset-bottom)); border: 1px solid var(--tnt-color-border-control); border-bottom: 0; border-radius: var(--tnt-radius-lg) var(--tnt-radius-lg) 0 0; background: var(--tnt-color-bg-elevated); box-shadow: var(--tnt-sf-sheet-shadow), var(--tnt-panel-edge); max-height: 70dvh; overflow: auto; overscroll-behavior: contain; }
+.cp-pop-head { display: flex; align-items: center; justify-content: space-between; gap: var(--tnt-spacing-2); }
+.cp-pop-title { display: flex; flex-wrap: wrap; align-items: center; gap: var(--tnt-spacing-2); font-family: var(--tnt-font-display); font-size: var(--tnt-type-lg); font-weight: 600; }
+.cp-pop-text { color: var(--tnt-color-text-secondary); }
+.cp-pop-link { display: inline-flex; align-items: center; min-height: var(--tnt-control-height-lg); color: var(--tnt-color-accent-text); font-weight: 600; text-underline-offset: 0.2em; }
+
+/* Notices (no stock, sold out) */
+.cp-notice { display: flex; flex-direction: column; gap: var(--tnt-spacing-3); padding: var(--tnt-spacing-5); }
+.cp-notice-icon { display: grid; place-items: center; width: 3rem; height: 3rem; border-radius: 50%; background: var(--tnt-color-accent-subtle); color: var(--tnt-color-accent-text); }
+.cp-notice-icon .se-icon { width: 1.5rem; height: 1.5rem; }
+.cp-notice-title { font-family: var(--tnt-font-display); font-optical-sizing: auto; font-size: var(--tnt-type-xl); font-weight: 600; line-height: 1.2; text-wrap: balance; overflow-wrap: anywhere; }
+.cp-notice-text { color: var(--tnt-color-text-secondary); }
+.cp-notice-actions { display: flex; flex-direction: column; align-items: stretch; gap: var(--tnt-spacing-2); }
+
+/* Other in-stock versions: one horizontal rail. The current version is not listed. */
+.cp-version-rail { display: flex; gap: var(--tnt-spacing-3); min-width: 0; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity; padding-bottom: var(--tnt-spacing-2); scrollbar-width: thin; scrollbar-color: var(--tnt-color-border-control) transparent; }
+.cp-version-rail > li { flex: 0 0 10.5rem; scroll-snap-align: start; min-width: 0; }
+.cp-version { display: flex; flex-direction: column; gap: var(--tnt-spacing-2); height: 100%; padding: var(--tnt-spacing-2); background: var(--tnt-panel-bg); border: 1px solid var(--tnt-panel-border); border-radius: var(--tnt-radius-lg); color: inherit; text-decoration: none; }
+.cp-version:hover { border-color: var(--tnt-color-border-default); }
+.cp-version:focus-visible { box-shadow: var(--tnt-focus-ring); }
+.cp-version .se-card-img { box-shadow: 0 0 0 1px var(--tnt-color-border-subtle); }
+.cp-version-cap { display: flex; flex-wrap: wrap; align-items: center; gap: var(--tnt-spacing-1) var(--tnt-spacing-2); font-size: var(--tnt-type-sm); font-weight: 600; }
+.cp-version-cap .se-setcode { height: 1.5rem; font-size: var(--tnt-type-sm); padding-inline: 0.375rem; }
+.cp-version-treat { min-height: 1.3em; font-size: var(--tnt-type-xs); color: var(--tnt-color-text-muted); }
+.cp-version-price { display: flex; flex-direction: column; gap: 2px; font-size: var(--tnt-type-xs); color: var(--tnt-color-text-muted); }
+.cp-version-price strong { font-family: var(--tnt-font-display); font-size: var(--tnt-type-md); font-weight: 600; color: var(--tnt-color-text-primary); }
+.cp-version .sf-stock { font-size: var(--tnt-type-xs); }
+
+/* Details and reference price */
+.cp-dl { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--tnt-spacing-3); }
+.cp-dl > div { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.cp-dl dt { font-size: var(--tnt-type-sm); color: var(--tnt-color-text-muted); }
+.cp-dl dd { margin: 0; overflow-wrap: anywhere; }
+.cp-dl-wide { grid-column: 1 / -1; }
+.cp-face { display: flex; flex-direction: column; gap: var(--tnt-spacing-2); padding-top: var(--tnt-spacing-3); border-top: 1px solid var(--tnt-color-border-subtle); }
+.cp-face:first-child { padding-top: 0; border-top: 0; }
+.cp-face-title { font-family: var(--tnt-font-display); font-size: var(--tnt-type-md); font-weight: 600; }
+.cp-legal { display: flex; flex-wrap: wrap; gap: var(--tnt-spacing-2); }
+.cp-legal li { display: inline-flex; align-items: center; gap: var(--tnt-spacing-2); min-height: 1.75rem; padding: 0 var(--tnt-spacing-2); border: 1px solid var(--tnt-color-border-default); border-radius: var(--tnt-radius-sm); font-size: var(--tnt-type-sm); }
+.cp-legal li b { font-weight: 600; }
+
+/* ===== Tablet and up (>= 768px) ===== */
+@media (min-width: 48rem) {
+  .cp-top { grid-template-columns: var(--tnt-sf-card-col) minmax(0, 1fr); gap: var(--tnt-spacing-8); align-items: start; }
+  .cp-art { width: 100%; position: sticky; top: var(--tnt-spacing-4); }
+  .cp-notice { padding: var(--tnt-spacing-6); }
+  .cp-notice-actions { flex-direction: row; flex-wrap: wrap; }
+  .cp-dl { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* ===== Desktop (>= 1024px): the condition description becomes a popover ===== */
+@media (min-width: 64rem) {
+  .cp-pop-close { display: none; }
+  .cp-pop { position: absolute; inset: auto auto auto 0; top: calc(100% + var(--tnt-spacing-1)); width: var(--tnt-sf-pop-width); padding: var(--tnt-spacing-3); border: 1px solid var(--tnt-color-border-control); border-radius: var(--tnt-radius-lg); box-shadow: var(--tnt-card-hero-shadow), var(--tnt-panel-edge); }
+  .cp-below { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); align-items: start; }
+  .cp-below > .cp-section--wide { grid-column: 1 / -1; }
+  .cp-content > [data-testid="other-printings"] { margin-block: 0; }
+}
+
+/* ===== Wide desktop (>= 1280px): the stock row fits on one line ===== */
+@media (min-width: 80rem) {
+  .cp-row { grid-template-columns: minmax(0, 1fr) 6.5rem 9rem auto; grid-template-areas: "attrs price avail buy"; gap: var(--tnt-spacing-3); }
+  .cp-avail, .cp-buy { padding-left: 0; margin-top: 0; }
+  .cp-buy .sf-btn { flex: none; min-width: 7.5rem; }
+}
+
+
+/* ===== Prototype additions (no anchor) ===== */
+/* English name under the French title (ux.md 4.1: the name in the interface language, then the other one) */
+.cp-name-en { color: var(--tnt-color-text-secondary); font-size: var(--tnt-type-md); }
+/* Copies already in the cart, under the stepper */
+.cp-incart { grid-column: 1 / -1; font-size: var(--tnt-type-sm); color: var(--tnt-color-text-muted); }
+.cp-incart a { color: var(--tnt-color-accent-text); font-weight: 600; text-underline-offset: 0.2em; }
+/* Spans every column (the flexible one included) so its text never widens the auto "buy" column: the stepper and CTA stay put when it appears */
+@media (min-width: 80rem) { .cp-incart { grid-column: 1 / -1; margin-top: calc(var(--tnt-spacing-2) * -1); text-align: right; } }
+/* Stock skeleton: same rows as the real lines (ux.md 8.3, not mocked) */
+.cp-row--sk .sk { height: 1em; }
+.cp-row--sk .cp-buy .sk-btn:last-child { flex: 1; }
+@media (min-width: 80rem) { .cp-row--sk .cp-buy .sk-btn:last-child { flex: none; } }
+/* Motion (README « Motion » catalogue): entrances and exits are played by
+   SITE.fx from page.js (stock rows, condition description, version swap,
+   rail, Recto / Verso, stepper, « Ajouter »); here only the press feedback,
+   the eased state colours and the rail hover lift */
+.cp-pop { transform-origin: top left; }
+.cp-stepper-btn, .cp-flip label, .cp-version, .cp-cond-btn .se-cond {
+  transition: background-color var(--tnt-duration-base) var(--tnt-ease-out), border-color var(--tnt-duration-base) var(--tnt-ease-out), color var(--tnt-duration-base) var(--tnt-ease-out), box-shadow var(--tnt-duration-fast) var(--tnt-ease-out), scale var(--tnt-duration-fast) var(--tnt-ease-out), translate var(--tnt-duration-base) var(--tnt-ease-out);
+}
+.cp-stepper-btn:active:not(:disabled), .cp-flip label:active, .cp-cond-btn:active .se-cond { scale: 0.94; }
+@media (hover: hover) and (min-width: 48rem) { .cp-version:hover { translate: 0 -2px; } }
+/* Not found (an unknown id in the URL) */
+.cp-missing { max-width: 40rem; margin: var(--tnt-spacing-8) auto; }
+</style>
+</head>
+<body class="sf-root" data-frame="storefront" data-page="card">
+<div id="frame-top"></div>
+<main class="sf-main" id="sf-main"></main>
+<div id="frame-bottom"></div>
+
+<div class="mock" id="mock"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<!-- Order matters (async = false): the seed, the store, the world helpers,
+     the frame, then this page. Cache-busted on every load. -->
+<script>
+(function () {
+  var v = Date.now();
+  ['/shared/data.js', '/shared/store.js', '/shared/domain.js', '/shared/frame.js', '/shared/fx.js', '/shared/autocomplete.js', 'page.js'].forEach(function (f) {
+    var s = document.createElement('script');
+    s.src = f + '?v=' + v;
+    s.async = false;
+    document.body.appendChild(s);
+  });
+})();
+</script>
+</body>
+</html>
