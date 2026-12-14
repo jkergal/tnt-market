@@ -62,7 +62,7 @@ Suggested placement per `.cursor/rules/architecture.mdc`: generic families (`But
 - **States observed**: default; menu closed (open menu not represented); link hover (`bg-raised`);
   cart with a count badge. Current-page indicator not represented.
 - **Anatomy**: skip link (outside) → 2px garnet top rule → menu button (below 768px) → brand (logo +
-  "TNT") → search → nav ("Arrivages") → actions (Compte, Panier + count).
+  "Troc'n'Troll" wordmark) → search → nav ("Arrivages") → actions (Compte, Panier + count).
 - **Tier 3 tokens implied**: `--tnt-topbar-rule`, `--tnt-sf-gutter`, `--tnt-sf-container`,
   `--tnt-header-link-height` (44px).
 - **Notes**: DOM order is menu, brand, search, nav, actions. Below 768px the search drops to row 2

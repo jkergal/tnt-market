@@ -272,7 +272,7 @@ function draw(opts) {
       <p class="cp-notice-text">Le lien est peut-être incomplet. Cherchez la carte par son nom ou par son set et son numéro.</p>
       <div class="cp-notice-actions"><a class="sf-btn sf-btn--primary" href="${link('/search/')}">Voir toutes les cartes</a></div>
     </section>`;
-    document.title = 'Carte introuvable · TNT';
+    document.title = 'Carte introuvable · Troc\x27n\x27Troll';
     return;
   }
   const card = W.card(s, p.cardId);
@@ -316,7 +316,7 @@ function draw(opts) {
   </div>
 </div>`;
   if (backFace && main.querySelector('#cp-face-back')) main.querySelector('#cp-face-back').checked = true;
-  document.title = `${nameFr(card)} · ${p.setCode} #${p.number} · TNT`;
+  document.title = `${nameFr(card)} · ${p.setCode} #${p.number} · Troc'n'Troll`;
   if (focusKey) { const f = main.querySelector(`[data-key="${focusKey}"]`); if (f && !f.disabled) f.focus(); else if (f) (main.querySelector(`[data-key="add-${focusKey.split('-').slice(1).join('-')}"]`) || f).focus(); }
 }
 

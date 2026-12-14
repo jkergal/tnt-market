@@ -183,7 +183,7 @@ const FRAMES = {
 <a class="se-skip" href="#app">Aller au contenu</a>
 <header class="se-topbar">
   <button class="se-menu-btn" type="button" aria-expanded="false" aria-controls="se-nav" aria-label="Ouvrir le menu des sections" data-menu>${icon('menu')}</button>
-  <a class="se-brand" href="${link('/admin/')}" aria-label="TNT Back-office, accueil"><img class="se-brand-logo" src="/shared/assets/logo.png" alt="" width="1315" height="1197"><span class="se-brand-mark">TNT</span><span class="se-brand-tag">Back-office</span>${current ? `<span class="se-nav-current">· ${esc(current)}</span>` : ''}</a>
+  <a class="se-brand" href="${link('/admin/')}" aria-label="Troc'n'Troll Back-office, accueil"><img class="se-brand-logo" src="/shared/assets/logo.png" alt="" width="1315" height="1197"><img class="se-brand-mark se-brand-wordmark" src="/shared/assets/wordmark.png" alt="Troc'n'Troll" width="253" height="240"><span class="se-brand-tag">Back-office</span>${current ? `<span class="se-nav-current">· ${esc(current)}</span>` : ''}</a>
   <nav id="se-nav" class="se-nav" aria-label="Sections du back-office">
     <a class="se-nav-link" href="${link('/admin/')}" data-nav="dashboard">Accueil</a>
     <a class="se-nav-link" href="${link('/admin/stock-entry/')}" data-nav="stock-entry">Saisie</a>
@@ -219,7 +219,7 @@ const FRAMES = {
 <header class="sf-header${home ? ' sf-header--home' : ''}">
   <div class="sf-header-inner">
     <button class="sf-iconbtn sf-menu-btn" type="button" aria-expanded="false" aria-controls="sf-nav" aria-label="Ouvrir le menu" data-sf-menu>${icon('menu')}</button>
-    <a class="sf-brand" href="${link('/home/')}"${home ? ' aria-current="page"' : ''}><img class="sf-brand-logo" src="/shared/assets/logo.png" alt="" width="1315" height="1197"><span>TNT</span></a>
+    <a class="sf-brand" href="${link('/home/')}"${home ? ' aria-current="page"' : ''}><img class="sf-brand-logo" src="/shared/assets/logo.png" alt="" width="1315" height="1197"><img class="sf-brand-wordmark" src="/shared/assets/wordmark.png" alt="Troc'n'Troll" width="253" height="240"></a>
     ${home ? '' : `<div class="sf-combo" data-sf-combo>
     <form class="sf-search" role="search" action="/search/" data-sf-search>
       ${icon('search')}

@@ -745,7 +745,7 @@ window.SITE_DATA = {
   world: { today: TODAY, pricesAt: '06:00' },
   // hoursTable, email: storefront footer (rows of search-results' footer).
   shop: {
-    name: 'TNT', address: '14 rue de la Monnaie, 35000 Rennes', phone: '02 99 31 42 87', hours: 'Mardi au samedi, 11 h – 19 h',
+    name: 'Troc\x27n\x27Troll', address: '14 rue de la Monnaie, 35000 Rennes', phone: '02 99 31 42 87', hours: 'Mardi au samedi, 11 h – 19 h',
     email: 'boutique@tnt-market.example',
     hoursTable: [['Mardi – vendredi', '11 h – 19 h'], ['Samedi', '10 h – 19 h'], ['Dimanche, lundi', 'Fermé']],
     // Same hours by weekday (0 = Sunday), for the dashboard revenue (8.18).

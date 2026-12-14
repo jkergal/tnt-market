@@ -51,8 +51,8 @@ All files are static, self-contained HTML (inline `<style>`, images in `assets/`
 ## Storefront frame (reused by the other storefront screens)
 
 - **Header.** Skip link, then a 2px garnet top rule and a single grid (search moved into the main header):
-  - below 768px: row 1 = [menu] · logo + "TNT" · "Compte" · "Panier" (count); row 2 = search bar, full width. "Arrivages" lives in the menu.
-  - 768px and up: one row = logo + "TNT" · search bar (centered, max 40rem, flexible) · "Arrivages" · "Compte" · "Panier". Labels of Compte and Panier appear from 1024px, icons only before. The / key cap and the "Rechercher" label of the submit button also appear from 1024px (not enough room before).
+  - below 768px: row 1 = [menu] · logo + "Troc'n'Troll" wordmark · "Compte" · "Panier" (count); row 2 = search bar, full width. "Arrivages" lives in the menu.
+  - 768px and up: one row = logo + "Troc'n'Troll" wordmark · search bar (centered, max 40rem, flexible) · "Arrivages" · "Compte" · "Panier". Labels of Compte and Panier appear from 1024px, icons only before. The / key cap and the "Rechercher" label of the submit button also appear from 1024px (not enough room before).
   - Search: ole="search", 48px, 	ype="search", 16px text, clear button, submit button. Targets are 44px.
   The menu is closed (its content is not frozen). DOM order is menu, brand, search, nav, actions. Below 768px the search drops to row 2 through grid areas, so keyboard order (brand, search, account, cart) differs slightly from the visual order there; accepted so that the desktop reading order stays natural and no order is used. Matches the one-row sketch of ux.md 8.2.
 - **Footer.** Address, opening hours, contact, condition guide (the 7 badges plus a link) and the FR / EN switch (`radiogroup`). 1 column, 2 from 768px, 4 from 1024px. Address, hours and contact are invented sample data.

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Accueil · version exacte · TNT</title>
+<title>Accueil · version exacte · Troc'n'Troll</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -257,7 +257,8 @@ select, input { font: inherit; color: inherit; }
 .sf-header-inner { max-width: var(--tnt-sf-container); margin-inline: auto; padding: var(--tnt-spacing-2) var(--tnt-sf-gutter); display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "menu brand actions"; align-items: center; gap: var(--tnt-spacing-2) var(--tnt-spacing-3); }
 .sf-menu-btn { grid-area: menu; display: inline-flex; }
 .sf-brand { display: inline-flex; align-items: center; gap: var(--tnt-spacing-2); min-height: var(--tnt-control-height-lg); color: var(--tnt-color-text-primary); text-decoration: none; white-space: nowrap; font-family: var(--tnt-font-display); font-size: var(--tnt-type-xl); font-weight: 600; letter-spacing: -0.005em; font-optical-sizing: auto; }
-.sf-brand-logo { display: block; height: 2rem; width: auto; flex: none; }
+.sf-brand-logo { display: block; height: 2.5rem; width: auto; flex: none; }
+.sf-brand-wordmark { display: block; height: 2.5rem; width: auto; flex: none; }
 .sf-brand { grid-area: brand; justify-self: start; }
 .sf-nav { display: none; grid-area: nav; }
 .sf-actions { display: flex; align-items: center; gap: var(--tnt-spacing-1); grid-area: actions; justify-self: end; }
@@ -542,7 +543,7 @@ select, input { font: inherit; color: inherit; }
 <header class="sf-header">
   <div class="sf-header-inner">
     <button class="sf-iconbtn sf-menu-btn" type="button" aria-expanded="false" aria-controls="sf-nav" aria-label="Ouvrir le menu"><svg class="se-icon" aria-hidden="true"><use href="#i-menu"/></svg></button>
-    <a class="sf-brand" href="#"><img class="sf-brand-logo" src="assets/logo.png" alt="" width="1315" height="1197"><span>TNT</span></a>
+    <a class="sf-brand" href="#"><img class="sf-brand-logo" src="assets/logo.png" alt="" width="1315" height="1197"><img class="sf-brand-wordmark" src="assets/wordmark.png" alt="Troc'n'Troll" width="253" height="240"></a>
     <nav id="sf-nav" class="sf-nav" aria-label="Navigation principale"><a class="sf-link" href="#">Arrivages</a></nav>
     <div class="sf-actions">
       <a class="sf-link" href="#" data-testid="account-link"><svg class="se-icon" aria-hidden="true"><use href="#i-user"/></svg><span class="sf-link-label">Compte</span></a>
@@ -786,7 +787,7 @@ select, input { font: inherit; color: inherit; }
   <div class="sf-footer-inner">
     <section aria-labelledby="sf-f-addr">
       <h2 id="sf-f-addr">Adresse</h2>
-      <address>TNT<br>14 rue des Lombards<br>69002 Lyon</address>
+      <address>Troc'n'Troll<br>14 rue des Lombards<br>69002 Lyon</address>
       <a class="sf-footer-link" href="#"><svg class="se-icon" aria-hidden="true"><use href="#i-pin"/></svg>Itinéraire</a>
     </section>
     <section aria-labelledby="sf-f-hours">

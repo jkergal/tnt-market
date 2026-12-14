@@ -166,7 +166,7 @@ uses them.
 
 - **Maps to family**: none — app shell candidate.
 - **Variants observed**: desktop (brand + tag, nav with counter, palette button, tools, user); compact (< 1024px, labels hidden); mobile (< 768px, menu button, current page label).
-- **Anatomy**: 2px garnet top rule → brand (logo 1.85rem + `TNT` + tag) → nav links (current: 600 + 2px accent-text underline) → actions (palette button 15rem with key cap, tool buttons, avatar + role).
+- **Anatomy**: 2px garnet top rule → brand (logo + "Troc'n'Troll" wordmark, both 2.25rem, + tag) → nav links (current: 600 + 2px accent-text underline) → actions (palette button 15rem with key cap, tool buttons, avatar + role).
 - **Tier 3 component tokens implied**: `--tnt-topbar-height` (exist, 3rem; 3.5rem on mobile), `--tnt-topbar-rule` (exist).
 
 ### Components added or reworked in the 2026-12-07 consolidation

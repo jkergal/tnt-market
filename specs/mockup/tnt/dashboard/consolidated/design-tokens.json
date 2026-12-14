@@ -196,7 +196,7 @@
       {
         "condition": "(min-width: 48rem) and (max-width: 63.99rem)",
         "proposedToken": "top bar",
-        "whatChanges": "TNT word hidden, tighter nav, palette as icon button"
+        "whatChanges": "Wordmark hidden, tighter nav, palette as icon button"
       },
       {
         "condition": "(max-width: 79.99rem)",

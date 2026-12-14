@@ -65,7 +65,8 @@ select, input { font: inherit; color: inherit; }
 .sf-header-inner { max-width: var(--tnt-sf-container); margin-inline: auto; padding: var(--tnt-spacing-2) var(--tnt-sf-gutter) var(--tnt-spacing-3); display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "menu brand actions" "search search search"; align-items: center; gap: var(--tnt-spacing-2) var(--tnt-spacing-3); }
 .sf-menu-btn { grid-area: menu; display: inline-flex; }
 .sf-brand { display: inline-flex; align-items: center; gap: var(--tnt-spacing-2); min-height: var(--tnt-control-height-lg); color: var(--tnt-color-text-primary); text-decoration: none; white-space: nowrap; font-family: var(--tnt-font-display); font-size: var(--tnt-type-xl); font-weight: 600; letter-spacing: -0.005em; font-optical-sizing: auto; }
-.sf-brand-logo { display: block; height: 2rem; width: auto; flex: none; }
+.sf-brand-logo { display: block; height: 2.5rem; width: auto; flex: none; }
+.sf-brand-wordmark { display: block; height: 2.5rem; width: auto; flex: none; }
 .sf-brand { grid-area: brand; justify-self: start; }
 .sf-nav { display: none; grid-area: nav; }
 .sf-actions { display: flex; align-items: center; gap: var(--tnt-spacing-1); grid-area: actions; justify-self: end; }

@@ -71,7 +71,7 @@ No component library implemented in this repo yet — every component below is n
 | Chart | 12rem, half the hour labels | 14rem | 14rem, in the 2fr column | same |
 | OverdueOrder | stacked, 44px buttons | one row (details, total, actions) | stacked in the 1fr column | same |
 | Shortcuts | 1 column | 2 columns | 3 columns | same |
-| Top bar | anchor mobile header | no TNT word, palette icon | anchor (tag hidden < 80rem) | anchor labels |
+| Top bar | anchor mobile header | no wordmark, palette icon | anchor (tag hidden < 80rem) | anchor labels |
 
 ## 3. Class composition notes
 

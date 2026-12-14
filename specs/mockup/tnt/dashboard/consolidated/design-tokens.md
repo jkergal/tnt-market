@@ -58,7 +58,7 @@ No new size. Section titles use `--tnt-font-display` at `--tnt-type-lg`; the col
 |---|---|
 | base (< 48rem) | One column; stacked ranking blocks; 44px targets; tabs full width; chart 12rem; every other hour label hidden; action labels of "À faire" visually hidden. |
 | `min-width: 48rem` | "À faire" 2×2; ranking lines in two zones; chart 14rem; legend panel hangs from the panel edge; orders as one row each (until 64rem). |
-| `48rem – 63.99rem` | Top bar: "TNT" word hidden, tighter nav, palette as icon button. |
+| `48rem – 63.99rem` | Top bar: "Troc'n'Troll" wordmark hidden, tighter nav, palette as icon button. |
 | `max-width: 79.99rem` | Top bar: "Back-office" tag hidden (plus the anchor's own rules at 80/85/90rem). |
 | `min-width: 64rem` | "À faire" in 4; ranking as a dense table with header row; revenue 2fr / follow-up 1fr; shortcuts in 3 columns. |
 | `min-width: 80rem` | Ranking action labels visible, wider action column. |

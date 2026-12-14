@@ -483,7 +483,7 @@ function printView(s) {
     <button class="se-btn-primary op-print-btn" type="button" data-act="print" data-testid="print-trigger" data-fk="print-now"><span>Imprimer</span>${icon('print')}</button>
   </div>
   <article class="op-sheet" aria-labelledby="op-print-title" data-testid="print-sheet">
-    <header class="op-sheet-head"><p class="op-sheet-shop">TNT · Liste de préparation</p><p>Imprimée le ${esc(printedAt())} · ${esc(W.currentStaff(s).name)}</p></header>
+    <header class="op-sheet-head"><p class="op-sheet-shop">Troc'n'Troll · Liste de préparation</p><p>Imprimée le ${esc(printedAt())} · ${esc(W.currentStaff(s).name)}</p></header>
     <h1 class="op-print-title" id="op-print-title" tabindex="-1" data-fk="title"><span class="op-print-kicker">Commande</span><span class="op-print-number se-num" data-testid="print-order-number">${esc(o.number)}</span></h1>
     <dl class="op-sheet-meta">
       <div><dt>Client</dt><dd>${esc(fullName(c))}${c.emailVerified ? '' : '<span class="op-flag">Email non vérifié</span>'}</dd></div>
@@ -518,7 +518,7 @@ function render() {
   const before = snapFx();
   document.body.dataset.view = ui.view;
   const o = ui.view !== 'list' ? findOrder(s, ui.number) : null;
-  document.title = (ui.view === 'list' ? 'Commandes' : ui.view === 'print' ? `Impression ${ui.number}` : `Commande ${o ? o.number : ui.number}`) + ' — TNT Market';
+  document.title = (ui.view === 'list' ? 'Commandes' : ui.view === 'print' ? `Impression ${ui.number}` : `Commande ${o ? o.number : ui.number}`) + ' — Troc\x27n\x27Troll';
   app.innerHTML = ui.view === 'list' ? listView(s) : ui.view === 'print' ? printView(s) : orderView(s);
   const sc2 = $('.sm-scroll', app);
   if (sc2 && before.viewKey === viewKey()) sc2.scrollTop = top;

@@ -280,7 +280,7 @@ function syncControls() {
   const glow = W.glowKey(view.F.colors);
   if (glow) document.body.dataset.manaGlow = glow; else delete document.body.dataset.manaGlow;
   $('[data-h1]', main).textContent = view.q ? `Résultats pour « ${view.q} »` : 'Toutes les cartes';
-  document.title = (view.q ? `« ${view.q} » · ` : '') + 'Résultats de recherche · TNT';
+  document.title = (view.q ? `« ${view.q} » · ` : '') + 'Résultats de recherche · Troc\x27n\x27Troll';
   const input = $('#sf-q');
   if (input && document.activeElement !== input) { input.value = view.q; const c = $('[data-sf-clear]'); if (c) c.hidden = !view.q; }
 }

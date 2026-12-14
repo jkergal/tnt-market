@@ -252,7 +252,7 @@ function pickup(s, customer, withNote) {
 function viewCart(s) {
   const rows = cartRows(s);
   if (loaded && !rows.length && !removed.length) {
-    document.title = 'Panier · TNT';
+    document.title = 'Panier · Troc\x27n\x27Troll';
     return `
 <div class="ct-wrap">
   <h1 class="ct-title" tabindex="-1">Panier</h1>
@@ -269,7 +269,7 @@ function viewCart(s) {
   }
   const t = sum(rows);
   const items = withInserts(rows.map((r) => ({ index: r.index, html: line(r, 'edit') })), removed.map((r) => ({ index: r.index, html: removedRow(r) })));
-  document.title = `Panier (${t.lines}) · TNT`;
+  document.title = `Panier (${t.lines}) · Troc'n'Troll`;
   return `
 <div class="ct-wrap">
   <a class="ct-back" href="${esc(lastSearch())}" data-testid="back-to-results">${icon('chevron-left')}Continuer mes achats</a>
@@ -334,7 +334,7 @@ function authForm(s, n) {
 function viewSignin(s) {
   const rows = cartRows(s);
   const t = sum(rows);
-  document.title = 'Connexion · Panier · TNT';
+  document.title = 'Connexion · Panier · Troc\x27n\x27Troll';
   return `
 <div class="ct-wrap">
   <a class="ct-back" href="${esc(lastSearch())}" data-testid="back-to-results">${icon('chevron-left')}Continuer mes achats</a>
@@ -405,7 +405,7 @@ function viewSummary(s) {
     </div>
   </div>`;
   }
-  document.title = 'Récapitulatif · Panier · TNT';
+  document.title = 'Récapitulatif · Panier · Troc\x27n\x27Troll';
   return `
 <div class="ct-wrap">
   <a class="ct-back" href="${urlOf('cart')}" data-go="cart" data-testid="back-to-results">${icon('chevron-left')}Retour au panier</a>
@@ -428,7 +428,7 @@ function viewConfirmation(s) {
   const customer = customerOf(s, o.customerId);
   const rows = o.lines.map((l) => vm(s, { id: l.stockLineId, printingId: l.printingId, condition: l.condition, language: l.language, finish: l.finish }, l.quantity, l.unitPrice));
   const t = sum(rows);
-  document.title = `Réservation ${o.number} confirmée · TNT`;
+  document.title = `Réservation ${o.number} confirmée · Troc'n'Troll`;
   return `
 <div class="ct-wrap">
   <h1 class="ct-title" tabindex="-1">Réservation confirmée</h1>
