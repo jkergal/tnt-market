@@ -46,6 +46,8 @@
 .cp-art { display: flex; flex-direction: column; gap: var(--tnt-spacing-3); width: min(100%, var(--tnt-sf-art-max)); margin-inline: auto; }
 .cp-art-frame { position: relative; border-radius: 4.75% / 3.4%; box-shadow: var(--tnt-card-hero-shadow); }
 .cp-art-frame .se-card-img { box-shadow: 0 0 0 1px var(--tnt-color-border-subtle); }
+/* Card colour halo around the art (same recipe as the stock-entry stage card); the page halo comes from body[data-mana-glow] (storefront.css) */
+.sf-root[data-mana-glow] .cp-art-frame { box-shadow: 0 0 70px 6px color-mix(in srgb, var(--sf-glow) 55%, transparent), var(--tnt-card-hero-shadow); }
 .cp-art-caption { font-size: var(--tnt-type-sm); color: var(--tnt-color-text-muted); text-align: center; }
 
 /* Flip control (double-faced cards): native radios, no script */
@@ -164,7 +166,8 @@
 /* Copies already in the cart, under the stepper */
 .cp-incart { grid-column: 1 / -1; font-size: var(--tnt-type-sm); color: var(--tnt-color-text-muted); }
 .cp-incart a { color: var(--tnt-color-accent-text); font-weight: 600; text-underline-offset: 0.2em; }
-@media (min-width: 80rem) { .cp-incart { grid-column: 3 / -1; margin-top: calc(var(--tnt-spacing-2) * -1); text-align: right; } }
+/* Spans every column (the flexible one included) so its text never widens the auto "buy" column: the stepper and CTA stay put when it appears */
+@media (min-width: 80rem) { .cp-incart { grid-column: 1 / -1; margin-top: calc(var(--tnt-spacing-2) * -1); text-align: right; } }
 /* Stock skeleton: same rows as the real lines (ux.md 8.3, not mocked) */
 .cp-row--sk .sk { height: 1em; }
 .cp-row--sk .cp-buy .sk-btn:last-child { flex: 1; }

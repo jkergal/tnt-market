@@ -38,7 +38,7 @@ Then open `http://localhost:4173/` (site map). Never open the files directly: th
 
 Storefront frame notes:
 - Rendered by `FRAMES.storefront` and `FOOTERS.storefront` (`shared/frame.js`) into `#frame-top` / `#frame-bottom` (`display: contents`, so header and footer stay in the body's flex column). After the first render only the live parts change (cart badge, bumped when it grows): the search field keeps its text and focus.
-- Live parts: the query of `/search/` in the field (the clear button shows only with text), the cart badge (count of cart lines, ux.md 3), the address, phone, e-mail and hours of `shop`. `/` focuses the search. The search form goes to `/search/?q=…`; on `/search/` it refines in place (`SITE.searchHandler`).
+- Live parts: the query of `/search/` in the field (the clear button shows only with text; the native `type="search"` cross is hidden so only one shows), the cart badge (count of cart lines, ux.md 3), the address, phone, e-mail and hours of `shop`. `/` focuses the search. The search form goes to `/search/?q=…`; on `/search/` it refines in place (`SITE.searchHandler`).
 - Header DOM order follows `search-results` (as asked); `card-page` writes it in the mobile visual order (menu, logo, Compte, Panier, search, Arrivages): visual order is the same, keyboard order differs (open point of ux.md 8.2). The footer language switch follows `search-results` (next to the link); `card-page` stacks it under the link (later quick fix, not carried into the frame).
 - Prototype additions (no anchor, end of `storefront.css`): mobile menu open state (the nav drops under the search below 768px; Escape closes it), `aria-current` on header links, cart badge bump, hidden clear button, dimmed disabled `.sf-btn`. The storefront "sliders" icon is `i-sf-sliders` (the back-office keeps `i-sliders`). « EN » in the footer and the routes « Arrivages », « Compte », « Panier », « Comprendre les états des cartes » lead to their site map entries (toast for EN). The « Proto » panel shows « Vider le panier » instead of the staff switch on storefront pages.
 
@@ -164,6 +164,7 @@ Seed of the open session (Léa Martin, started 2 déc. 14:05, last add 18:42): t
 - Rail: other versions with available copies, most recent set first; a click changes the URL (`pushState`, no reload), scrolls to the top and focuses the title; back and forward work. A double-faced card keeps the face shown across live updates.
 - Card page summary: « En stock · n exemplaires », « Plus que 1 », « Épuisé pour cette version » (other versions in stock) or « Épuisé ». Unknown `id`: « Cette carte n’existe pas » with « Voir toutes les cartes ». `/card/` without `id` opens MH2 #138.
 - Motion: the catalogue of "Motion" with `SITE.fx`, detailed in "Search and card motion" there.
+- Card page glow (`/card/`): the card colour drives the same page halo as a one-colour filter on `/search/` (`body[data-mana-glow]`) plus the stock-entry halo around the art (`.cp-art-frame`); one colour → its glow, several colours or colourless → none. No anchor in the card mockup (proposal).
 
 ## Motion
 

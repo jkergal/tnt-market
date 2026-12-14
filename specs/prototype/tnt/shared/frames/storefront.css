@@ -87,6 +87,8 @@ select, input { font: inherit; color: inherit; }
 .sf-search-input { flex: 1; min-width: 0; height: 100%; border: 0; background: none; outline: none; font-size: var(--tnt-type-md); font-weight: 500; color: var(--tnt-color-text-primary); }
 .sf-search-input:focus-visible { box-shadow: none; }
 .sf-search-input::placeholder { color: var(--tnt-color-text-muted); font-weight: 400; }
+/* type="search" draws a native clear cross in Chromium/Safari next to .sf-search-clear: hide it (one cross only) */
+.sf-search-input::-webkit-search-cancel-button, .sf-search-input::-webkit-search-decoration { -webkit-appearance: none; appearance: none; display: none; }
 .sf-search-clear { display: inline-flex; align-items: center; justify-content: center; flex: none; width: var(--tnt-control-height-lg); height: var(--tnt-control-height-lg); border: 0; border-radius: var(--tnt-radius-md); background: none; color: var(--tnt-color-text-secondary); }
 .sf-search-clear:hover { background: var(--tnt-color-bg-raised); color: var(--tnt-color-text-primary); }
 .sf-search .se-kbd { display: none; }
